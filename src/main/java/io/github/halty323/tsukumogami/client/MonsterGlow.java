@@ -10,8 +10,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,8 +32,8 @@ final class MonsterGlow {
 
     /** What the player has hit with a lantern sword. */
     private static final Map<UUID, Mark> MARKED = new HashMap<>();
-    /** Counted once per tick, because it's asked for each monster in every picture. */
-    private static int radius;
+    /** The outline colour of each monster by its id. Entity Culling reads it from its own thread. */
+    private static volatile Map<Integer, Integer> outlines = Map.of();
 
     private MonsterGlow() {}
 
@@ -39,9 +41,20 @@ final class MonsterGlow {
     static void onTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
-        radius = LanternPower.monsterRadius(minecraft.player);
+        int radius = LanternPower.monsterRadius(minecraft.player);
         long now = minecraft.level.getGameTime();
         MARKED.values().removeIf(mark -> mark.until() <= now);
+
+        var found = new HashMap<Integer, Integer>();
+        if (radius > 0 || !MARKED.isEmpty()) {
+            for (var entity : minecraft.level.entitiesForRendering()) {
+                if (!(entity instanceof Enemy)) continue;
+                var mark = MARKED.get(entity.getUUID());
+                if (mark != null) found.put(entity.getId(), ARGB.opaque(mark.color()));
+                else if (isNearInTheDark(entity, minecraft.player, radius)) found.put(entity.getId(), ARGB.opaque(IN_THE_DARK));
+            }
+        }
+        outlines = found;
     }
 
     @SubscribeEvent
@@ -58,7 +71,7 @@ final class MonsterGlow {
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         MARKED.clear();
-        radius = 0;
+        outlines = Map.of();
     }
 
     @SubscribeEvent
@@ -68,18 +81,16 @@ final class MonsterGlow {
     }
 
     private static void outline(LivingEntity entity, LivingEntityRenderState state) {
-        if (state.appearsGlowing() || !(entity instanceof Enemy)) return;
-        var mark = MARKED.get(entity.getUUID());
-        if (mark != null) {
-            state.outlineColor = ARGB.opaque(mark.color());
-        } else if (radius > 0 && isNearInTheDark(entity)) {
-            state.outlineColor = ARGB.opaque(IN_THE_DARK);
-        }
+        var color = outlines.get(entity.getId());
+        if (color != null && !state.appearsGlowing()) state.outlineColor = color;
     }
 
-    private static boolean isNearInTheDark(LivingEntity entity) {
-        var player = Minecraft.getInstance().player;
-        return player != null && entity.distanceToSqr(player) <= radius * radius
+    static boolean isOutlined(Entity entity) {
+        return outlines.containsKey(entity.getId());
+    }
+
+    private static boolean isNearInTheDark(Entity entity, Player player, int radius) {
+        return entity.distanceToSqr(player) <= radius * radius
                 && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) <= DARK_LIGHT_LEVEL;
     }
 }
