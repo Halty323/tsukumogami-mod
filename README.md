@@ -4,12 +4,37 @@ A Minecraft mod where old objects have spirits. For Minecraft 26.4.1 with NeoFor
 
 Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirits talk, remember what happens to you, chat with each other and prank you once or twice per real hour. Every item has its own body, and every spirit has its own moving face, which shows its mood.
 
+Milestone 2, "Tools and armor", is half done. You can build tools and armor from parts, and lantern and broom spirits can live in them. Moving a spirit into your own gear isn't in yet, so for now you get gear with a spirit by command.
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.4.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.5.0-preview.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
+5. For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
+
+## Build gear
+
+Craft a craftsman's bench: copper ingot, string, copper ingot in the first row, and planks, crafting table, planks below. Choose a kind of gear at the top, then put in three materials.
+
+| Gear | Main part | Second part | Binding |
+| --- | --- | --- | --- |
+| Pickaxe, axe, shovel, sword | head: `copper`, `iron`, `gold`, `diamond` | handle: `wood`, `bamboo`, `bone` | `string`, `leather`, `vine` |
+| Helmet, chestplate, leggings, boots | plates: the same metals | lining: `leather`, `wool`, `bamboo` | cords: `string`, `leather`, `vine` |
+
+To swap parts later, put the finished gear in the left slot with the new materials. You get the old ones back, except that any planks return as oak and any wool returns as white.
+
+Gear never breaks. When it's worn out it falls asleep and does nothing until you repair it to a tenth of its durability. Use its main material on an anvil. A vine binding repairs it slowly by itself.
+
+What a spirit does for you grows with its mood:
+
+| Spirit | In a pickaxe, axe or shovel | In a sword | In armor |
+| --- | --- | --- | --- |
+| Lantern | Nearby ores glow through stone for 3 of every 10 seconds | Monsters you hit glow through walls | Monsters in the dark glow through walls |
+| Broom | Drops go straight into your inventory | Drops go straight into your inventory | Some arrows are swept aside |
+
+A furious tool sometimes refuses to work for three seconds. It stops at once when you get hurt.
 
 ## Commands
 
@@ -18,6 +43,7 @@ All of them need operator rights, or a world with commands allowed.
 | Command | What it does |
 | --- | --- |
 | `/tsukumogami give <lantern\|broom>` | Gives you the item. Its spirit wakes up when you carry it. |
+| `/tsukumogami give <gear> <main part> <second part> <binding> [lantern\|broom]` | Gives you gear made of these materials, with a spirit if you name one. |
 | `/tsukumogami inspect` | Shows your spirits' personality, exact mood and memories, and the minutes until the next mischief. |
 | `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter\|stare>` | Makes it happen now. A conversation and a stare need two spirits. |
 
@@ -26,6 +52,8 @@ Nothing happens while you are in danger or have a container open, and that inclu
 ## Settings
 
 The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or server folder. The file appears once you've opened a world. In multiplayer, the server's settings count. You can turn each kind of mischief off and set the minutes between pranks. New prank times apply after the next prank.
+
+`powers` turns off what spirits do for the player, such as glowing ores.
 
 `terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off.
 
@@ -47,9 +75,20 @@ A spirit line looks like this:
 { "use": "cryptic", "text": "PLACEHOLDER {place}", "needs": "player_death", "temperament": "vain" }
 ```
 
-- `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up).
-- `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip` or `first_diamond`, and `{place}` becomes the biome where it happened.
+- `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up), `part` (when a part of its gear was swapped), `woken` (when its worn-out gear is repaired) or `grudge` (when it refuses to work).
+- `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out` or `neglected`, and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
 - `temperament` (`vain`, `patient`, `grumpy`, `playful`) and `quirk` (`afraid_of_the_dark`, `loves_chickens`, `counts_everything`, `hates_rain`) are optional. They keep a line for spirits with that personality.
+
+A conversation has roles and lines. Each line starts with the number of the role that says it, counted from 0:
+
+```json
+{
+  "roles": [{ "body": "helmet" }, { "body": "boots" }, { "spirit": "broom" }],
+  "lines": [[0, "PLACEHOLDER"], [1, "PLACEHOLDER"], [2, "PLACEHOLDER"]]
+}
+```
+
+A role can ask for a `body` (`lantern`, `broom`, `pickaxe`, `helmet` and so on), a `spirit` (`lantern` or `broom`), both, or nothing. When a player wears three or more pieces with spirits, conversations with three or more roles come first.
 
 You can add as many lines as you like. Keep at least one line per `use` without any conditions, so every spirit always has something to say. The in-game tests check this.
 
@@ -65,7 +104,7 @@ An item is drawn from layers, one on top of the other. For each layer, the game 
 | `charm` | spirit | 2 |
 | `wisp` | spirit | 7: 4 for the flame, uncanny, 2 × scared |
 
-`frame` is the lantern's wooden caps or the broom's handle. Each style is one PNG sheet with two rows of 16×16 frames:
+`frame` is the lantern's wooden caps or the broom's handle. On tools, `body` is the handle, `pattern` the head and `frame` the binding. On armor they are the plates, the lining and the cords. Parts of gear take the colour of their material, from `tsukumogami/gear_materials.json`. Each style is one PNG sheet with two rows of 16×16 frames:
 
 - **Upper row:** draw it in grey. The game colours it.
 - **Lower row:** keeps the colours you draw. Use it for teeth or the white of the eyes, or leave it empty.
@@ -74,9 +113,15 @@ So an `eyes` sheet is 144×32 pixels, and a `body` sheet is 16×32.
 
 The uncanny frame shows for six seconds when a spirit says a cryptic line or hisses like a creeper. The item goes dark and nothing moves. All other spirits you carry get the scared frames meanwhile.
 
-Item sheets are in `spirit/lantern` and `spirit/broom`. All items share the faces in `spirit/face`. Draw faces where they fit the lantern. `move_face` shifts them for the other items, in pixels to the right and down.
+Item sheets are in `spirit/lantern`, `spirit/broom`, `spirit/pickaxe` and so on. All items share the faces in `spirit/face`. Draw faces where they fit the lantern. `move_face` shifts them for the other items, in pixels to the right and down.
 
 To add a style, put its sheet in the layer's folder and add its name in `assets/tsukumogami/spirit_looks.json`. Colours are in the same file. A layer with `one_picture_per_body` needs one sheet for each body style, such as `bands_round.png` and `bands_tall.png`. The style `none` draws nothing. `./gradlew build` tells you if a sheet is missing or has the wrong size.
+
+### Worn armor
+
+Each armor style also needs a picture for when somebody wears it, 64×32 pixels and laid out like Minecraft's own armor. Draw it in grey. They are in `assets/tsukumogami/textures/entity/equipment`, in `humanoid/spirit/<piece>/<layer>`, or `humanoid_leggings/spirit/leggings/<layer>` for leggings. Baby zombies all share `humanoid_baby/spirit/plates.png`.
+
+Worn eyes are copied from the `eyes` sheets. After changing those, run `python3 tools/textures/draw_gear.py eyes`. It needs Python and Pillow. Without `eyes`, the script draws all stand-in pictures of the gear again and overwrites yours.
 
 Items in existing worlds keep their look when you add styles. If you remove a style, items that had it show the first one in the list.
 

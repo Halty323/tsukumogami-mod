@@ -5,16 +5,10 @@ import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.BodyType;
-import io.github.halty323.tsukumogami.core.Look;
-import io.github.halty323.tsukumogami.core.LookAnimation;
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import io.github.halty323.tsukumogami.core.MoodLevel;
-import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.LookFile;
-import io.github.halty323.tsukumogami.game.ModComponents;
-import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +28,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -50,7 +43,6 @@ final class SpiritModel implements ItemModel {
     private record Sheet(LookLayer layer, String name) {}
 
     private static final int WHITE = 0xFFFFFFFF;
-    private static final float DARK = 0.5F;
 
     private final BodyType type;
     private final Map<Sheet, List<ItemQuads>> frames;
@@ -70,33 +62,20 @@ final class SpiritModel implements ItemModel {
     @Override
     public void update(ItemStackRenderState output, ItemStack stack, ItemModelResolver resolver,
                        ItemDisplayContext context, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
-        var spirit = SpiritItems.spiritOf(stack);
-        var bodyLook = stack.getOrDefault(ModComponents.BODY_LOOK.get(), Look.EMPTY);
-        var face = spirit.map(Spirit::face).orElse(Look.EMPTY);
-        var mood = MoodLevel.of(spirit.map(Spirit::mood).orElse(0));
-        long ownTiming = spirit.map(s -> s.id().hashCode()).orElse(0);
-        long time = level == null ? 0 : level.getGameTime();
-        var expression = stack.get(ModComponents.EXPRESSION.get());
-        if (expression != null && !expression.lastsAt(time)) expression = null;
-        boolean asleep = SpiritItems.isAsleep(stack);
-        boolean uncanny = expression != null && expression.isUncannyAt(time);
+        var now = Appearance.of(stack, level == null ? 0 : level.getGameTime());
 
         // The inventory keeps a finished drawing for each identity, so everything that changes the drawing is part of it.
         output.appendModelIdentityElement(this);
-        output.appendModelIdentityElement(uncanny);
-        for (var picture : LookFile.book().pictures(type, bodyLook, face)) {
-            int frame = asleep ? LookAnimation.sleepingFrame(picture.layer()) : expression == null
-                    ? LookAnimation.frame(picture.layer(), mood, time, ownTiming)
-                    : LookAnimation.frame(picture.layer(), expression, time);
+        output.appendModelIdentityElement(now.isUncanny());
+        for (var picture : now.pictures(type)) {
+            int frame = now.frame(picture.layer());
             var layer = output.newLayer();
             layer.setQuads(frames.get(new Sheet(picture.layer(), picture.name())).get(frame));
-            // The item goes dark around the uncanny face.
-            float light = uncanny && !picture.layer().bySpirit() ? DARK : 1;
             // Minecraft looks up the colour of a quad by its depth.
             var colors = layer.tintLayers();
             while (colors.size() < depth(picture.layer(), SpiritSheets.Row.TINTED)) colors.add(WHITE);
-            colors.add(ARGB.scaleRGB(ARGB.opaque(picture.color()), light));
-            colors.add(ARGB.scaleRGB(WHITE, light));
+            colors.add(now.light(picture.layer(), picture.color()));
+            colors.add(now.light(picture.layer(), WHITE));
             layer.setLocalTransform(transformation);
             properties.applyToLayer(layer, context);
             // Only the body counts for the size. Moved faces would make a dropped item float higher.

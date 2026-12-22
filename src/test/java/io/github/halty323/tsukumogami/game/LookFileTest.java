@@ -2,12 +2,16 @@ package io.github.halty323.tsukumogami.game;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.GearMaterial;
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +52,48 @@ class LookFileTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test void everythingButThePotatoHasALook() {
+        var expected = EnumSet.complementOf(EnumSet.of(BodyType.POTATO));
+        assertEquals(expected, LookFile.book().items().keySet());
+    }
+
+    @Test void everyMaterialHasItsOwnColour() {
+        var colors = GearMaterials.all().values().stream().map(GearMaterial::color).toList();
+        assertEquals(colors.size(), Set.copyOf(colors).size(), "two materials look the same");
+    }
+
+    @Test void everyArmorStyleHasAPictureForWhenItIsWorn() throws Exception {
+        var problems = new ArrayList<String>();
+        for (var type : LookFile.book().items().keySet()) {
+            if (!type.isArmor()) continue;
+            var body = LookFile.book().items().get(type).body();
+            for (var entry : body.entrySet()) {
+                for (var picture : entry.getValue().pictures(body.get(LookLayer.BODY).styles())) {
+                    checkWorn(LookFile.wornPicturePath(type, entry.getKey(), picture), 32, problems);
+                }
+            }
+            for (var picture : LookFile.book().face().get(LookLayer.EYES).pictures(List.of())) {
+                for (int frame = 0; frame < LookLayer.EYES.frames(); frame++) {
+                    checkWorn(LookFile.wornEyesPath(type, picture, frame, true), 32, problems);
+                    checkWorn(LookFile.wornEyesPath(type, picture, frame, false), 32, problems);
+                }
+            }
+        }
+        checkWorn(LookFile.WORN_BY_BABIES, 64, problems);
+        assertEquals(List.of(), problems);
+    }
+
+    private static void checkWorn(String path, int height, List<String> problems) throws Exception {
+        try (var in = LookFile.class.getResourceAsStream("/assets/tsukumogami/textures/" + path + ".png")) {
+            if (in == null) {
+                problems.add("missing " + path);
+                return;
+            }
+            var image = ImageIO.read(in);
+            if (image.getWidth() != 64 || image.getHeight() != height) problems.add(path + " must be 64x" + height);
         }
     }
 

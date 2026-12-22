@@ -2,8 +2,11 @@
 """Draws the stand-in pictures for the gear. Human-made ones replace them before the release.
 
 Run it from the root of the repository: python3 tools/textures/draw_gear.py
-It needs Pillow. It overwrites every sheet it draws, so don't run it once you have drawn over them.
+It needs Pillow. It overwrites every picture it draws, so don't run it once you have drawn over them.
+Only the eyes on worn armor are always made from the sheets in textures/spirit/face/eyes. After changing those, run
+python3 tools/textures/draw_gear.py eyes
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -71,7 +74,7 @@ STICK = {
 HEADS = {
     "pickaxe": {
         "horned": shape(("p", [(0, 4), (5, 0), (11, 0), (15, 4), (15, 10), (12, 15), (11, 15), (12, 9), (6, 9), (6, 4), (1, 5)])),
-        "round": shape(("e", [5, 0, 15, 10]), ("p", [(2, 3), (8, 0), (8, 4)]), ("p", [(15, 7), (12, 13), (11, 8)])),
+        "round": shape(("e", [5, 1, 14, 10]), ("p", [(0, 4), (3, 1), (9, 0), (9, 4), (4, 4)]), ("p", [(15, 6), (14, 12), (11, 15), (11, 8)])),
         "blocky": shape(("b", [5, 1, 14, 9]), ("b", [2, 1, 5, 4]), ("b", [11, 9, 14, 13])),
     },
     "axe": {
@@ -167,6 +170,166 @@ def draw_armor():
             save(folder / "frame" / f"{name}.png", flat(shape(*parts) & common))
 
 
+# --- Armor that is worn ------------------------------------------------------------------------------------------------
+
+WORN = ASSETS / "entity" / "equipment"
+# Corner in the picture, then width, height and depth, as in Minecraft's own armor.
+HEAD, CHEST, ARM, LEG = (0, 0, 8, 8, 8), (16, 16, 8, 12, 4), (40, 16, 4, 12, 4), (0, 16, 4, 12, 4)
+
+
+def sides(box, top, bottom):
+    """The rows from top to bottom, all the way around a box."""
+    u, v, width, height, depth = box
+    return {(x, v + depth + y) for x in range(u, u + 2 * (width + depth)) for y in range(top, bottom + 1)}
+
+
+def lid(box):
+    u, v, width, _, depth = box
+    return {(x, y) for x in range(u + depth, u + depth + width) for y in range(v, v + depth)}
+
+
+def sole(box):
+    return {(x + box[2], y) for x, y in lid(box)}
+
+
+def front(box, *pixels):
+    u, v, _, _, depth = box
+    return {(u + depth + x, v + depth + y) for x, y in pixels}
+
+
+def around(box, row, step=1):
+    return {(x, y) for x, y in sides(box, row, row) if x % step == 0}
+
+
+def outer(box, *pixels):
+    """On the side that points away from the body. Left arms and legs are mirrored."""
+    u, v, _, _, depth = box
+    return {(u + x, v + depth + y) for x, y in pixels}
+
+
+def worn_plates(pixels, light=(), dark=()):
+    grey = {}
+    for x, y in pixels:
+        if (x, y + 1) not in pixels:
+            grey[x, y] = EDGE
+        elif (x, y - 1) not in pixels:
+            grey[x, y] = LIGHT
+        else:
+            grey[x, y] = PLAIN if (x + y) % 5 else 195
+    grey.update({pixel: LIGHT for pixel in light if pixel in pixels})
+    grey.update({pixel: EDGE for pixel in dark if pixel in pixels})
+    return grey
+
+
+def save_worn(path, grey, size=(64, 32)):
+    image = Image.new("RGBA", size)
+    for (x, y), value in grey.items():
+        image.putpixel((x, y), (value, value, value, 255))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path)
+
+
+def draw_worn_armor():
+    helmet = lid(HEAD) | sides(HEAD, 0, 4) - front(HEAD, *[(x, 4) for x in range(1, 7)])
+    cheeks = sides(HEAD, 5, 5) - front(HEAD, *[(x, 5) for x in range(8)])
+    horns = outer(HEAD, (2, 0), (3, 1), (4, 2), (4, 3), (3, 3)) | {(x + 16, y) for x, y in outer(HEAD, (5, 0), (4, 1), (3, 2), (3, 3), (4, 3))}
+    ridge = {(x, y) for x in (11, 12) for y in range(8)} | {(x, y) for x in (27, 28) for y in range(8, 13)}
+    chest = lid(CHEST) | sides(CHEST, 0, 10)
+    shoulders = lid(ARM) | sides(ARM, 0, 3)
+    legs = sides(LEG, 0, 8)
+    belt = sides(CHEST, 7, 11)
+    boots = sides(LEG, 6, 11) | sole(LEG)
+    corners = {(x, 30) for x in (16, 19, 20, 27, 28, 31, 32, 39)}
+    scales = {(x, y) for x, y in chest | shoulders if y >= 20 and y % 3 == 2 and (x + y // 3 * 2) % 4 < 3}
+    plates = {
+        "helmet": {
+            "bowl": worn_plates(helmet),
+            "horned": worn_plates(helmet | cheeks, light=horns, dark={(x, y + 1) for x, y in horns} - horns),
+            "ridged": worn_plates(helmet, light=ridge, dark={(x + side, y) for x, y in ridge for side in (-1, 1)} - ridge),
+        },
+        "chestplate": {
+            "wide": worn_plates(chest | shoulders | sides(ARM, 4, 4), dark=front(CHEST, *[(x, 4) for x in range(1, 7)])),
+            "round": worn_plates((chest - corners) | shoulders, light=front(CHEST, (1, 1), (2, 1), (1, 2))),
+            "scaled": worn_plates(chest | shoulders, dark=scales),
+        },
+        "leggings": {
+            "straight": worn_plates(legs | belt),
+            "flared": worn_plates(legs | sides(LEG, 9, 10) | belt, light=around(LEG, 9), dark=around(LEG, 7)),
+            "skirted": worn_plates(legs | belt, dark={(x, y) for x, y in legs if x % 2 and y in (20, 21, 25, 26, 27)}),
+        },
+        "boots": {
+            "tall": worn_plates(boots | sides(LEG, 4, 5)),
+            "round": worn_plates(boots, light=front(LEG, (1, 10), (2, 10))),
+            "pointed": worn_plates(boots, light=front(LEG, *[(x, 10) for x in range(4)], (1, 9), (2, 9))),
+        },
+    }
+    nape = {(x, y) for x, y in sides(HEAD, 5, 6) if not 8 <= x < 16}
+    linings = {
+        "helmet": ({(x, y) for x, y in nape if y == 13}, {(x, y) for x, y in nape if y == 14 and x % 2}),
+        "chestplate": (around(CHEST, 11) | around(ARM, 5) | front(CHEST, (2, 0), (3, 0), (4, 0), (5, 0), (3, 1), (4, 1)),
+                       around(CHEST, 10, 2) | around(ARM, 6, 2) | around(ARM, 4, 2)),
+        "leggings": (around(LEG, 8) | around(CHEST, 7), around(LEG, 9, 2)),
+        "boots": (around(LEG, 6), around(LEG, 5, 2)),
+    }
+    cords = {
+        "helmet": {"row": {(x, y) for x, y in sides(HEAD, 3, 3) if not 8 <= x < 16},
+                   "knots": outer(HEAD, (6, 3), (6, 4), (5, 4)) | {(x + 16, y) for x, y in outer(HEAD, (1, 3), (1, 4), (2, 4))}},
+        "chestplate": {"row": around(CHEST, 7) | around(ARM, 2),
+                       "knots": front(CHEST, (1, 7), (2, 8), (6, 7), (5, 8), (3, 9), (4, 9)) | outer(ARM, (1, 1), (2, 1), (1, 2), (2, 2))},
+        "leggings": {"row": around(LEG, 6) | around(CHEST, 9), "knots": outer(LEG, (1, 4), (2, 5), (1, 6), (2, 7)) | front(CHEST, (3, 9), (4, 9))},
+        "boots": {"row": around(LEG, 9), "knots": outer(LEG, (1, 7), (2, 7), (1, 8), (2, 8))},
+    }
+    for piece in plates:
+        folder = WORN / ("humanoid_leggings" if piece == "leggings" else "humanoid") / "spirit" / piece
+        for name, grey in plates[piece].items():
+            save_worn(folder / "body" / f"{name}.png", grey)
+        smooth, fluff = linings[piece]
+        save_worn(folder / "pattern" / "smooth.png", flat(smooth))
+        save_worn(folder / "pattern" / "fluffy.png", flat(smooth | fluff))
+        for name, pixels in cords[piece].items():
+            save_worn(folder / "frame" / f"{name}.png", flat(pixels))
+
+    head, body, arms, feet = (0, 0, 9, 8, 8), (0, 17, 6, 5, 3), [(30, 25, 2, 5, 3), (30, 17, 2, 5, 3)], [(0, 25, 3, 1, 3), (0, 29, 3, 1, 3)]
+    legs, waist = [(18, 24, 3, 4, 3), (18, 17, 3, 4, 3)], (0, 36, 6, 2, 3)
+    baby = lid(head) | sides(head, 0, 3) | lid(body) | sides(body, 0, 4) | sides(waist, 0, 1)
+    for arm in arms:
+        baby |= lid(arm) | sides(arm, 0, 2)
+    for leg in legs:
+        baby |= sides(leg, 0, 2)
+    for foot in feet:
+        baby |= lid(foot) | sole(foot) | sides(foot, 0, 0)
+    save_worn(WORN / "humanoid_baby" / "spirit" / "plates.png", worn_plates(baby), (64, 64))
+
+
+# Legs are 4 pixels wide, so each shows the 4 columns from here on.
+ONE_EYE = {"one": 6, "two": 4, "odd": 4, "three": 3}
+# Between these two eyes is one pixel more than fits on armor, which is 8 pixels wide.
+APART = {"two", "odd"}
+
+
+def draw_worn_eyes():
+    """Copies the eyes from their sheets onto the armor, so nobody has to draw them twice."""
+    for path in (ASSETS / "spirit" / "face" / "eyes").glob("*.png"):
+        sheet = Image.open(path).convert("RGBA")
+        for frame in range(sheet.width // SIZE):
+            for row, name in enumerate(("tinted", "fixed")):
+                eyes = sheet.crop((frame * SIZE, row * SIZE, (frame + 1) * SIZE, (row + 1) * SIZE))
+                both = eyes.crop((4, 3, 12, 10))
+                if path.stem in APART:
+                    both.paste(eyes.crop((9, 3, 13, 10)), (4, 0))
+                left = ONE_EYE.get(path.stem, 4)
+                one = eyes.crop((left, 3, left + 4, 10))
+                upper, lower = Image.new("RGBA", (64, 32)), Image.new("RGBA", (64, 32))
+                upper.paste(both, (8, 6))  # Helmet. Raised brows reach over its edge.
+                upper.paste(both, (20, 20))
+                upper.paste(one, (4, 25))  # Boots.
+                lower.paste(one, (4, 20))
+                for folder, image in (("humanoid", upper), ("humanoid_leggings", lower)):
+                    target = WORN / folder / "spirit" / "eyes" / path.stem / f"{frame}_{name}.png"
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    image.save(target)
+
+
 # --- The craftsman's bench ---------------------------------------------------------------------------------------------
 
 def draw_bench():
@@ -230,7 +393,10 @@ def draw_bench_screen():
 
 
 if __name__ == "__main__":
-    draw_bench()
-    draw_bench_screen()
-    draw_tools()
-    draw_armor()
+    if sys.argv[1:] != ["eyes"]:
+        draw_bench()
+        draw_bench_screen()
+        draw_tools()
+        draw_armor()
+        draw_worn_armor()
+    draw_worn_eyes()
