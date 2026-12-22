@@ -173,7 +173,7 @@ for i in range(10):
     stand_with(f'iron{i}', 5.5 + i, 13, 0); stand_with(f'ours{i}', 5.5 + i, 27, 180); do('wait 1')
     for piece, slot in PIECES.items(): do(f'item tag/iron{i}/{slot} minecraft:iron_{piece}')
     dress(f'tag/ours{i}', suits[i % 4], 40)
-server('setblock 10 99 20 gold_block', 'setworldspawn 10 100 20 180', 'gamerule respawn_radius 0')
+server('setblock 10 99 20 gold_block', 'setworldspawn 10 100 20 180 0', 'gamerule respawn_radius 0')
 sign(16, 102, 10, 'south', '1: Iron', 'Read the FPS (F3),', 'turn around', 'and read it again'); sign(4, 102, 30, 'north', '1: Spirit gear', 'Is the FPS much', 'lower than with', 'the iron gear?')
 
 # Along the way east: ores, a tank, monsters behind a wall, the shrines, and a chest with gear for it all.
