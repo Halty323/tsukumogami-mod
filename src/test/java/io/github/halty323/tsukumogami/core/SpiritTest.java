@@ -26,7 +26,7 @@ class SpiritTest {
 
     @Test void changingTheSourceListDoesNotChangeTheSpirit() {
         var source = new ArrayList<Memory>();
-        var s = new Spirit(new UUID(1, 2), SpiritKind.BROOM, "Test", Temperament.VAIN, Quirk.HATES_RAIN, 0, 0, source, Look.EMPTY);
+        var s = new Spirit(new UUID(1, 2), SpiritKind.BROOM, "Test", Temperament.VAIN, Quirk.HATES_RAIN, 0, 0, source, Look.EMPTY, 0, 0);
         source.add(new Memory(MemoryType.LONG_TRIP, "x", 0));
         assertEquals(List.of(), s.memories());
     }

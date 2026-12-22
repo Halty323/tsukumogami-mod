@@ -13,7 +13,7 @@ public final class SpiritFactory {
         // Names are lore, so real ones come from Nikita.
         var name = "PLACEHOLDER " + (1 + rng.nextInt(999));
         return new Spirit(id, kind, name, pick(Temperament.values(), rng), pick(Quirk.values(), rng),
-                0, gameTime, List.of(), Look.EMPTY);
+                0, gameTime, List.of(), Look.EMPTY, 0, Spirit.NEVER);
     }
 
     private static <T> T pick(T[] values, RandomGenerator rng) {

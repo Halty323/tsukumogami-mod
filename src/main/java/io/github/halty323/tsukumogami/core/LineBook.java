@@ -7,6 +7,8 @@ import java.util.random.RandomGenerator;
 /** Every line the spirits know. Picks one that fits and fills its gap. */
 public record LineBook(List<Line> lines, List<Conversation> conversations) {
     private static final String PLACE = "{place}";
+    private static final String DAYS = "{days}";
+    private static final int GROUP = 3;
 
     public LineBook {
         lines = List.copyOf(lines);
@@ -23,22 +25,42 @@ public record LineBook(List<Line> lines, List<Conversation> conversations) {
         return pickOne(fitting, rng);
     }
 
-    public Optional<Conversation> conversation(Spirit first, Spirit second, RandomGenerator rng) {
-        var fitting = conversations.stream()
-                .filter(c -> c.first() == first.kind() && c.second() == second.kind())
+    /** What the spirit complains about: the newest thing it holds against the player, or life in general. */
+    public Optional<String> grudge(Spirit spirit, RandomGenerator rng) {
+        var newest = spirit.memories().reversed().stream().map(Memory::type).filter(MemoryType::isGrudge).findFirst();
+        var about = new LineBook(lines.stream().filter(line -> line.needs().equals(newest)).toList(), List.of());
+        return about.pick(LineUse.GRUDGE, spirit, rng).or(() -> pick(LineUse.GRUDGE, spirit, rng));
+    }
+
+    /** How the spirit asks for something: with words made for this wish, or else with words that fit any. */
+    public Optional<String> wish(Spirit spirit, Wishes.Wish wish, RandomGenerator rng) {
+        var about = new LineBook(lines.stream().filter(line -> line.wish().equals(Optional.of(wish))).toList(), List.of());
+        var any = new LineBook(lines.stream().filter(line -> line.wish().isEmpty()).toList(), List.of());
+        return about.pick(LineUse.WISH, spirit, rng).or(() -> any.pick(LineUse.WISH, spirit, rng));
+    }
+
+    /** Only conversations that these spirits can play. When three or more pieces are worn, a group argument comes first. */
+    public Optional<Conversation.Cast> conversation(List<Actor> actors, RandomGenerator rng) {
+        var possible = conversations.stream()
+                .flatMap(c -> Casting.cast(c.roles(), actors, rng).map(cast -> new Conversation.Cast(c, cast)).stream())
                 .toList();
-        return pickOne(fitting, rng);
+        if (actors.stream().filter(Actor::worn).count() >= GROUP) {
+            var groups = possible.stream().filter(cast -> cast.actors().size() >= GROUP).toList();
+            if (!groups.isEmpty()) possible = groups;
+        }
+        return pickOne(possible, rng);
     }
 
     /** Empty when the spirit lacks the memory that the line needs. */
     private static Optional<String> fill(Line line, Spirit spirit) {
         if (line.needs().isEmpty()) {
-            return line.text().contains(PLACE) ? Optional.empty() : Optional.of(line.text());
+            boolean hasGap = line.text().contains(PLACE) || line.text().contains(DAYS);
+            return hasGap ? Optional.empty() : Optional.of(line.text());
         }
         return spirit.memories().reversed().stream()
                 .filter(memory -> memory.type() == line.needs().get())
                 .findFirst()
-                .map(memory -> line.text().replace(PLACE, memory.detail()));
+                .map(memory -> line.text().replace(PLACE, memory.detail()).replace(DAYS, memory.detail()));
     }
 
     private static <T> Optional<T> pickOne(List<T> options, RandomGenerator rng) {

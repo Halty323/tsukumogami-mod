@@ -24,7 +24,7 @@ public final class LineLoader extends SimpleJsonResourceReloadListener<LineLoade
     static final Identifier ID = Tsukumogami.id("spirit_lines");
     private static volatile Map<SpiritKind, LineBook> books = Map.of();
 
-    /** One file: lines for one spirit, conversations between two, or both. */
+    /** One file: lines for one spirit, conversations between several, or both. */
     record LineFile(Optional<SpiritKind> spirit, List<Line> lines, List<Conversation> conversations) {
         static final Codec<LineFile> CODEC = RecordCodecBuilder.<LineFile>create(i -> i.group(
                 Codecs.KIND.optionalFieldOf("spirit").forGetter(LineFile::spirit),

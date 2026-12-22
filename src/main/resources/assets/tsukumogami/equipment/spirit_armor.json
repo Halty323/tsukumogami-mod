@@ -1,0 +1,43 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "tsukumogami:spirit/plates"
+      },
+      {
+        "texture": "tsukumogami:spirit/lining"
+      },
+      {
+        "texture": "tsukumogami:spirit/cords"
+      },
+      {
+        "texture": "tsukumogami:spirit/eyes"
+      },
+      {
+        "texture": "tsukumogami:spirit/eye_whites"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "tsukumogami:spirit/plates"
+      },
+      {
+        "texture": "tsukumogami:spirit/lining"
+      },
+      {
+        "texture": "tsukumogami:spirit/cords"
+      },
+      {
+        "texture": "tsukumogami:spirit/eyes"
+      },
+      {
+        "texture": "tsukumogami:spirit/eye_whites"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "tsukumogami:spirit/plates"
+      }
+    ]
+  }
+}

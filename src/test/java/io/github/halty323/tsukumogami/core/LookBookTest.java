@@ -16,12 +16,12 @@ class LookBookTest {
     }
 
     private static final LookBook BOOK = new LookBook(
-            Map.of(SpiritKind.LANTERN, new LookBook.Item(Map.of(BODY, options("round", "tall"), PATTERN, options("bands")), Map.of())),
+            Map.of(BodyType.LANTERN, new LookBook.Item(Map.of(BODY, options("round", "tall"), PATTERN, options("bands")), Map.of())),
             Map.of(EYES, options("one", "two"), WISP, options("flame")));
 
     @Test void bodyHasOnlyItemLayersAndFaceOnlySpiritLayers() {
         var rng = new Random(1);
-        assertEquals(Set.of(BODY, PATTERN), BOOK.randomBody(SpiritKind.LANTERN, rng).parts().keySet());
+        assertEquals(Set.of(BODY, PATTERN), BOOK.randomBody(BodyType.LANTERN, rng).parts().keySet());
         assertEquals(Set.of(EYES, WISP), BOOK.randomFace(rng).parts().keySet());
     }
 
@@ -39,11 +39,11 @@ class LookBookTest {
     @Test void settingsMayNotPutAFaceLayerOnAnItem() {
         var eyesOnItem = new LookBook.Item(Map.of(BODY, options("round"), EYES, options("one")), Map.of());
         assertThrows(IllegalArgumentException.class,
-                () -> new LookBook(Map.of(SpiritKind.LANTERN, eyesOnItem), Map.of()));
+                () -> new LookBook(Map.of(BodyType.LANTERN, eyesOnItem), Map.of()));
     }
 
     private static final LookBook SHAPED = new LookBook(
-            Map.of(SpiritKind.LANTERN, new LookBook.Item(Map.of(
+            Map.of(BodyType.LANTERN, new LookBook.Item(Map.of(
                     BODY, options("round", "tall"),
                     FRAME, new LookBook.Options(List.of("caps"), List.of(7), true)), Map.of())),
             Map.of(EYES, options("one"), CHARM, options("none", "bell")));
@@ -59,23 +59,23 @@ class LookBookTest {
                 new LookBook.Picture(FRAME, "caps_tall", 7),
                 new LookBook.Picture(EYES, "one", 8),
                 new LookBook.Picture(CHARM, "bell", 9)),
-                SHAPED.pictures(SpiritKind.LANTERN, look(BODY, "tall"), face));
+                SHAPED.pictures(BodyType.LANTERN, look(BODY, "tall"), face));
     }
 
     @Test void anItemWithoutALookShowsTheFirstBodyAndNoFace() {
         assertEquals(List.of(new LookBook.Picture(BODY, "round", 1), new LookBook.Picture(FRAME, "caps_round", 7)),
-                SHAPED.pictures(SpiritKind.LANTERN, Look.EMPTY, Look.EMPTY));
+                SHAPED.pictures(BodyType.LANTERN, Look.EMPTY, Look.EMPTY));
     }
 
     @Test void aRemovedStyleBecomesTheFirstOneInTheSameColor() {
-        var pictures = SHAPED.pictures(SpiritKind.LANTERN, look(BODY, "deleted"), look(EYES, "deleted"));
+        var pictures = SHAPED.pictures(BodyType.LANTERN, look(BODY, "deleted"), look(EYES, "deleted"));
         assertTrue(pictures.contains(new LookBook.Picture(BODY, "round", 5)), pictures.toString());
         assertTrue(pictures.contains(new LookBook.Picture(FRAME, "caps_round", 7)), pictures.toString());
         assertTrue(pictures.contains(new LookBook.Picture(EYES, "one", 5)), pictures.toString());
     }
 
     @Test void noneDrawsNothing() {
-        var pictures = SHAPED.pictures(SpiritKind.LANTERN, Look.EMPTY, look(CHARM, "none"));
+        var pictures = SHAPED.pictures(BodyType.LANTERN, Look.EMPTY, look(CHARM, "none"));
         assertTrue(pictures.stream().noneMatch(picture -> picture.layer() == CHARM));
     }
 }

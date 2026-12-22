@@ -1,1 +1,1 @@
-{ "model": { "type": "tsukumogami:spirit", "kind": "lantern", "base": "minecraft:item/generated" } }
+{ "model": { "type": "tsukumogami:spirit", "body": "lantern", "base": "minecraft:item/generated" } }

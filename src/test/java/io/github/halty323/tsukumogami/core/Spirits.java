@@ -12,6 +12,6 @@ final class Spirits {
     }
 
     static Spirit spirit(SpiritKind kind) {
-        return new Spirit(new UUID(1, 2), kind, "Test", Temperament.PATIENT, Quirk.HATES_RAIN, 0, 0, List.of(), Look.EMPTY);
+        return new Spirit(new UUID(1, 2), kind, "Test", Temperament.PATIENT, Quirk.HATES_RAIN, 0, 0, List.of(), Look.EMPTY, 0, 0);
     }
 }

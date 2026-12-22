@@ -2,9 +2,9 @@ package io.github.halty323.tsukumogami.client;
 
 import com.mojang.serialization.MapCodec;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.LookFile;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -33,20 +33,21 @@ final class SpiritSheets implements SpriteSource {
     @Override
     public void run(ResourceManager resources, Output output) {
         var done = new HashSet<String>();
-        for (var kind : SpiritKind.values()) {
-            var body = LookFile.book().items().get(kind).body();
+        for (var item : LookFile.book().items().entrySet()) {
+            var type = item.getKey();
+            var body = item.getValue().body();
             var bodyStyles = body.get(LookLayer.BODY).styles();
-            cut(kind, body, bodyStyles, done, resources, output);
-            cut(kind, LookFile.book().face(), bodyStyles, done, resources, output);
+            cut(type, body, bodyStyles, done, resources, output);
+            cut(type, LookFile.book().face(), bodyStyles, done, resources, output);
         }
     }
 
     /** @param done the sheets that were already cut, because all items share the faces */
-    private static void cut(SpiritKind kind, Map<LookLayer, LookBook.Options> layers, List<String> bodyStyles,
+    private static void cut(BodyType type, Map<LookLayer, LookBook.Options> layers, List<String> bodyStyles,
                             Set<String> done, ResourceManager resources, Output output) {
         layers.forEach((layer, options) -> {
             for (var picture : options.pictures(bodyStyles)) {
-                var path = LookFile.picturePath(kind, layer, picture);
+                var path = LookFile.picturePath(type, layer, picture);
                 if (!done.add(path)) continue;
                 var frames = new ArrayList<Unstitcher.Region>();
                 for (int frame = 0; frame < layer.frames(); frame++) {

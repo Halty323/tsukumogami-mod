@@ -1,39 +1,141 @@
 {
   "conversations": [
     {
-      "first": "lantern",
-      "second": "broom",
+      "roles": [{"spirit": "lantern"}, {"spirit": "broom"}],
       "lines": [
-        "PLACEHOLDER conversation 1, line 1",
-        "PLACEHOLDER conversation 1, line 2",
-        "PLACEHOLDER conversation 1, line 3"
+        [0, "PLACEHOLDER conversation 1, line 1 (lantern)"],
+        [1, "PLACEHOLDER conversation 1, line 2 (broom)"],
+        [0, "PLACEHOLDER conversation 1, line 3 (lantern)"]
       ]
     },
     {
-      "first": "broom",
-      "second": "lantern",
+      "roles": [{"spirit": "broom"}, {"spirit": "lantern"}],
       "lines": [
-        "PLACEHOLDER conversation 2, line 1",
-        "PLACEHOLDER conversation 2, line 2",
-        "PLACEHOLDER conversation 2, line 3"
+        [0, "PLACEHOLDER conversation 2, line 1 (broom)"],
+        [1, "PLACEHOLDER conversation 2, line 2 (lantern)"],
+        [0, "PLACEHOLDER conversation 2, line 3 (broom)"]
       ]
     },
     {
-      "first": "lantern",
-      "second": "lantern",
+      "roles": [{"spirit": "lantern"}, {"spirit": "lantern"}],
       "lines": [
-        "PLACEHOLDER conversation 3, line 1",
-        "PLACEHOLDER conversation 3, line 2",
-        "PLACEHOLDER conversation 3, line 3"
+        [0, "PLACEHOLDER conversation 3, line 1 (lantern)"],
+        [1, "PLACEHOLDER conversation 3, line 2 (lantern)"],
+        [0, "PLACEHOLDER conversation 3, line 3 (lantern)"]
       ]
     },
     {
-      "first": "broom",
-      "second": "broom",
+      "roles": [{"spirit": "broom"}, {"spirit": "broom"}],
       "lines": [
-        "PLACEHOLDER conversation 4, line 1",
-        "PLACEHOLDER conversation 4, line 2",
-        "PLACEHOLDER conversation 4, line 3"
+        [0, "PLACEHOLDER conversation 4, line 1 (broom)"],
+        [1, "PLACEHOLDER conversation 4, line 2 (broom)"],
+        [0, "PLACEHOLDER conversation 4, line 3 (broom)"]
+      ]
+    },
+    {
+      "roles": [{"body": "helmet"}, {"body": "boots"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 5, line 1 (helmet)"],
+        [1, "PLACEHOLDER conversation 5, line 2 (boots)"],
+        [0, "PLACEHOLDER conversation 5, line 3 (helmet)"]
+      ]
+    },
+    {
+      "roles": [{"body": "helmet"}, {"body": "boots"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 6, line 1 (helmet)"],
+        [1, "PLACEHOLDER conversation 6, line 2 (boots)"],
+        [0, "PLACEHOLDER conversation 6, line 3 (helmet)"]
+      ]
+    },
+    {
+      "roles": [{"body": "chestplate"}, {"body": "leggings"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 7, line 1 (chestplate)"],
+        [1, "PLACEHOLDER conversation 7, line 2 (leggings)"],
+        [0, "PLACEHOLDER conversation 7, line 3 (chestplate)"]
+      ]
+    },
+    {
+      "roles": [{"body": "chestplate"}, {"body": "leggings"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 8, line 1 (chestplate)"],
+        [1, "PLACEHOLDER conversation 8, line 2 (leggings)"],
+        [0, "PLACEHOLDER conversation 8, line 3 (chestplate)"]
+      ]
+    },
+    {
+      "roles": [{"body": "helmet"}, {"body": "chestplate"}, {"body": "boots"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 9, line 1 (helmet)"],
+        [1, "PLACEHOLDER conversation 9, line 2 (chestplate)"],
+        [2, "PLACEHOLDER conversation 9, line 3 (boots)"],
+        [0, "PLACEHOLDER conversation 9, line 4 (helmet)"],
+        [2, "PLACEHOLDER conversation 9, line 5 (boots)"]
+      ]
+    },
+    {
+      "roles": [{"body": "chestplate"}, {"body": "leggings"}, {"body": "boots"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 10, line 1 (chestplate)"],
+        [1, "PLACEHOLDER conversation 10, line 2 (leggings)"],
+        [2, "PLACEHOLDER conversation 10, line 3 (boots)"],
+        [0, "PLACEHOLDER conversation 10, line 4 (chestplate)"],
+        [2, "PLACEHOLDER conversation 10, line 5 (boots)"]
+      ]
+    },
+    {
+      "roles": [{"body": "helmet"}, {"body": "chestplate"}, {"body": "leggings"}, {"body": "boots"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 11, line 1 (helmet)"],
+        [1, "PLACEHOLDER conversation 11, line 2 (chestplate)"],
+        [2, "PLACEHOLDER conversation 11, line 3 (leggings)"],
+        [3, "PLACEHOLDER conversation 11, line 4 (boots)"],
+        [0, "PLACEHOLDER conversation 11, line 5 (helmet)"],
+        [3, "PLACEHOLDER conversation 11, line 6 (boots)"]
+      ]
+    },
+    {
+      "roles": [{"body": "helmet"}, {"body": "chestplate"}, {"body": "leggings"}, {"body": "boots"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 12, line 1 (helmet)"],
+        [1, "PLACEHOLDER conversation 12, line 2 (chestplate)"],
+        [2, "PLACEHOLDER conversation 12, line 3 (leggings)"],
+        [3, "PLACEHOLDER conversation 12, line 4 (boots)"],
+        [0, "PLACEHOLDER conversation 12, line 5 (helmet)"],
+        [3, "PLACEHOLDER conversation 12, line 6 (boots)"]
+      ]
+    },
+    {
+      "roles": [{"body": "pickaxe"}, {"body": "helmet"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 13, line 1 (pickaxe)"],
+        [1, "PLACEHOLDER conversation 13, line 2 (helmet)"],
+        [0, "PLACEHOLDER conversation 13, line 3 (pickaxe)"]
+      ]
+    },
+    {
+      "roles": [{"body": "sword"}, {"body": "chestplate"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 14, line 1 (sword)"],
+        [1, "PLACEHOLDER conversation 14, line 2 (chestplate)"],
+        [0, "PLACEHOLDER conversation 14, line 3 (sword)"]
+      ]
+    },
+    {
+      "roles": [{"body": "sword"}, {"body": "pickaxe"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 15, line 1 (sword)"],
+        [1, "PLACEHOLDER conversation 15, line 2 (pickaxe)"],
+        [0, "PLACEHOLDER conversation 15, line 3 (sword)"]
+      ]
+    },
+    {
+      "roles": [{"body": "sword"}, {"body": "pickaxe"}],
+      "lines": [
+        [0, "PLACEHOLDER conversation 16, line 1 (sword)"],
+        [1, "PLACEHOLDER conversation 16, line 2 (pickaxe)"],
+        [0, "PLACEHOLDER conversation 16, line 3 (sword)"]
       ]
     }
   ]

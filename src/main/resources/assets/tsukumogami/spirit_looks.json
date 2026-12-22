@@ -39,6 +39,82 @@
         "charm": [-1, 5],
         "wisp": [0, 0]
       }
+    },
+    "pickaxe": {
+      "layers": {
+        "body": { "styles": ["straight", "knotted"] },
+        "pattern": { "styles": ["horned", "round", "blocky"] },
+        "frame": { "styles": ["band", "tied"] }
+      },
+      "move_face": { "eyes": [3, -2], "mouth": [3, -2] }
+    },
+    "axe": {
+      "layers": {
+        "body": { "styles": ["straight", "knotted"] },
+        "pattern": { "styles": ["wide", "bearded", "double"] },
+        "frame": { "styles": ["band", "tied"] }
+      },
+      "move_face": { "eyes": [0, -1], "mouth": [0, -1] }
+    },
+    "shovel": {
+      "layers": {
+        "body": { "styles": ["straight", "knotted"] },
+        "pattern": { "styles": ["leaf", "round", "square"] },
+        "frame": { "styles": ["band", "tied"] }
+      },
+      "move_face": { "eyes": [3, -2], "mouth": [3, -2] }
+    },
+    "sword": {
+      "layers": {
+        "body": { "styles": ["straight", "knotted"] },
+        "pattern": { "styles": ["straight", "curved", "notched"] },
+        "frame": { "styles": ["band", "tied"] }
+      },
+      "move_face": { "eyes": [-1, 2], "mouth": [-1, 2] }
+    },
+    "helmet": {
+      "layers": {
+        "body": { "styles": ["bowl", "horned", "ridged"] },
+        "pattern": { "styles": ["smooth", "fluffy"] },
+        "frame": { "styles": ["row", "knots"] }
+      },
+      "move_face": { "eyes": [0, 1], "mouth": [0, 0] }
+    },
+    "chestplate": {
+      "layers": {
+        "body": { "styles": ["wide", "round", "scaled"] },
+        "pattern": { "styles": ["smooth", "fluffy"] },
+        "frame": { "styles": ["row", "knots"] }
+      },
+      "move_face": { "eyes": [0, 1], "mouth": [0, 0] }
+    },
+    "leggings": {
+      "layers": {
+        "body": { "styles": ["straight", "flared", "skirted"] },
+        "pattern": { "styles": ["smooth", "fluffy"] },
+        "frame": { "styles": ["row", "knots"] }
+      },
+      "move_face": { "eyes": [0, 0], "mouth": [0, -1] }
+    },
+    "boots": {
+      "layers": {
+        "body": { "styles": ["tall", "round", "pointed"] },
+        "pattern": { "styles": ["smooth", "fluffy"] },
+        "frame": { "styles": ["row", "knots"] }
+      },
+      "move_face": { "eyes": [0, 0], "mouth": [0, 0] }
+    },
+    "potato": {
+      "layers": {
+        "body": {
+          "styles": ["round", "long", "lumpy"],
+          "colors": ["#d7a550", "#c88c46", "#b4824b", "#e1be78", "#aa5a5a"]
+        },
+        "pattern": {
+          "styles": ["spots", "sprouts"],
+          "colors": ["#8c6432", "#78a046", "#6e5a3c"]
+        }
+      }
     }
   },
   "face": {

@@ -1,13 +1,16 @@
 package io.github.halty323.tsukumogami.game;
 
+import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Expression;
+import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Unit;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Extra data that item stacks can carry. */
@@ -23,8 +26,24 @@ public final class ModComponents {
     public static final Supplier<DataComponentType<Look>> BODY_LOOK = COMPONENTS.registerComponentType(
             "body_look", builder -> builder.persistent(Codecs.LOOK));
 
+    /** What a piece of gear is made of. */
+    public static final Supplier<DataComponentType<GearParts>> GEAR_PARTS = COMPONENTS.registerComponentType(
+            "gear_parts", builder -> builder.persistent(Codecs.GEAR_PARTS));
+
+    /** Present while gear is worn out. */
+    public static final Supplier<DataComponentType<Unit>> ASLEEP = COMPONENTS.registerComponentType(
+            "asleep", builder -> builder.persistent(Unit.CODEC));
+
+    /** On an old object whose spirit moved out, so no new one wakes up in it. */
+    public static final Supplier<DataComponentType<Unit>> EMPTIED = COMPONENTS.registerComponentType(
+            "emptied", builder -> builder.persistent(Unit.CODEC));
+
     public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
             "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());
+
+    /** The game time until which a tool neither hits nor mines. The client knows it too. */
+    public static final Supplier<DataComponentType<Long>> REFUSES_UNTIL = COMPONENTS.registerComponentType(
+            "refuses_until", builder -> builder.persistent(Codec.LONG).ignoreSwapAnimation());
 
     public static final Supplier<DataComponentType<PrankName>> PRANK_NAME = COMPONENTS.registerComponentType(
             "prank_name", builder -> builder.persistent(PrankName.CODEC));

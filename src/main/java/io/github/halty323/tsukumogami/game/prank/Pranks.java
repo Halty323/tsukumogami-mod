@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public final class Pranks {
-    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself());
+    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself(), new RefuseSwing());
     private static final int SAFE_TICKS_AFTER_HIT = 200;
     private static final float THREE_HEARTS = 6;
     /** The spirit gloats a moment later, so the prank has time to work. */
@@ -23,7 +23,9 @@ public final class Pranks {
     public static boolean runOne(ServerPlayer player, ItemStack spiritItem, RandomGenerator rng) {
         var possible = ALL.stream().filter(prank -> prank.canRun(player, spiritItem)).toList();
         if (possible.isEmpty()) return false;
-        possible.get(rng.nextInt(possible.size())).run(player, spiritItem, rng);
+        var prank = possible.get(rng.nextInt(possible.size()));
+        prank.run(player, spiritItem, rng);
+        if (!prank.gloats()) return true;
         SpiritItems.spiritOf(spiritItem).ifPresent(spirit -> LineLoader.book(spirit.kind())
                 .pick(LineUse.PRANK, spirit, rng)
                 .ifPresent(text -> Speech.sayLater(player, spirit, text, TICKS_UNTIL_LINE)));

@@ -18,6 +18,10 @@ public final class ModItems {
     public static final DeferredItem<SpiritItem> OLD_LANTERN = relic("old_lantern", SpiritKind.LANTERN);
     public static final DeferredItem<SpiritItem> OLD_BROOM = relic("old_broom", SpiritKind.BROOM);
 
+    /** Where a spirit lands when a transfer goes completely wrong. */
+    public static final DeferredItem<SpiritPotato> POTATO = ITEMS.registerItem("spirit_potato",
+            properties -> new SpiritPotato(properties.stacksTo(1).fireResistant()));
+
     private ModItems() {}
 
     private static DeferredItem<SpiritItem> relic(String name, SpiritKind kind) {

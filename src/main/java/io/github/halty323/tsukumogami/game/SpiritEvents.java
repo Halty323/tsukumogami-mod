@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.EventPriority;
@@ -40,6 +41,7 @@ final class SpiritEvents {
     static void onHurt(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getInflictedDamage() > 0) {
             player.setData(ModAttachments.LAST_HURT, player.level().getGameTime());
+            RefuseSwing.endInDanger(player);
         }
     }
 

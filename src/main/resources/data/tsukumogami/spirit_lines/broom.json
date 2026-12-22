@@ -71,6 +71,106 @@
     {
       "use": "wake",
       "text": "PLACEHOLDER broom wake 1"
+    },
+    {
+      "use": "part",
+      "text": "PLACEHOLDER broom new part 1"
+    },
+    {
+      "use": "part",
+      "text": "PLACEHOLDER broom new part 2"
+    },
+    {
+      "use": "woken",
+      "text": "PLACEHOLDER broom woken 1"
+    },
+    {
+      "use": "woken",
+      "text": "PLACEHOLDER broom woken 2"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 1"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 2 (worn_out) {place}",
+      "needs": "worn_out"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 3 (neglected) {days} days",
+      "needs": "neglected"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 4 (part_swapped) {place}",
+      "needs": "part_swapped"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish, any"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (hot)",
+      "wish": "hot"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (cold)",
+      "wish": "cold"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (water)",
+      "wish": "water"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (plants)",
+      "wish": "plants"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (books)",
+      "wish": "books"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (copper)",
+      "wish": "copper"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (iron)",
+      "wish": "iron"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER broom wish (gold)",
+      "wish": "gold"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 5 (moved) {place}",
+      "needs": "moved"
+    },
+    {
+      "use": "moved",
+      "text": "PLACEHOLDER broom moved 1"
+    },
+    {
+      "use": "moved",
+      "text": "PLACEHOLDER broom moved 2"
+    },
+    {
+      "use": "potato",
+      "text": "PLACEHOLDER broom potato 1"
+    },
+    {
+      "use": "potato",
+      "text": "PLACEHOLDER broom potato 2"
     }
   ]
 }

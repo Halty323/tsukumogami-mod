@@ -8,5 +8,10 @@ import net.minecraft.world.item.ItemStack;
 public interface Prank {
     boolean canRun(ServerPlayer player, ItemStack spiritItem);
 
+    /** Whether the spirit says something about it a moment later. */
+    default boolean gloats() {
+        return true;
+    }
+
     void run(ServerPlayer player, ItemStack spiritItem, RandomGenerator rng);
 }

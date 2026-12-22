@@ -38,6 +38,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> LAST_HURT = ATTACHMENTS.register("last_hurt",
             () -> AttachmentType.builder(() -> -1_000_000L).build());
 
+    /** An arrow that a spirit has swept aside can't hit anyone any more. Not saved. */
+    public static final Supplier<AttachmentType<Boolean>> SWEPT_ASIDE = ATTACHMENTS.register("swept_aside",
+            () -> AttachmentType.builder(() -> false).build());
+
     /** Lines that will be said soon. Not saved. */
     public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
             () -> AttachmentType.<List<Speech.Pending>>builder(() -> new ArrayList<>()).build());

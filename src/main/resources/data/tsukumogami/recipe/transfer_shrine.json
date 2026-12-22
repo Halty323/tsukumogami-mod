@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "G": "minecraft:gold_ingot",
+    "P": "#minecraft:planks",
+    "S": "#minecraft:stone_crafting_materials"
+  },
+  "pattern": [
+    "GAG",
+    " P ",
+    "SSS"
+  ],
+  "result": {
+    "id": "tsukumogami:transfer_shrine"
+  }
+}

@@ -16,7 +16,7 @@ public final class Expressions {
     /** One spirit does something creepy, and all others the player carries are scared of it. */
     public static void turnCreepy(ServerPlayer player, ItemStack creepy) {
         long now = player.level().getGameTime();
-        for (var stack : SpiritItems.carriedBy(player)) {
+        for (var stack : SpiritItems.awakeCarriedBy(player)) {
             if (stack != creepy) {
                 set(stack, new Expression(Expression.Type.SCARED, now + TICKS_TO_NOTICE, CREEPY_TICKS + TICKS_TO_CALM_DOWN));
             }

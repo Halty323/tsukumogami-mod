@@ -4,17 +4,11 @@ import com.google.common.base.Suppliers;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.halty323.tsukumogami.core.Look;
-import io.github.halty323.tsukumogami.core.LookAnimation;
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import io.github.halty323.tsukumogami.core.MoodLevel;
-import io.github.halty323.tsukumogami.core.Spirit;
-import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.LookFile;
-import io.github.halty323.tsukumogami.game.ModComponents;
-import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +28,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -50,17 +43,16 @@ final class SpiritModel implements ItemModel {
     private record Sheet(LookLayer layer, String name) {}
 
     private static final int WHITE = 0xFFFFFFFF;
-    private static final float DARK = 0.5F;
 
-    private final SpiritKind kind;
+    private final BodyType type;
     private final Map<Sheet, List<ItemQuads>> frames;
     private final ModelRenderProperties properties;
     private final Matrix4fc transformation;
     private final Supplier<Vector3fc[]> size;
 
-    private SpiritModel(SpiritKind kind, Map<Sheet, List<ItemQuads>> frames, ModelRenderProperties properties,
+    private SpiritModel(BodyType type, Map<Sheet, List<ItemQuads>> frames, ModelRenderProperties properties,
                         Matrix4fc transformation, List<BakedQuad> anyBody) {
-        this.kind = kind;
+        this.type = type;
         this.frames = frames;
         this.properties = properties;
         this.transformation = transformation;
@@ -70,32 +62,20 @@ final class SpiritModel implements ItemModel {
     @Override
     public void update(ItemStackRenderState output, ItemStack stack, ItemModelResolver resolver,
                        ItemDisplayContext context, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
-        var spirit = SpiritItems.spiritOf(stack);
-        var body = stack.getOrDefault(ModComponents.BODY_LOOK.get(), Look.EMPTY);
-        var face = spirit.map(Spirit::face).orElse(Look.EMPTY);
-        var mood = MoodLevel.of(spirit.map(Spirit::mood).orElse(0));
-        long ownTiming = spirit.map(s -> s.id().hashCode()).orElse(0);
-        long time = level == null ? 0 : level.getGameTime();
-        var expression = stack.get(ModComponents.EXPRESSION.get());
-        if (expression != null && !expression.lastsAt(time)) expression = null;
-        boolean uncanny = expression != null && expression.isUncannyAt(time);
+        var now = Appearance.of(stack, level == null ? 0 : level.getGameTime());
 
         // The inventory keeps a finished drawing for each identity, so everything that changes the drawing is part of it.
         output.appendModelIdentityElement(this);
-        output.appendModelIdentityElement(uncanny);
-        for (var picture : LookFile.book().pictures(kind, body, face)) {
-            int frame = expression == null
-                    ? LookAnimation.frame(picture.layer(), mood, time, ownTiming)
-                    : LookAnimation.frame(picture.layer(), expression, time);
+        output.appendModelIdentityElement(now.isUncanny());
+        for (var picture : now.pictures(type)) {
+            int frame = now.frame(picture.layer());
             var layer = output.newLayer();
             layer.setQuads(frames.get(new Sheet(picture.layer(), picture.name())).get(frame));
-            // The item goes dark around the uncanny face.
-            float light = uncanny && !picture.layer().bySpirit() ? DARK : 1;
             // Minecraft looks up the colour of a quad by its depth.
             var colors = layer.tintLayers();
             while (colors.size() < depth(picture.layer(), SpiritSheets.Row.TINTED)) colors.add(WHITE);
-            colors.add(ARGB.scaleRGB(ARGB.opaque(picture.color()), light));
-            colors.add(ARGB.scaleRGB(WHITE, light));
+            colors.add(now.light(picture.layer(), picture.color()));
+            colors.add(now.light(picture.layer(), WHITE));
             layer.setLocalTransform(transformation);
             properties.applyToLayer(layer, context);
             // Only the body counts for the size. Moved faces would make a dropped item float higher.
@@ -116,9 +96,9 @@ final class SpiritModel implements ItemModel {
     }
 
     /** @param base the model that says how the item is held */
-    record Unbaked(SpiritKind kind, Identifier base) implements ItemModel.Unbaked {
+    record Unbaked(BodyType body, Identifier base) implements ItemModel.Unbaked {
         static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Codecs.KIND.fieldOf("kind").forGetter(Unbaked::kind),
+                Codecs.BODY_TYPE.fieldOf("body").forGetter(Unbaked::body),
                 Identifier.CODEC.fieldOf("base").forGetter(Unbaked::base)
         ).apply(i, Unbaked::new));
 
@@ -133,7 +113,7 @@ final class SpiritModel implements ItemModel {
         @Override
         public ItemModel bake(BakingContext context, Matrix4fc transformation) {
             var baker = context.blockModelBaker();
-            var item = LookFile.book().items().get(kind);
+            var item = LookFile.book().items().get(body);
             var bodyStyles = item.body().get(LookLayer.BODY).styles();
             var frames = new HashMap<Sheet, List<ItemQuads>>();
             for (var layers : List.of(item.body(), LookFile.book().face())) {
@@ -150,7 +130,7 @@ final class SpiritModel implements ItemModel {
             var properties = new ModelRenderProperties(held.getTopGuiLight().lightLikeBlock(),
                     material(baker, LookLayer.BODY, bodyStyles.getFirst(), 0, SpiritSheets.Row.TINTED),
                     held.getTopTransforms());
-            return new SpiritModel(kind, frames, properties, transformation, anyBody);
+            return new SpiritModel(body, frames, properties, transformation, anyBody);
         }
 
         private List<ItemQuads> bakeFrames(ModelBaker baker, LookLayer layer, String picture, LookBook.Offset offset) {
@@ -172,8 +152,8 @@ final class SpiritModel implements ItemModel {
         }
 
         private Material.Baked material(ModelBaker baker, LookLayer layer, String picture, int frame, SpiritSheets.Row row) {
-            var sprite = SpiritSheets.frame(LookFile.picturePath(kind, layer, picture), frame, row);
-            return baker.materials().get(new Material(sprite), () -> "spirit " + Codecs.lowerCase(kind));
+            var sprite = SpiritSheets.frame(LookFile.picturePath(body, layer, picture), frame, row);
+            return baker.materials().get(new Material(sprite), () -> "spirit " + Codecs.lowerCase(body));
         }
 
         private static boolean isEmpty(SpriteContents sprite) {

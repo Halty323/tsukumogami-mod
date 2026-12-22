@@ -2,7 +2,10 @@ package io.github.halty323.tsukumogami.test;
 
 import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
@@ -13,13 +16,16 @@ import io.github.halty323.tsukumogami.game.LookFile;
 import io.github.halty323.tsukumogami.game.Mischief;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ModItems;
+import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +39,7 @@ final class SpiritItemTest {
         tests.put("carried_relic_wakes_once", withPlayer(SpiritItemTest::carriedRelicWakesOnce));
         tests.put("waking_gives_a_body_look_and_a_face", withPlayer(SpiritItemTest::wakingGivesALook));
         tests.put("items_from_older_versions_get_a_look", withPlayer(SpiritItemTest::olderItemsGetALook));
+        tests.put("a_save_from_version_0_4_0_still_loads", SpiritItemTest::aSaveFromVersion040StillLoads);
         tests.put("every_spirit_has_lines", SpiritItemTest::everySpiritHasLines);
     }
 
@@ -48,7 +55,7 @@ final class SpiritItemTest {
                 .remember(new Memory(MemoryType.PLAYER_DEATH, "Swamp", 5))
                 .withFace(LookFile.book().randomFace(new Random(3)));
         SpiritItems.setSpirit(stack, spirit);
-        stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(SpiritKind.LANTERN, new Random(3)));
+        stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(BodyType.LANTERN, new Random(3)));
 
         var ops = RegistryOps.create(NbtOps.INSTANCE, helper.getLevel().registryAccess());
         var saved = ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
@@ -103,6 +110,36 @@ final class SpiritItemTest {
         helper.assertValueEqual(after.name(), before.name(), "name");
         Mischief.tick(player);
         helper.assertValueEqual(SpiritItems.spiritOf(stack).orElseThrow().face(), after.face(), "face on the next tick");
+    }
+
+    /** Written out by hand, so a change of our codecs can't change what this test reads. */
+    private static final String LANTERN_FROM_0_4_0 = """
+            {id:"tsukumogami:old_lantern",count:1,components:{
+              "tsukumogami:spirit":{id:[I;1,2,3,4],kind:"lantern",name:"PLACEHOLDER 12",temperament:"vain",quirk:"hates_rain",
+                mood:-30,last_carried:500L,memories:[{type:"player_death",detail:"Swamp",game_time:5L}],
+                face:{eyes:{style:"two",color:15088178},mouth:{style:"teeth",color:15421540}}},
+              "tsukumogami:body_look":{body:{style:"tall",color:15424070},pattern:{style:"spots",color:2639500}},
+              "tsukumogami:expression":{type:"scared",since:400L,ticks:140}}}""";
+
+    private static void aSaveFromVersion040StillLoads(GameTestHelper helper) {
+        var ops = RegistryOps.create(NbtOps.INSTANCE, helper.getLevel().registryAccess());
+        ItemStack stack;
+        try {
+            stack = ItemStack.CODEC.parse(ops, TagParser.parseCompoundFully(LANTERN_FROM_0_4_0)).getOrThrow();
+        } catch (CommandSyntaxException e) {
+            throw new AssertionError(e);
+        }
+        var spirit = SpiritItems.spiritOf(stack).orElseThrow();
+        helper.assertTrue(stack.is(ModItems.OLD_LANTERN.get()), "wrong item");
+        helper.assertTrue(((SpiritBody) stack.getItem()).body() == BodyType.LANTERN, "wrong body");
+        helper.assertValueEqual(spirit.kind(), SpiritKind.LANTERN, "kind");
+        helper.assertValueEqual(spirit.name(), "PLACEHOLDER 12", "name");
+        helper.assertValueEqual(spirit.mood(), -30, "mood");
+        helper.assertValueEqual(spirit.memories(), List.of(new Memory(MemoryType.PLAYER_DEATH, "Swamp", 5)), "memories");
+        helper.assertValueEqual(spirit.face().parts().get(LookLayer.EYES), new Look.Part("two", 15088178), "eyes");
+        helper.assertValueEqual(stack.get(ModComponents.BODY_LOOK.get()).parts().get(LookLayer.BODY),
+                new Look.Part("tall", 15424070), "body look");
+        helper.succeed();
     }
 
     private static void everySpiritHasLines(GameTestHelper helper) {
