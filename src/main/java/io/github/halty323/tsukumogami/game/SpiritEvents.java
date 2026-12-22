@@ -10,6 +10,7 @@ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -22,6 +23,16 @@ final class SpiritEvents {
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
             Mischief.tick(player);
+        }
+    }
+
+    /** On a server the clock keeps running while a player is away. That must not count as neglect. */
+    @SubscribeEvent
+    static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        long now = player.level().getGameTime();
+        for (var stack : SpiritItems.carriedBy(player)) {
+            SpiritItems.update(stack, spirit -> spirit.withLastCarried(now));
         }
     }
 

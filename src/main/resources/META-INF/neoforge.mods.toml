@@ -7,7 +7,7 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "Tsukumogami"
 authors = "Nikita"
-description = "Old objects have spirits, and the spirits have opinions."
+description = "A magic and technology mod about tsukumogami, objects with spirits."
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"

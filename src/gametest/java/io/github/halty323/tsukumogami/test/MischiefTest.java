@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.game.Mischief;
 import io.github.halty323.tsukumogami.game.ModAttachments;
+import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.Map;
 import java.util.Random;
@@ -13,8 +14,11 @@ import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 final class MischiefTest {
     private MischiefTest() {}
@@ -26,6 +30,8 @@ final class MischiefTest {
         tests.put("blocked_mischief_is_retried_soon", withPlayer(MischiefTest::blockedMischiefIsRetriedSoon));
         tests.put("every_kind_of_mischief_works", withPlayer(MischiefTest::everyKindWorks));
         tests.put("carrying_a_minute_improves_mood", withPlayer(MischiefTest::carryingAMinuteImprovesMood));
+        tests.put("time_offline_is_not_neglect", withPlayer(MischiefTest::timeOfflineIsNotNeglect));
+        tests.put("game_ticks_reach_the_spirits", withPlayer(MischiefTest::gameTicksReachTheSpirits));
     }
 
     private static void timerSurvivesReload(GameTestHelper helper, ServerPlayer player) {
@@ -90,5 +96,22 @@ final class MischiefTest {
         var spirit = SpiritItems.spiritOf(player.getInventory().getItem(0)).orElseThrow();
         helper.assertValueEqual(spirit.mood(), 1, "mood");
         helper.assertValueEqual(spirit.lastCarried(), now, "last carried");
+    }
+
+    /** On a server the clock keeps running while the player is away. */
+    private static void timeOfflineIsNotNeglect(GameTestHelper helper, ServerPlayer player) {
+        var stack = SpiritItemTest.lantern();
+        long now = player.level().getGameTime();
+        SpiritItems.setSpirit(stack, SpiritItems.spiritOf(stack).orElseThrow().withLastCarried(now - 500_000));
+        player.getInventory().setItem(0, stack);
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+        Mischief.tick(player);
+        helper.assertValueEqual(SpiritItems.spiritOf(stack).orElseThrow().mood(), 0, "mood");
+    }
+
+    private static void gameTicksReachTheSpirits(GameTestHelper helper, ServerPlayer player) {
+        player.getInventory().setItem(0, new ItemStack(ModItems.OLD_BROOM.get()));
+        player.doTick();
+        helper.assertValueEqual(SpiritItems.carriedBy(player).size(), 1, "awake spirits");
     }
 }
