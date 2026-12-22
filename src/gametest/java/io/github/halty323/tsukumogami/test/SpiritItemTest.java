@@ -26,7 +26,7 @@ final class SpiritItemTest {
         tests.put("spirit_survives_saving", SpiritItemTest::spiritSurvivesSaving);
         tests.put("copies_change_separately", SpiritItemTest::copiesChangeSeparately);
         tests.put("carried_relic_wakes_once", withPlayer(SpiritItemTest::carriedRelicWakesOnce));
-        tests.put("all_lines_load", SpiritItemTest::allLinesLoad);
+        tests.put("every_spirit_has_lines", SpiritItemTest::everySpiritHasLines);
     }
 
     static ItemStack lantern() {
@@ -69,12 +69,15 @@ final class SpiritItemTest {
         helper.assertValueEqual(SpiritItems.spiritOf(player.getInventory().getItem(20)).orElseThrow(), spirit, "spirit");
     }
 
-    private static void allLinesLoad(GameTestHelper helper) {
+    private static void everySpiritHasLines(GameTestHelper helper) {
         for (var kind : SpiritKind.values()) {
             var book = LineLoader.book(kind);
-            helper.assertValueEqual(book.lines().size(), 16, kind + " lines");
-            helper.assertValueEqual(book.conversations().size(), 4, "conversations");
-            helper.assertTrue(book.lines().stream().anyMatch(l -> l.use() == LineUse.WAKE), "no wake line");
+            var stranger = SpiritFactory.create(kind, 0, new Random(1));
+            for (var use : LineUse.values()) {
+                helper.assertTrue(book.pick(use, stranger, new Random(1)).isPresent(),
+                        "a new " + kind + " has nothing to say for " + use);
+            }
+            helper.assertFalse(book.conversations().isEmpty(), "no conversations");
         }
         helper.succeed();
     }

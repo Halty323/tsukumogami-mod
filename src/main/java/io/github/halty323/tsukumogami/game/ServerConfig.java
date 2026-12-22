@@ -7,7 +7,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Settings for server owners, saved with each world. */
+/** Settings for server owners, in {@code config/tsukumogami-synced.toml}. */
 public final class ServerConfig {
     private static final long TICKS_PER_MINUTE = 1_200;
     private static final Map<MischiefKind, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(MischiefKind.class);
