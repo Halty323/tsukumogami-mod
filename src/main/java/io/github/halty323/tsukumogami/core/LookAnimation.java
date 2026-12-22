@@ -20,6 +20,11 @@ public final class LookAnimation {
         };
     }
 
+    /** Closed eyes, and nothing moves. */
+    public static int sleepingFrame(LookLayer layer) {
+        return layer == LookLayer.EYES ? BLINK_FRAME : 0;
+    }
+
     /** The frame while the expression lasts. */
     public static int frame(LookLayer layer, Expression expression, long time) {
         if (expression.blinksAt(time)) return layer == LookLayer.EYES ? BLINK_FRAME : 0;

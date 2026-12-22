@@ -11,6 +11,7 @@ import io.github.halty323.tsukumogami.core.PartSlot;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.LookFile;
 import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -137,7 +138,8 @@ public final class GearItems {
     public static void refresh(ItemStack stack) {
         double wornOut = stack.getDamageValue() / (double) stack.getMaxDamage();
         var type = typeOf(stack);
-        GearComponents.write(stack, type, statsOf(stack), GearStats.known(PartSlot.MAIN, type, partsOf(stack), GearMaterials.all()));
+        GearComponents.write(stack, type, statsOf(stack), GearStats.known(PartSlot.MAIN, type, partsOf(stack), GearMaterials.all()),
+                SpiritItems.isAsleep(stack));
         stack.setDamageValue((int) Math.round(wornOut * stack.getMaxDamage()));
     }
 

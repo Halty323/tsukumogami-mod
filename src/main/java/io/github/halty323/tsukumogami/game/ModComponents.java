@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Unit;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Extra data that item stacks can carry. */
@@ -27,6 +28,10 @@ public final class ModComponents {
     /** What a piece of gear is made of. */
     public static final Supplier<DataComponentType<GearParts>> GEAR_PARTS = COMPONENTS.registerComponentType(
             "gear_parts", builder -> builder.persistent(Codecs.GEAR_PARTS));
+
+    /** Present while gear is worn out. */
+    public static final Supplier<DataComponentType<Unit>> ASLEEP = COMPONENTS.registerComponentType(
+            "asleep", builder -> builder.persistent(Unit.CODEC));
 
     public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
             "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());

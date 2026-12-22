@@ -78,13 +78,14 @@ final class SpiritModel implements ItemModel {
         long time = level == null ? 0 : level.getGameTime();
         var expression = stack.get(ModComponents.EXPRESSION.get());
         if (expression != null && !expression.lastsAt(time)) expression = null;
+        boolean asleep = SpiritItems.isAsleep(stack);
         boolean uncanny = expression != null && expression.isUncannyAt(time);
 
         // The inventory keeps a finished drawing for each identity, so everything that changes the drawing is part of it.
         output.appendModelIdentityElement(this);
         output.appendModelIdentityElement(uncanny);
         for (var picture : LookFile.book().pictures(type, bodyLook, face)) {
-            int frame = expression == null
+            int frame = asleep ? LookAnimation.sleepingFrame(picture.layer()) : expression == null
                     ? LookAnimation.frame(picture.layer(), mood, time, ownTiming)
                     : LookAnimation.frame(picture.layer(), expression, time);
             var layer = output.newLayer();

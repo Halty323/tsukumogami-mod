@@ -79,6 +79,14 @@
     {
       "use": "part",
       "text": "PLACEHOLDER lantern new part 2"
+    },
+    {
+      "use": "woken",
+      "text": "PLACEHOLDER lantern woken 1"
+    },
+    {
+      "use": "woken",
+      "text": "PLACEHOLDER lantern woken 2"
     }
   ]
 }

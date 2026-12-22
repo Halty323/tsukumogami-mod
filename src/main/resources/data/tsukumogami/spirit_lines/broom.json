@@ -79,6 +79,14 @@
     {
       "use": "part",
       "text": "PLACEHOLDER broom new part 2"
+    },
+    {
+      "use": "woken",
+      "text": "PLACEHOLDER broom woken 1"
+    },
+    {
+      "use": "woken",
+      "text": "PLACEHOLDER broom woken 2"
     }
   ]
 }

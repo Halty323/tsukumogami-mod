@@ -8,7 +8,18 @@ public final class Mood {
     /** Three game days. */
     static final long NEGLECT_AFTER_TICKS = 72_000;
 
+    private static final int WEARING_OUT_COST = 15;
+    private static final int REPAIR_GAIN = 5;
+
     private Mood() {}
+
+    public static Spirit afterWearingOut(Spirit spirit) {
+        return spirit.withMood(spirit.mood() - WEARING_OUT_COST);
+    }
+
+    public static Spirit afterRepair(Spirit spirit) {
+        return spirit.withMood(spirit.mood() + REPAIR_GAIN);
+    }
 
     public static Spirit afterCarriedMinute(Spirit spirit) {
         return spirit.mood() >= CARRYING_LIMIT ? spirit : spirit.withMood(spirit.mood() + 1);

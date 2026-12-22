@@ -20,8 +20,17 @@ public final class SpiritItems {
         stack.set(ModComponents.SPIRIT.get(), spirit);
     }
 
-    static void update(ItemStack stack, UnaryOperator<Spirit> change) {
+    public static void update(ItemStack stack, UnaryOperator<Spirit> change) {
         spiritOf(stack).ifPresent(spirit -> setSpirit(stack, change.apply(spirit)));
+    }
+
+    /** The spirits that can do something right now. Those in worn-out gear sleep. */
+    public static List<ItemStack> awakeCarriedBy(ServerPlayer player) {
+        return carriedBy(player).stream().filter(stack -> !isAsleep(stack)).toList();
+    }
+
+    public static boolean isAsleep(ItemStack stack) {
+        return stack.has(ModComponents.ASLEEP.get());
     }
 
     /** Every stack with a spirit in the hotbar, inventory, armor slots and offhand. */

@@ -39,17 +39,19 @@ final class GearComponents {
 
     private GearComponents() {}
 
-    static void write(ItemStack stack, BodyType type, GearStats stats, GearMaterial main) {
+    /** Gear that sleeps works like an empty hand. */
+    static void write(ItemStack stack, BodyType type, GearStats stats, GearMaterial main, boolean asleep) {
         var numbers = main.main().orElseThrow();
         stack.set(DataComponents.MAX_DAMAGE, stats.durability());
         stack.set(DataComponents.REPAIRABLE, new Repairable(items(main.item())));
         stack.set(DataComponents.ENCHANTABLE, new Enchantable(
                 type.isTool() ? numbers.tool().enchantability() : numbers.armor().enchantability()));
         if (type.isTool()) {
-            stack.set(DataComponents.TOOL, tool(type, stats, numbers));
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, toolAttributes(type, stats, numbers));
+            if (asleep) stack.remove(DataComponents.TOOL);
+            else stack.set(DataComponents.TOOL, tool(type, stats, numbers));
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, asleep ? ItemAttributeModifiers.EMPTY : toolAttributes(type, stats, numbers));
         } else {
-            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, armorAttributes(type, stats));
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, asleep ? ItemAttributeModifiers.EMPTY : armorAttributes(type, stats));
             stack.set(DataComponents.EQUIPPABLE, Equippable.builder(slot(type))
                     .setEquipSound(BuiltInRegistries.SOUND_EVENT.get(
                             Identifier.withDefaultNamespace("item.armor.equip_" + numbers.likeMinecrafts())).orElseThrow())

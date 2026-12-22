@@ -51,5 +51,8 @@
   "tsukumogami.bench.armor.main": "Plates: %s of one of these: %s",
   "tsukumogami.bench.armor.second": "Lining: %s of one of these: %s",
   "tsukumogami.bench.armor.binding": "Cords: %s of one of these: %s",
-  "tsukumogami.command.wrong_material": "%s can't be used there."
+  "tsukumogami.command.wrong_material": "%s can't be used there.",
+  "tsukumogami.asleep.spirit": "%s is worn out, and its spirit fell asleep. Repair it to wake it up.",
+  "tsukumogami.asleep.gear": "%s is worn out. Repair it before you use it again.",
+  "tsukumogami.asleep.tooltip": "Worn out. Works again at 10% durability"
 }

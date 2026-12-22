@@ -48,7 +48,7 @@ public final class Memories {
         if (!after.equals(before)) player.setData(ModAttachments.TRIP_STARTS, after);
     }
 
-    private static void remember(ServerPlayer player, ItemStack stack, MemoryType type) {
+    public static void remember(ServerPlayer player, ItemStack stack, MemoryType type) {
         var memory = new Memory(type, biomeName(player), player.level().getGameTime());
         SpiritItems.update(stack, spirit -> spirit.remember(memory));
     }

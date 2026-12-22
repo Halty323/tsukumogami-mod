@@ -146,7 +146,7 @@ public final class CraftsmansBenchMenu extends ItemCombinerMenu {
         access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1, 1));
         if (player instanceof ServerPlayer serverPlayer) {
             for (var stack : returned) player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
-            SpiritItems.spiritOf(gear).ifPresent(spirit -> Speech.sayLine(serverPlayer, spirit, LineUse.PART, RNG));
+            SpiritItems.spiritOf(gear).filter(spirit -> !SpiritItems.isAsleep(gear)).ifPresent(spirit -> Speech.sayLine(serverPlayer, spirit, LineUse.PART, RNG));
         }
     }
 

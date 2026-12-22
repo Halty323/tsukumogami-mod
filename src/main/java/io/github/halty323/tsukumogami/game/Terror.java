@@ -32,7 +32,7 @@ public final class Terror {
      * @return false when it can't happen right now
      */
     public static boolean stare(ServerPlayer player, RandomGenerator rng) {
-        var carried = SpiritItems.carriedBy(player);
+        var carried = SpiritItems.awakeCarriedBy(player);
         if (carried.size() < 2 || Pranks.isBadMoment(player)) return false;
         player.getData(ModAttachments.SPEECH).clear();
         player.connection.send(new ClientboundStopSoundPacket(null, SoundSource.MUSIC));

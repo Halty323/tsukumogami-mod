@@ -5,19 +5,27 @@ import io.github.halty323.tsukumogami.core.PartSlot;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritBody;
+import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 /** A tool or a piece of armor that is built from parts. A spirit can move in. */
@@ -40,6 +48,38 @@ public final class GearItem extends Item implements SpiritBody {
         if (!stack.has(ModComponents.GEAR_PARTS.get())) {
             GearItems.setParts(stack, GearItems.partsOf(stack), RandomGenerator.getDefault());
         }
+        if (owner instanceof ServerPlayer player) GearRepair.tick(stack, player);
+    }
+
+    /** One point is always left, so nothing can break it. */
+    @Override
+    public void setDamage(ItemStack stack, int damage) {
+        super.setDamage(stack, Math.min(damage, stack.getMaxDamage() - 1));
+    }
+
+    /** Two pieces would become one, and the second spirit would be gone. */
+    @Override
+    public boolean isCombineRepairable(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public int getEnchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment) {
+        return stack.has(ModComponents.ASLEEP.get()) && !worksWhileAsleep(enchantment) ? 0 : super.getEnchantmentLevel(stack, enchantment);
+    }
+
+    @Override
+    public ItemEnchantments getAllEnchantments(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+        var all = super.getAllEnchantments(stack, lookup);
+        if (!SpiritItems.isAsleep(stack)) return all;
+        var working = new ItemEnchantments.Mutable(all);
+        working.removeIf(enchantment -> !worksWhileAsleep(enchantment));
+        return working.toImmutable();
+    }
+
+    /** Mending has to, or it could never wake the gear up. */
+    private static boolean worksWhileAsleep(Holder<Enchantment> enchantment) {
+        return enchantment.value().effects().has(EnchantmentEffectComponents.REPAIR_WITH_XP);
     }
 
     @Override
@@ -53,6 +93,9 @@ public final class GearItem extends Item implements SpiritBody {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
         SpiritTooltip.add(stack, lines);
+        if (SpiritItems.isAsleep(stack)) {
+            lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
+        }
         var parts = GearItems.partsOf(stack);
         for (var slot : PartSlot.values()) {
             lines.accept(Component.translatable("tsukumogami.part." + (type.isTool() ? "tool." : "armor.") + Codecs.lowerCase(slot),

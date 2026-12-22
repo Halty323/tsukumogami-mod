@@ -11,6 +11,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -28,6 +29,7 @@ final class GameTests {
         MemoryTest.addTo(TESTS);
         PrankTest.addTo(TESTS);
         BenchTest.addTo(TESTS);
+        SleepTest.addTo(TESTS);
     }
 
     private GameTests() {}
@@ -58,6 +60,7 @@ final class GameTests {
             ServerPlayer player = helper.makeMockServerPlayerInLevel();
             try {
                 player.getInventory().clearContent();
+                player.setGameMode(GameType.SURVIVAL); // Creative players don't wear anything out.
                 test.run(helper, player);
             } finally {
                 helper.getLevel().getServer().getPlayerList().remove(player);

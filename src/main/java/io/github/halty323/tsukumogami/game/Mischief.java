@@ -35,8 +35,9 @@ public final class Mischief {
         }
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
         Speech.sayWhatIsDue(player);
-        runTimers(player, carried.size());
-        Terror.tick(player, carried.size(), RNG);
+        int awake = SpiritItems.awakeCarriedBy(player).size();
+        runTimers(player, awake);
+        Terror.tick(player, awake, RNG);
     }
 
     private static void wakeNewSpirits(ServerPlayer player) {
@@ -84,7 +85,7 @@ public final class Mischief {
 
     /** @return false when it can't happen right now */
     public static boolean run(ServerPlayer player, MischiefKind kind, RandomGenerator rng) {
-        var carried = SpiritItems.carriedBy(player);
+        var carried = SpiritItems.awakeCarriedBy(player);
         if (carried.isEmpty() || Pranks.isBadMoment(player)) return false;
         var spirits = carried.stream().map(stack -> SpiritItems.spiritOf(stack).orElseThrow()).toList();
         int chosen = SpiritChooser.choose(spirits, rng);
