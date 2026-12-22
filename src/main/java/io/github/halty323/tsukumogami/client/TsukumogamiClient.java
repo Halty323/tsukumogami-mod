@@ -9,7 +9,9 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -38,5 +40,8 @@ public final class TsukumogamiClient {
         ITEM_MODELS.register(modBus);
         SCREENS.register(modBus);
         BLOCK_RENDERERS.register(modBus);
+        modBus.addListener(FMLClientSetupEvent.class, event -> {
+            if (ModList.get().isLoaded(EntityCullingSupport.ID)) event.enqueueWork(EntityCullingSupport::register);
+        });
     }
 }
