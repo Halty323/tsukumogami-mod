@@ -89,10 +89,16 @@ public final class Mischief {
         int chosen = SpiritChooser.choose(spirits, rng);
         return switch (kind) {
             case PRANK -> Pranks.runOne(player, carried.get(chosen), rng);
-            case CRYPTIC -> sayLine(player, spirits.get(chosen), LineUse.CRYPTIC, rng);
+            case CRYPTIC -> sayCrypticLine(player, carried.get(chosen), rng);
             case CHATTER -> sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
             case CONVERSATION -> converse(player, spirits, chosen, rng);
         };
+    }
+
+    private static boolean sayCrypticLine(ServerPlayer player, ItemStack stack, RandomGenerator rng) {
+        if (!sayLine(player, SpiritItems.spiritOf(stack).orElseThrow(), LineUse.CRYPTIC, rng)) return false;
+        SpiritItems.turnCreepy(stack, player.level().getGameTime());
+        return true;
     }
 
     private static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {

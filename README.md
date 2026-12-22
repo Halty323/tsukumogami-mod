@@ -7,7 +7,7 @@ Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirit
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.2.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.3.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 
@@ -58,16 +58,19 @@ An item is drawn from layers, one on top of the other. For each layer, the game 
 | Layer | Belongs to | Frames in its sheet, from left to right |
 | --- | --- | --- |
 | `body`, `pattern`, `frame` | item | 1 |
-| `eyes` | spirit | 6: furious, upset, calm, happy, devoted, blink |
-| `mouth`, `charm` | spirit | 2 |
-| `wisp` | spirit | 4 |
+| `eyes` | spirit | 7: furious, upset, calm, happy, devoted, blink, uncanny |
+| `mouth` | spirit | 3: two that take turns, then uncanny |
+| `charm` | spirit | 2 |
+| `wisp` | spirit | 5: four for the flame, then uncanny |
 
 `frame` is the lantern's wooden caps or the broom's handle. Each style is one PNG sheet with two rows of 16×16 frames:
 
 - **Upper row:** draw it in grey. The game colours it.
 - **Lower row:** keeps the colours you draw. Use it for teeth or the white of the eyes, or leave it empty.
 
-So an `eyes` sheet is 96×32 pixels, and a `body` sheet is 16×32.
+So an `eyes` sheet is 112×32 pixels, and a `body` sheet is 16×32.
+
+The uncanny frames show for six seconds when a spirit says a cryptic line or hisses like a creeper. The item goes dark and nothing moves.
 
 Item sheets are in `spirit/lantern` and `spirit/broom`. All items share the faces in `spirit/face`. Draw faces where they fit the lantern. `move_face` shifts them for the other items, in pixels to the right and down.
 

@@ -24,6 +24,11 @@ public final class SpiritItems {
         spiritOf(stack).ifPresent(spirit -> setSpirit(stack, change.apply(spirit)));
     }
 
+    /** Makes the face uncanny for a moment. */
+    public static void turnCreepy(ItemStack stack, long now) {
+        stack.set(ModComponents.CREEPY_SINCE.get(), now);
+    }
+
     /** Every stack with a spirit in the hotbar, inventory, armor slots and offhand. */
     public static List<ItemStack> carriedBy(ServerPlayer player) {
         var inventory = player.getInventory();

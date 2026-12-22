@@ -49,6 +49,9 @@ final class SpiritModel implements ItemModel {
     /** @param name as in {@link LookBook.Picture#name()} */
     private record Sheet(LookLayer layer, String name) {}
 
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final float DARK = 0.5F;
+
     private final SpiritKind kind;
     private final Map<Sheet, List<ItemQuads>> frames;
     private final ModelRenderProperties properties;
@@ -73,17 +76,24 @@ final class SpiritModel implements ItemModel {
         var mood = MoodLevel.of(spirit.map(Spirit::mood).orElse(0));
         long ownTiming = spirit.map(s -> s.id().hashCode()).orElse(0);
         long time = level == null ? 0 : level.getGameTime();
+        Long creepySince = stack.get(ModComponents.CREEPY_SINCE.get());
+        long creepyFor = creepySince == null ? LookAnimation.NOT_CREEPY : time - creepySince;
+        boolean uncanny = LookAnimation.isUncanny(creepyFor);
 
         // The inventory keeps a finished drawing for each identity, so everything that changes the drawing is part of it.
         output.appendModelIdentityElement(this);
+        output.appendModelIdentityElement(uncanny);
         for (var picture : LookFile.book().pictures(kind, body, face)) {
-            int frame = LookAnimation.frame(picture.layer(), mood, time, ownTiming);
+            int frame = LookAnimation.frame(picture.layer(), mood, time, ownTiming, creepyFor);
             var layer = output.newLayer();
             layer.setQuads(frames.get(new Sheet(picture.layer(), picture.name())).get(frame));
-            // Minecraft looks up the colour of a quad by its depth. Places past the end of the list are not coloured.
+            // The item goes dark around the uncanny face.
+            float light = uncanny && !picture.layer().bySpirit() ? DARK : 1;
+            // Minecraft looks up the colour of a quad by its depth.
             var colors = layer.tintLayers();
-            while (colors.size() < depth(picture.layer(), SpiritSheets.Row.TINTED)) colors.add(-1);
-            colors.add(ARGB.opaque(picture.color()));
+            while (colors.size() < depth(picture.layer(), SpiritSheets.Row.TINTED)) colors.add(WHITE);
+            colors.add(ARGB.scaleRGB(ARGB.opaque(picture.color()), light));
+            colors.add(ARGB.scaleRGB(WHITE, light));
             layer.setLocalTransform(transformation);
             properties.applyToLayer(layer, context);
             // Only the body counts for the size. Moved faces would make a dropped item float higher.
