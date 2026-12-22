@@ -1,0 +1,24 @@
+package io.github.halty323.tsukumogami.game;
+
+import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.game.prank.PrankName;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Extra data that item stacks can carry. */
+public final class ModComponents {
+    public static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Tsukumogami.ID);
+
+    // Without ignoreSwapAnimation, the held item would bob each time the spirit's mood changes.
+    public static final Supplier<DataComponentType<Spirit>> SPIRIT = COMPONENTS.registerComponentType(
+            "spirit", builder -> builder.persistent(Codecs.SPIRIT).ignoreSwapAnimation());
+
+    public static final Supplier<DataComponentType<PrankName>> PRANK_NAME = COMPONENTS.registerComponentType(
+            "prank_name", builder -> builder.persistent(PrankName.CODEC));
+
+    private ModComponents() {}
+}

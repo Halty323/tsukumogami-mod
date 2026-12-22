@@ -1,0 +1,58 @@
+package io.github.halty323.tsukumogami.game;
+
+import io.github.halty323.tsukumogami.Tsukumogami;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** Connects the mod to what happens in the game. */
+@EventBusSubscriber(modid = Tsukumogami.ID)
+final class SpiritEvents {
+    private SpiritEvents() {}
+
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
+            Mischief.tick(player);
+        }
+    }
+
+    @SubscribeEvent
+    static void onHurt(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getInflictedDamage() > 0) {
+            player.setData(ModAttachments.LAST_HURT, player.level().getGameTime());
+        }
+    }
+
+    // Lowest priority: another mod may still cancel the death.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) Memories.onDeath(player);
+    }
+
+    @SubscribeEvent
+    static void onBlockDrops(BlockDropsEvent event) {
+        if (event.getBreaker() instanceof ServerPlayer player
+                && event.getDrops().stream().anyMatch(drop -> drop.getItem().is(Items.DIAMOND))) {
+            Memories.onDiamondMined(player);
+        }
+    }
+
+    @SubscribeEvent
+    static void onReload(AddServerReloadListenersEvent event) {
+        event.addListener(LineLoader.ID, new LineLoader());
+    }
+
+    @SubscribeEvent
+    static void onRegisterCommands(RegisterCommandsEvent event) {
+        ModCommands.register(event.getDispatcher());
+    }
+}

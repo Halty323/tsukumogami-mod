@@ -1,0 +1,46 @@
+package io.github.halty323.tsukumogami.game;
+
+import com.mojang.serialization.Codec;
+import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.MischiefScheduler;
+import io.github.halty323.tsukumogami.core.MischiefState;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.UUIDUtil;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Extra data stored on players. */
+public final class ModAttachments {
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Tsukumogami.ID);
+
+    /** The mischief timers, shared by all of the player's spirits. */
+    public static final Supplier<AttachmentType<MischiefState>> MISCHIEF = ATTACHMENTS.register("mischief",
+            () -> AttachmentType.builder(() -> MischiefScheduler.fresh(ServerConfig.timings(), RandomGenerator.getDefault()))
+                    .serialize(Codecs.MISCHIEF)
+                    .copyOnDeath()
+                    .build());
+
+    /** Where each carried spirit's current trip started. */
+    static final Supplier<AttachmentType<Map<UUID, GlobalPos>>> TRIP_STARTS = ATTACHMENTS.register("trip_starts",
+            () -> AttachmentType.<Map<UUID, GlobalPos>>builder(() -> Map.of())
+                    .serialize(Codec.unboundedMap(UUIDUtil.STRING_CODEC, GlobalPos.CODEC).fieldOf("starts"))
+                    .build());
+
+    /** Game time of the last hit. Not saved. */
+    public static final Supplier<AttachmentType<Long>> LAST_HURT = ATTACHMENTS.register("last_hurt",
+            () -> AttachmentType.builder(() -> -1_000_000L).build());
+
+    /** Lines that will be said soon. Not saved. */
+    static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
+            () -> AttachmentType.<List<Speech.Pending>>builder(() -> new ArrayList<>()).build());
+
+    private ModAttachments() {}
+}

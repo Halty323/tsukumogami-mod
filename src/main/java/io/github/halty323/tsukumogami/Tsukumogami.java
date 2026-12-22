@@ -1,12 +1,28 @@
 package io.github.halty323.tsukumogami;
 
+import io.github.halty323.tsukumogami.game.ModAttachments;
+import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.ModItems;
+import io.github.halty323.tsukumogami.game.ServerConfig;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 
+/** Where the mod starts. Everything it adds to the game is registered here. */
 @Mod(Tsukumogami.ID)
 public final class Tsukumogami {
     public static final String ID = "tsukumogami";
 
-    public Tsukumogami(IEventBus modBus, ModContainer container) {}
+    public Tsukumogami(IEventBus modBus, ModContainer container) {
+        ModItems.ITEMS.register(modBus);
+        ModComponents.COMPONENTS.register(modBus);
+        ModAttachments.ATTACHMENTS.register(modBus);
+        container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(ID, path);
+    }
 }

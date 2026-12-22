@@ -1,0 +1,70 @@
+package io.github.halty323.tsukumogami.test;
+
+import io.github.halty323.tsukumogami.Tsukumogami;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/** Registers every test that needs a running game. */
+@EventBusSubscriber(modid = Tsukumogami.ID)
+final class GameTests {
+    private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
+
+    static {
+        SpiritItemTest.addTo(TESTS);
+        MischiefTest.addTo(TESTS);
+        MemoryTest.addTo(TESTS);
+        PrankTest.addTo(TESTS);
+    }
+
+    private GameTests() {}
+
+    @SubscribeEvent
+    static void registerFunctions(RegisterEvent event) {
+        TESTS.forEach((name, test) -> event.register(Registries.TEST_FUNCTION, id(name), () -> test));
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(id("default"));
+        for (var name : TESTS.keySet()) {
+            var function = ResourceKey.create(Registries.TEST_FUNCTION, id(name));
+            event.registerTest(id(name), new FunctionGameTestInstance(function,
+                    new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 100, 0, true)));
+        }
+    }
+
+    private static Identifier id(String name) {
+        return Identifier.fromNamespaceAndPath(Tsukumogami.ID, name);
+    }
+
+    /** Runs a test with a player, who leaves again afterwards. */
+    static Consumer<GameTestHelper> withPlayer(PlayerTest test) {
+        return helper -> {
+            @SuppressWarnings("removal")
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            try {
+                player.getInventory().clearContent();
+                test.run(helper, player);
+            } finally {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+            helper.succeed();
+        };
+    }
+
+    interface PlayerTest {
+        void run(GameTestHelper helper, ServerPlayer player);
+    }
+}

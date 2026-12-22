@@ -1,0 +1,43 @@
+package io.github.halty323.tsukumogami.game;
+
+import io.github.halty323.tsukumogami.core.MischiefKind;
+import io.github.halty323.tsukumogami.core.Timing;
+import io.github.halty323.tsukumogami.core.Timings;
+import java.util.EnumMap;
+import java.util.Map;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Settings for server owners, saved with each world. */
+public final class ServerConfig {
+    private static final long TICKS_PER_MINUTE = 1_200;
+    private static final Map<MischiefKind, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(MischiefKind.class);
+    private static final ModConfigSpec.IntValue MIN_MINUTES;
+    private static final ModConfigSpec.IntValue MAX_MINUTES;
+    public static final ModConfigSpec SPEC;
+
+    static {
+        var builder = new ModConfigSpec.Builder();
+        builder.comment("Which kinds of mischief can happen").push("mischief");
+        for (var kind : MischiefKind.values()) {
+            ENABLED.put(kind, builder.define(Codecs.lowerCase(kind), true));
+        }
+        builder.pop();
+        builder.comment("Real minutes between two pranks, shared by all of a player's spirits").push("prank_minutes");
+        MIN_MINUTES = builder.defineInRange("min", 30, 1, 10_000);
+        MAX_MINUTES = builder.comment("If this is lower than min, min is used instead").defineInRange("max", 60, 1, 10_000);
+        builder.pop();
+        SPEC = builder.build();
+    }
+
+    private ServerConfig() {}
+
+    static boolean isEnabled(MischiefKind kind) {
+        return ENABLED.get(kind).get();
+    }
+
+    static Timings timings() {
+        long min = MIN_MINUTES.get();
+        long max = Math.max(min, MAX_MINUTES.get());
+        return Timings.DEFAULT.withPrank(new Timing(min * TICKS_PER_MINUTE, max * TICKS_PER_MINUTE));
+    }
+}

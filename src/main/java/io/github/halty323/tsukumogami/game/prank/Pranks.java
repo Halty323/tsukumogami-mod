@@ -1,0 +1,42 @@
+package io.github.halty323.tsukumogami.game.prank;
+
+import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.game.LineLoader;
+import io.github.halty323.tsukumogami.game.ModAttachments;
+import io.github.halty323.tsukumogami.game.Speech;
+import io.github.halty323.tsukumogami.game.SpiritItems;
+import java.util.List;
+import java.util.random.RandomGenerator;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+public final class Pranks {
+    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself());
+    private static final int SAFE_TICKS_AFTER_HIT = 200;
+    private static final float THREE_HEARTS = 6;
+    /** The spirit gloats a moment later, so the prank has time to work. */
+    private static final int TICKS_UNTIL_LINE = 60;
+
+    private Pranks() {}
+
+    /** @return false when no prank can run right now */
+    public static boolean runOne(ServerPlayer player, ItemStack spiritItem, RandomGenerator rng) {
+        var possible = ALL.stream().filter(prank -> prank.canRun(player, spiritItem)).toList();
+        if (possible.isEmpty()) return false;
+        possible.get(rng.nextInt(possible.size())).run(player, spiritItem, rng);
+        SpiritItems.spiritOf(spiritItem).ifPresent(spirit -> LineLoader.book(spirit.kind())
+                .pick(LineUse.PRANK, spirit, rng)
+                .ifPresent(text -> Speech.sayLater(player, spirit, text, TICKS_UNTIL_LINE)));
+        return true;
+    }
+
+    /** Mischief must be fun, so it never happens in danger or while a container is open. */
+    public static boolean isBadMoment(ServerPlayer player) {
+        return player.level().getGameTime() - player.getData(ModAttachments.LAST_HURT) < SAFE_TICKS_AFTER_HIT
+                || player.containerMenu != player.inventoryMenu
+                || player.fallDistance > 1
+                || player.isFallFlying()
+                || player.isInLava()
+                || player.getHealth() < THREE_HEARTS;
+    }
+}

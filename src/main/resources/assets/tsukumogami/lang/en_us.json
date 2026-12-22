@@ -1,0 +1,17 @@
+{
+  "item.tsukumogami.old_lantern": "Old Lantern",
+  "item.tsukumogami.old_broom": "Old Broom",
+  "tsukumogami.temperament.vain": "Vain",
+  "tsukumogami.temperament.patient": "Patient",
+  "tsukumogami.temperament.grumpy": "Grumpy",
+  "tsukumogami.temperament.playful": "Playful",
+  "tsukumogami.mood.furious": "Mood: Furious",
+  "tsukumogami.mood.upset": "Mood: Upset",
+  "tsukumogami.mood.calm": "Mood: Calm",
+  "tsukumogami.mood.happy": "Mood: Happy",
+  "tsukumogami.mood.devoted": "Mood: Devoted",
+  "tsukumogami.prank_name.1": "PLACEHOLDER silly name 1",
+  "tsukumogami.prank_name.2": "PLACEHOLDER silly name 2",
+  "tsukumogami.prank_name.3": "PLACEHOLDER silly name 3",
+  "tsukumogami.command.cannot_trigger": "That can't happen right now. You need a spirit that can do it, and you can't be in danger or have a container open."
+}
