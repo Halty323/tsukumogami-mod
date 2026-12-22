@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "tsukumogami_compat"
+version = "${mod_version}"
+displayName = "Tsukumogami compatibility scene"
+description = "Builds a test scene and takes the same pictures with any set of mods. Never ship it."
+
+[[dependencies.tsukumogami_compat]]
+modId = "tsukumogami"
+type = "optional"
+versionRange = "[${mod_version}]"
+ordering = "AFTER"
+side = "BOTH"

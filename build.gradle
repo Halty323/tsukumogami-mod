@@ -18,11 +18,16 @@ sourceSets {
         compileClasspath += main.output
         runtimeClasspath += main.output
     }
+    // Builds the scene for compatibility checks, see tools/compat. It has its own jar.
+    compat {
+        compileClasspath += main.output
+    }
 }
 
 neoForge {
     version = neo_version
     addModdingDependenciesTo(sourceSets.gametest)
+    addModdingDependenciesTo(sourceSets.compat)
 
     runs {
         configureEach {
@@ -59,7 +64,12 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-processResources {
+tasks.register('compatJar', Jar) {
+    archiveClassifier = 'compat'
+    from sourceSets.compat.output
+}
+
+tasks.withType(ProcessResources).configureEach {
     def values = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version, neo_version: neo_version]
     inputs.properties values
     filesMatching('META-INF/neoforge.mods.toml') {

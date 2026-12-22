@@ -9,10 +9,25 @@ Milestone 2, "Tools and armor", lets you build tools and armor from parts, learn
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.5.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.5.1.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 5. For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
+
+## Works with
+
+These were checked together with version 0.5.1 on Minecraft 26.4.1, with both Vulkan and OpenGL unless noted. The checks ran without a graphics card, so they say little about speed.
+
+| Mod or shader pack | Version | Result | Checked |
+| --- | --- | --- | --- |
+| Sodium | 0.9.4 | Works | 2026-12-22 |
+| Lithium | 0.27.1 | Works, and all automated game tests pass with it | 2026-12-22 |
+| Iris | 1.12.5 | Works. Without a shader pack, Iris itself makes the sky too bright under water | 2026-12-22 |
+| Complementary Reimagined | r5.10.1 | Works (Vulkan) | 2026-12-22 |
+| BSL | 10.1.10 | Works (Vulkan) | 2026-12-22 |
+| Solas | 3.10 | Works (Vulkan) | 2026-12-22 |
+
+Up to version 0.5.0, shader packs hide the glow around ores.
 
 ## Build gear
 
@@ -159,3 +174,17 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 - `game` connects those rules to Minecraft.
 - `client` draws the spirit items.
 - `src/gametest` holds the tests that run inside the game. They aren't part of the jar.
+- `src/compat` and `tools/compat` check the mod together with other mods, see below. They aren't part of the jar either.
+
+### Check it with other mods
+
+This builds a test scene in the real game, takes the same 23 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
+
+1. Set `COMPAT_HOME` to an empty folder, and install the NeoForge client into its `client` folder: `java -jar neoforge-26.4.1.5-beta-installer.jar --installClient $COMPAT_HOME/client`. The installer wants a `launcher_profiles.json` there with `{"profiles":{}}`.
+2. Run `python3 tools/compat/fetch.py`, then `curl --parallel --create-dirs -K /tmp/fetch.cfg`. This downloads the rest of the game.
+3. Put the other mods in `$COMPAT_HOME/mods` and shader packs in `$COMPAT_HOME/shaders`.
+4. Run `./gradlew build compatJar` and `python3 tools/compat/scene.py > pictures.scene`.
+5. Take the reference pictures with `python3 tools/compat/run.py reference pictures.scene`, then the others, for example with `python3 tools/compat/run.py sodium pictures.scene --mods sodium.jar`.
+6. `python3 tools/compat/compare.py reference sodium` shows how much each picture differs. Dropped items and particles always differ a little.
+
+`scene.py speed` compares the frame times of our gear with Minecraft's iron gear.
