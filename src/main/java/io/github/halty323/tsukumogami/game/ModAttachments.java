@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
+import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,10 @@ public final class ModAttachments {
     /** An arrow that a spirit has swept aside can't hit anyone any more. Not saved. */
     public static final Supplier<AttachmentType<Boolean>> SWEPT_ASIDE = ATTACHMENTS.register("swept_aside",
             () -> AttachmentType.builder(() -> false).build());
+
+    /** What makes gear grow. Not saved. */
+    public static final Supplier<AttachmentType<GrowthTracker.Activity>> ACTIVITY = ATTACHMENTS.register("activity",
+            () -> AttachmentType.builder(() -> new GrowthTracker.Activity()).build());
 
     /** Lines that will be said soon. Not saved. */
     public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",

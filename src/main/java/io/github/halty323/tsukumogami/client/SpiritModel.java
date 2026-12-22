@@ -74,7 +74,8 @@ final class SpiritModel implements ItemModel {
             // Minecraft looks up the colour of a quad by its depth.
             var colors = layer.tintLayers();
             while (colors.size() < depth(picture.layer(), SpiritSheets.Row.TINTED)) colors.add(WHITE);
-            colors.add(now.light(picture.layer(), picture.color()));
+            int color = now.light(picture.layer(), picture.color());
+            colors.add(color);
             colors.add(now.light(picture.layer(), WHITE));
             layer.setLocalTransform(transformation);
             properties.applyToLayer(layer, context);
@@ -82,6 +83,7 @@ final class SpiritModel implements ItemModel {
             if (picture.layer() == LookLayer.BODY) layer.setExtents(size);
             output.appendModelIdentityElement(picture);
             output.appendModelIdentityElement(frame);
+            output.appendModelIdentityElement(color);
             if (stack.hasFoil()) {
                 layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
                 output.appendModelIdentityElement(ItemStackRenderState.FoilType.STANDARD);

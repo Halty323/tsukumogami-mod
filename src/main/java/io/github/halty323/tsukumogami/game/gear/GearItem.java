@@ -7,6 +7,7 @@ import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
+import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
@@ -84,14 +85,21 @@ public final class GearItem extends Item implements SpiritBody {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("tsukumogami.gear_name",
-                GearItems.materialName(GearItems.partsOf(stack).main()), super.getName(stack));
+        return GrowthTooltip.inItsColor(stack, Component.translatable("tsukumogami.gear_name",
+                GearItems.materialName(GearItems.partsOf(stack).main()), super.getName(stack)));
+    }
+
+    /** Names from an anvil get the colour too. */
+    @Override
+    public Component getHighlightTip(ItemStack stack, Component displayName) {
+        return GrowthTooltip.inItsColor(stack, displayName);
     }
 
     @Override
     @SuppressWarnings("deprecation") // Minecraft's own items still use it for tooltips.
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
+        GrowthTooltip.add(stack, lines);
         SpiritTooltip.add(stack, lines);
         if (SpiritItems.isAsleep(stack)) {
             lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));

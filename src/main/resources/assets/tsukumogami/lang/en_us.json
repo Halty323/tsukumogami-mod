@@ -80,5 +80,17 @@
   "tsukumogami.transfer.no_body": "Put handmade gear without a spirit on the other small shrine.",
   "tsukumogami.transfer.ready": "Use with an empty hand to move the spirit.",
   "tsukumogami.transfer.running": "The spirit is moving. Don't touch anything!",
-  "tsukumogami.transfer.potato": "None of it was right. %s landed in a potato."
+  "tsukumogami.transfer.potato": "None of it was right. %s landed in a potato.",
+  "tsukumogami.rarity.common": "Common",
+  "tsukumogami.rarity.uncommon": "Uncommon",
+  "tsukumogami.rarity.rare": "Rare",
+  "tsukumogami.rarity.epic": "Epic",
+  "tsukumogami.rarity.legendary": "Legendary",
+  "tsukumogami.growth.empty": "It grows again when a spirit moves in.",
+  "tsukumogami.growth.tool": "%s of %s minutes of work until its next ritual",
+  "tsukumogami.growth.armor": "%s of %s minutes of wearing it until its next ritual",
+  "tsukumogami.growth.calm": "It would grow if it weren't so upset.",
+  "tsukumogami.growth.happy": "It would grow if it were happier.",
+  "tsukumogami.growth.ready": "Ready for its next ritual",
+  "tsukumogami.command.hold_gear": "Hold handmade gear with a spirit in your main hand."
 }

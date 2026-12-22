@@ -34,6 +34,7 @@ final class GameTests {
         ArgumentTest.addTo(TESTS);
         ShrineTest.addTo(TESTS);
         TransferShrineTest.addTo(TESTS);
+        GrowthGameTest.addTo(TESTS);
     }
 
     private GameTests() {}

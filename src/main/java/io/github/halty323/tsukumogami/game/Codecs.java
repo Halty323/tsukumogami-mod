@@ -10,12 +10,14 @@ import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.GearParts;
+import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Quirk;
+import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Role;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
@@ -52,6 +54,11 @@ public final class Codecs {
             Codec.STRING.fieldOf("second").forGetter(GearParts::second),
             Codec.STRING.fieldOf("binding").forGetter(GearParts::binding)
     ).apply(i, GearParts::new));
+
+    static final Codec<Growth> GROWTH = RecordCodecBuilder.create(i -> i.group(
+            enumCodec(Rarity.class).fieldOf("rarity").forGetter(Growth::rarity),
+            Codec.INT.optionalFieldOf("used_ticks", 0).forGetter(Growth::usedTicks)
+    ).apply(i, Growth::new));
 
     static final Codec<Expression> EXPRESSION = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
             enumCodec(Expression.Type.class).fieldOf("type").forGetter(Expression::type),

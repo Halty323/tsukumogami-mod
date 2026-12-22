@@ -9,11 +9,14 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.gear.CraftsmansBenchMenu;
+import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
+import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -21,6 +24,7 @@ import java.util.random.RandomGenerator;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
@@ -32,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 /** {@code /tsukumogami}, for operators who test the mod. */
 final class ModCommands {
     private static final RandomGenerator RNG = RandomGenerator.getDefault();
+    private static final int TICKS_PER_MINUTE = 1_200;
 
     private ModCommands() {}
 
@@ -46,10 +51,16 @@ final class ModCommands {
             trigger.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> trigger(c.getSource(), player -> Mischief.run(player, kind, RNG))));
         }
         trigger.then(Commands.literal("stare").executes(c -> trigger(c.getSource(), player -> Terror.stare(player, RNG))));
+        var grow = Commands.literal("grow").then(Commands.argument("minutes", IntegerArgument.integer(1, 1_000))
+                .executes(c -> grow(c.getSource(), IntegerArgument.getInteger(c, "minutes"))));
+        var mood = Commands.literal("mood").then(Commands.argument("mood", IntegerArgument.integer(Spirit.MIN_MOOD, Spirit.MAX_MOOD))
+                .executes(c -> mood(c.getSource(), IntegerArgument.getInteger(c, "mood"))));
         dispatcher.register(Commands.literal("tsukumogami")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(give)
                 .then(Commands.literal("inspect").executes(c -> inspect(c.getSource())))
+                .then(grow)
+                .then(mood)
                 .then(trigger));
     }
 
@@ -99,6 +110,26 @@ final class ModCommands {
         if (!player.getInventory().add(stack)) player.drop(stack, false, Prediction.SERVER_ONLY);
     }
 
+    /** As if the item in the hand had been used for so long. */
+    private static int grow(CommandSourceStack source, int minutes) throws CommandSyntaxException {
+        var stack = source.getPlayerOrException().getMainHandItem();
+        if (!(stack.getItem() instanceof GearItem)) return holdsNothingFitting(source);
+        stack.set(ModComponents.GROWTH.get(), GrowthTracker.growthOf(stack).afterUse(minutes * TICKS_PER_MINUTE));
+        return 1;
+    }
+
+    private static int mood(CommandSourceStack source, int mood) throws CommandSyntaxException {
+        var stack = source.getPlayerOrException().getMainHandItem();
+        if (SpiritItems.spiritOf(stack).isEmpty()) return holdsNothingFitting(source);
+        SpiritItems.update(stack, spirit -> spirit.withMood(mood));
+        return 1;
+    }
+
+    private static int holdsNothingFitting(CommandSourceStack source) {
+        source.sendFailure(Component.translatable("tsukumogami.command.hold_gear"));
+        return 0;
+    }
+
     private static int inspect(CommandSourceStack source) throws CommandSyntaxException {
         var player = source.getPlayerOrException();
         var carried = SpiritItems.carriedBy(player);
@@ -107,14 +138,19 @@ final class ModCommands {
             source.sendSuccess(() -> Component.empty().append(Speech.nameOf(spirit)).append(
                     ": " + Codecs.lowerCase(spirit.kind()) + ", " + Codecs.lowerCase(spirit.temperament()) + ", "
                             + Codecs.lowerCase(spirit.quirk()) + ", mood " + spirit.mood()), false);
+            if (stack.getItem() instanceof GearItem) {
+                var growth = GrowthTracker.growthOf(stack);
+                source.sendSuccess(() -> Component.literal("  " + Codecs.lowerCase(growth.rarity()) + ", used for "
+                        + growth.usedTicks() / TICKS_PER_MINUTE + " minutes"), false);
+            }
             for (var memory : spirit.memories()) {
                 source.sendSuccess(() -> Component.literal("  " + Codecs.lowerCase(memory.type()) + ": " + memory.detail()), false);
             }
         }
         var timers = player.getData(ModAttachments.MISCHIEF);
-        source.sendSuccess(() -> Component.literal("Minutes left: prank " + timers.prankIn() / 1_200
-                + ", cryptic " + timers.crypticIn() / 1_200 + ", conversation " + timers.conversationIn() / 1_200
-                + ", chatter " + timers.chatterIn() / 1_200), false);
+        source.sendSuccess(() -> Component.literal("Minutes left: prank " + timers.prankIn() / TICKS_PER_MINUTE
+                + ", cryptic " + timers.crypticIn() / TICKS_PER_MINUTE + ", conversation " + timers.conversationIn() / TICKS_PER_MINUTE
+                + ", chatter " + timers.chatterIn() / TICKS_PER_MINUTE), false);
         return carried.size();
     }
 
