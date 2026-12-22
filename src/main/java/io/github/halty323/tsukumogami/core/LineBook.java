@@ -32,6 +32,13 @@ public record LineBook(List<Line> lines, List<Conversation> conversations) {
         return about.pick(LineUse.GRUDGE, spirit, rng).or(() -> pick(LineUse.GRUDGE, spirit, rng));
     }
 
+    /** How the spirit asks for something: with words made for this wish, or else with words that fit any. */
+    public Optional<String> wish(Spirit spirit, Wishes.Wish wish, RandomGenerator rng) {
+        var about = new LineBook(lines.stream().filter(line -> line.wish().equals(Optional.of(wish))).toList(), List.of());
+        var any = new LineBook(lines.stream().filter(line -> line.wish().isEmpty()).toList(), List.of());
+        return about.pick(LineUse.WISH, spirit, rng).or(() -> any.pick(LineUse.WISH, spirit, rng));
+    }
+
     /** Only conversations that these spirits can play. When three or more pieces are worn, a group argument comes first. */
     public Optional<Conversation.Cast> conversation(List<Actor> actors, RandomGenerator rng) {
         var possible = conversations.stream()

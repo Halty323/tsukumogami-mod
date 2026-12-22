@@ -54,5 +54,19 @@
   "tsukumogami.command.wrong_material": "%s can't be used there.",
   "tsukumogami.asleep.spirit": "%s is worn out, and its spirit fell asleep. Repair it to wake it up.",
   "tsukumogami.asleep.gear": "%s is worn out. Repair it before you use it again.",
-  "tsukumogami.asleep.tooltip": "Worn out. Works again at 10% durability"
+  "tsukumogami.asleep.tooltip": "Worn out. Works again at 10% durability",
+  "block.tsukumogami.small_shrine": "Small Shrine",
+  "tsukumogami.wish": "Wish %s of %s: %s",
+  "tsukumogami.wish.hot": "something hot nearby, such as a campfire",
+  "tsukumogami.wish.cold": "something cold nearby, such as ice or snow",
+  "tsukumogami.wish.water": "water nearby",
+  "tsukumogami.wish.plants": "plants nearby, such as flowers or leaves",
+  "tsukumogami.wish.books": "bookshelves nearby",
+  "tsukumogami.wish.copper": "a block of copper nearby",
+  "tsukumogami.wish.iron": "a block of iron nearby",
+  "tsukumogami.wish.gold": "a block of gold nearby",
+  "tsukumogami.wish.hates": "Hates: %s",
+  "tsukumogami.offering.pleased": "%s liked that.",
+  "tsukumogami.offering.full": "%s is full. Try again tomorrow.",
+  "tsukumogami.offering.asleep": "%s is asleep. Repair its body first."
 }

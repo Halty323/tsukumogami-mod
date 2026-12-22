@@ -32,6 +32,7 @@ final class GameTests {
         SleepTest.addTo(TESTS);
         PowerTest.addTo(TESTS);
         ArgumentTest.addTo(TESTS);
+        ShrineTest.addTo(TESTS);
     }
 
     private GameTests() {}

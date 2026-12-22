@@ -2,7 +2,10 @@ package io.github.halty323.tsukumogami.game.gear;
 
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.MemoryType;
+import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.game.Memories;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.ArrayList;
@@ -112,7 +115,16 @@ public final class CraftsmansBenchMenu extends ItemCombinerMenu {
         if (after.equals(before)) return ItemStack.EMPTY;
         var result = gear.copy();
         GearItems.setParts(result, after, RNG);
+        if (!after.main().equals(before.main())) feelNewMetal(result, after.main());
         return result;
+    }
+
+    /** Changes the shown result already, so it's part of the gear however it is taken. */
+    private void feelNewMetal(ItemStack gear, String metal) {
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+        boolean hates = SpiritItems.spiritOf(gear).filter(spirit -> Mood.hates(spirit, metal)).isPresent();
+        SpiritItems.update(gear, spirit -> Mood.afterNewMetal(spirit, metal));
+        if (hates) Memories.remember(serverPlayer, gear, MemoryType.PART_SWAPPED);
     }
 
     private ItemStack paidWith(PartSlot part) {

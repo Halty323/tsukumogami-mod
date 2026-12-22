@@ -21,11 +21,11 @@ class LineBookTest {
     }
 
     private static Line plain(LineUse use, String text) {
-        return new Line(use, text, empty(), empty(), empty());
+        return new Line(use, text, empty(), empty(), empty(), empty());
     }
 
     private static final Line DEATH_LINE = new Line(CRYPTIC, "I still hear you falling at {place}.",
-            empty(), empty(), of(MemoryType.PLAYER_DEATH));
+            empty(), empty(), of(MemoryType.PLAYER_DEATH), empty());
 
     @Test void fillsPlaceFromNewestMatchingMemory() {
         var s = spirit()
@@ -44,12 +44,12 @@ class LineBookTest {
     }
 
     @Test void neverPicksAnotherTemperamentsLine() {
-        var line = new Line(CHATTER, "Admire me.", of(Temperament.VAIN), empty(), empty());
+        var line = new Line(CHATTER, "Admire me.", of(Temperament.VAIN), empty(), empty(), empty());
         assertEquals(empty(), book(line).pick(CHATTER, spirit(), rng));
     }
 
     @Test void neverPicksAnotherQuirksLine() {
-        var line = new Line(CHATTER, "Chickens!", empty(), of(Quirk.LOVES_CHICKENS), empty());
+        var line = new Line(CHATTER, "Chickens!", empty(), of(Quirk.LOVES_CHICKENS), empty(), empty());
         assertEquals(empty(), book(line).pick(CHATTER, spirit(), rng));
     }
 
@@ -59,14 +59,14 @@ class LineBookTest {
     }
 
     @Test void fillsTheDaysOfNeglect() {
-        var line = new Line(GRUDGE, "{days} days!", empty(), empty(), of(MemoryType.NEGLECTED));
+        var line = new Line(GRUDGE, "{days} days!", empty(), empty(), of(MemoryType.NEGLECTED), empty());
         var s = spirit().remember(new Memory(MemoryType.NEGLECTED, "4", 9));
         assertEquals(of("4 days!"), book(line).pick(GRUDGE, s, rng));
     }
 
     @Test void complainsAboutTheNewestGrudge() {
-        var worn = new Line(GRUDGE, "worn", empty(), empty(), of(MemoryType.WORN_OUT));
-        var left = new Line(GRUDGE, "left", empty(), empty(), of(MemoryType.NEGLECTED));
+        var worn = new Line(GRUDGE, "worn", empty(), empty(), of(MemoryType.WORN_OUT), empty());
+        var left = new Line(GRUDGE, "left", empty(), empty(), of(MemoryType.NEGLECTED), empty());
         var book = book(plain(GRUDGE, "nothing special"), worn, left);
         var s = spirit().remember(new Memory(MemoryType.NEGLECTED, "4", 1));
         assertEquals(of("nothing special"), book.grudge(spirit(), rng));
@@ -117,5 +117,15 @@ class LineBookTest {
 
     @Test void aConversationNeedsARoleForEveryLine() {
         assertThrows(IllegalArgumentException.class, () -> new Conversation(List.of(Role.ANYONE), List.of(new Said(1, "?"))));
+    }
+
+    @Test void wishesAreSaidInTheRightWords() {
+        var any = new Line(LineUse.WISH, "guess", empty(), empty(), empty(), empty());
+        var hot = new Line(LineUse.WISH, "burn", empty(), empty(), empty(), of(Wishes.Warmth.HOT));
+        var spirit = Spirits.spirit(SpiritKind.LANTERN);
+        for (int i = 0; i < 20; i++) {
+            assertEquals(of("burn"), book(any, hot).wish(spirit, Wishes.Warmth.HOT, new Random(i)));
+            assertEquals(of("guess"), book(any, hot).wish(spirit, Wishes.Warmth.COLD, new Random(i)));
+        }
     }
 }

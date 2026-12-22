@@ -21,8 +21,11 @@ import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Temperament;
+import io.github.halty323.tsukumogami.core.Wishes;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import net.minecraft.core.UUIDUtil;
 
 /** How the plain records from {@code core} are written to save files and read from data packs. */
@@ -67,7 +70,9 @@ public final class Codecs {
             Codec.INT.fieldOf("mood").forGetter(Spirit::mood),
             Codec.LONG.fieldOf("last_carried").forGetter(Spirit::lastCarried),
             MEMORY.listOf().fieldOf("memories").forGetter(Spirit::memories),
-            LOOK.optionalFieldOf("face", Look.EMPTY).forGetter(Spirit::face)
+            LOOK.optionalFieldOf("face", Look.EMPTY).forGetter(Spirit::face),
+            Codec.INT.optionalFieldOf("wishes_known", 0).forGetter(Spirit::wishesKnown),
+            Codec.LONG.optionalFieldOf("last_offering", Spirit.NEVER).forGetter(Spirit::lastOffering)
     ).apply(i, Spirit::new));
 
     static final MapCodec<MischiefState> MISCHIEF = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -77,12 +82,18 @@ public final class Codecs {
             Codec.LONG.fieldOf("chatter_in").forGetter(MischiefState::chatterIn)
     ).apply(i, MischiefState::new));
 
+    private static final Codec<Wishes.Wish> WISH = Codec.STRING.comapFlatMap(name ->
+            Stream.<Wishes.Wish[]>of(Wishes.Warmth.values(), Wishes.Company.values(), Wishes.Metal.values())
+                    .flatMap(Arrays::stream).filter(wish -> name(wish).equals(name)).findFirst()
+                    .map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Unknown wish: " + name)), Codecs::name);
+
     static final Codec<Line> LINE = RecordCodecBuilder.create(i -> i.group(
             enumCodec(LineUse.class).fieldOf("use").forGetter(Line::use),
             Codec.STRING.fieldOf("text").forGetter(Line::text),
             enumCodec(Temperament.class).optionalFieldOf("temperament").forGetter(Line::temperament),
             enumCodec(Quirk.class).optionalFieldOf("quirk").forGetter(Line::quirk),
-            enumCodec(MemoryType.class).optionalFieldOf("needs").forGetter(Line::needs)
+            enumCodec(MemoryType.class).optionalFieldOf("needs").forGetter(Line::needs),
+            WISH.optionalFieldOf("wish").forGetter(Line::wish)
     ).apply(i, Line::new));
 
     private static final Codec<Role> ROLE = RecordCodecBuilder.create(i -> i.group(
@@ -119,6 +130,10 @@ public final class Codecs {
             }
             return DataResult.error(() -> "Unknown " + type.getSimpleName() + ": " + name);
         }, Codecs::lowerCase);
+    }
+
+    public static String name(Wishes.Wish wish) {
+        return lowerCase((Enum<?>) wish);
     }
 
     public static String lowerCase(Enum<?> value) {

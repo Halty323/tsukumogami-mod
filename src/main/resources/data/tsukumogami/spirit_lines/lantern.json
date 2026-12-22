@@ -101,6 +101,55 @@
       "use": "grudge",
       "text": "PLACEHOLDER lantern grudge 3 (neglected) {days} days",
       "needs": "neglected"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER lantern grudge 4 (part_swapped) {place}",
+      "needs": "part_swapped"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish, any"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (hot)",
+      "wish": "hot"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (cold)",
+      "wish": "cold"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (water)",
+      "wish": "water"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (plants)",
+      "wish": "plants"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (books)",
+      "wish": "books"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (copper)",
+      "wish": "copper"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (iron)",
+      "wish": "iron"
+    },
+    {
+      "use": "wish",
+      "text": "PLACEHOLDER lantern wish (gold)",
+      "wish": "gold"
     }
   ]
 }

@@ -6,9 +6,11 @@ public enum MemoryType {
     /** The body of the spirit was used until nothing was left of it. */
     WORN_OUT,
     /** Left alone for days. The detail is the number of days. */
-    NEGLECTED;
+    NEGLECTED,
+    /** Its body got a part of the metal it hates. */
+    PART_SWAPPED;
 
     public boolean isGrudge() {
-        return this == WORN_OUT || this == NEGLECTED;
+        return this == WORN_OUT || this == NEGLECTED || this == PART_SWAPPED;
     }
 }

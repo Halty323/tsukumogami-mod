@@ -7,5 +7,7 @@ public enum LineUse {
     /** After sleeping because its body was worn out. */
     WOKEN,
     /** Why it refuses to work. */
-    GRUDGE
+    GRUDGE,
+    /** After an offering that made it tell a wish. */
+    WISH
 }

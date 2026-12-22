@@ -42,7 +42,7 @@ public final class Speech {
     }
 
     /** The spirit's name in its own colour, which never changes. */
-    static Component nameOf(Spirit spirit) {
+    public static Component nameOf(Spirit spirit) {
         var color = COLORS[Math.floorMod(spirit.id().hashCode(), COLORS.length)];
         return Component.literal(spirit.name()).withStyle(color);
     }
