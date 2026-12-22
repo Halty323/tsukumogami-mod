@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
@@ -35,6 +36,14 @@ public final class Codecs {
             Codec.STRING.fieldOf("style").forGetter(Look.Part::style),
             Codec.INT.fieldOf("color").forGetter(Look.Part::color)
     ).apply(i, Look.Part::new))).xmap(Look::new, Look::parts);
+
+    static final Codec<Expression> EXPRESSION = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
+            enumCodec(Expression.Type.class).fieldOf("type").forGetter(Expression::type),
+            Codec.LONG.fieldOf("since").forGetter(Expression::since),
+            Codec.INT.fieldOf("ticks").forGetter(Expression::ticks)
+    ).apply(i, Expression::new)),
+            // Version 0.3.0 saved only the start.
+            Codec.LONG, since -> new Expression(Expression.Type.UNCANNY, since, Expressions.CREEPY_TICKS));
 
     static final Codec<Spirit> SPIRIT = RecordCodecBuilder.create(i -> i.group(
             UUIDUtil.CODEC.fieldOf("id").forGetter(Spirit::id),

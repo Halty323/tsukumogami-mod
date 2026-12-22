@@ -7,7 +7,7 @@ Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirit
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.3.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.4.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 
@@ -19,13 +19,15 @@ All of them need operator rights, or a world with commands allowed.
 | --- | --- |
 | `/tsukumogami give <lantern\|broom>` | Gives you the item. Its spirit wakes up when you carry it. |
 | `/tsukumogami inspect` | Shows your spirits' personality, exact mood and memories, and the minutes until the next mischief. |
-| `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter>` | Makes it happen now. A conversation needs two spirits. |
+| `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter\|stare>` | Makes it happen now. A conversation and a stare need two spirits. |
 
 Nothing happens while you are in danger or have a container open, and that includes `trigger`.
 
 ## Settings
 
 The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or server folder. The file appears once you've opened a world. In multiplayer, the server's settings count. You can turn each kind of mischief off and set the minutes between pranks. New prank times apply after the next prank.
+
+`terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off.
 
 ## Replace the placeholders
 
@@ -58,19 +60,19 @@ An item is drawn from layers, one on top of the other. For each layer, the game 
 | Layer | Belongs to | Frames in its sheet, from left to right |
 | --- | --- | --- |
 | `body`, `pattern`, `frame` | item | 1 |
-| `eyes` | spirit | 7: furious, upset, calm, happy, devoted, blink, uncanny |
-| `mouth` | spirit | 3: two that take turns, then uncanny |
+| `eyes` | spirit | 9: furious, upset, calm, happy, devoted, blink, uncanny, 2 × scared |
+| `mouth` | spirit | 5: 2 that take turns, uncanny, 2 × scared |
 | `charm` | spirit | 2 |
-| `wisp` | spirit | 5: four for the flame, then uncanny |
+| `wisp` | spirit | 7: 4 for the flame, uncanny, 2 × scared |
 
 `frame` is the lantern's wooden caps or the broom's handle. Each style is one PNG sheet with two rows of 16×16 frames:
 
 - **Upper row:** draw it in grey. The game colours it.
 - **Lower row:** keeps the colours you draw. Use it for teeth or the white of the eyes, or leave it empty.
 
-So an `eyes` sheet is 112×32 pixels, and a `body` sheet is 16×32.
+So an `eyes` sheet is 144×32 pixels, and a `body` sheet is 16×32.
 
-The uncanny frames show for six seconds when a spirit says a cryptic line or hisses like a creeper. The item goes dark and nothing moves.
+The uncanny frame shows for six seconds when a spirit says a cryptic line or hisses like a creeper. The item goes dark and nothing moves. All other spirits you carry get the scared frames meanwhile.
 
 Item sheets are in `spirit/lantern` and `spirit/broom`. All items share the faces in `spirit/face`. Draw faces where they fit the lantern. `move_face` shifts them for the other items, in pixels to the right and down.
 

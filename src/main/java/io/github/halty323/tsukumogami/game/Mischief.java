@@ -36,6 +36,7 @@ public final class Mischief {
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
         Speech.sayWhatIsDue(player);
         runTimers(player, carried.size());
+        Terror.tick(player, carried.size(), RNG);
     }
 
     private static void wakeNewSpirits(ServerPlayer player) {
@@ -97,7 +98,7 @@ public final class Mischief {
 
     private static boolean sayCrypticLine(ServerPlayer player, ItemStack stack, RandomGenerator rng) {
         if (!sayLine(player, SpiritItems.spiritOf(stack).orElseThrow(), LineUse.CRYPTIC, rng)) return false;
-        SpiritItems.turnCreepy(stack, player.level().getGameTime());
+        Expressions.turnCreepy(player, stack);
         return true;
     }
 

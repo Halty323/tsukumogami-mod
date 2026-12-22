@@ -1,6 +1,6 @@
 package io.github.halty323.tsukumogami.game.prank;
 
-import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.Expressions;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -25,6 +25,6 @@ public final class CreeperHiss implements Prank {
         player.connection.send(new ClientboundSoundPacket(
                 BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.CREEPER_PRIMED), SoundSource.HOSTILE,
                 behind.x, behind.y, behind.z, 1, 0.5F, rng.nextLong()));
-        SpiritItems.turnCreepy(spiritItem, player.level().getGameTime());
+        Expressions.turnCreepy(player, spiritItem);
     }
 }

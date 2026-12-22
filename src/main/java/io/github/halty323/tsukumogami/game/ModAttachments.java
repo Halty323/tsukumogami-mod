@@ -39,7 +39,7 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> -1_000_000L).build());
 
     /** Lines that will be said soon. Not saved. */
-    static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
+    public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
             () -> AttachmentType.<List<Speech.Pending>>builder(() -> new ArrayList<>()).build());
 
     private ModAttachments() {}

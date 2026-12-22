@@ -39,6 +39,11 @@ public final class MischiefScheduler {
         return state.with(kind, RETRY_TICKS);
     }
 
+    /** Pure chance, asked once per tick. Unlike a timer, it can strike twice in a row or not for days. */
+    public static boolean strikes(long averageTicks, RandomGenerator rng) {
+        return rng.nextLong(averageTicks) == 0;
+    }
+
     private static int spiritsNeeded(MischiefKind kind) {
         return kind == MischiefKind.CONVERSATION ? 2 : 1;
     }

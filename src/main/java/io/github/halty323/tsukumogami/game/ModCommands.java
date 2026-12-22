@@ -4,16 +4,20 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 
 /** {@code /tsukumogami}, for operators who test the mod. */
 final class ModCommands {
+    private static final RandomGenerator RNG = RandomGenerator.getDefault();
+
     private ModCommands() {}
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -23,8 +27,9 @@ final class ModCommands {
         }
         var trigger = Commands.literal("trigger");
         for (var kind : MischiefKind.values()) {
-            trigger.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> trigger(c.getSource(), kind)));
+            trigger.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> trigger(c.getSource(), player -> Mischief.run(player, kind, RNG))));
         }
+        trigger.then(Commands.literal("stare").executes(c -> trigger(c.getSource(), player -> Terror.stare(player, RNG))));
         dispatcher.register(Commands.literal("tsukumogami")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(give)
@@ -58,8 +63,8 @@ final class ModCommands {
         return carried.size();
     }
 
-    private static int trigger(CommandSourceStack source, MischiefKind kind) throws CommandSyntaxException {
-        if (Mischief.run(source.getPlayerOrException(), kind, RandomGenerator.getDefault())) return 1;
+    private static int trigger(CommandSourceStack source, Predicate<ServerPlayer> event) throws CommandSyntaxException {
+        if (event.test(source.getPlayerOrException())) return 1;
         source.sendFailure(Component.translatable("tsukumogami.command.cannot_trigger"));
         return 0;
     }

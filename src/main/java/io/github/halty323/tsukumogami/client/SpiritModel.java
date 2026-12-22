@@ -76,15 +76,17 @@ final class SpiritModel implements ItemModel {
         var mood = MoodLevel.of(spirit.map(Spirit::mood).orElse(0));
         long ownTiming = spirit.map(s -> s.id().hashCode()).orElse(0);
         long time = level == null ? 0 : level.getGameTime();
-        Long creepySince = stack.get(ModComponents.CREEPY_SINCE.get());
-        long creepyFor = creepySince == null ? LookAnimation.NOT_CREEPY : time - creepySince;
-        boolean uncanny = LookAnimation.isUncanny(creepyFor);
+        var expression = stack.get(ModComponents.EXPRESSION.get());
+        if (expression != null && !expression.lastsAt(time)) expression = null;
+        boolean uncanny = expression != null && expression.isUncannyAt(time);
 
         // The inventory keeps a finished drawing for each identity, so everything that changes the drawing is part of it.
         output.appendModelIdentityElement(this);
         output.appendModelIdentityElement(uncanny);
         for (var picture : LookFile.book().pictures(kind, body, face)) {
-            int frame = LookAnimation.frame(picture.layer(), mood, time, ownTiming, creepyFor);
+            int frame = expression == null
+                    ? LookAnimation.frame(picture.layer(), mood, time, ownTiming)
+                    : LookAnimation.frame(picture.layer(), expression, time);
             var layer = output.newLayer();
             layer.setQuads(frames.get(new Sheet(picture.layer(), picture.name())).get(frame));
             // The item goes dark around the uncanny face.

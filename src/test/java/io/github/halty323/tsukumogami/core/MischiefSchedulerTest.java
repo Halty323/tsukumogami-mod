@@ -66,4 +66,11 @@ class MischiefSchedulerTest {
         var timings = Timings.DEFAULT.withPrank(new Timing(10, 10));
         assertEquals(10, MischiefScheduler.fresh(timings, rng).prankIn());
     }
+
+    @Test void pureChanceStrikesAsOftenAsItsAverage() {
+        var rng = new Random(5);
+        int strikes = 0;
+        for (int i = 0; i < 1_000_000; i++) if (MischiefScheduler.strikes(1_000, rng)) strikes++;
+        assertTrue(strikes > 850 && strikes < 1_150, strikes + " strikes");
+    }
 }

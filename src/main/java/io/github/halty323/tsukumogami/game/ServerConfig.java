@@ -13,6 +13,8 @@ public final class ServerConfig {
     private static final Map<MischiefKind, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(MischiefKind.class);
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
+    private static final ModConfigSpec.BooleanValue TERROR;
+    private static final ModConfigSpec.IntValue TERROR_HOURS;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -26,6 +28,11 @@ public final class ServerConfig {
         MIN_MINUTES = builder.defineInRange("min", 30, 1, 10_000);
         MAX_MINUTES = builder.comment("If this is lower than min, min is used instead").defineInRange("max", 60, 1, 10_000);
         builder.pop();
+        builder.comment("Truly terrifying events. They never hurt anyone or take anything").push("terror");
+        TERROR = builder.define("enabled", true);
+        TERROR_HOURS = builder.comment("Real hours between two events on average. It's pure chance, so it can also be much sooner or later")
+                .defineInRange("average_hours", 30, 1, 10_000);
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -33,6 +40,14 @@ public final class ServerConfig {
 
     static boolean isEnabled(MischiefKind kind) {
         return ENABLED.get(kind).get();
+    }
+
+    static boolean isTerrorEnabled() {
+        return TERROR.get();
+    }
+
+    static long ticksBetweenTerror() {
+        return TERROR_HOURS.get() * 60 * TICKS_PER_MINUTE;
     }
 
     static Timings timings() {

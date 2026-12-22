@@ -23,6 +23,7 @@ final class GameTests {
 
     static {
         SpiritItemTest.addTo(TESTS);
+        ExpressionsTest.addTo(TESTS);
         MischiefTest.addTo(TESTS);
         MemoryTest.addTo(TESTS);
         PrankTest.addTo(TESTS);

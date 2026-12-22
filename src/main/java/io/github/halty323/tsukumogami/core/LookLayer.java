@@ -3,24 +3,27 @@ package io.github.halty323.tsukumogami.core;
 /** The layers of a spirit item, drawn in this order. */
 public enum LookLayer {
     // These belong to the item.
-    BODY(false, 1, 0),
-    PATTERN(false, 1, 0),
-    FRAME(false, 1, 0),
+    BODY(false, 1, false),
+    PATTERN(false, 1, false),
+    FRAME(false, 1, false),
     // These belong to the spirit, and move with it.
-    /** Frames: one for each {@link MoodLevel}, the blink, uncanny. */
-    EYES(true, 7, 6),
-    MOUTH(true, 3, 2),
-    CHARM(true, 2, 0),
-    WISP(true, 5, 4);
+    /** Usual frames: one for each {@link MoodLevel}, then the blink. */
+    EYES(true, 6, true),
+    MOUTH(true, 2, true),
+    CHARM(true, 2, false),
+    WISP(true, 4, true);
+
+    /** Uncanny, and two that take turns while scared. */
+    private static final int EXPRESSION_FRAMES = 3;
 
     private final boolean bySpirit;
-    private final int frames;
-    private final int uncannyFrame;
+    private final int usualFrames;
+    private final boolean drawsExpressions;
 
-    LookLayer(boolean bySpirit, int frames, int uncannyFrame) {
+    LookLayer(boolean bySpirit, int usualFrames, boolean drawsExpressions) {
         this.bySpirit = bySpirit;
-        this.frames = frames;
-        this.uncannyFrame = uncannyFrame;
+        this.usualFrames = usualFrames;
+        this.drawsExpressions = drawsExpressions;
     }
 
     public boolean bySpirit() {
@@ -29,11 +32,20 @@ public enum LookLayer {
 
     /** How many pictures stand side by side in a sheet of this layer. */
     public int frames() {
-        return frames;
+        return usualFrames + (drawsExpressions ? EXPRESSION_FRAMES : 0);
     }
 
-    /** The picture shown while the spirit does something creepy. */
+    /** Shown while the spirit does something creepy. */
     public int uncannyFrame() {
-        return uncannyFrame;
+        return drawsExpressions ? usualFrames : 0;
+    }
+
+    /**
+     * Shown while the spirit is scared. A layer without pictures for it uses its usual ones.
+     *
+     * @param step counts up, and the frames take turns
+     */
+    public int scaredFrame(int step) {
+        return drawsExpressions ? usualFrames + 1 + step % 2 : step % usualFrames;
     }
 }

@@ -11,7 +11,7 @@ public final class Speech {
             ChatFormatting.GOLD, ChatFormatting.AQUA, ChatFormatting.GREEN,
             ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW, ChatFormatting.RED};
 
-    record Pending(Spirit spirit, String text, long at) {}
+    public record Pending(Spirit spirit, String text, long at) {}
 
     private Speech() {}
 

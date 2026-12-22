@@ -1,7 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
-import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
@@ -23,12 +23,16 @@ public final class ModComponents {
     public static final Supplier<DataComponentType<Look>> BODY_LOOK = COMPONENTS.registerComponentType(
             "body_look", builder -> builder.persistent(Codecs.LOOK));
 
-    /** The game time when the spirit last did something creepy. Its face shows it for a moment. */
-    public static final Supplier<DataComponentType<Long>> CREEPY_SINCE = COMPONENTS.registerComponentType(
-            "creepy_since", builder -> builder.persistent(Codec.LONG).ignoreSwapAnimation());
+    public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
+            "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());
 
     public static final Supplier<DataComponentType<PrankName>> PRANK_NAME = COMPONENTS.registerComponentType(
             "prank_name", builder -> builder.persistent(PrankName.CODEC));
+
+    static {
+        // The name in version 0.3.0. Minecraft can't load an item that has a component it doesn't know.
+        COMPONENTS.addAlias(Tsukumogami.id("creepy_since"), Tsukumogami.id("expression"));
+    }
 
     private ModComponents() {}
 }
