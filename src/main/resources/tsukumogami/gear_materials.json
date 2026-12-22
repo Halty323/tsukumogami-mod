@@ -1,0 +1,61 @@
+{
+  "copper": {
+    "item": "minecraft:copper_ingot",
+    "color": "#d98061",
+    "main": {"like_minecrafts": "copper", "tool": {"durability": 190, "speed": 5, "damage": 1, "axe_damage": 7, "axe_speed": -3.2, "enchantability": 13}, "armor": {"durability": 11, "points": {"helmet": 2, "chestplate": 4, "leggings": 3, "boots": 1}, "toughness": 0, "enchantability": 8}}
+  },
+  "iron": {
+    "item": "minecraft:iron_ingot",
+    "color": "#d2d7dc",
+    "main": {"like_minecrafts": "iron", "tool": {"durability": 250, "speed": 6, "damage": 2, "axe_damage": 6, "axe_speed": -3.1, "enchantability": 14}, "armor": {"durability": 15, "points": {"helmet": 2, "chestplate": 6, "leggings": 5, "boots": 2}, "toughness": 0, "enchantability": 9}}
+  },
+  "gold": {
+    "item": "minecraft:gold_ingot",
+    "color": "#f5cd46",
+    "main": {"like_minecrafts": "golden", "tool": {"durability": 32, "speed": 12, "damage": 0, "axe_damage": 6, "axe_speed": -3.0, "enchantability": 22}, "armor": {"durability": 7, "points": {"helmet": 2, "chestplate": 5, "leggings": 3, "boots": 1}, "toughness": 0, "enchantability": 25}}
+  },
+  "diamond": {
+    "item": "minecraft:diamond",
+    "color": "#55dcd2",
+    "main": {"like_minecrafts": "diamond", "tool": {"durability": 1561, "speed": 8, "damage": 3, "axe_damage": 5, "axe_speed": -3.0, "enchantability": 10}, "armor": {"durability": 33, "points": {"helmet": 3, "chestplate": 8, "leggings": 6, "boots": 3}, "toughness": 2, "enchantability": 10}}
+  },
+  "wood": {
+    "item": "#minecraft:planks",
+    "returns": "minecraft:oak_planks",
+    "color": "#8c6440",
+    "handle": {}
+  },
+  "bamboo": {
+    "item": "minecraft:bamboo",
+    "color": "#8caa46",
+    "handle": {"mining_speed": 1.1, "durability": 0.85},
+    "lining": {"move_speed": 0.02}
+  },
+  "bone": {
+    "item": "minecraft:bone",
+    "color": "#ebe6d2",
+    "handle": {"damage": 1, "durability": 0.9}
+  },
+  "string": {
+    "item": "minecraft:string",
+    "color": "#e6e1eb",
+    "binding": {}
+  },
+  "leather": {
+    "item": "minecraft:leather",
+    "color": "#a55a32",
+    "lining": {"knockback_resistance": 0.05},
+    "binding": {"durability": 1.2}
+  },
+  "wool": {
+    "item": "#minecraft:wool",
+    "returns": "minecraft:white_wool",
+    "color": "#e6dcdc",
+    "lining": {"fall_damage": -0.08}
+  },
+  "vine": {
+    "item": "minecraft:vine",
+    "color": "#4b7832",
+    "binding": {"repair_every_ticks": 400}
+  }
+}

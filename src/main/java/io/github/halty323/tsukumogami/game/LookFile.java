@@ -1,17 +1,10 @@
 package io.github.halty323.tsukumogami.game;
 
-import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -22,13 +15,9 @@ import java.util.Map;
 public final class LookFile {
     private static final String PATH = "/assets/tsukumogami/spirit_looks.json";
 
-    private static final Codec<Integer> COLOR = Codec.STRING.comapFlatMap(text -> text.matches("#[0-9a-fA-F]{6}")
-            ? DataResult.success(Integer.parseInt(text.substring(1), 16))
-            : DataResult.error(() -> "Not a color like #ffcc00: " + text), color -> "#%06x".formatted(color));
-
     private static final Codec<LookBook.Options> OPTIONS = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf(1, 1_000).fieldOf("styles").forGetter(LookBook.Options::styles),
-            COLOR.listOf(1, 1_000).fieldOf("colors").forGetter(LookBook.Options::colors),
+            JsonFile.COLOR.listOf(1, 1_000).fieldOf("colors").forGetter(LookBook.Options::colors),
             Codec.BOOL.optionalFieldOf("one_picture_per_body", false).forGetter(LookBook.Options::perBody)
     ).apply(i, LookBook.Options::new));
 
@@ -49,7 +38,7 @@ public final class LookFile {
     ).apply(i, LookBook::new));
 
     private static final class Loaded {
-        static final LookBook VALUE = load();
+        static final LookBook VALUE = JsonFile.read(PATH, BOOK);
     }
 
     private LookFile() {}
@@ -62,15 +51,5 @@ public final class LookFile {
     public static String picturePath(BodyType type, LookLayer layer, String picture) {
         var folder = layer.bySpirit() ? "face" : Codecs.lowerCase(type);
         return "spirit/" + folder + "/" + Codecs.lowerCase(layer) + "/" + picture;
-    }
-
-    private static LookBook load() {
-        try (var in = LookFile.class.getResourceAsStream(PATH)) {
-            if (in == null) throw new IllegalStateException("Missing " + PATH);
-            var json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            return BOOK.parse(JsonOps.INSTANCE, json).getOrThrow(error -> new IllegalStateException(PATH + ": " + error));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }
