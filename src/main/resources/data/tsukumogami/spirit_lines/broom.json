@@ -87,6 +87,20 @@
     {
       "use": "woken",
       "text": "PLACEHOLDER broom woken 2"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 1"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 2 (worn_out) {place}",
+      "needs": "worn_out"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 3 (neglected) {days} days",
+      "needs": "neglected"
     }
   ]
 }

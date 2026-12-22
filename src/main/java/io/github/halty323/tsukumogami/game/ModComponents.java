@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game;
 
+import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.GearParts;
@@ -35,6 +36,10 @@ public final class ModComponents {
 
     public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
             "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());
+
+    /** The game time until which a tool neither hits nor mines. The client knows it too. */
+    public static final Supplier<DataComponentType<Long>> REFUSES_UNTIL = COMPONENTS.registerComponentType(
+            "refuses_until", builder -> builder.persistent(Codec.LONG).ignoreSwapAnimation());
 
     public static final Supplier<DataComponentType<PrankName>> PRANK_NAME = COMPONENTS.registerComponentType(
             "prank_name", builder -> builder.persistent(PrankName.CODEC));

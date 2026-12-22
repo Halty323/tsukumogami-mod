@@ -1,3 +1,14 @@
 package io.github.halty323.tsukumogami.core;
 
-public enum MemoryType { PLAYER_DEATH, LONG_TRIP, FIRST_DIAMOND, WORN_OUT }
+public enum MemoryType {
+    PLAYER_DEATH, LONG_TRIP, FIRST_DIAMOND,
+    // The spirit holds these against the player.
+    /** The body of the spirit was used until nothing was left of it. */
+    WORN_OUT,
+    /** Left alone for days. The detail is the number of days. */
+    NEGLECTED;
+
+    public boolean isGrudge() {
+        return this == WORN_OUT || this == NEGLECTED;
+    }
+}

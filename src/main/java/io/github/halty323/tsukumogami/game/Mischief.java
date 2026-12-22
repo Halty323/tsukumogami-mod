@@ -1,19 +1,22 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.Actor;
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.Mood;
-import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
+import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
+import java.util.Arrays;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /** The daily life of a player's spirits. */
@@ -31,6 +34,7 @@ public final class Mischief {
         long now = player.level().getGameTime();
         for (var stack : carried) {
             RenameItself.restoreIfOver(stack, now);
+            RefuseSwing.endIfOver(stack, now);
             spendTime(stack, now);
         }
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
@@ -93,7 +97,7 @@ public final class Mischief {
             case PRANK -> Pranks.runOne(player, carried.get(chosen), rng);
             case CRYPTIC -> sayCrypticLine(player, carried.get(chosen), rng);
             case CHATTER -> Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
-            case CONVERSATION -> converse(player, spirits, chosen, rng);
+            case CONVERSATION -> converse(player, carried, rng);
         };
     }
 
@@ -103,20 +107,23 @@ public final class Mischief {
         return true;
     }
 
-    private static boolean converse(ServerPlayer player, List<Spirit> spirits, int first, RandomGenerator rng) {
-        if (spirits.size() < 2) return false;
-        int second = (first + 1 + rng.nextInt(spirits.size() - 1)) % spirits.size();
-        return converse(player, spirits.get(first), spirits.get(second), rng)
-                || converse(player, spirits.get(second), spirits.get(first), rng);
-    }
-
-    private static boolean converse(ServerPlayer player, Spirit first, Spirit second, RandomGenerator rng) {
-        var conversation = LineLoader.book(first.kind()).conversation(first, second, rng);
-        if (conversation.isEmpty()) return false;
-        var lines = conversation.get().lines();
+    /** Who talks is up to the conversation, so any spirit can be left out. */
+    private static boolean converse(ServerPlayer player, List<ItemStack> carried, RandomGenerator rng) {
+        var actors = carried.stream().map(stack -> actor(player, stack)).toList();
+        var found = LineLoader.book(actors.getFirst().spirit().kind()).conversation(actors, rng);
+        if (found.isEmpty()) return false;
+        var lines = found.get().conversation().lines();
         for (int i = 0; i < lines.size(); i++) {
-            Speech.sayLater(player, i % 2 == 0 ? first : second, lines.get(i), i * TICKS_BETWEEN_CONVERSATION_LINES);
+            var line = lines.get(i);
+            Speech.sayLater(player, found.get().actors().get(line.role()).spirit(), line.text(), i * TICKS_BETWEEN_CONVERSATION_LINES);
         }
         return true;
+    }
+
+    private static Actor actor(ServerPlayer player, ItemStack stack) {
+        var body = ((SpiritBody) stack.getItem()).body();
+        boolean worn = body.isArmor() && Arrays.stream(EquipmentSlot.values())
+                .anyMatch(slot -> slot.isArmor() && player.getItemBySlot(slot) == stack);
+        return new Actor(SpiritItems.spiritOf(stack).orElseThrow(), body, worn);
     }
 }

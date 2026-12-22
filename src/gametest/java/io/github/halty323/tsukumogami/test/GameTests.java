@@ -31,6 +31,7 @@ final class GameTests {
         BenchTest.addTo(TESTS);
         SleepTest.addTo(TESTS);
         PowerTest.addTo(TESTS);
+        ArgumentTest.addTo(TESTS);
     }
 
     private GameTests() {}

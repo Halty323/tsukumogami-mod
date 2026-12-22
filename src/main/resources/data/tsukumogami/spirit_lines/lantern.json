@@ -87,6 +87,20 @@
     {
       "use": "woken",
       "text": "PLACEHOLDER lantern woken 2"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER lantern grudge 1"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER lantern grudge 2 (worn_out) {place}",
+      "needs": "worn_out"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER lantern grudge 3 (neglected) {days} days",
+      "needs": "neglected"
     }
   ]
 }

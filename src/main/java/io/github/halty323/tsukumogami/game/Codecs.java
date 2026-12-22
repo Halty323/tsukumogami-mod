@@ -16,9 +16,12 @@ import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Quirk;
+import io.github.halty323.tsukumogami.core.Role;
+import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Temperament;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.UUIDUtil;
 
@@ -82,11 +85,30 @@ public final class Codecs {
             enumCodec(MemoryType.class).optionalFieldOf("needs").forGetter(Line::needs)
     ).apply(i, Line::new));
 
-    static final Codec<Conversation> CONVERSATION = RecordCodecBuilder.create(i -> i.group(
-            KIND.fieldOf("first").forGetter(Conversation::first),
-            KIND.fieldOf("second").forGetter(Conversation::second),
-            Codec.STRING.listOf(1, 20).fieldOf("lines").forGetter(Conversation::lines)
-    ).apply(i, Conversation::new));
+    private static final Codec<Role> ROLE = RecordCodecBuilder.create(i -> i.group(
+            KIND.optionalFieldOf("spirit").forGetter(Role::kind),
+            BODY_TYPE.optionalFieldOf("body").forGetter(Role::body)
+    ).apply(i, Role::new));
+
+    /** Written as {@code [0, "text"]}. */
+    private static final Codec<Said> SAID = Codec.PASSTHROUGH.listOf(2, 2).comapFlatMap(
+            pair -> pair.get(0).asNumber().flatMap(role -> pair.get(1).asString().map(text -> new Said(role.intValue(), text))),
+            said -> { throw new UnsupportedOperationException("Conversations are only read"); });
+
+    static final Codec<Conversation> CONVERSATION = RecordCodecBuilder.<RawConversation>create(i -> i.group(
+            ROLE.listOf(2, 10).fieldOf("roles").forGetter(RawConversation::roles),
+            SAID.listOf(1, 20).fieldOf("lines").forGetter(RawConversation::lines)
+    ).apply(i, RawConversation::new)).comapFlatMap(RawConversation::check, c -> new RawConversation(c.roles(), c.lines()));
+
+    private record RawConversation(List<Role> roles, List<Said> lines) {
+        DataResult<Conversation> check() {
+            try {
+                return DataResult.success(new Conversation(roles, lines));
+            } catch (IllegalArgumentException e) {
+                return DataResult.error(e::getMessage);
+            }
+        }
+    }
 
     private Codecs() {}
 

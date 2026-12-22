@@ -5,8 +5,8 @@ public final class Mood {
     /** Carrying a spirit makes it happier only up to this mood. */
     static final int CARRYING_LIMIT = 60;
     static final int NEGLECT_COST = 20;
-    /** Three game days. */
-    static final long NEGLECT_AFTER_TICKS = 72_000;
+    private static final long TICKS_PER_DAY = 24_000;
+    static final long NEGLECT_AFTER_TICKS = 3 * TICKS_PER_DAY;
 
     private static final int WEARING_OUT_COST = 15;
     private static final int REPAIR_GAIN = 5;
@@ -28,6 +28,10 @@ public final class Mood {
     /** Call whenever the spirit is with a player again. Safe to call often. */
     public static Spirit afterReunion(Spirit spirit, long now) {
         boolean neglected = now - spirit.lastCarried() > NEGLECT_AFTER_TICKS;
-        return (neglected ? spirit.withMood(spirit.mood() - NEGLECT_COST) : spirit).withLastCarried(now);
+        if (!neglected) return spirit.withLastCarried(now);
+        long days = (now - spirit.lastCarried()) / TICKS_PER_DAY;
+        return spirit.withMood(spirit.mood() - NEGLECT_COST)
+                .remember(new Memory(MemoryType.NEGLECTED, String.valueOf(days), now))
+                .withLastCarried(now);
     }
 }

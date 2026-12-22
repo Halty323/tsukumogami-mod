@@ -5,5 +5,7 @@ public enum LineUse {
     /** After a part of its body was swapped. */
     PART,
     /** After sleeping because its body was worn out. */
-    WOKEN
+    WOKEN,
+    /** Why it refuses to work. */
+    GRUDGE
 }
