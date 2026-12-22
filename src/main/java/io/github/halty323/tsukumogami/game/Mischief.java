@@ -47,7 +47,7 @@ public final class Mischief {
             var spirit = SpiritFactory.create(item.kind(), player.level().getGameTime(), RNG)
                     .withFace(LookFile.book().randomFace(RNG));
             SpiritItems.setSpirit(stack, spirit);
-            sayLine(player, spirit, LineUse.WAKE, RNG);
+            Speech.sayLine(player, spirit, LineUse.WAKE, RNG);
         }
     }
 
@@ -91,21 +91,15 @@ public final class Mischief {
         return switch (kind) {
             case PRANK -> Pranks.runOne(player, carried.get(chosen), rng);
             case CRYPTIC -> sayCrypticLine(player, carried.get(chosen), rng);
-            case CHATTER -> sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
+            case CHATTER -> Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
             case CONVERSATION -> converse(player, spirits, chosen, rng);
         };
     }
 
     private static boolean sayCrypticLine(ServerPlayer player, ItemStack stack, RandomGenerator rng) {
-        if (!sayLine(player, SpiritItems.spiritOf(stack).orElseThrow(), LineUse.CRYPTIC, rng)) return false;
+        if (!Speech.sayLine(player, SpiritItems.spiritOf(stack).orElseThrow(), LineUse.CRYPTIC, rng)) return false;
         Expressions.turnCreepy(player, stack);
         return true;
-    }
-
-    private static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {
-        var line = LineLoader.book(spirit.kind()).pick(use, spirit, rng);
-        line.ifPresent(text -> Speech.say(player, spirit, text));
-        return line.isPresent();
     }
 
     private static boolean converse(ServerPlayer player, List<Spirit> spirits, int first, RandomGenerator rng) {

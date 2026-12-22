@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Expression;
+import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
@@ -22,6 +23,10 @@ public final class ModComponents {
     /** The look of the item itself. The spirit's face is part of the spirit. */
     public static final Supplier<DataComponentType<Look>> BODY_LOOK = COMPONENTS.registerComponentType(
             "body_look", builder -> builder.persistent(Codecs.LOOK));
+
+    /** What a piece of gear is made of. */
+    public static final Supplier<DataComponentType<GearParts>> GEAR_PARTS = COMPONENTS.registerComponentType(
+            "gear_parts", builder -> builder.persistent(Codecs.GEAR_PARTS));
 
     public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
             "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());

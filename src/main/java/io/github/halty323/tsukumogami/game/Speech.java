@@ -1,6 +1,8 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
+import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +19,13 @@ public final class Speech {
 
     public static void say(ServerPlayer player, Spirit spirit, String text) {
         player.sendSystemMessage(Component.literal("<").append(nameOf(spirit)).append("> " + text));
+    }
+
+    /** @return false when the spirit has nothing to say */
+    public static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {
+        var line = LineLoader.book(spirit.kind()).pick(use, spirit, rng);
+        line.ifPresent(text -> say(player, spirit, text));
+        return line.isPresent();
     }
 
     public static void sayLater(ServerPlayer player, Spirit spirit, String text, int ticks) {

@@ -27,6 +27,7 @@ final class GameTests {
         MischiefTest.addTo(TESTS);
         MemoryTest.addTo(TESTS);
         PrankTest.addTo(TESTS);
+        BenchTest.addTo(TESTS);
     }
 
     private GameTests() {}

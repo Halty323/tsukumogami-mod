@@ -17,7 +17,8 @@ public final class LookFile {
 
     private static final Codec<LookBook.Options> OPTIONS = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf(1, 1_000).fieldOf("styles").forGetter(LookBook.Options::styles),
-            JsonFile.COLOR.listOf(1, 1_000).fieldOf("colors").forGetter(LookBook.Options::colors),
+            // The parts of gear have the colours of their materials instead.
+            JsonFile.COLOR.listOf(1, 1_000).optionalFieldOf("colors", List.of(0xFFFFFF)).forGetter(LookBook.Options::colors),
             Codec.BOOL.optionalFieldOf("one_picture_per_body", false).forGetter(LookBook.Options::perBody)
     ).apply(i, LookBook.Options::new));
 

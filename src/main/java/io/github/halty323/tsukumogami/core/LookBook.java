@@ -65,6 +65,10 @@ public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) 
         return random(items.get(type).body(), rng);
     }
 
+    public String randomStyle(BodyType type, LookLayer layer, RandomGenerator rng) {
+        return items.get(type).body().get(layer).random(rng).style();
+    }
+
     public Look randomFace(RandomGenerator rng) {
         return random(face, rng);
     }

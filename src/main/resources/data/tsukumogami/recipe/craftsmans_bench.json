@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "#minecraft:planks",
+    "S": "minecraft:string",
+    "C": "minecraft:copper_ingot",
+    "T": "minecraft:crafting_table"
+  },
+  "pattern": [
+    "CSC",
+    "#T#"
+  ],
+  "result": {
+    "id": "tsukumogami:craftsmans_bench"
+  }
+}

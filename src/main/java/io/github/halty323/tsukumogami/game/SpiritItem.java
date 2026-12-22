@@ -1,10 +1,8 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.core.BodyType;
-import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,12 +35,6 @@ public final class SpiritItem extends Item implements SpiritBody {
     @SuppressWarnings("deprecation") // Minecraft's own items still use it for tooltips.
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
-        SpiritItems.spiritOf(stack).ifPresent(spirit -> {
-            lines.accept(Speech.nameOf(spirit));
-            lines.accept(Component.translatable("tsukumogami.temperament." + Codecs.lowerCase(spirit.temperament()))
-                    .withStyle(ChatFormatting.GRAY));
-            lines.accept(Component.translatable("tsukumogami.mood." + Codecs.lowerCase(MoodLevel.of(spirit.mood())))
-                    .withStyle(ChatFormatting.GRAY));
-        });
+        SpiritTooltip.add(stack, lines);
     }
 }

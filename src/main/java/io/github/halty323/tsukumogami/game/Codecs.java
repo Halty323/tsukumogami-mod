@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Expression;
+import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
@@ -39,6 +40,12 @@ public final class Codecs {
             Codec.STRING.fieldOf("style").forGetter(Look.Part::style),
             Codec.INT.fieldOf("color").forGetter(Look.Part::color)
     ).apply(i, Look.Part::new))).xmap(Look::new, Look::parts);
+
+    static final Codec<GearParts> GEAR_PARTS = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.fieldOf("main").forGetter(GearParts::main),
+            Codec.STRING.fieldOf("second").forGetter(GearParts::second),
+            Codec.STRING.fieldOf("binding").forGetter(GearParts::binding)
+    ).apply(i, GearParts::new));
 
     static final Codec<Expression> EXPRESSION = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
             enumCodec(Expression.Type.class).fieldOf("type").forGetter(Expression::type),
