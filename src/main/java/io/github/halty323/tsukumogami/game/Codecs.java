@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
@@ -23,6 +24,8 @@ import net.minecraft.core.UUIDUtil;
 /** How the plain records from {@code core} are written to save files and read from data packs. */
 public final class Codecs {
     public static final Codec<SpiritKind> KIND = enumCodec(SpiritKind.class);
+
+    public static final Codec<BodyType> BODY_TYPE = enumCodec(BodyType.class);
 
     private static final Codec<Memory> MEMORY = RecordCodecBuilder.create(i -> i.group(
             enumCodec(MemoryType.class).fieldOf("type").forGetter(Memory::type),

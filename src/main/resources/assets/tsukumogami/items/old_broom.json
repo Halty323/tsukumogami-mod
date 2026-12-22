@@ -1,1 +1,1 @@
-{ "model": { "type": "tsukumogami:spirit", "kind": "broom", "base": "minecraft:item/handheld" } }
+{ "model": { "type": "tsukumogami:spirit", "body": "broom", "base": "minecraft:item/handheld" } }

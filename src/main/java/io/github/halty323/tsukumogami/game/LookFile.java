@@ -5,9 +5,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import io.github.halty323.tsukumogami.core.SpiritKind;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
@@ -44,7 +44,7 @@ public final class LookFile {
     ).apply(i, LookBook.Item::new));
 
     private static final Codec<LookBook> BOOK = RecordCodecBuilder.create(i -> i.group(
-            Codec.unboundedMap(Codecs.KIND, ITEM).fieldOf("items").forGetter(LookBook::items),
+            Codec.unboundedMap(Codecs.BODY_TYPE, ITEM).fieldOf("items").forGetter(LookBook::items),
             LAYERS.fieldOf("face").forGetter(LookBook::face)
     ).apply(i, LookBook::new));
 
@@ -59,8 +59,8 @@ public final class LookFile {
     }
 
     /** Where a sheet is, inside {@code textures} and without {@code .png}. */
-    public static String picturePath(SpiritKind kind, LookLayer layer, String picture) {
-        var folder = layer.bySpirit() ? "face" : Codecs.lowerCase(kind);
+    public static String picturePath(BodyType type, LookLayer layer, String picture) {
+        var folder = layer.bySpirit() ? "face" : Codecs.lowerCase(type);
         return "spirit/" + folder + "/" + Codecs.lowerCase(layer) + "/" + picture;
     }
 

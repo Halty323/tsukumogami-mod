@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
-import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.BodyType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,28 +14,28 @@ import org.junit.jupiter.api.Test;
 /** Checks the real settings file and pictures, so a forgotten or wrongly sized picture is found right away. */
 class LookFileTest {
     @Test void everyItemHasABodyAndEverySpiritHasEyes() {
-        for (var kind : SpiritKind.values()) {
-            assertTrue(LookFile.book().items().get(kind).body().containsKey(LookLayer.BODY), kind + " has no body");
+        for (var type : LookFile.book().items().keySet()) {
+            assertTrue(LookFile.book().items().get(type).body().containsKey(LookLayer.BODY), type + " has no body");
         }
         assertTrue(LookFile.book().face().containsKey(LookLayer.EYES));
     }
 
     @Test void everyStyleHasAPictureOfTheRightSize() throws Exception {
         var problems = new ArrayList<String>();
-        for (var kind : SpiritKind.values()) {
-            var body = LookFile.book().items().get(kind).body();
-            check(kind, body, body.get(LookLayer.BODY).styles(), problems);
-            check(kind, LookFile.book().face(), List.of(), problems);
+        for (var type : LookFile.book().items().keySet()) {
+            var body = LookFile.book().items().get(type).body();
+            check(type, body, body.get(LookLayer.BODY).styles(), problems);
+            check(type, LookFile.book().face(), List.of(), problems);
         }
         assertEquals(List.of(), problems);
     }
 
-    private static void check(SpiritKind kind, Map<LookLayer, LookBook.Options> layers, List<String> bodies,
+    private static void check(BodyType type, Map<LookLayer, LookBook.Options> layers, List<String> bodies,
                               List<String> problems) throws Exception {
         for (var entry : layers.entrySet()) {
             var layer = entry.getKey();
             for (var picture : entry.getValue().pictures(bodies)) {
-                var path = "/assets/tsukumogami/textures/" + LookFile.picturePath(kind, layer, picture) + ".png";
+                var path = "/assets/tsukumogami/textures/" + LookFile.picturePath(type, layer, picture) + ".png";
                 try (var in = LookFile.class.getResourceAsStream(path)) {
                     if (in == null) {
                         problems.add("missing " + path);
@@ -54,12 +54,12 @@ class LookFileTest {
     /** Pixels outside the item would be cut off in the inventory. */
     @Test void movedFacesStayInsideTheItem() throws Exception {
         var problems = new ArrayList<String>();
-        for (var kind : SpiritKind.values()) {
-            for (var move : LookFile.book().items().get(kind).offsets().entrySet()) {
+        for (var type : LookFile.book().items().keySet()) {
+            for (var move : LookFile.book().items().get(type).offsets().entrySet()) {
                 var layer = move.getKey();
                 var offset = move.getValue();
                 for (var picture : LookFile.book().face().get(layer).pictures(List.of())) {
-                    var path = "/assets/tsukumogami/textures/" + LookFile.picturePath(kind, layer, picture) + ".png";
+                    var path = "/assets/tsukumogami/textures/" + LookFile.picturePath(type, layer, picture) + ".png";
                     var image = ImageIO.read(LookFile.class.getResource(path));
                     for (int y = 0; y < image.getHeight(); y++) {
                         for (int x = 0; x < image.getWidth(); x++) {
@@ -67,7 +67,7 @@ class LookFileTest {
                             int movedX = x % 16 + offset.x();
                             int movedY = y % 16 + offset.y();
                             if (movedX < 0 || movedX > 15 || movedY < 0 || movedY > 15) {
-                                problems.add(kind + " " + path + " at " + x + "," + y);
+                                problems.add(type + " " + path + " at " + x + "," + y);
                             }
                         }
                     }

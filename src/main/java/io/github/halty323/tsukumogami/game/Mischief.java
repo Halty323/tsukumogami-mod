@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.MischiefKind;
@@ -8,7 +9,6 @@ import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
-import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
 import java.util.List;
@@ -42,7 +42,7 @@ public final class Mischief {
     private static void wakeNewSpirits(ServerPlayer player) {
         for (var stack : player.getInventory()) {
             if (!(stack.getItem() instanceof SpiritItem item)) continue;
-            giveLook(stack, item.kind());
+            giveLook(stack, item.body());
             if (SpiritItems.spiritOf(stack).isPresent()) continue;
             var spirit = SpiritFactory.create(item.kind(), player.level().getGameTime(), RNG)
                     .withFace(LookFile.book().randomFace(RNG));
@@ -52,9 +52,9 @@ public final class Mischief {
     }
 
     /** Also reaches items from versions that had no looks yet. */
-    private static void giveLook(ItemStack stack, SpiritKind kind) {
+    private static void giveLook(ItemStack stack, BodyType type) {
         if (!stack.has(ModComponents.BODY_LOOK.get())) {
-            stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(kind, RNG));
+            stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(type, RNG));
         }
         if (SpiritItems.spiritOf(stack).filter(spirit -> spirit.face().equals(Look.EMPTY)).isPresent()) {
             SpiritItems.update(stack, spirit -> spirit.withFace(LookFile.book().randomFace(RNG)));

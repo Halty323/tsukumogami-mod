@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 
 /** Every style and colour there is, for each item and for the faces they share. */
-public record LookBook(Map<SpiritKind, Item> items, Map<LookLayer, Options> face) {
+public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) {
     /** This style has no picture. */
     public static final String NONE = "none";
 
@@ -57,12 +57,12 @@ public record LookBook(Map<SpiritKind, Item> items, Map<LookLayer, Options> face
     }
 
     public LookBook {
-        items.forEach((kind, item) -> item.body().keySet().forEach(layer -> requireOwner(layer, false)));
+        items.forEach((type, item) -> item.body().keySet().forEach(layer -> requireOwner(layer, false)));
         face.keySet().forEach(layer -> requireOwner(layer, true));
     }
 
-    public Look randomBody(SpiritKind kind, RandomGenerator rng) {
-        return random(items.get(kind).body(), rng);
+    public Look randomBody(BodyType type, RandomGenerator rng) {
+        return random(items.get(type).body(), rng);
     }
 
     public Look randomFace(RandomGenerator rng) {
@@ -73,9 +73,9 @@ public record LookBook(Map<SpiritKind, Item> items, Map<LookLayer, Options> face
      * What to draw, from back to front. Item layers without a choice show their first style, spirit layers without
      * one stay empty. A style that no longer exists becomes the first one.
      */
-    public List<Picture> pictures(SpiritKind kind, Look bodyLook, Look faceLook) {
+    public List<Picture> pictures(BodyType type, Look bodyLook, Look faceLook) {
         var pictures = new ArrayList<Picture>();
-        var bodyLayers = items.get(kind).body();
+        var bodyLayers = items.get(type).body();
         var bodyStyle = bodyLayers.containsKey(BODY) ? bodyLayers.get(BODY).known(bodyLook.parts().get(BODY)).style() : NONE;
         for (var layer : LookLayer.values()) {
             var options = (layer.bySpirit() ? face : bodyLayers).get(layer);
