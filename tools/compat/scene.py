@@ -127,12 +127,12 @@ server('tick rate 5', 'tick unfreeze'); do('wait 5', 'use')
 shot('06-transfer-running', 25); shot('06-transfer-running-2', 25)
 server('tick rate 20'); shot('06-transfer-done', 160); server('tick freeze'); do('gametime 1000')
 
-# 7. The stare, with time running slowly
+# 7. The stare, with time running slowly. It starts 40 ticks after the trigger and lasts 200
 begin('7')
 stand_at(12, 100, 55, 0)
 for i, body in enumerate(row): do(f'item player/{i} {item(body, 40)}')
 server('gamemode survival Tester', 'tick rate 5', 'tick unfreeze')
-do('wait 5', 'player tsukumogami trigger stare', 'wait 15', 'inventory', 'wait 2', 'mouse 5 700'); shot('07-stare', 2)
+do('wait 5', 'player tsukumogami trigger stare', 'wait 45', 'inventory', 'wait 2', 'mouse 5 700'); shot('07-stare', 2)
 do('close'); server('tick rate 20', 'tick freeze', 'gamemode creative Tester', 'clear Tester')
 
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
