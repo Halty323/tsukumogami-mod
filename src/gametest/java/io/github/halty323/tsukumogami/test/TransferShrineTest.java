@@ -34,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 final class TransferShrineTest {
     private TransferShrineTest() {}
@@ -53,6 +54,7 @@ final class TransferShrineTest {
         add(tests, "silly_name_stays_with_nobody", Place::sillyNameIsUndone);
         add(tests, "loved_metal_body_softens_the_move", Place::lovedMetalBody);
         add(tests, "surroundings_are_scanned", Place::surroundingsAreScanned);
+        add(tests, "crystal_can_be_clicked", Place::crystalCanBeClicked);
         tests.put("potato_is_no_food", TransferShrineTest::potatoIsNoFood);
     }
 
@@ -158,6 +160,15 @@ final class TransferShrineTest {
             if (left() != null) stacks.add(left().item());
             if (right() != null) stacks.add(right().item());
             return (int) stacks.stream().flatMap(stack -> SpiritItems.spiritOf(stack).stream()).filter(s -> s.id().equals(id)).count();
+        }
+
+        /** Players aim at the crystal on top. */
+        void crystalCanBeClicked() {
+            build(lantern(), pickaxe());
+            var level = player.level();
+            var middle = Vec3.atCenterOf(core).add(0, 0.4, 0);
+            var hit = level.getBlockState(core).getShape(level, core).clip(middle.add(0, 0, -2), middle.add(0, 0, 2), core);
+            helper.assertTrue(hit != null, "the crystal can't be clicked");
         }
 
         void perfectTransfer() {

@@ -4,12 +4,12 @@ A Minecraft mod where old objects have spirits. For Minecraft 26.4.1 with NeoFor
 
 Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirits talk, remember what happens to you, chat with each other and prank you once or twice per real hour. Every item has its own body, and every spirit has its own moving face, which shows its mood.
 
-Milestone 2, "Tools and armor", is half done. You can build tools and armor from parts, and lantern and broom spirits can live in them. Moving a spirit into your own gear isn't in yet, so for now you get gear with a spirit by command.
+Milestone 2, "Tools and armor", lets you build tools and armor from parts, learn what a spirit wishes for, and move it into your gear.
 
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.5.0-preview.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.5.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 5. For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
@@ -35,6 +35,25 @@ What a spirit does for you grows with its mood:
 | Broom | Drops go straight into your inventory | Drops go straight into your inventory | Some arrows are swept aside |
 
 A furious tool sometimes refuses to work for three seconds. It stops at once when you get hurt.
+
+## Move a spirit into your gear
+
+1. Craft two small shrines: planks, copper ingot, planks in the first row, planks in the middle, and three cobblestones below. Craft a transfer shrine: gold ingot, amethyst shard, gold ingot in the first row, planks in the middle, and three cobblestones below.
+2. Place the transfer shrine, with a small shrine two blocks away on each of two opposite sides.
+3. Put the spirit on one small shrine and empty gear on the other. Use the small shrine with an empty hand to take an item back.
+4. Offer the spirit any food. Each of the first three offerings teaches you one of its wishes: something hot or cold, then water, plants or books, then a block of the metal it loves. It also tells you which metal it hates.
+5. Put those things within 3 blocks of the transfer shrine: on the floor level, one below or up to two above. Look at the transfer shrine to see which wishes are fulfilled.
+6. Use the transfer shrine with an empty hand. If anything is touched before the flame arrives, nothing happens.
+
+| Fulfilled wishes | Mood | Memories |
+| --- | --- | --- |
+| 3 | -10 | keeps all |
+| 2 | -25 | forgets the oldest third |
+| 1 | -50 | forgets the older half |
+| 0 | -60 | keeps all, but lands in a potato |
+
+The metal it hates counts as one wish less when it's nearby. A new body of the loved metal gives +10 mood, and one of the hated metal -15. The same goes for swapping the main part on the bench. A spirit in a potato can try again. From the fourth offering on, food gives +5 mood once per Minecraft day.
+
 
 ## Commands
 
@@ -75,9 +94,10 @@ A spirit line looks like this:
 { "use": "cryptic", "text": "PLACEHOLDER {place}", "needs": "player_death", "temperament": "vain" }
 ```
 
-- `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up), `part` (when a part of its gear was swapped), `woken` (when its worn-out gear is repaired) or `grudge` (when it refuses to work).
-- `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out` or `neglected`, and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
+- `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up), `part` (when a part of its gear was swapped), `woken` (when its worn-out gear is repaired) `grudge` (when it refuses to work), `wish` (after an offering), `moved` (in its new body) or `potato` (when it lands in one).
+- `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out`, `neglected`, `part_swapped` (for the metal it hates) or `moved`, and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
 - `temperament` (`vain`, `patient`, `grumpy`, `playful`) and `quirk` (`afraid_of_the_dark`, `loves_chickens`, `counts_everything`, `hates_rain`) are optional. They keep a line for spirits with that personality.
+- `wish` is optional and only for `wish` lines: `hot`, `cold`, `water`, `plants`, `books`, `copper`, `iron` or `gold`.
 
 A conversation has roles and lines. Each line starts with the number of the role that says it, counted from 0:
 

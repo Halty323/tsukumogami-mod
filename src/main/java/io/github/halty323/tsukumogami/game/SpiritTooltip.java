@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.Wishes;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 
 /** What a tooltip says about the spirit, in every item it can live in. */
@@ -19,16 +20,16 @@ public final class SpiritTooltip {
                     .withStyle(ChatFormatting.GRAY));
             lines.accept(Component.translatable("tsukumogami.mood." + Codecs.lowerCase(MoodLevel.of(spirit.mood())))
                     .withStyle(ChatFormatting.GRAY));
-            for (int number = 1; number <= spirit.wishesKnown(); number++) lines.accept(wish(spirit, number));
+            for (int number = 1; number <= spirit.wishesKnown(); number++) lines.accept(wish(spirit, number).withStyle(ChatFormatting.GRAY));
             if (spirit.wishesKnown() == Wishes.COUNT) lines.accept(hatedMetal(spirit));
         });
     }
 
     /** Says plainly what the spirit wants. */
-    public static Component wish(Spirit spirit, int number) {
+    public static MutableComponent wish(Spirit spirit, int number) {
         var wish = Wishes.of(spirit.id()).inOrder().get(number - 1);
         return Component.translatable("tsukumogami.wish", number, Wishes.COUNT,
-                Component.translatable("tsukumogami.wish." + Codecs.name(wish))).withStyle(ChatFormatting.GRAY);
+                Component.translatable("tsukumogami.wish." + Codecs.name(wish)));
     }
 
     public static Component hatedMetal(Spirit spirit) {

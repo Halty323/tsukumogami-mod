@@ -63,7 +63,7 @@ final class Offerings {
         }
         var wish = Wishes.of(after.id()).inOrder().get(known - 1);
         LineLoader.book(after.kind()).wish(after, wish, RNG).ifPresent(text -> Speech.say(player, after, text));
-        player.sendSystemMessage(SpiritTooltip.wish(after, known));
+        player.sendSystemMessage(SpiritTooltip.wish(after, known).withStyle(ChatFormatting.GRAY));
         if (known == Wishes.COUNT) player.sendSystemMessage(SpiritTooltip.hatedMetal(after));
     }
 

@@ -52,11 +52,14 @@ final class TransferHud {
     }
 
     private static void draw(GuiGraphicsExtractor graphics) {
+        var font = Minecraft.getInstance().font;
         int x = graphics.guiWidth() / 2 + 12;
         int y = graphics.guiHeight() / 2 + 8;
         for (var line : lines) {
-            graphics.text(Minecraft.getInstance().font, line, x, y, WHITE);
-            y += LINE_HEIGHT;
+            for (var row : font.split(line, graphics.guiWidth() - x - 8)) {
+                graphics.text(font, row, x, y, WHITE);
+                y += LINE_HEIGHT;
+            }
         }
     }
 

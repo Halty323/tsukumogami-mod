@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
 public final class TransferShrine extends BaseEntityBlock {
     /** While a spirit is on its way. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 4, 16), Block.box(4, 4, 4, 12, 10, 12), Block.box(1, 10, 1, 15, 13, 15));
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 4, 16), Block.box(4, 4, 4, 12, 10, 12), Block.box(1, 10, 1, 15, 13, 15),
+            Block.box(5, 13, 5, 11, 16, 11));
 
     TransferShrine(Properties properties) {
         super(properties);

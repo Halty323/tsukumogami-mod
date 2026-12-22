@@ -178,7 +178,7 @@ public final class TransferShrineBlockEntity extends BlockEntity {
         double way = ticks / (double) DURATION_TICKS;
         var from = Vec3.atCenterOf(now.seats().from().getBlockPos());
         var to = Vec3.atCenterOf(now.seats().to().getBlockPos());
-        var at = from.lerp(to, way).add(0, 0.6 + 1.5 * Math.sin(way * Math.PI), 0);
+        var at = from.lerp(to, way).add(0, 0.6 + Math.sin(way * Math.PI), 0);
         int color = SpiritItems.spiritOf(now.spiritItem()).map(spirit -> spirit.face().parts().get(LookLayer.WISP))
                 .map(part -> part.color()).orElse(DEFAULT_FLAME);
         serverLevel.sendParticles(new DustParticleOptions(color, 1.6F), at.x, at.y, at.z, 6, 0.08, 0.12, 0.08, 0);
