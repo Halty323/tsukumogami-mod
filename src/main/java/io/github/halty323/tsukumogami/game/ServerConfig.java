@@ -9,8 +9,23 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Settings for server owners, in {@code config/tsukumogami-synced.toml}. */
 public final class ServerConfig {
+    /** What spirits do for the player. */
+    public enum Power {
+        ORE_GLOW("A lantern in a tool makes ores glow through stone"),
+        MONSTER_GLOW("A lantern in a sword or in armor makes monsters visible through walls"),
+        COLLECT_DROPS("A broom in a tool puts drops into the inventory"),
+        SWEEP_ARROWS("A broom in armor sweeps some arrows aside");
+
+        private final String comment;
+
+        Power(String comment) {
+            this.comment = comment;
+        }
+    }
+
     private static final long TICKS_PER_MINUTE = 1_200;
     private static final Map<MischiefKind, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(MischiefKind.class);
+    private static final Map<Power, ModConfigSpec.BooleanValue> POWERS = new EnumMap<>(Power.class);
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
@@ -33,6 +48,11 @@ public final class ServerConfig {
         TERROR_HOURS = builder.comment("Real hours between two events on average. It's pure chance, so it can also be much sooner or later")
                 .defineInRange("average_hours", 30, 1, 10_000);
         builder.pop();
+        builder.comment("What spirits in tools and armor do for the player").push("powers");
+        for (var power : Power.values()) {
+            POWERS.put(power, builder.comment(power.comment).define(Codecs.lowerCase(power), true));
+        }
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -40,6 +60,14 @@ public final class ServerConfig {
 
     static boolean isEnabled(MischiefKind kind) {
         return ENABLED.get(kind).get();
+    }
+
+    public static boolean isEnabled(Power power) {
+        return POWERS.get(power).get();
+    }
+
+    public static ModConfigSpec.BooleanValue switchFor(Power power) {
+        return POWERS.get(power);
     }
 
     static boolean isTerrorEnabled() {

@@ -30,6 +30,7 @@ final class GameTests {
         PrankTest.addTo(TESTS);
         BenchTest.addTo(TESTS);
         SleepTest.addTo(TESTS);
+        PowerTest.addTo(TESTS);
     }
 
     private GameTests() {}
