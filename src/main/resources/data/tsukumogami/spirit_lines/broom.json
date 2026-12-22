@@ -150,6 +150,27 @@
       "use": "wish",
       "text": "PLACEHOLDER broom wish (gold)",
       "wish": "gold"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER broom grudge 5 (moved) {place}",
+      "needs": "moved"
+    },
+    {
+      "use": "moved",
+      "text": "PLACEHOLDER broom moved 1"
+    },
+    {
+      "use": "moved",
+      "text": "PLACEHOLDER broom moved 2"
+    },
+    {
+      "use": "potato",
+      "text": "PLACEHOLDER broom potato 1"
+    },
+    {
+      "use": "potato",
+      "text": "PLACEHOLDER broom potato 2"
     }
   ]
 }

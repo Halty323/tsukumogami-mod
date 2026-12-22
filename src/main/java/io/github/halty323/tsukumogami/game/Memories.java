@@ -4,11 +4,13 @@ import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import java.util.HashMap;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 /** Turns things that happen to the player into memories of the spirits they carry. */
 public final class Memories {
@@ -49,12 +51,17 @@ public final class Memories {
     }
 
     public static void remember(ServerPlayer player, ItemStack stack, MemoryType type) {
-        var memory = new Memory(type, biomeName(player), player.level().getGameTime());
+        var memory = memoryOf(type, player.level(), player.blockPosition());
         SpiritItems.update(stack, spirit -> spirit.remember(memory));
     }
 
-    private static String biomeName(ServerPlayer player) {
-        return player.level().getBiome(player.blockPosition()).unwrapKey()
+    /** Something that happens here and now. */
+    public static Memory memoryOf(MemoryType type, Level level, BlockPos pos) {
+        return new Memory(type, biomeName(level, pos), level.getGameTime());
+    }
+
+    private static String biomeName(Level level, BlockPos pos) {
+        return level.getBiome(pos).unwrapKey()
                 .map(key -> Language.getInstance().getOrDefault(Util.makeDescriptionId("biome", key.identifier())))
                 .orElse("?");
     }

@@ -68,5 +68,17 @@
   "tsukumogami.wish.hates": "Hates: %s",
   "tsukumogami.offering.pleased": "%s liked that.",
   "tsukumogami.offering.full": "%s is full. Try again tomorrow.",
-  "tsukumogami.offering.asleep": "%s is asleep. Repair its body first."
+  "tsukumogami.offering.asleep": "%s is asleep. Repair its body first.",
+  "block.tsukumogami.transfer_shrine": "Transfer Shrine",
+  "item.tsukumogami.spirit_potato": "Potato",
+  "tsukumogami.emptied": "Empty. Its spirit moved out.",
+  "tsukumogami.wish.unknown": "Wish %s of %s: unknown. Offer it food on a small shrine.",
+  "tsukumogami.wish.hated_is_near": "✘ Hates %s, and some is nearby",
+  "tsukumogami.transfer.no_seats": "Put a small shrine two blocks away on each of two opposite sides.",
+  "tsukumogami.transfer.no_spirit": "Put something with a spirit on one small shrine and an empty body on the other.",
+  "tsukumogami.transfer.occupied": "Both have a spirit. One of them must be an empty body.",
+  "tsukumogami.transfer.no_body": "Put handmade gear without a spirit on the other small shrine.",
+  "tsukumogami.transfer.ready": "Use with an empty hand to move the spirit.",
+  "tsukumogami.transfer.running": "The spirit is moving. Don't touch anything!",
+  "tsukumogami.transfer.potato": "None of it was right. %s landed in a potato."
 }

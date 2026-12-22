@@ -8,9 +8,11 @@ public enum MemoryType {
     /** Left alone for days. The detail is the number of days. */
     NEGLECTED,
     /** Its body got a part of the metal it hates. */
-    PART_SWAPPED;
+    PART_SWAPPED,
+    /** It had to move to another body. */
+    MOVED;
 
     public boolean isGrudge() {
-        return this == WORN_OUT || this == NEGLECTED || this == PART_SWAPPED;
+        return this == WORN_OUT || this == NEGLECTED || this == PART_SWAPPED || this == MOVED;
     }
 }

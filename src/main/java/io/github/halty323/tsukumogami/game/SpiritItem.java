@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.game;
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,5 +37,8 @@ public final class SpiritItem extends Item implements SpiritBody {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
         SpiritTooltip.add(stack, lines);
+        if (stack.has(ModComponents.EMPTIED.get())) {
+            lines.accept(Component.translatable("tsukumogami.emptied").withStyle(ChatFormatting.GRAY));
+        }
     }
 }

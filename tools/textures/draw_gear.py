@@ -330,6 +330,22 @@ def draw_worn_eyes():
                     image.save(target)
 
 
+# --- The potato --------------------------------------------------------------------------------------------------------
+
+def draw_potato():
+    bodies = {
+        "round": shape(("e", [2, 2, 13, 14])),
+        "long": shape(("e", [3, 1, 12, 10]), ("e", [2, 5, 11, 15])),
+        "lumpy": shape(("e", [2, 3, 11, 13]), ("e", [6, 2, 14, 10]), ("e", [5, 7, 13, 15])),
+    }
+    folder = ASSETS / "spirit" / "potato"
+    for name, pixels in bodies.items():
+        save(folder / "body" / f"{name}.png", shaded(pixels))
+    common = set.intersection(*bodies.values())
+    save(folder / "pattern" / "spots.png", flat({(5, 4), (6, 4), (10, 5), (4, 11), (10, 12), (11, 11), (7, 13)} & common))
+    save(folder / "pattern" / "sprouts.png", flat(shape(("l", [(7, 2), (6, 0)]), ("l", [(9, 3), (11, 0)]), ("l", [(8, 2), (8, 1)]))))
+
+
 # --- The craftsman's bench ---------------------------------------------------------------------------------------------
 
 def draw_bench():
@@ -399,4 +415,5 @@ if __name__ == "__main__":
         draw_tools()
         draw_armor()
         draw_worn_armor()
+        draw_potato()
     draw_worn_eyes()

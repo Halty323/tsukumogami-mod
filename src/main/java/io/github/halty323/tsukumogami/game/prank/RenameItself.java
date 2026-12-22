@@ -28,10 +28,19 @@ public final class RenameItself implements Prank {
         spiritItem.set(DataComponents.CUSTOM_NAME, shown);
     }
 
-    /** Puts the old name back, unless the player has given the item a new one since. */
     public static void restoreIfOver(ItemStack stack, long now) {
         var prank = stack.get(ModComponents.PRANK_NAME.get());
-        if (prank == null || now < prank.until()) return;
+        if (prank != null && now >= prank.until()) restore(stack, prank);
+    }
+
+    /** Ends the joke early. */
+    public static void restore(ItemStack stack) {
+        var prank = stack.get(ModComponents.PRANK_NAME.get());
+        if (prank != null) restore(stack, prank);
+    }
+
+    /** Puts the old name back, unless the player has given the item a new one since. */
+    private static void restore(ItemStack stack, PrankName prank) {
         stack.remove(ModComponents.PRANK_NAME.get());
         if (prank.shown().equals(stack.get(DataComponents.CUSTOM_NAME))) {
             stack.set(DataComponents.CUSTOM_NAME, prank.original().orElse(null));

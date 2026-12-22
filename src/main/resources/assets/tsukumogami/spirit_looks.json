@@ -103,6 +103,18 @@
         "frame": { "styles": ["row", "knots"] }
       },
       "move_face": { "eyes": [0, 0], "mouth": [0, 0] }
+    },
+    "potato": {
+      "layers": {
+        "body": {
+          "styles": ["round", "long", "lumpy"],
+          "colors": ["#d7a550", "#c88c46", "#b4824b", "#e1be78", "#aa5a5a"]
+        },
+        "pattern": {
+          "styles": ["spots", "sprouts"],
+          "colors": ["#8c6432", "#78a046", "#6e5a3c"]
+        }
+      }
     }
   },
   "face": {

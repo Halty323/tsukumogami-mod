@@ -55,9 +55,8 @@ class LookFileTest {
         }
     }
 
-    @Test void everythingButThePotatoHasALook() {
-        var expected = EnumSet.complementOf(EnumSet.of(BodyType.POTATO));
-        assertEquals(expected, LookFile.book().items().keySet());
+    @Test void everyBodyHasALook() {
+        assertEquals(EnumSet.allOf(BodyType.class), LookFile.book().items().keySet());
     }
 
     @Test void everyMaterialHasItsOwnColour() {

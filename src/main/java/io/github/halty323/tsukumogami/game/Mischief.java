@@ -48,7 +48,7 @@ public final class Mischief {
         for (var stack : player.getInventory()) {
             if (!(stack.getItem() instanceof SpiritItem item)) continue;
             giveLook(stack, item.body());
-            if (SpiritItems.spiritOf(stack).isPresent()) continue;
+            if (SpiritItems.spiritOf(stack).isPresent() || stack.has(ModComponents.EMPTIED.get())) continue;
             var spirit = SpiritFactory.create(item.kind(), player.level().getGameTime(), RNG)
                     .withFace(LookFile.book().randomFace(RNG));
             SpiritItems.setSpirit(stack, spirit);

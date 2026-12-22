@@ -150,6 +150,27 @@
       "use": "wish",
       "text": "PLACEHOLDER lantern wish (gold)",
       "wish": "gold"
+    },
+    {
+      "use": "grudge",
+      "text": "PLACEHOLDER lantern grudge 5 (moved) {place}",
+      "needs": "moved"
+    },
+    {
+      "use": "moved",
+      "text": "PLACEHOLDER lantern moved 1"
+    },
+    {
+      "use": "moved",
+      "text": "PLACEHOLDER lantern moved 2"
+    },
+    {
+      "use": "potato",
+      "text": "PLACEHOLDER lantern potato 1"
+    },
+    {
+      "use": "potato",
+      "text": "PLACEHOLDER lantern potato 2"
     }
   ]
 }

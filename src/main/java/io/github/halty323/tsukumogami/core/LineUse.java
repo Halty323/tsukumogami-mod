@@ -9,5 +9,9 @@ public enum LineUse {
     /** Why it refuses to work. */
     GRUDGE,
     /** After an offering that made it tell a wish. */
-    WISH
+    WISH,
+    /** After it moved to another body. */
+    MOVED,
+    /** After it landed in a potato. */
+    POTATO
 }

@@ -29,6 +29,12 @@ public final class Shrines {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmallShrineBlockEntity>> SMALL_SHRINE_ENTITY =
             BLOCK_ENTITIES.register("small_shrine", () -> new BlockEntityType<>(SmallShrineBlockEntity::new, SMALL_SHRINE.get()));
 
+    public static final DeferredBlock<TransferShrine> TRANSFER_SHRINE = BLOCKS.registerBlock("transfer_shrine", TransferShrine::new,
+            () -> wooden().lightLevel(state -> state.getValue(TransferShrine.LIT) ? 12 : 0));
+    private static final DeferredItem<?> TRANSFER_SHRINE_ITEM = ITEMS.registerSimpleBlockItem(TRANSFER_SHRINE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransferShrineBlockEntity>> TRANSFER_SHRINE_ENTITY =
+            BLOCK_ENTITIES.register("transfer_shrine", () -> new BlockEntityType<>(TransferShrineBlockEntity::new, TRANSFER_SHRINE.get()));
+
     private Shrines() {}
 
     public static void register(IEventBus modBus) {
@@ -43,6 +49,8 @@ public final class Shrines {
 
     @SubscribeEvent
     static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) event.accept(SMALL_SHRINE_ITEM.get());
+        if (event.getTabKey() != CreativeModeTabs.FUNCTIONAL_BLOCKS) return;
+        event.accept(SMALL_SHRINE_ITEM.get());
+        event.accept(TRANSFER_SHRINE_ITEM.get());
     }
 }

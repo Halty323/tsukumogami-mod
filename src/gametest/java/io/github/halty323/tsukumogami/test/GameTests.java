@@ -33,6 +33,7 @@ final class GameTests {
         PowerTest.addTo(TESTS);
         ArgumentTest.addTo(TESTS);
         ShrineTest.addTo(TESTS);
+        TransferShrineTest.addTo(TESTS);
     }
 
     private GameTests() {}

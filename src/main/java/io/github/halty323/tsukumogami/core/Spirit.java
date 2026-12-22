@@ -44,11 +44,17 @@ public record Spirit(UUID id, SpiritKind kind, String name, Temperament temperam
         return new Spirit(id, kind, name, temperament, quirk, mood, lastCarried, memories, face, wishesKnown, gameTime);
     }
 
+    /** Forgets the oldest memories, so that only this many are left. */
+    public Spirit withNewestMemories(int count) {
+        var newest = memories.subList(Math.max(0, memories.size() - count), memories.size());
+        return new Spirit(id, kind, name, temperament, quirk, mood, lastCarried, newest, face, wishesKnown, lastOffering);
+    }
+
     /** Adds a memory and forgets the oldest ones past {@link #MAX_MEMORIES}. */
     public Spirit remember(Memory memory) {
         var all = new ArrayList<>(memories);
         all.add(memory);
-        var newest = all.subList(Math.max(0, all.size() - MAX_MEMORIES), all.size());
-        return new Spirit(id, kind, name, temperament, quirk, mood, lastCarried, newest, face, wishesKnown, lastOffering);
+        return new Spirit(id, kind, name, temperament, quirk, mood, lastCarried, all, face, wishesKnown, lastOffering)
+                .withNewestMemories(MAX_MEMORIES);
     }
 }

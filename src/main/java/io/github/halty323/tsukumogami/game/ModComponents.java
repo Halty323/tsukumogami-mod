@@ -34,6 +34,10 @@ public final class ModComponents {
     public static final Supplier<DataComponentType<Unit>> ASLEEP = COMPONENTS.registerComponentType(
             "asleep", builder -> builder.persistent(Unit.CODEC));
 
+    /** On an old object whose spirit moved out, so no new one wakes up in it. */
+    public static final Supplier<DataComponentType<Unit>> EMPTIED = COMPONENTS.registerComponentType(
+            "emptied", builder -> builder.persistent(Unit.CODEC));
+
     public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
             "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());
 
