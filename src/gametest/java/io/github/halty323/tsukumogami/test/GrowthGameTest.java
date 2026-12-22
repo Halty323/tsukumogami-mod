@@ -6,7 +6,12 @@ import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.Memory;
+import io.github.halty323.tsukumogami.core.MemoryType;
+import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.core.Place;
 import io.github.halty323.tsukumogami.core.Rarity;
+import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -15,6 +20,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -124,10 +130,10 @@ final class GrowthGameTest {
     private static void movingTheSpiritKeepsTheRarity(GameTestHelper helper, ServerPlayer player) {
         var grown = new Growth(Rarity.RARE, 500);
         var full = spiritGear(BodyType.PICKAXE, SpiritKind.LANTERN, 1);
-        full.set(ModComponents.GROWTH.get(), grown);
+        full.set(ModComponents.GROWTH.get(), grown.withRitual(new Ritual.Tales(7)));
         var body = gear(BodyType.SWORD, "iron", "wood", "string");
         var after = TransferShrineTest.transfer(helper, player, full, body);
-        helper.assertValueEqual(GrowthTracker.growthOf(after.from()), grown, "growth of the old body");
+        helper.assertValueEqual(GrowthTracker.growthOf(after.from()), grown, "growth of the old body, without the ritual of its old spirit");
         helper.assertTrue(SpiritItems.spiritOf(after.to()).isPresent(), "the spirit didn't move");
         helper.assertValueEqual(GrowthTracker.growthOf(after.to()), Growth.NEW, "growth of the new body");
     }
@@ -158,9 +164,16 @@ final class GrowthGameTest {
     private static void growthSurvivesSaving(GameTestHelper helper) {
         var ops = RegistryOps.create(NbtOps.INSTANCE, helper.getLevel().registryAccess());
         var stack = spiritGear(BodyType.SWORD, SpiritKind.BROOM, 5);
-        stack.set(ModComponents.GROWTH.get(), new Growth(Rarity.EPIC, 1_234));
-        var saved = ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
-        helper.assertTrue(ItemStack.matches(ItemStack.CODEC.parse(ops, saved).getOrThrow(), stack), "changed");
+        var place = new Place("minecraft:the_nether", -5, 70, 12);
+        var memory = new Memory(MemoryType.PLAYER_DEATH, "Plains", 5, Optional.of(place));
+        SpiritItems.update(stack, spirit -> spirit.remember(memory));
+        for (var ritual : List.of(new Ritual.Thanks(List.of(PartSlot.BINDING, PartSlot.MAIN, PartSlot.SECOND)),
+                new Ritual.Waterfall(Ritual.TimeOfDay.EVENING, 6), new Ritual.Remembered(place, Optional.of(memory)),
+                new Ritual.Remembered(place, Optional.empty()), new Ritual.Tales(9))) {
+            stack.set(ModComponents.GROWTH.get(), new Growth(Rarity.EPIC, 1_234).withRitual(ritual));
+            var saved = ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
+            helper.assertTrue(ItemStack.matches(ItemStack.CODEC.parse(ops, saved).getOrThrow(), stack), ritual + " changed");
+        }
         helper.succeed();
     }
 }
