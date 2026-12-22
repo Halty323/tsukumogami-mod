@@ -1,0 +1,62 @@
+{
+  "items": {
+    "lantern": {
+      "layers": {
+        "body": {
+          "styles": ["round", "tall", "gourd"],
+          "colors": ["#ffecc8", "#eb5a46", "#78aadc", "#96c882", "#f5be5a", "#be96d7", "#ebebf0", "#5a6478"]
+        },
+        "pattern": {
+          "styles": ["bands", "spots", "stripes", "edge"],
+          "colors": ["#c8282d", "#28468c", "#e6b43c", "#28785a", "#3c323c", "#f0f0eb", "#964696"],
+          "one_picture_per_body": true
+        },
+        "frame": {
+          "styles": ["caps"],
+          "colors": ["#785032", "#46373c", "#aa7846", "#3c504b", "#8c322d"],
+          "one_picture_per_body": true
+        }
+      }
+    },
+    "broom": {
+      "layers": {
+        "body": {
+          "styles": ["fan", "round", "ragged"],
+          "colors": ["#e1b964", "#be8c50", "#96a05a", "#c8785a", "#aaaaaf", "#ebd7a0"]
+        },
+        "pattern": {
+          "styles": ["single", "double"],
+          "colors": ["#c8282d", "#28468c", "#e6b43c", "#28785a", "#3c323c", "#f0f0eb", "#964696"]
+        },
+        "frame": {
+          "styles": ["straight", "crooked", "bamboo"],
+          "colors": ["#785032", "#46373c", "#aa7846", "#3c504b", "#8c322d"]
+        }
+      },
+      "move_face": {
+        "eyes": [-3, 2],
+        "mouth": [-3, 2],
+        "charm": [-1, 5],
+        "wisp": [0, 0]
+      }
+    }
+  },
+  "face": {
+    "eyes": {
+      "styles": ["one", "two", "odd", "three"],
+      "colors": ["#e63c32", "#3c8ce6", "#f0b428", "#46be6e", "#aa50d2", "#282832"]
+    },
+    "mouth": {
+      "styles": ["tongue", "teeth", "smirk", "gasp"],
+      "colors": ["#eb5064", "#c8323c", "#825ac8", "#5aa0c8"]
+    },
+    "charm": {
+      "styles": ["none", "tassel", "bell", "tag"],
+      "colors": ["#c8282d", "#28468c", "#e6b43c", "#28785a", "#3c323c", "#f0f0eb", "#964696"]
+    },
+    "wisp": {
+      "styles": ["flame"],
+      "colors": ["#6ec8ff", "#96ffbe", "#ffaa5a", "#dc96ff", "#ff788c"]
+    }
+  }
+}

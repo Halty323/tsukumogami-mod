@@ -7,6 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.Look;
+import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
@@ -18,14 +20,21 @@ import java.util.Locale;
 import net.minecraft.core.UUIDUtil;
 
 /** How the plain records from {@code core} are written to save files and read from data packs. */
-final class Codecs {
-    static final Codec<SpiritKind> KIND = enumCodec(SpiritKind.class);
+public final class Codecs {
+    public static final Codec<SpiritKind> KIND = enumCodec(SpiritKind.class);
 
     private static final Codec<Memory> MEMORY = RecordCodecBuilder.create(i -> i.group(
             enumCodec(MemoryType.class).fieldOf("type").forGetter(Memory::type),
             Codec.STRING.fieldOf("detail").forGetter(Memory::detail),
             Codec.LONG.fieldOf("game_time").forGetter(Memory::gameTime)
     ).apply(i, Memory::new));
+
+    static final Codec<LookLayer> LOOK_LAYER = enumCodec(LookLayer.class);
+
+    static final Codec<Look> LOOK = Codec.unboundedMap(LOOK_LAYER, RecordCodecBuilder.<Look.Part>create(i -> i.group(
+            Codec.STRING.fieldOf("style").forGetter(Look.Part::style),
+            Codec.INT.fieldOf("color").forGetter(Look.Part::color)
+    ).apply(i, Look.Part::new))).xmap(Look::new, Look::parts);
 
     static final Codec<Spirit> SPIRIT = RecordCodecBuilder.create(i -> i.group(
             UUIDUtil.CODEC.fieldOf("id").forGetter(Spirit::id),
@@ -35,7 +44,8 @@ final class Codecs {
             enumCodec(Quirk.class).fieldOf("quirk").forGetter(Spirit::quirk),
             Codec.INT.fieldOf("mood").forGetter(Spirit::mood),
             Codec.LONG.fieldOf("last_carried").forGetter(Spirit::lastCarried),
-            MEMORY.listOf().fieldOf("memories").forGetter(Spirit::memories)
+            MEMORY.listOf().fieldOf("memories").forGetter(Spirit::memories),
+            LOOK.optionalFieldOf("face", Look.EMPTY).forGetter(Spirit::face)
     ).apply(i, Spirit::new));
 
     static final MapCodec<MischiefState> MISCHIEF = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -70,7 +80,7 @@ final class Codecs {
         }, Codecs::lowerCase);
     }
 
-    static String lowerCase(Enum<?> value) {
+    public static String lowerCase(Enum<?> value) {
         return value.name().toLowerCase(Locale.ROOT);
     }
 }

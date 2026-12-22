@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,7 @@ class SpiritTest {
 
     @Test void changingTheSourceListDoesNotChangeTheSpirit() {
         var source = new ArrayList<Memory>();
-        var s = new Spirit(new UUID(1, 2), SpiritKind.BROOM, "Test", Temperament.VAIN, Quirk.HATES_RAIN, 0, 0, source);
+        var s = new Spirit(new UUID(1, 2), SpiritKind.BROOM, "Test", Temperament.VAIN, Quirk.HATES_RAIN, 0, 0, source, Look.EMPTY);
         source.add(new Memory(MemoryType.LONG_TRIP, "x", 0));
         assertEquals(List.of(), s.memories());
     }
@@ -41,5 +42,11 @@ class SpiritTest {
         assertEquals(0, s.mood());
         assertEquals(500, s.lastCarried());
         assertTrue(s.name().startsWith("PLACEHOLDER"));
+    }
+
+    @Test void changesKeepTheFace() {
+        var face = new Look(Map.of(LookLayer.EYES, new Look.Part("one", 0xFF0000)));
+        var s = spirit().withFace(face);
+        assertEquals(face, s.withMood(5).withLastCarried(9).remember(new Memory(MemoryType.LONG_TRIP, "x", 0)).face());
     }
 }

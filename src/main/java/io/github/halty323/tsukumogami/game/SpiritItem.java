@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -30,15 +31,8 @@ public final class SpiritItem extends Item {
             lines.accept(Speech.nameOf(spirit));
             lines.accept(Component.translatable("tsukumogami.temperament." + Codecs.lowerCase(spirit.temperament()))
                     .withStyle(ChatFormatting.GRAY));
-            lines.accept(Component.translatable("tsukumogami.mood." + moodWord(spirit.mood()))
+            lines.accept(Component.translatable("tsukumogami.mood." + Codecs.lowerCase(MoodLevel.of(spirit.mood())))
                     .withStyle(ChatFormatting.GRAY));
         });
-    }
-
-    private static String moodWord(int mood) {
-        if (mood < -60) return "furious";
-        if (mood < -20) return "upset";
-        if (mood <= 20) return "calm";
-        return mood <= 60 ? "happy" : "devoted";
     }
 }

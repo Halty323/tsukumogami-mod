@@ -2,12 +2,12 @@
 
 A Minecraft mod where old objects have spirits. For Minecraft 26.4.1 with NeoForge 26.4.1.5-beta.
 
-Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirits talk, remember what happens to you, chat with each other and prank you once or twice per real hour.
+Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirits talk, remember what happens to you, chat with each other and prank you once or twice per real hour. Every item has its own body, and every spirit has its own moving face, which shows its mood.
 
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.1.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.2.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 
@@ -33,7 +33,7 @@ Everything marked `PLACEHOLDER` is waiting for human-made art and writing. All p
 
 | What | Where |
 | --- | --- |
-| Item icons, 16×16 PNG | `assets/tsukumogami/textures/item/old_lantern.png` and `old_broom.png` |
+| Pictures of the items and faces | `assets/tsukumogami/textures/spirit`, see [Draw the spirits](#draw-the-spirits) |
 | Spirit lines | `data/tsukumogami/spirit_lines/lantern.json` and `broom.json` |
 | Conversations | `data/tsukumogami/spirit_lines/conversations.json` |
 | Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.3` in `assets/tsukumogami/lang/en_us.json` |
@@ -51,6 +51,30 @@ A spirit line looks like this:
 
 You can add as many lines as you like. Keep at least one line per `use` without any conditions, so every spirit always has something to say. The in-game tests check this.
 
+## Draw the spirits
+
+An item is drawn from layers, one on top of the other. For each layer, the game picks one style and one colour at random and saves the choice. The body belongs to the item and the face belongs to the spirit.
+
+| Layer | Belongs to | Frames in its sheet, from left to right |
+| --- | --- | --- |
+| `body`, `pattern`, `frame` | item | 1 |
+| `eyes` | spirit | 6: furious, upset, calm, happy, devoted, blink |
+| `mouth`, `charm` | spirit | 2 |
+| `wisp` | spirit | 4 |
+
+`frame` is the lantern's wooden caps or the broom's handle. Each style is one PNG sheet with two rows of 16×16 frames:
+
+- **Upper row:** draw it in grey. The game colours it.
+- **Lower row:** keeps the colours you draw. Use it for teeth or the white of the eyes, or leave it empty.
+
+So an `eyes` sheet is 96×32 pixels, and a `body` sheet is 16×32.
+
+Item sheets are in `spirit/lantern` and `spirit/broom`. All items share the faces in `spirit/face`. Draw faces where they fit the lantern. `move_face` shifts them for the other items, in pixels to the right and down.
+
+To add a style, put its sheet in the layer's folder and add its name in `assets/tsukumogami/spirit_looks.json`. Colours are in the same file. A layer with `one_picture_per_body` needs one sheet for each body style, such as `bands_round.png` and `bands_tall.png`. The style `none` draws nothing. `./gradlew build` tells you if a sheet is missing or has the wrong size.
+
+Items in existing worlds keep their look when you add styles. If you remove a style, items that had it show the first one in the list.
+
 ## Work on the code
 
 Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time takes a few minutes, because it downloads and prepares Minecraft. Then start the `Client` run configuration.
@@ -63,4 +87,5 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 
 - `core` holds the rules, such as mood, timing and choosing lines. It doesn't use any Minecraft code.
 - `game` connects those rules to Minecraft.
+- `client` draws the spirit items.
 - `src/gametest` holds the tests that run inside the game. They aren't part of the jar.

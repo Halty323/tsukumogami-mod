@@ -3,20 +3,25 @@ package io.github.halty323.tsukumogami.test;
 import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.LineLoader;
+import io.github.halty323.tsukumogami.game.LookFile;
 import io.github.halty323.tsukumogami.game.Mischief;
+import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 final class SpiritItemTest {
@@ -26,6 +31,8 @@ final class SpiritItemTest {
         tests.put("spirit_survives_saving", SpiritItemTest::spiritSurvivesSaving);
         tests.put("copies_change_separately", SpiritItemTest::copiesChangeSeparately);
         tests.put("carried_relic_wakes_once", withPlayer(SpiritItemTest::carriedRelicWakesOnce));
+        tests.put("waking_gives_a_body_look_and_a_face", withPlayer(SpiritItemTest::wakingGivesALook));
+        tests.put("items_from_older_versions_get_a_look", withPlayer(SpiritItemTest::olderItemsGetALook));
         tests.put("every_spirit_has_lines", SpiritItemTest::everySpiritHasLines);
     }
 
@@ -38,14 +45,17 @@ final class SpiritItemTest {
     private static void spiritSurvivesSaving(GameTestHelper helper) {
         var stack = lantern();
         var spirit = SpiritItems.spiritOf(stack).orElseThrow().withMood(-30)
-                .remember(new Memory(MemoryType.PLAYER_DEATH, "Swamp", 5));
+                .remember(new Memory(MemoryType.PLAYER_DEATH, "Swamp", 5))
+                .withFace(LookFile.book().randomFace(new Random(3)));
         SpiritItems.setSpirit(stack, spirit);
+        stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(SpiritKind.LANTERN, new Random(3)));
 
         var ops = RegistryOps.create(NbtOps.INSTANCE, helper.getLevel().registryAccess());
         var saved = ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
         var loaded = ItemStack.CODEC.parse(ops, saved).getOrThrow();
 
         helper.assertValueEqual(SpiritItems.spiritOf(loaded).orElseThrow(), spirit, "spirit");
+        helper.assertTrue(ItemStack.matches(loaded, stack), "the item changed");
         helper.succeed();
     }
 
@@ -59,7 +69,7 @@ final class SpiritItemTest {
         helper.succeed();
     }
 
-    private static void carriedRelicWakesOnce(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player) {
+    private static void carriedRelicWakesOnce(GameTestHelper helper, ServerPlayer player) {
         player.getInventory().setItem(20, new ItemStack(ModItems.OLD_BROOM.get()));
         Mischief.tick(player);
         var spirit = SpiritItems.spiritOf(player.getInventory().getItem(20)).orElseThrow();
@@ -67,6 +77,32 @@ final class SpiritItemTest {
 
         Mischief.tick(player);
         helper.assertValueEqual(SpiritItems.spiritOf(player.getInventory().getItem(20)).orElseThrow(), spirit, "spirit");
+    }
+
+    private static void wakingGivesALook(GameTestHelper helper, ServerPlayer player) {
+        var stack = new ItemStack(ModItems.OLD_BROOM.get());
+        player.getInventory().setItem(0, stack);
+        Mischief.tick(player);
+        var face = SpiritItems.spiritOf(stack).orElseThrow().face();
+        helper.assertTrue(face.parts().containsKey(LookLayer.EYES), "no eyes");
+        helper.assertTrue(stack.get(ModComponents.BODY_LOOK.get()).parts().containsKey(LookLayer.BODY), "no body");
+    }
+
+    /** Milestone 1 saved spirits without a look. */
+    private static void olderItemsGetALook(GameTestHelper helper, ServerPlayer player) {
+        var ops = RegistryOps.create(NbtOps.INSTANCE, helper.getLevel().registryAccess());
+        var saved = (CompoundTag) ItemStack.CODEC.encodeStart(ops, lantern()).getOrThrow();
+        saved.getCompoundOrEmpty("components").getCompoundOrEmpty("tsukumogami:spirit").remove("face");
+        var stack = ItemStack.CODEC.parse(ops, saved).getOrThrow();
+        var before = SpiritItems.spiritOf(stack).orElseThrow();
+        player.getInventory().setItem(0, stack);
+        Mischief.tick(player);
+
+        var after = SpiritItems.spiritOf(stack).orElseThrow();
+        helper.assertTrue(after.face().parts().containsKey(LookLayer.EYES), "no eyes");
+        helper.assertValueEqual(after.name(), before.name(), "name");
+        Mischief.tick(player);
+        helper.assertValueEqual(SpiritItems.spiritOf(stack).orElseThrow().face(), after.face(), "face on the next tick");
     }
 
     private static void everySpiritHasLines(GameTestHelper helper) {

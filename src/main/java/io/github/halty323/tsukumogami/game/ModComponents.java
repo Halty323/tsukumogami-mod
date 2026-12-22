@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
@@ -16,6 +17,10 @@ public final class ModComponents {
     // Without ignoreSwapAnimation, the held item would bob each time the spirit's mood changes.
     public static final Supplier<DataComponentType<Spirit>> SPIRIT = COMPONENTS.registerComponentType(
             "spirit", builder -> builder.persistent(Codecs.SPIRIT).ignoreSwapAnimation());
+
+    /** The look of the item itself. The spirit's face is part of the spirit. */
+    public static final Supplier<DataComponentType<Look>> BODY_LOOK = COMPONENTS.registerComponentType(
+            "body_look", builder -> builder.persistent(Codecs.LOOK));
 
     public static final Supplier<DataComponentType<PrankName>> PRANK_NAME = COMPONENTS.registerComponentType(
             "prank_name", builder -> builder.persistent(PrankName.CODEC));
