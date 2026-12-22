@@ -1,0 +1,76 @@
+{
+  "spirit": "lantern",
+  "lines": [
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 1"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 2"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 3"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 4"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 5 (vain)",
+      "temperament": "vain"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 6 (patient)",
+      "temperament": "patient"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 7 (grumpy)",
+      "temperament": "grumpy"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER lantern chatter 8 (playful)",
+      "temperament": "playful"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER lantern cryptic 1"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER lantern cryptic 2 (player_death) {place}",
+      "needs": "player_death"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER lantern cryptic 3 (long_trip) {place}",
+      "needs": "long_trip"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER lantern cryptic 4 (first_diamond) {place}",
+      "needs": "first_diamond"
+    },
+    {
+      "use": "prank",
+      "text": "PLACEHOLDER lantern prank 1"
+    },
+    {
+      "use": "prank",
+      "text": "PLACEHOLDER lantern prank 2"
+    },
+    {
+      "use": "prank",
+      "text": "PLACEHOLDER lantern prank 3"
+    },
+    {
+      "use": "wake",
+      "text": "PLACEHOLDER lantern wake 1"
+    }
+  ]
+}

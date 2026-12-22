@@ -1,0 +1,40 @@
+{
+  "conversations": [
+    {
+      "first": "lantern",
+      "second": "broom",
+      "lines": [
+        "PLACEHOLDER conversation 1, line 1",
+        "PLACEHOLDER conversation 1, line 2",
+        "PLACEHOLDER conversation 1, line 3"
+      ]
+    },
+    {
+      "first": "broom",
+      "second": "lantern",
+      "lines": [
+        "PLACEHOLDER conversation 2, line 1",
+        "PLACEHOLDER conversation 2, line 2",
+        "PLACEHOLDER conversation 2, line 3"
+      ]
+    },
+    {
+      "first": "lantern",
+      "second": "lantern",
+      "lines": [
+        "PLACEHOLDER conversation 3, line 1",
+        "PLACEHOLDER conversation 3, line 2",
+        "PLACEHOLDER conversation 3, line 3"
+      ]
+    },
+    {
+      "first": "broom",
+      "second": "broom",
+      "lines": [
+        "PLACEHOLDER conversation 4, line 1",
+        "PLACEHOLDER conversation 4, line 2",
+        "PLACEHOLDER conversation 4, line 3"
+      ]
+    }
+  ]
+}

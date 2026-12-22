@@ -1,0 +1,76 @@
+{
+  "spirit": "broom",
+  "lines": [
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 1"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 2"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 3"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 4"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 5 (vain)",
+      "temperament": "vain"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 6 (patient)",
+      "temperament": "patient"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 7 (grumpy)",
+      "temperament": "grumpy"
+    },
+    {
+      "use": "chatter",
+      "text": "PLACEHOLDER broom chatter 8 (playful)",
+      "temperament": "playful"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER broom cryptic 1"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER broom cryptic 2 (player_death) {place}",
+      "needs": "player_death"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER broom cryptic 3 (long_trip) {place}",
+      "needs": "long_trip"
+    },
+    {
+      "use": "cryptic",
+      "text": "PLACEHOLDER broom cryptic 4 (first_diamond) {place}",
+      "needs": "first_diamond"
+    },
+    {
+      "use": "prank",
+      "text": "PLACEHOLDER broom prank 1"
+    },
+    {
+      "use": "prank",
+      "text": "PLACEHOLDER broom prank 2"
+    },
+    {
+      "use": "prank",
+      "text": "PLACEHOLDER broom prank 3"
+    },
+    {
+      "use": "wake",
+      "text": "PLACEHOLDER broom wake 1"
+    }
+  ]
+}
