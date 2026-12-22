@@ -17,8 +17,11 @@ import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gizmos.GizmoStyle;
@@ -85,11 +88,13 @@ public final class Scene {
                 if (!line.isBlank() && !line.startsWith("#")) STEPS.add(line.strip());
             }
             LOG.info("SCENE backend {}", RenderSystem.getBackendDescription());
-            createWorld(minecraft);
+            // join <address>, only as the first step. The steps that need the server's own code don't work then.
+            if (STEPS.getFirst().startsWith("join ")) join(minecraft, STEPS.remove().substring("join ".length()));
+            else createWorld(minecraft);
             waiting = 40;
             return;
         }
-        if (minecraft.player == null || minecraft.getSingleplayerServer() == null || timing != null) return;
+        if (minecraft.player == null || timing != null) return;
         minecraft.gui.toastManager().clear();
         GIZMOS.forEach((pos, onTop) -> {
             var box = Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(0xFF00FF00, 2, 0x8000FF00));
@@ -101,6 +106,11 @@ public final class Scene {
             return;
         }
         while (waiting == 0 && timing == null && !STEPS.isEmpty()) run(minecraft, STEPS.remove());
+    }
+
+    private static void join(Minecraft minecraft, String address) {
+        ConnectScreen.startConnecting(minecraft.gui.screen(), minecraft, ServerAddress.parseString(address),
+                new ServerData("compat", address, ServerData.Type.OTHER), true, null);
     }
 
     private static void createWorld(Minecraft minecraft) {

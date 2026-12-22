@@ -5,7 +5,7 @@
 Needs a client made by fetch.py in $COMPAT_HOME, the other mods in $COMPAT_HOME/mods and shader packs in
 $COMPAT_HOME/shaders. Pictures and the log land in $COMPAT_HOME/runs/<name>.
 """
-import argparse, json, os, pathlib, shutil, subprocess, sys
+import argparse, json, os, pathlib, shutil, signal, subprocess, time
 
 home = pathlib.Path(os.environ.get('COMPAT_HOME', '/home/user/compat'))
 repo = pathlib.Path(__file__).resolve().parents[2]
@@ -13,6 +13,8 @@ a = argparse.ArgumentParser()
 a.add_argument('name'); a.add_argument('scene')
 a.add_argument('--mods', default=''); a.add_argument('--backend', default='vulkan', choices=['vulkan', 'opengl', 'default'])
 a.add_argument('--without-ours', action='store_true', help='to see whether a problem is there without our mod too')
+a.add_argument('--any-minecraft', default='', help='ids of mods that refuse this Minecraft version, but should run anyway')
+a.add_argument('--config', default='', help='settings files of other mods, by path')
 a.add_argument('--shader'); a.add_argument('--minutes', type=float, default=8)
 a.add_argument('--profile', action='store_true', help='records a Java flight recording next to the log')
 a.add_argument('--size', default='1280x720')
@@ -31,8 +33,12 @@ for mod in filter(None, a.mods.split(',')): shutil.copy(home / 'mods' / mod, run
     'renderDistance:6', 'simulationDistance:5', 'renderClouds:"false"', 'tutorialStep:none', 'onboardAccessibility:false',
     'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'narrator:0', 'bobView:false', 'soundCategory_master:0.0',
     'chatVisibility:2', 'operatorItemsTab:true', 'telemetryOptInExtra:false', 'musicToast:"never"']) + '\n')
+(run / 'config').mkdir()
+(run / 'config/fml.toml').write_text('[dependencyOverrides]\n' + ''.join(
+    f'{mod} = ["-minecraft"]\n' for mod in filter(None, a.any_minecraft.split(','))))
+for file in filter(None, a.config.split(',')): shutil.copy(file, run / 'config')
 if a.shader:
-    (run / 'shaderpacks').mkdir(); (run / 'config').mkdir()
+    (run / 'shaderpacks').mkdir()
     shutil.copy(home / 'shaders' / a.shader, run / 'shaderpacks')
     (run / 'config/iris.properties').write_text(f'enableShaders=true\nshaderPack={a.shader}\nmaxShadowRenderDistance=32\n')
 
@@ -52,11 +58,17 @@ command = ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', '-Xmx3G', f'-Dtsukumog
 env = dict(os.environ, LP_NUM_THREADS=a.threads, SDL_VIDEODRIVER='x11', SDL_VIDEO_FORCE_EGL='1', LIBGL_ALWAYS_SOFTWARE='1',
            VK_DRIVER_FILES='/usr/share/vulkan/icd.d/lvp_icd.json')
 log = open(run / 'console.log', 'w')
-try:
-    code = subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 1280x720x24', *command], cwd=run, env=env, stdout=log,
-                          stderr=subprocess.STDOUT, timeout=a.minutes * 60).returncode
-except subprocess.TimeoutExpired:
-    code = 'timeout'
+game = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1280x720x24', *command], cwd=run, env=env, stdout=log,
+                        stderr=subprocess.STDOUT, start_new_session=True)
+end = time.time() + a.minutes * 60
+while (code := game.poll()) is None:
+    time.sleep(1)
+    refused = 'Failed to start FML' in open(run / 'console.log', errors='replace').read()
+    if refused or time.time() > end:
+        # A mod that can't start leaves a window with the error open.
+        os.killpg(game.pid, signal.SIGTERM); game.wait()
+        code = 'refused to start' if refused else 'timeout'
+        break
 lines = open(run / 'console.log', errors='replace').read().splitlines()
 print(a.name, 'exit', code, '| pictures', len(list((run / 'screenshots').glob('*.png'))) if (run / 'screenshots').exists() else 0)
 for line in lines:

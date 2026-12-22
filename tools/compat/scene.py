@@ -1,6 +1,7 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all seven parts with pictures, and "speed" compares our gear with Minecraft's iron gear."""
+Without parts it's all seven parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+a world to walk through on a real computer. It lands in saves/compat of the run."""
 import sys
 steps = {'start': []}
 part = 'start'
@@ -155,6 +156,57 @@ for turn in range(2):
     iron(); do('wait 60', 'frames iron 7', 'shot speed-iron')
     ours(); do('wait 60', 'frames ours 7', 'shot speed-ours')
 do('hud', f"item player/0 {item('pickaxe', 90, spirit='lantern')}", 'wait 10', 'orescan')
+
+# A world to walk through. Turning around switches between iron gear and ours, with the same number of things in view.
+begin('world')
+def sign(x, y, z, facing, *lines):
+    texts = ','.join('"' + line + '"' for line in lines)
+    server(f'setblock {x} {y} {z} oak_wall_sign[facing={facing}]{{front_text:{{messages:[{texts}],has_glowing_text:1b,color:"white"}}}}')
+def stand_with(name, x, z, yaw): server(f'summon armor_stand {x} 100 {z} {{NoBasePlate:1b,Rotation:[{yaw}f,0f],Tags:["{name}"]}}')
+server('tick unfreeze', 'fill 4 100 9 16 104 9 stone_bricks', 'fill 4 100 31 16 104 31 stone_bricks')
+for i in range(20):
+    x, y, tool = 5 + i % 10, 103 - i // 10 * 2, ['pickaxe', 'axe', 'shovel', 'sword'][i % 4]
+    server(f'summon item_frame {x} {y} 10 {{Facing:3b,Fixed:1b,block_pos:[I;{x},{y},10],Item:{{id:"minecraft:iron_{tool}"}}}}',
+           f'summon item_frame {x} {y} 30 {{Facing:2b,Fixed:1b,block_pos:[I;{x},{y},30],Tags:["show{i}"]}}')
+    do('wait 1', f'item tag/show{i}/mainhand {item(tool, 40)}')
+for i in range(10):
+    stand_with(f'iron{i}', 5.5 + i, 13, 0); stand_with(f'ours{i}', 5.5 + i, 27, 180); do('wait 1')
+    for piece, slot in PIECES.items(): do(f'item tag/iron{i}/{slot} minecraft:iron_{piece}')
+    dress(f'tag/ours{i}', suits[i % 4], 40)
+server('setblock 10 99 20 gold_block', 'setworldspawn 10 100 20 180', 'gamerule respawn_radius 0')
+sign(16, 102, 10, 'south', '1: Iron', 'Read the FPS (F3),', 'turn around', 'and read it again'); sign(4, 102, 30, 'north', '1: Spirit gear', 'Is the FPS much', 'lower than with', 'the iron gear?')
+
+# Along the way east: ores, a tank, monsters behind a wall, the shrines, and a chest with gear for it all.
+server('setblock 24 100 20 chest[facing=west]', 'fill 25 100 18 25 103 22 stone_bricks'); do('wait 2')
+for i, gear in enumerate(['pickaxe', 'sword', 'helmet', 'chestplate', 'leggings', 'boots', 'lantern', 'broom']):
+    do(f"item block/24,100,20/{i} {item(gear, 90, spirit='lantern')}")
+sign(24, 102, 20, 'west', '2: Take it all', 'and wear the suit.', 'Do the faces look', 'right in hand?')
+server('fill 32 100 4 44 106 10 stone')
+for x, y, z, ore in [(35, 101, 9, 'coal'), (37, 102, 9, 'iron'), (38, 103, 9, 'gold'), (39, 101, 8, 'diamond'), (40, 102, 9, 'redstone'),
+                     (41, 101, 9, 'emerald'), (36, 103, 9, 'lapis'), (38, 101, 10, 'copper')]: server(f'setblock {x} {y} {z} {ore}_ore')
+sign(34, 102, 11, 'south', '3: Ores', 'Stand close with', 'the pickaxe. Glow:', '3 of 10 seconds')
+server('fill 32 100 28 44 105 38 stone', 'fill 33 101 29 43 104 37 air', 'setblock 38 101 28 air', 'setblock 38 102 28 air',
+       'setblock 38 100 27 stone_stairs[facing=south]', 'fill 33 101 34 43 104 34 stone')
+for i, mob in enumerate(['zombie', 'skeleton', 'creeper', 'spider']):
+    server(f'summon {mob} {34.5 + i * 2.3:.1f} 101 36 {{NoAI:1b,Silent:1b,PersistenceRequired:1b}}')
+sign(40, 102, 27, 'north', '4: Monsters', 'Wear the helmet,', 'go in. You see them', 'behind the wall')
+server('fill 50 100 14 58 105 24 glass', 'fill 51 100 15 57 104 23 water', 'setblock 32 100 20 tsukumogami:transfer_shrine',
+       'setblock 32 100 18 tsukumogami:small_shrine', 'setblock 32 100 22 tsukumogami:small_shrine', 'setblock 36 100 20 stone_bricks', 'setblock 36 101 20 stone_bricks')
+stand_with('wet', 54, 17.5, 90); stand_with('wet2', 54, 21.5, 90); do('wait 2')
+dress('tag/wet', suits[1], 40); dress('tag/wet2', suits[3], 90)
+do('item block/32,100,18/0 123 lantern lantern 40', 'item block/32,100,22/0 9 sword gold,wood,string none')
+sign(35, 101, 20, 'west', '5: Shrines', 'Look at the middle.', 'Can you read', 'the wishes?')
+sign(49, 102, 19, 'west', '6: Under water', 'Suits in the tank', 'and the sky above', 'when you dive')
+server('tp Tester 10.5 100 20.5 180 0'); do('wait 40'); shot('world-iron')
+server('tp Tester 10.5 100 20.5 0 0'); shot('world-ours', 30)
+server('tp Tester 20.5 100 20.5 270 0'); shot('world-chest', 30)
+server('tp Tester 30.5 101 20.5 270 0'); shot('world-shrines', 30)
+do(f"item player/0 {item('pickaxe', 90, spirit='lantern')}", f"item worn/head {item('helmet', 90, spirit='lantern')}")
+server('tp Tester 38.5 100 13 180 0'); do('wait 30', 'gametime 1000'); shot('world-ores')
+server('tp Tester 38.5 101 30.5 0 0'); shot('world-monsters', 40)
+server('tp Tester 38.5 100 22.5 0 0'); shot('world-room', 30)
+server('tp Tester 46.5 101 19.5 270 0'); shot('world-tank', 30)
+server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_feedback true'); do('wait 20')
 
 begin('end')
 do('quit')
