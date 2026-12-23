@@ -119,7 +119,7 @@ The same upgrade again makes it stronger. Upgrades rest while no spirit is awake
 
 | Upgrade | For | Level 1 / 2 / 3 |
 | --- | --- | --- |
-| Spring Hammer | pickaxe | Breaks 3 / 9 / 18 blocks at once |
+| Spring Hammer | pickaxe | Breaks 3×3 blocks, 4×4 in Rare and Epic gear, 5×5 in Legendary gear, and 1 / 2 / 3 deep. One blow never wears the pickaxe out by more than 9 blocks |
 | Clockwork Saw | axe | Fells trees of up to 16 / 48 / 128 logs |
 | Drill | shovel | Digs 2 / 4 / 7 blocks further |
 | Lightning Coil | sword | Hits jump to 1 / 2 / 3 more monsters with 30 / 40 / 50% of the damage |
@@ -285,7 +285,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 | Command | What it does |
 | --- | --- |
 | `./gradlew build` | Runs the quick rule tests and puts the mod in `build/libs` |
-| `./gradlew runGameTestServer` | Runs the tests that need a running game |
+| `./gradlew runGameTestServer` | Runs the tests that need a running game. Add `-Pgametests='hammer.*'` to run only those with such names |
 | `./gradlew runClient` | Starts Minecraft with the mod |
 
 - `core` holds the rules, such as mood, timing and choosing lines. It doesn't use any Minecraft code.

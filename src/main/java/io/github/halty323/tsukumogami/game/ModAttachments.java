@@ -5,10 +5,17 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
+import io.github.halty323.tsukumogami.core.PowerTimes;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
+import io.github.halty323.tsukumogami.game.power.Charmed;
+import io.github.halty323.tsukumogami.game.power.HeldBack;
+import io.github.halty323.tsukumogami.game.power.PlacedOres;
+import io.github.halty323.tsukumogami.game.power.PowerState;
 import io.github.halty323.tsukumogami.game.upgrade.Clockwork;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,6 +26,7 @@ import java.util.random.RandomGenerator;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.Util;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -60,6 +68,40 @@ public final class ModAttachments {
     /** What the player's upgrades are doing. Not saved. */
     public static final Supplier<AttachmentType<Clockwork>> CLOCKWORK = ATTACHMENTS.register("clockwork",
             () -> AttachmentType.builder(() -> new Clockwork()).build());
+
+    /** What the player's spirits are in the middle of. Not saved. */
+    public static final Supplier<AttachmentType<PowerState>> POWER_STATE = ATTACHMENTS.register("power_state",
+            () -> AttachmentType.builder(() -> new PowerState()).build());
+
+    /** When talents in armor and calls are ready again. The player's own game shows it. */
+    public static final Supplier<AttachmentType<PowerTimes>> POWER_TIMES = ATTACHMENTS.register("power_times",
+            () -> AttachmentType.builder(() -> PowerTimes.ALL_READY)
+                    .serialize(Codecs.POWER_TIMES)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.POWER_TIMES.codec()))
+                    .build());
+
+    /** Blocks and hits since a spirit that counts everything was last pleased. */
+    public static final Supplier<AttachmentType<Integer>> COUNTED = ATTACHMENTS.register("counted",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("counted")).copyOnDeath().build());
+
+    /** Whether the player's armor makes lava harmless. Their own game moves them through it. Not saved. */
+    public static final Supplier<AttachmentType<Boolean>> SWIMS_IN_LAVA = ATTACHMENTS.register("swims_in_lava",
+            () -> AttachmentType.builder(() -> false).sync((holder, player) -> holder == player, ByteBufCodecs.BOOL).build());
+
+    /** On a monster that fights for a player. Not saved. */
+    public static final Supplier<AttachmentType<Charmed.Spell>> CHARMED = ATTACHMENTS.register("charmed",
+            () -> AttachmentType.builder(() -> new Charmed.Spell(Util.NIL_UUID, 0)).build());
+
+    /** On a chunk: ores that somebody has put there. */
+    public static final Supplier<AttachmentType<LongSet>> PLACED_ORES = ATTACHMENTS.register("placed_ores",
+            () -> AttachmentType.<LongSet>builder(() -> new LongOpenHashSet())
+                    .serialize(PlacedOres.CODEC, positions -> !positions.isEmpty())
+                    .build());
+
+    /** On a dimension: where umbrellas hold something back. Not saved. */
+    public static final Supplier<AttachmentType<List<HeldBack>>> HELD_BACK = ATTACHMENTS.register("held_back",
+            () -> AttachmentType.<List<HeldBack>>builder(() -> new ArrayList<>()).build());
 
     /** What the player's notebook knows. */
     public static final Supplier<AttachmentType<Notes>> NOTES = ATTACHMENTS.register("notes",

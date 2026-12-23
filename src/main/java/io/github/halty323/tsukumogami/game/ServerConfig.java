@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.core.MischiefKind;
+import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Timing;
 import io.github.halty323.tsukumogami.core.Timings;
 import io.github.halty323.tsukumogami.core.Upgrade;
@@ -15,18 +16,38 @@ public final class ServerConfig {
         ORE_GLOW("A lantern in a tool makes ores glow through stone"),
         MONSTER_GLOW("A lantern in a sword or in armor makes monsters visible through walls"),
         COLLECT_DROPS("A broom in a tool puts drops into the inventory"),
-        SWEEP_ARROWS("A broom in armor sweeps some arrows aside");
+        SWEEP_ARROWS("A broom in armor sweeps some arrows aside"),
+        LANTERN("Lanterns smelt ores, set monsters on fire and protect from fire"),
+        BROOM("Brooms sweep up whole veins, sweep monsters away and make the player faster"),
+        UMBRELLA("Umbrellas hold back lava and gravel, block hits and let the player glide"),
+        MIRROR("Mirrors copy ores, repeat hits and throw back damage"),
+        LUTE("Lutes give more experience, charm monsters and make them sleepy"),
+        SANDALS("Sandals let tools fly ahead, strike from afar and rescue the player from death"),
+        CALLS("Players can call their spirits with a key");
 
         private final String comment;
 
         Power(String comment) {
             this.comment = comment;
         }
+
+        /** The talents of this kind of spirit. */
+        public static Power of(SpiritKind kind) {
+            return switch (kind) {
+                case LANTERN -> LANTERN;
+                case BROOM -> BROOM;
+                case UMBRELLA -> UMBRELLA;
+                case MIRROR -> MIRROR;
+                case LUTE -> LUTE;
+                case SANDALS -> SANDALS;
+            };
+        }
     }
 
     private static final long TICKS_PER_MINUTE = 1_200;
     private static final Map<MischiefKind, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(MischiefKind.class);
     private static final Map<Power, ModConfigSpec.BooleanValue> POWERS = new EnumMap<>(Power.class);
+    private static final ModConfigSpec.DoubleValue STRENGTH;
     private static final Map<Upgrade, ModConfigSpec.BooleanValue> UPGRADES = new EnumMap<>(Upgrade.class);
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
@@ -54,6 +75,8 @@ public final class ServerConfig {
         for (var power : Power.values()) {
             POWERS.put(power, builder.comment(power.comment).define(Codecs.lowerCase(power), true));
         }
+        STRENGTH = builder.comment("How strong the talents and calls are. 1 is what the tooltips say, 0.5 is half as much")
+                .defineInRange("strength", 1, 0.25, 2);
         builder.pop();
         builder.comment("Which upgrades work. One that is switched off stays in the gear, but does nothing").push("upgrades");
         for (var upgrade : Upgrade.values()) {
@@ -75,6 +98,15 @@ public final class ServerConfig {
 
     public static ModConfigSpec.BooleanValue switchFor(Power power) {
         return POWERS.get(power);
+    }
+
+    /** Every number of a talent or call is multiplied by this. */
+    public static float strength() {
+        return STRENGTH.get().floatValue();
+    }
+
+    public static ModConfigSpec.DoubleValue strengthSetting() {
+        return STRENGTH;
     }
 
     public static boolean isEnabled(Upgrade upgrade) {

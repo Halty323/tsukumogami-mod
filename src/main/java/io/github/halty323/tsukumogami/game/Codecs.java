@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Call;
 import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
@@ -22,6 +23,7 @@ import io.github.halty323.tsukumogami.core.Notes;
 import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.PartSlot;
 import io.github.halty323.tsukumogami.core.Place;
+import io.github.halty323.tsukumogami.core.PowerTimes;
 import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Ritual;
@@ -29,6 +31,7 @@ import io.github.halty323.tsukumogami.core.Role;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
@@ -93,6 +96,11 @@ public final class Codecs {
             Codec.INT.optionalFieldOf("used_ticks", 0).forGetter(Growth::usedTicks),
             RITUAL.optionalFieldOf("ritual").forGetter(Growth::ritual)
     ).apply(i, Growth::new));
+
+    static final MapCodec<PowerTimes> POWER_TIMES = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.unboundedMap(enumCodec(Talent.class), Codec.LONG).optionalFieldOf("talents", Map.of()).forGetter(PowerTimes::talents),
+            Codec.unboundedMap(enumCodec(Call.class), Codec.LONG).optionalFieldOf("calls", Map.of()).forGetter(PowerTimes::calls)
+    ).apply(i, PowerTimes::new));
 
     static final Codec<Installed> INSTALLED = enumCodec(Upgrade.class).listOf().xmap(Installed::new, Installed::sockets);
 

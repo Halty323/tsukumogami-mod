@@ -42,6 +42,7 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
+            systemProperty 'tsukumogami.gametests', providers.gradleProperty('gametests').getOrElse('.*')
         }
     }
 

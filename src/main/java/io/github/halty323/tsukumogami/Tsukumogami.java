@@ -2,6 +2,8 @@ package io.github.halty323.tsukumogami;
 
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.ModEffects;
+import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
@@ -27,6 +29,8 @@ public final class Tsukumogami {
         UpgradeItems.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 

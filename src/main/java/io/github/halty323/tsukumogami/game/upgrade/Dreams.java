@@ -94,11 +94,19 @@ public final class Dreams {
     }
 
     private static Optional<ItemStack> nearestUnknown(ServerPlayer player, BlockPos bed) {
-        return around(bed)
-                .flatMap(pos -> player.level().getBlockEntity(pos) instanceof SmallShrineBlockEntity shrine ? Stream.of(shrine) : Stream.empty())
+        return shrinesBeside(player.level(), bed)
                 .filter(shrine -> wantsToShow(player, shrine.item()))
                 .min(Comparator.comparingDouble(shrine -> shrine.getBlockPos().distSqr(bed)))
                 .map(SmallShrineBlockEntity::item);
+    }
+
+    private static Stream<SmallShrineBlockEntity> shrinesBeside(Level level, BlockPos bed) {
+        return around(bed).flatMap(pos -> level.getBlockEntity(pos) instanceof SmallShrineBlockEntity shrine ? Stream.of(shrine) : Stream.empty());
+    }
+
+    /** What lies on the small shrines that are near enough for a dream. */
+    public static Stream<ItemStack> gearBeside(Level level, BlockPos bed) {
+        return shrinesBeside(level, bed).map(SmallShrineBlockEntity::item);
     }
 
     /** Whether somebody could dream of what's on this shrine. */

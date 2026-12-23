@@ -4,8 +4,8 @@ import java.util.function.Predicate;
 
 /** A clockwork part for a socket of a piece of gear. Several of the same kind make it stronger. */
 public enum Upgrade {
-    /** How many blocks break at once: 3 high, 3 by 3, or 3 by 3 and 2 deep. */
-    SPRING_HAMMER(body -> body == BodyType.PICKAXE, 3, 9, 18),
+    /** How many blocks deep it digs. {@link #hammerSize} says how wide and high. */
+    SPRING_HAMMER(body -> body == BodyType.PICKAXE, 1, 2, 3),
     /** How many logs of a tree fall at once. */
     CLOCKWORK_SAW(body -> body == BodyType.AXE, 16, 48, 128),
     /** How many blocks behind the first one it digs. */
@@ -39,6 +39,15 @@ public enum Upgrade {
     Upgrade(Predicate<BodyType> fits, int... amounts) {
         this.fits = fits;
         this.amounts = amounts;
+    }
+
+    /** A spring hammer grows with its pickaxe: 3 by 3, 4 by 4 and at last 5 by 5 blocks. */
+    public static int hammerSize(Rarity rarity) {
+        return switch (rarity) {
+            case COMMON, UNCOMMON -> 3;
+            case RARE, EPIC -> 4;
+            case LEGENDARY -> 5;
+        };
     }
 
     public boolean fits(BodyType body) {

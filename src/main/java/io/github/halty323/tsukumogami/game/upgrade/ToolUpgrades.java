@@ -3,8 +3,9 @@ package io.github.halty323.tsukumogami.game.upgrade;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModAttachments;
+import io.github.halty323.tsukumogami.game.power.PowerAttributes;
+import io.github.halty323.tsukumogami.game.power.Targets;
 import java.util.Comparator;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,13 +15,9 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.NeutralMob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -50,20 +47,14 @@ public final class ToolUpgrades {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onBreak(BreakBlockEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || player.isSecondaryUseActive()) return;
-        var clockwork = player.getData(ModAttachments.CLOCKWORK);
-        if (clockwork.running) return;
-        clockwork.running = true;
-        try {
-            MoreBlocks.breakWith(player, player.getMainHandItem(), event.getPos(), event.getState());
-        } finally {
-            clockwork.running = false;
-        }
+        if (Clockwork.isRunning(player)) return;
+        Clockwork.quietly(player, () -> MoreBlocks.breakWith(player, player.getMainHandItem(), event.getPos(), event.getState()));
     }
 
     @SubscribeEvent
     static void onHit(LivingDamageEvent.Post event) {
         var source = event.getSource();
-        if (!source.is(DamageTypeTags.IS_PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player)) return;
+        if (!source.is(DamageTypeTags.IS_PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player) || Clockwork.isRunning(player)) return;
         var clockwork = player.getData(ModAttachments.CLOCKWORK);
         clockwork.idleTicks = 0;
         int level = UpgradeItems.activeLevel(player.getMainHandItem(), Upgrade.LIGHTNING_COIL);
@@ -76,11 +67,12 @@ public final class ToolUpgrades {
     private static void jump(ServerPlayer player, LivingEntity from, float damage, int monsters) {
         var level = player.level();
         var targets = level.getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(JUMP_DISTANCE),
-                        target -> target != from && target.isAlive() && target.distanceTo(from) <= JUMP_DISTANCE && isHostile(target, player)
+                        target -> target != from && target.isAlive() && target.distanceTo(from) <= JUMP_DISTANCE
+                                && Targets.isHostile(target, player)
                                 && from.hasLineOfSight(target))
                 .stream().sorted(Comparator.comparingDouble(from::distanceToSqr)).limit(monsters).toList();
         for (var target : targets) {
-            target.hurtServer(level, level.damageSources().source(DamageTypes.LIGHTNING_BOLT, player), damage);
+            Clockwork.quietly(player, () -> target.hurtServer(level, level.damageSources().source(DamageTypes.LIGHTNING_BOLT, player), damage));
             var start = from.getBoundingBox().getCenter();
             var way = target.getBoundingBox().getCenter().subtract(start);
             for (double done = 0; done <= 1; done += 0.25 / way.length()) {
@@ -89,13 +81,6 @@ public final class ToolUpgrades {
             }
         }
         if (!targets.isEmpty()) level.playSound(null, from.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.3F, 1.8F);
-    }
-
-    /** Leaves out endermen and others that do nothing until somebody hits them, and a monster with a name, because it's somebody's pet. */
-    private static boolean isHostile(LivingEntity target, ServerPlayer player) {
-        if (!(target instanceof Enemy) || target.hasCustomName()) return false;
-        if (target instanceof NeutralMob neutral) return neutral.isAngryAt(player, player.level());
-        return !(target instanceof AbstractPiglin piglin) || piglin.getTarget() != null;
     }
 
     /** While somebody mines a block, the server asks for their speed every tick. */
@@ -120,16 +105,8 @@ public final class ToolUpgrades {
         clockwork.idleTicks++;
         int speed = clockwork.spin * SPEEDS / TICKS_TO_FULL_SPEED;
         double faster = percent / 100.0 * speed / SPEEDS;
-        speedUp(player, Attributes.BLOCK_BREAK_SPEED, faster);
-        speedUp(player, Attributes.ATTACK_SPEED, faster);
-    }
-
-    private static void speedUp(ServerPlayer player, Holder<Attribute> attribute, double faster) {
-        var value = player.getAttribute(attribute);
-        var before = value.getModifier(FLYWHEEL);
-        if (faster == (before == null ? 0 : before.amount())) return;
-        value.removeModifier(FLYWHEEL);
-        if (faster > 0) value.addTransientModifier(new AttributeModifier(FLYWHEEL, faster, Operation.ADD_MULTIPLIED_BASE));
+        PowerAttributes.set(player, Attributes.BLOCK_BREAK_SPEED, FLYWHEEL, faster, Operation.ADD_MULTIPLIED_BASE);
+        PowerAttributes.set(player, Attributes.ATTACK_SPEED, FLYWHEEL, faster, Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** Minecraft takes the same numbers away again when the player holds something else. So they're here even while the arm rests, as zeros. */

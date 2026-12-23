@@ -8,6 +8,8 @@ import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
 import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
+import io.github.halty323.tsukumogami.game.power.SandalsPower;
+import io.github.halty323.tsukumogami.game.power.UmbrellaPower;
 import io.github.halty323.tsukumogami.game.upgrade.Sockets;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeTooltip;
@@ -18,12 +20,16 @@ import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
@@ -33,6 +39,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /** A tool or a piece of armor that is built from parts. A spirit can move in. */
@@ -57,7 +64,23 @@ public final class GearItem extends Item implements SpiritBody {
         if (!stack.has(ModComponents.GEAR_PARTS.get())) {
             GearItems.setParts(stack, GearItems.partsOf(stack), RNG);
         }
+        if (type == BodyType.SWORD) UmbrellaPower.keepShield(stack, level);
+        GearComponents.keepTransformer(stack, type, level);
         if (owner instanceof ServerPlayer player) GearRepair.tick(stack, player);
+    }
+
+    /** Sneaking throws a tool with a sandals spirit, unless the tool has something to do there, such as stripping a log. */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        if (hand == InteractionHand.MAIN_HAND && player.isSecondaryUseActive() && SandalsPower.canThrow(stack)) {
+            if (player instanceof ServerPlayer thrower) SandalsPower.throwTool(thrower, stack);
+            return InteractionResult.SUCCESS;
+        }
+        if (stack.has(DataComponents.BLOCKS_ATTACKS) && hand == InteractionHand.MAIN_HAND && UmbrellaPower.otherHandComesFirst(player)) {
+            return InteractionResult.PASS;
+        }
+        return super.use(level, player, hand);
     }
 
     /** One point is always left, so nothing can break it. */

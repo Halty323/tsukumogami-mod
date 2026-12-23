@@ -13,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.world.item.enchantment.Repairable;
@@ -58,6 +60,16 @@ final class GearComponents {
                     .setAsset(WORN_LOOK)
                     .build());
         }
+    }
+
+    /** Lets axes strip logs and shovels make paths. Gear from versions before 0.7.0 couldn't. */
+    static void keepTransformer(ItemStack stack, BodyType type, ServerLevel level) {
+        if (type != BodyType.AXE && type != BodyType.SHOVEL) return;
+        boolean works = stack.has(DataComponents.TOOL);
+        if (works == stack.has(DataComponents.BLOCK_TRANSFORMER)) return;
+        if (!works) stack.remove(DataComponents.BLOCK_TRANSFORMER);
+        else stack.set(DataComponents.BLOCK_TRANSFORMER, level.registryAccess().lookupOrThrow(Registries.BLOCK_TRANSFORMER)
+                .getOrThrow(type == BodyType.AXE ? BlockTransformers.AXE : BlockTransformers.SHOVEL));
     }
 
     static EquipmentSlot slot(BodyType armor) {
