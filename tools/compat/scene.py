@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all eight parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all nine parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import sys
 steps = {'start': []}
@@ -15,6 +15,7 @@ def stand_at(x, y, z, yaw, pitch=0): server(f'tp Tester {x} {y} {z} {yaw} {pitch
 
 GEAR = {'pickaxe': 'iron,wood,string', 'axe': 'copper,bamboo,leather', 'shovel': 'gold,bone,vine', 'sword': 'diamond,wood,string',
         'helmet': 'iron,wool,string', 'chestplate': 'copper,leather,vine', 'leggings': 'gold,bamboo,leather', 'boots': 'diamond,wool,string'}
+RELICS = ['lantern', 'broom', 'umbrella', 'mirror', 'lute', 'sandals']
 METALS = ['copper', 'iron', 'gold', 'diamond']
 MOODS = [-90, -40, 0, 40, 90]
 seed = 0
@@ -23,7 +24,7 @@ def item(body, mood=0, how='', parts=None, spirit=None):
     global seed
     seed += 1
     spirit = spirit or ('lantern', 'broom')[seed % 2]
-    if body in ('lantern', 'broom'): words = [body, body]
+    if body in RELICS: words = [body, body]
     elif body == 'potato': words = [body, 'lantern']
     else: words = [body, parts or GEAR[body], spirit]
     return ' '.join([str(seed), *words, str(mood), how]).strip()
@@ -158,6 +159,28 @@ do(f'item worn/head {item("helmet", 90)} epic +clockwork_eye,clockwork_eye,clock
 stand_at(42.5, 100, 56, 180, 0); do('wait 20', 'hold v'); shot('08-zoom', 25); do('release v')
 server('tick freeze', 'kill @e[tag=seen]', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
 
+# 9. The relics, the tooltips, what a hammer breaks, and the calls that draw something of their own
+begin('9')
+stand_at(76.5, 101, 18.5, 180); do('wait 40')
+server('fill 62 99 0 90 99 40 smooth_stone', 'tp Tester 76.5 100 18.5 180 0')
+for i, body in enumerate(RELICS[2:] * 2): do(f'item player/{i} {item(body, 90 if i < 4 else -90)}')
+do(f'item player/8 {item("sword", 90, spirit="umbrella")} legendary +lightning_coil,extending_arm,oil_can,flywheel,spirit_lens', 'wait 5')
+server('gamemode survival Tester'); do('wait 5', 'inventory', 'wait 5', 'mouse 550 494')
+shot('09-relic-tooltip', 10); do('mouse 784 494'); shot('09-gear-tooltip', 10); do('hold Shift_L'); shot('09-gear-tooltip-shift', 10); do('release Shift_L', 'close')
+server('clear Tester', 'fill 72 100 14 81 106 16 stone', 'setblock 76 102 16 diamond_ore')
+do(f'item player/0 {item("pickaxe", 90, spirit="umbrella")} legendary +spring_hammer')
+stand_at(76.5, 100, 20.5, 180); shot('09-hammer-outline-and-ring', 45)
+server('clear Tester')
+for i, mob in enumerate(['zombie', 'husk', 'spider']): server(f'summon {mob} {74 + i * 2.5} 100 22 {{NoAI:1b,Silent:1b,PersistenceRequired:1b}}')
+do(f'item player/0 {item("sword", 90, spirit="umbrella")}'); stand_at(76.5, 100, 28.5, 180, 5); do('wait 30')
+server('tick rate 5', 'tick unfreeze'); do('wait 5', 'player tsukumogami call'); shot('09-storm', 10); shot('09-storm-2', 15)
+server('kill @e[type=!player]', 'summon ravager 76.5 100 22 {NoAI:1b,Silent:1b,PersistenceRequired:1b}')
+do(f'item player/0 {item("sword", 90, spirit="mirror")}', f'item worn/head {item("helmet", 90, spirit="umbrella")}', 'wait 20', 'player tsukumogami call')
+shot('09-reflection', 20)
+server('kill @e[type=!player]'); do(f'item player/0 {item("axe", 90, spirit="broom")}', 'wait 20', 'player tsukumogami call')
+do('camera front'); shot('09-broom-ride', 20); do('camera first'); shot('09-broom-ride-first-person', 5)
+server('tick rate 20', 'tick freeze', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
+
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')
 server('kill @e[type=!player]', 'fill 4 100 9 16 104 9 stone_bricks', 'tick rate 20', 'tick unfreeze')
@@ -232,5 +255,5 @@ server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_f
 
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or list('12345678')
+chosen = sys.argv[1:] or list('123456789')
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

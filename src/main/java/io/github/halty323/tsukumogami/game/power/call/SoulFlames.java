@@ -81,7 +81,7 @@ final class SoulFlames extends RunningCall {
         var next = flame.place.add(way.normalize().scale(SPEED));
         for (int i = 1; i <= 3; i++) {
             var spark = flame.place.lerp(next, i / 3.0);
-            level().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spark.x, spark.y, spark.z, 2, 0.04, 0.04, 0.04, 0.003);
+            level().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spark.x, spark.y, spark.z, 1, 0.04, 0.04, 0.04, 0.003);
         }
         flame.place = next;
         return true;

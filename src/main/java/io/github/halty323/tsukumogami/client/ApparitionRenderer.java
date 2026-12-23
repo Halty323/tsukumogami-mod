@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 final class ApparitionRenderer extends EntityRenderer<Apparition, ApparitionRenderer.State> {
     private static final int BRIGHT = 12;
     private static final float DEGREES_PER_TICK = 50;
-    /** The head of a tool is in the corner of its picture. */
+    /** The head of a tool is in the corner of its picture, and so is the end of a broom. */
     private static final float DIAGONAL = 45;
     private static final float UNDER_THE_RIDER = 0.55F;
 
@@ -74,12 +74,29 @@ final class ApparitionRenderer extends EntityRenderer<Apparition, ApparitionRend
             }
             case RIDDEN -> {
                 pose.rotateDegrees(Axis.YP, 90 - state.yaw);
-                pose.rotateDegrees(Axis.ZP, DIAGONAL - state.pitch);
+                pose.rotateDegrees(Axis.ZP, -state.pitch);
                 pose.scale(1.8F, 1.8F, 1.8F);
+                // Twice, crossed like grass. From behind, a single flat picture would only be a stick.
+                pose.pushPose();
+                pose.rotateDegrees(Axis.XP, 90);
+                submitWithHandleAhead(state, pose, collector);
+                pose.popPose();
             }
         }
-        state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        if (state.pose == Apparition.Pose.RIDDEN) submitWithHandleAhead(state, pose, collector);
+        else submitItem(state, pose, collector);
         pose.popPose();
         super.submit(state, pose, collector, camera);
+    }
+
+    private static void submitWithHandleAhead(State state, PoseStack pose, SubmitNodeCollector collector) {
+        pose.pushPose();
+        pose.rotateDegrees(Axis.ZP, DIAGONAL);
+        submitItem(state, pose, collector);
+        pose.popPose();
+    }
+
+    private static void submitItem(State state, PoseStack pose, SubmitNodeCollector collector) {
+        state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
     }
 }

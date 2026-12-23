@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 
 /** What a spirit does for a while after it was called. */
 public abstract class RunningCall {
-    /** Beside the player's shoulder, in the direction that they look. */
-    private static final Vec3 BESIDE = new Vec3(-1, 1.6, 0.4);
+    /** Beside the player's shoulder, and far enough ahead that they can see it. */
+    private static final Vec3 BESIDE = new Vec3(-1.3, 1.5, 1.8);
     private static final double FOLLOWS = 0.3;
     private static final double LOST = 8;
 

@@ -1,10 +1,14 @@
 package io.github.halty323.tsukumogami.game.power.call;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.Look;
+import io.github.halty323.tsukumogami.core.LookLayer;
+import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.power.Apparition;
 import io.github.halty323.tsukumogami.game.power.SafePlace;
+import java.util.HashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,10 +37,17 @@ final class BroomFlight extends RunningCall {
         super(player, caller, caller.amount() * SECOND + LONGEST_LANDING, false);
         lastGround = player.blockPosition();
         player.stopRiding();
-        broom = new BroomRide(level(), player, Apparition.itemOf(caller.spirit()));
+        broom = new BroomRide(level(), player, Apparition.itemOf(withoutWisp(caller.spirit())));
         level().addFreshEntity(broom);
         player.startRiding(broom, true, true);
         level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1, 0.6F);
+    }
+
+    /** It would burn right in the rider's face. */
+    private static Spirit withoutWisp(Spirit spirit) {
+        var parts = new HashMap<>(spirit.face().parts());
+        parts.remove(LookLayer.WISP);
+        return spirit.withFace(new Look(parts));
     }
 
     /** Standing up, because somebody who crawls through a hole can't fly there. */

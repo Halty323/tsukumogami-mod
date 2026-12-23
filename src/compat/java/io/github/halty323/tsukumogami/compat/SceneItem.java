@@ -7,12 +7,12 @@ import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
-import io.github.halty323.tsukumogami.game.SpiritNamesFile;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.LookFile;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.SpiritNamesFile;
 import io.github.halty323.tsukumogami.game.SpiritPotato;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import java.util.Arrays;
@@ -48,7 +48,7 @@ final class SceneItem {
         var type = BodyType.valueOf(name.toUpperCase(Locale.ROOT));
         ItemStack stack;
         int next = 2;
-        if (type == BodyType.LANTERN || type == BodyType.BROOM) {
+        if (Arrays.stream(SpiritKind.values()).anyMatch(kind -> BodyType.of(kind) == type)) {
             stack = new ItemStack(item("tsukumogami:old_" + name));
             stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(type, rng));
         } else {

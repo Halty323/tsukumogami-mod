@@ -1,7 +1,6 @@
 package io.github.halty323.tsukumogami.game.gear;
 
 import io.github.halty323.tsukumogami.core.BodyType;
-import io.github.halty323.tsukumogami.core.PartSlot;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritBody;
@@ -170,9 +169,9 @@ public final class GearItem extends Item implements SpiritBody {
     }
 
     private void addPartsAndStats(ItemStack stack, Consumer<Component> lines) {
-        for (var slot : PartSlot.values()) {
-            lines.accept(GearItems.partName(stack, slot).withStyle(ChatFormatting.DARK_GRAY));
-        }
+        var parts = GearItems.partsOf(stack);
+        lines.accept(Component.translatable("tsukumogami.made_of", GearItems.materialName(parts.main()),
+                GearItems.materialName(parts.second()), GearItems.materialName(parts.binding())).withStyle(ChatFormatting.DARK_GRAY));
         var stats = GearItems.statsOf(stack);
         lines.accept(Component.translatable("tsukumogami.stat.durability", stats.durability()).withStyle(ChatFormatting.GRAY));
         if (type.isTool() && type != BodyType.SWORD) {

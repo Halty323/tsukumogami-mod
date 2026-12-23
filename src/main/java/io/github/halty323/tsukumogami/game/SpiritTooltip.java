@@ -16,7 +16,10 @@ public final class SpiritTooltip {
 
     /** For an old object or the potato. Everything fits on one page there. */
     public static void add(ItemStack stack, Consumer<Component> lines) {
-        addSpirit(stack, lines);
+        SpiritItems.spiritOf(stack).ifPresent(spirit -> {
+            lines.accept(Speech.nameOf(spirit));
+            lines.accept(mood(spirit));
+        });
         PowerTooltip.addTheRest(stack, lines);
         addWishes(stack, lines);
     }
@@ -26,9 +29,12 @@ public final class SpiritTooltip {
             lines.accept(Speech.nameOf(spirit));
             lines.accept(Component.translatable("tsukumogami.temperament." + Codecs.lowerCase(spirit.temperament()))
                     .withStyle(ChatFormatting.GRAY));
-            lines.accept(Component.translatable("tsukumogami.mood." + Codecs.lowerCase(MoodLevel.of(spirit.mood())))
-                    .withStyle(ChatFormatting.GRAY));
+            lines.accept(mood(spirit));
         });
+    }
+
+    private static Component mood(Spirit spirit) {
+        return Component.translatable("tsukumogami.mood." + Codecs.lowerCase(MoodLevel.of(spirit.mood()))).withStyle(ChatFormatting.GRAY);
     }
 
     /** The wishes it has told so far. */

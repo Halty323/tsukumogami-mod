@@ -140,13 +140,13 @@ final class InstallingTest {
         SpiritItems.update(pickaxe, spirit -> spirit.withWishesKnown(3));
         pickaxe.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.OIL_CAN)));
         var play = List.of("tsukumogami.rarity.legendary", "tsukumogami.sockets.list", "tsukumogami.mood.happy");
-        var details = List.of("tsukumogami.wish", "tsukumogami.wish.hates", "tsukumogami.part.tool.main", "tsukumogami.stat.durability");
+        var details = List.of("tsukumogami.wish", "tsukumogami.wish.hates", "tsukumogami.made_of", "tsukumogami.stat.durability");
         assertLines(helper, pickaxe, false, play, details);
         assertLines(helper, pickaxe, true, details, play);
         // Fresh from the bench there's room for everything.
         pickaxe.remove(ModComponents.SPIRIT.get());
         assertLines(helper, pickaxe, false, List.of("tsukumogami.rarity.legendary", "tsukumogami.sockets.list",
-                "tsukumogami.part.tool.main", "tsukumogami.stat.durability"), List.of("tsukumogami.tooltip.shift"));
+                "tsukumogami.made_of", "tsukumogami.stat.durability"), List.of("tsukumogami.tooltip.shift"));
         helper.succeed();
     }
 
