@@ -33,8 +33,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -84,6 +84,7 @@ final class MirrorWork implements Work {
         if (mood == 0) return;
         var mirror = mirror().orElseThrow();
         if (now % TICKS_BETWEEN_GIFTS == 0) takeGift(mirror);
+        if (!ServerConfig.isDuelEnabled() && BehindGlass.isOpen(mirror.item(), now)) letGo(mirror);
         if (now - copiedAt < TICKS_PER_COPY[mood - 1]) return;
         copiedAt = now;
         copy(mirror);
@@ -213,6 +214,16 @@ final class MirrorWork implements Work {
 
     // The copy
 
+    /** Nobody fights for them here. */
+    private void letGo(YorishiroBlockEntity mirror) {
+        var pos = mirror.getBlockPos();
+        for (var thing : mirror.emptyGlass()) {
+            var rest = place.stores().put(thing);
+            if (!rest.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), rest);
+        }
+        mirror.sparkle();
+    }
+
     private void copy(YorishiroBlockEntity mirror) {
         for (var wish : wishes(mirror)) {
             var memory = mirror.memory();
@@ -236,12 +247,12 @@ final class MirrorWork implements Work {
         var curse = Curse.of(wish.value(), isSingle, level.getRandom().nextDouble());
         if (curse == Curse.BEHIND_THE_GLASS) {
             if (BehindGlass.count(mirror.item()) >= BehindGlass.MOST) return false;
-            BehindGlass.add(mirror.item(), copy, creatures);
+            BehindGlass.add(mirror.item(), copy, creatures, level.getGameTime());
             mirror.spiritChanged();
             return true;
         }
         if (isSingle) {
-            copy.set(ModComponents.COPY.get(), new CopyMark(curse == Curse.CURSED ? CopyMark.State.CURSED : CopyMark.State.PLAIN, mirror.owner(), creatures));
+            copy.set(ModComponents.COPY.get(), new CopyMark(curse == Curse.CURSED ? CopyMark.State.CURSED : CopyMark.State.PLAIN, mirror.owner(), creatures, level.getGameTime()));
         }
         if (curse == Curse.RUNS_AWAY && hasRoomFor(wish, copy) && isSomebodyThere(mirror)) {
             Runaway.jumpOut(level, Vec3.atCenterOf(mirror.getBlockPos()).add(0, 0.6, 0), copy, place.box());

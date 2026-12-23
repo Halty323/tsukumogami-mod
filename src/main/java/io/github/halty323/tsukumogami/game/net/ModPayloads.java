@@ -4,6 +4,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.book.BookContents;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.book.Steps;
+import io.github.halty323.tsukumogami.game.machine.copy.ReflectionDuel;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.duet.Duets;
 import io.github.halty323.tsukumogami.game.upgrade.ArmorUpgrades;
@@ -43,6 +44,10 @@ public final class ModPayloads {
                 .playToClient(PlaceContents.TYPE, PlaceContents.CODEC)
                 .playToClient(PlaqueNews.TYPE, PlaqueNews.CODEC)
                 .playToClient(Glimpse.TYPE, Glimpse.CODEC)
+                .playToClient(DuelOffer.TYPE, DuelOffer.CODEC)
+                .playToServer(DuelAnswer.TYPE, DuelAnswer.CODEC, (answer, context) -> ReflectionDuel.accept((ServerPlayer) context.player(), answer))
+                .playToServer(SkipScene.TYPE, SkipScene.CODEC, (skip, context) ->
+                        ReflectionDuel.of(context.player()).ifPresent(duel -> duel.skipScene((ServerPlayer) context.player())))
                 .playToServer(SaveSentence.TYPE, SaveSentence.CODEC, (written, context) -> written.save(context.player()))
                 .playToServer(ChapterRead.TYPE, ChapterRead.CODEC, (read, context) -> Steps.isRead((ServerPlayer) context.player(), read))
                 .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()))

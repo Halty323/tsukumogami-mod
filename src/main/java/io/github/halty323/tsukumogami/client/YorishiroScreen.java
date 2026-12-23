@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.core.machine.Carrying;
 import io.github.halty323.tsukumogami.core.machine.Problem;
 import io.github.halty323.tsukumogami.game.machine.SentenceText;
 import io.github.halty323.tsukumogami.game.machine.YorishiroMenu;
+import io.github.halty323.tsukumogami.game.machine.copy.BehindGlass;
 import io.github.halty323.tsukumogami.game.net.PlaceContents;
 import java.util.ArrayList;
 import java.util.List;
@@ -94,6 +95,10 @@ final class YorishiroScreen extends AbstractContainerScreen<YorishiroMenu> {
         addButton(0, "tidy_up", YorishiroMenu.TIDY_UP, () -> plaques().stream().anyMatch(plaque -> plaque.sentence().action() == Carrying.SORT));
         addButton(1, "take_spirit", YorishiroMenu.TAKE_SPIRIT, () -> !menu.stand().item().isEmpty() || menu.stand().hasTwin());
         addButton(2, "take_rope", YorishiroMenu.TAKE_ROPE, () -> menu.contents().hasRope());
+        var fight = Button.builder(Component.translatable(KEY + "fight"), pressed -> press(YorishiroMenu.FIGHT))
+                .bounds(leftPos + WIDTH - LIST_X - BUTTON_WIDTH, topPos + 3, BUTTON_WIDTH, ORDER_SIZE + 1)
+                .tooltip(Tooltip.create(Component.translatable(KEY + "fight.explained")));
+        buttons.add(new Sometimes(addRenderableWidget(fight.build()), () -> BehindGlass.count(menu.stand().item()) > 0, () -> true));
         updateButtons();
     }
 

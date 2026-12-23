@@ -255,5 +255,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
             () -> AttachmentType.<List<Speech.Pending>>builder(() -> new ArrayList<>()).build());
 
+    /** What the player's own spirits have said last. Not saved. */
+    public static final Supplier<AttachmentType<List<String>>> HEARD = ATTACHMENTS.register("heard",
+            () -> AttachmentType.<List<String>>builder(() -> new ArrayList<>()).build());
+
+    /** Whether the player has seen how their reflection climbs out of a mirror. */
+    public static final Supplier<AttachmentType<Boolean>> KNOWS_REFLECTION = ATTACHMENTS.register("knows_reflection",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("knows")).copyOnDeath().build());
+
     private ModAttachments() {}
 }

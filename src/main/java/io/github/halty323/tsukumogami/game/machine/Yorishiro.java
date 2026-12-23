@@ -2,6 +2,9 @@ package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.book.NotebookItem;
+import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyMark;
+import io.github.halty323.tsukumogami.game.machine.copy.ReflectionDuel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +38,10 @@ public final class Yorishiro extends BaseEntityBlock {
     protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof YorishiroBlockEntity stand)) return InteractionResult.PASS;
+        if (CopyMark.isCursed(held) && SpiritItems.spiritOf(stand.item()).filter(spirit -> spirit.kind() == SpiritKind.MIRROR).isPresent()) {
+            if (player instanceof ServerPlayer serverPlayer) ReflectionDuel.offer(serverPlayer, stand, held);
+            return InteractionResult.SUCCESS;
+        }
         if (SpiritItems.spiritOf(held).isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (held.getItem() instanceof NotebookItem) {
             if (player instanceof ServerPlayer serverPlayer) serverPlayer.sendOverlayMessage(Component.translatable("tsukumogami.book.stays"));

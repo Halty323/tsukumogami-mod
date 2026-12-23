@@ -10,6 +10,8 @@ import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.machine.copy.BehindGlass;
+import io.github.halty323.tsukumogami.game.machine.copy.ReflectionDuel;
 import io.github.halty323.tsukumogami.game.shrine.SeatBlockEntity;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private static final String RAIN = "rain";
     private static final String TWIN_OF = "twin_of";
     private static final String MIRROR = "mirror";
+    private static final String KEPT = "kept";
     private static final Codec<List<String>> NAMES = Codec.STRING.listOf();
     private static final Codec<List<BoundingBox>> BOXES = BoundingBox.CODEC.listOf();
     private static final Codec<List<BlockPos>> POSITIONS = BlockPos.CODEC.listOf();
@@ -82,6 +85,10 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private @Nullable UUID twinOf;
     /** What a mirror has got here. It stays when the mirror goes. */
     private MirrorMemory memory = MirrorMemory.NONE;
+    /** What somebody fights for right now. It's saved, so that it isn't lost when the world is closed in the middle of it. */
+    private ItemStack kept = ItemStack.EMPTY;
+    /** Not saved, and only on the server. */
+    private @Nullable ReflectionDuel duel;
     /** Whose spirit sat here before. Not saved. */
     private @Nullable UUID last;
     /** Only while a rope hangs, and only on the server. */
@@ -338,6 +345,50 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         setChanged();
     }
 
+    // The duel
+
+    boolean isInDuel() {
+        return duel != null;
+    }
+
+    public Optional<ReflectionDuel> duel() {
+        return Optional.ofNullable(duel);
+    }
+
+    public void setDuel(@Nullable ReflectionDuel newDuel) {
+        duel = newDuel;
+    }
+
+    /** Works on both sides. */
+    public ItemStack kept() {
+        return kept;
+    }
+
+    public void keep(ItemStack thing) {
+        kept = thing;
+        saveAndSend();
+    }
+
+    public ItemStack giveBackKept() {
+        var thing = kept;
+        kept = ItemStack.EMPTY;
+        if (!isRemoved()) saveAndSend();
+        return thing;
+    }
+
+    /** Everything that waits in this mirror is free. */
+    public List<ItemStack> emptyGlass() {
+        var things = BehindGlass.empty(item());
+        saveAndSend();
+        return things;
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (duel != null) duel.end(ReflectionDuel.Result.GONE);
+    }
+
     /** How many things the cranes here have carried so far. */
     long carried() {
         return carried;
@@ -351,6 +402,8 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     void tick() {
         if (!(level instanceof ServerLevel serverLevel)) return;
         spendTime(serverLevel);
+        if (duel != null) duel.tick();
+        else if (!kept.isEmpty()) drop(List.of(giveBackKept()));
         if (level.getGameTime() % TICKS_BETWEEN_PARCELS == 0) unpack(serverLevel);
         if (rope == null) return;
         if (place == null && Places.of(serverLevel).overlaps(rope, worldPosition)) {
@@ -384,6 +437,8 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (duel != null) duel.end(ReflectionDuel.Result.GONE);
+        if (!kept.isEmpty() && level != null) drop(List.of(giveBackKept()));
         super.preRemoveSideEffects(pos, state);
         if (twinOf != null) bringPairTogether(twinOf);
         twinOf = null;
@@ -406,6 +461,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         rain = input.read(RAIN, BOXES).orElse(List.of());
         twinOf = input.read(TWIN_OF, UUIDUtil.CODEC).orElse(null);
         memory = input.read(MIRROR, MirrorMemory.CODEC).orElse(MirrorMemory.NONE);
+        kept = input.read(KEPT, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         place = null;
     }
 
@@ -422,6 +478,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         output.store(RAIN, BOXES, rain);
         output.storeNullable(TWIN_OF, UUIDUtil.CODEC, twinOf);
         output.store(MIRROR, MirrorMemory.CODEC, memory);
+        output.store(KEPT, ItemStack.OPTIONAL_CODEC, kept);
     }
 
     /** The client only needs to know what it draws. */

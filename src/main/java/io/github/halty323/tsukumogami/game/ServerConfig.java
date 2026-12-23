@@ -66,6 +66,9 @@ public final class ServerConfig {
     private static final ModConfigSpec.BooleanValue PLACE_PRANKS;
     private static final ModConfigSpec.DoubleValue MIRROR_PRICE;
     private static final Map<String, ModConfigSpec.BooleanValue> WORK = new HashMap<>();
+    private static final ModConfigSpec.BooleanValue DUEL;
+    private static final ModConfigSpec.BooleanValue DUEL_SCENE;
+    private static final ModConfigSpec.DoubleValue DUEL_STRENGTH;
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
@@ -122,6 +125,11 @@ public final class ServerConfig {
         builder.comment("What spirits and their paper people can do. A sentence on an ema that is switched off does nothing").push("work");
         for (var action : Parts.actions()) WORK.put(action.id(), builder.define(action.id(), true));
         builder.pop();
+        builder.comment("Dear copies are cursed until their owner has beaten their own reflection").push("duel");
+        DUEL = builder.comment("When this is off, the curse goes away by itself after one day in Minecraft").define("fight", true);
+        DUEL_SCENE = builder.comment("Whether the reflection takes its time to climb out of the mirror").define("scene", true);
+        DUEL_STRENGTH = builder.comment("How strong the reflection is. 0.5 means half the health and half the damage").defineInRange("strength", 1, 0.25, 4);
+        builder.pop();
         builder.pop();
         builder.pop();
         SPEC = builder.build();
@@ -139,6 +147,22 @@ public final class ServerConfig {
 
     public static ModConfigSpec.BooleanValue switchFor(Power power) {
         return POWERS.get(power);
+    }
+
+    public static boolean isDuelEnabled() {
+        return DUEL.get();
+    }
+
+    public static ModConfigSpec.BooleanValue duelSetting() {
+        return DUEL;
+    }
+
+    public static boolean hasDuelScene() {
+        return DUEL_SCENE.get();
+    }
+
+    public static float duelStrength() {
+        return DUEL_STRENGTH.get().floatValue();
     }
 
     /** Every number of a talent or call is multiplied by this. */

@@ -36,6 +36,7 @@ public final class Tsukumogami {
         ModAttachments.ATTACHMENTS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModEntities.DATA.register(modBus);
         Steps.TRIGGERS.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }

@@ -61,6 +61,12 @@ public enum LineUse {
     READS_ALOUD,
     /** On a stand, after a prank with its cranes or with the chests. */
     TRICK,
+    /** While the player fights their own reflection. It can't tell which one is which. */
+    TWO_OF_YOU,
+    /** After the player has beaten their reflection. */
+    DUEL_WON,
+    /** After the reflection has won and climbed back into its mirror. */
+    DUEL_LOST,
     /** Only for lanterns, near an old well. */
     WENT_OUT,
 

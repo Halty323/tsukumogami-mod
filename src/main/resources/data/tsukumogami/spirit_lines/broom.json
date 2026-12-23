@@ -140,6 +140,15 @@
     { "use": "reads_aloud", "text": "Do you EAT it? Do you LOVE it? Why are there {count} of {item} in my clean chests?", "stand_in": true },
     { "use": "trick", "text": "The birds needed exercise. You needed cheering up. That's called efficiency.", "stand_in": true },
     { "use": "trick", "text": "Nothing is out of place. I would never. Except your hair.", "stand_in": true },
-    { "use": "trick", "text": "Even I'm allowed one joke per shift.", "stand_in": true }
+    { "use": "trick", "text": "Even I'm allowed one joke per shift.", "stand_in": true },
+    { "use": "two_of_you", "text": "Which one of you is mine? One of you never cleans up. That doesn't help.", "stand_in": true },
+    { "use": "two_of_you", "text": "It wipes its feet BEFORE it kills. I'm torn.", "stand_in": true },
+    { "use": "two_of_you", "text": "Two of you means twice the dirt. Finish this.", "stand_in": true },
+    { "use": "duel_won", "text": "Glass. Everywhere. And who's going to sweep up your face?", "stand_in": true },
+    { "use": "duel_won", "text": "Hold still, you still have some of yourself in your hair.", "stand_in": true },
+    { "use": "duel_won", "text": "Good. One of you is plenty of work.", "stand_in": true },
+    { "use": "duel_lost", "text": "It wiped you out. In a very tidy way.", "stand_in": true },
+    { "use": "duel_lost", "text": "Get up. You're lying in the dust you were made of.", "stand_in": true },
+    { "use": "duel_lost", "text": "It put everything back in its place. Even you.", "stand_in": true }
   ]
 }

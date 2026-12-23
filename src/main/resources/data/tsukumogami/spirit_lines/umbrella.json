@@ -138,6 +138,15 @@
     { "use": "reads_aloud", "text": "{count} times {item}? I've been in lost and found boxes with better stuff.", "stand_in": true },
     { "use": "trick", "text": "Hehe! The paper did it! I'm paper too, but I didn't do it!", "stand_in": true },
     { "use": "trick", "text": "You ducked! They're PAPER! You ducked from paper!", "stand_in": true },
-    { "use": "trick", "text": "Best show of the season. It's the dry season. There's nothing else on.", "stand_in": true }
+    { "use": "trick", "text": "Best show of the season. It's the dry season. There's nothing else on.", "stand_in": true },
+    { "use": "two_of_you", "text": "Oh no. Oh no, there are two. Should I cover both?", "stand_in": true },
+    { "use": "two_of_you", "text": "If I shelter the wrong one, please don't be angry.", "stand_in": true },
+    { "use": "two_of_you", "text": "One of you is dry and one of you is wet and it's raining on NEITHER.", "stand_in": true },
+    { "use": "duel_won", "text": "Is it over? Can I open my eye?", "stand_in": true },
+    { "use": "duel_won", "text": "I was sure I was holding on to the right one. Almost sure.", "stand_in": true },
+    { "use": "duel_won", "text": "It broke like a puddle. Poor thing. Horrible thing. Poor thing.", "stand_in": true },
+    { "use": "duel_lost", "text": "You're outside. Outside is good. Let's stay outside.", "stand_in": true },
+    { "use": "duel_lost", "text": "It let you live. I'll never know why, and I'd like to keep it that way.", "stand_in": true },
+    { "use": "duel_lost", "text": "One heart. We can work with one heart.", "stand_in": true }
   ]
 }

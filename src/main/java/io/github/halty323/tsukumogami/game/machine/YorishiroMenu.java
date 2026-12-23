@@ -14,12 +14,15 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import io.github.halty323.tsukumogami.game.machine.copy.ReflectionDuel;
 
 /** What goes on in a place: its plaques in their order, and whether everything is tidy. */
 public final class YorishiroMenu extends AbstractContainerMenu {
     public static final int TAKE_SPIRIT = 0;
     public static final int TAKE_ROPE = 1;
     public static final int TIDY_UP = 2;
+    /** For what waits behind the glass of a mirror. */
+    public static final int FIGHT = 3;
     private static final int FIRST_PLAQUE = 10;
     private static final int TICKS_BETWEEN_NEWS = 10;
 
@@ -116,6 +119,7 @@ public final class YorishiroMenu extends AbstractContainerMenu {
             case TAKE_ROPE -> {
                 if (stand.rope().isPresent()) Shimenawa.takeDown(serverPlayer, stand);
             }
+            case FIGHT -> ReflectionDuel.offer(serverPlayer, stand, ItemStack.EMPTY);
             case TIDY_UP -> place.ifPresent(Place::tidyUpFromScratch);
             default -> {
                 int plaque = (button - FIRST_PLAQUE) / 2;

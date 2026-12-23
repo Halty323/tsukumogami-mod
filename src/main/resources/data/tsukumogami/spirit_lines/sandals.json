@@ -138,6 +138,15 @@
     { "use": "reads_aloud", "text": "Hey! Hey! Why do you have {count} of {item}? Are we LEAVING? Is that for the road?", "stand_in": true },
     { "use": "trick", "text": "You should've seen your feet! WE saw your feet!", "stand_in": true },
     { "use": "trick", "text": "Again! Again! Left wants to see it again!", "stand_in": true },
-    { "use": "trick", "text": "The birds get to fly, and we get to sit. This was only fair.", "stand_in": true }
+    { "use": "trick", "text": "The birds get to fly, and we get to sit. This was only fair.", "stand_in": true },
+    { "use": "two_of_you", "text": "Four feet. I only know two of them. RUN, whichever you are!", "stand_in": true },
+    { "use": "two_of_you", "text": "It walks a little too late. Did you hear that? Step. Step-step.", "stand_in": true },
+    { "use": "two_of_you", "text": "We run left, it runs right. We run right, it runs... stop DOING that.", "stand_in": true },
+    { "use": "duel_won", "text": "It ran out of floor. We didn't. Ha!", "stand_in": true },
+    { "use": "duel_won", "text": "Mind the glass. We're open at the toes.", "stand_in": true },
+    { "use": "duel_won", "text": "Beat yourself in a race and you still win. That's how we see it.", "stand_in": true },
+    { "use": "duel_lost", "text": "We've stood outside of worse places. Name one? Later.", "stand_in": true },
+    { "use": "duel_lost", "text": "Left says run. Right says run again.", "stand_in": true },
+    { "use": "duel_lost", "text": "That's what happens when you stop moving.", "stand_in": true }
   ]
 }

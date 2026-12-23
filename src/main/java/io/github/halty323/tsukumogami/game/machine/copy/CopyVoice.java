@@ -64,6 +64,7 @@ public final class CopyVoice {
         for (var stack : echoes) {
             RenameItself.restoreIfOver(stack, now);
             RefuseSwing.endIfOver(stack, now);
+            if (!ServerConfig.isDuelEnabled()) CopyMark.fade(stack, now);
         }
         if (now % TICKS_PER_LOOK == 0 && rng.nextInt(TICKS_BETWEEN_GLIMPSES / TICKS_PER_LOOK) == 0) showWhoDied(player, echoes, rng);
     }

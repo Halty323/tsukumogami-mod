@@ -145,6 +145,8 @@ public final class Place {
 
     void tick() {
         if (--ticksUntilLook <= 0) lookAgain();
+        // Everybody holds their breath.
+        if (isInDuel()) return;
         cranes.tick(level.getGameTime());
         pranks.tick(level.getGameTime());
         for (var work : works) work.tick(level.getGameTime());
@@ -155,7 +157,12 @@ public final class Place {
         works.forEach(Work::stop);
     }
 
-    BoundingBox box() {
+    /** Whether somebody fights their reflection here. */
+    public boolean isInDuel() {
+        return stand.isInDuel() || stands.stream().anyMatch(YorishiroBlockEntity::isInDuel);
+    }
+
+    public BoundingBox box() {
         return box;
     }
 

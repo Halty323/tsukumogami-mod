@@ -15,14 +15,16 @@ import net.minecraft.world.item.ItemStackTemplate;
  * Copies that aren't out yet. The mirror carries them itself, so they go wherever it goes.
  *
  * @param creatures who died for them
+ * @param since     game time at which the last one came
  */
-public record BehindGlass(List<ItemStackTemplate> things, List<String> creatures) {
+public record BehindGlass(List<ItemStackTemplate> things, List<String> creatures, long since) {
     public static final int MOST = 64;
     private static final int MOST_CREATURES = 8;
 
     public static final Codec<BehindGlass> CODEC = RecordCodecBuilder.create(it -> it.group(
             ItemStackTemplate.CODEC.listOf().fieldOf("things").forGetter(BehindGlass::things),
-            Codec.STRING.listOf().optionalFieldOf("creatures", List.of()).forGetter(BehindGlass::creatures)
+            Codec.STRING.listOf().optionalFieldOf("creatures", List.of()).forGetter(BehindGlass::creatures),
+            Codec.LONG.optionalFieldOf("since", 0L).forGetter(BehindGlass::since)
     ).apply(it, BehindGlass::new));
 
     public static Optional<BehindGlass> of(ItemStack mirror) {
@@ -38,8 +40,8 @@ public record BehindGlass(List<ItemStackTemplate> things, List<String> creatures
     }
 
     /** One more of it. Look first whether there's room. */
-    public static void add(ItemStack mirror, ItemStack thing, List<String> newCreatures) {
-        var before = of(mirror).orElse(new BehindGlass(List.of(), List.of()));
+    public static void add(ItemStack mirror, ItemStack thing, List<String> newCreatures, long now) {
+        var before = of(mirror).orElse(new BehindGlass(List.of(), List.of(), now));
         var things = new ArrayList<ItemStackTemplate>();
         boolean isThere = false;
         for (var one : before.things()) {
@@ -53,7 +55,12 @@ public record BehindGlass(List<ItemStackTemplate> things, List<String> creatures
         if (!isThere) things.add(ItemStackTemplate.fromNonEmptyStack(thing.copyWithCount(1)));
         var creatures = new LinkedHashSet<>(newCreatures);
         creatures.addAll(before.creatures());
-        mirror.set(ModComponents.BEHIND_GLASS.get(), new BehindGlass(List.copyOf(things), creatures.stream().limit(MOST_CREATURES).toList()));
+        mirror.set(ModComponents.BEHIND_GLASS.get(), new BehindGlass(List.copyOf(things), creatures.stream().limit(MOST_CREATURES).toList(), now));
+    }
+
+    /** Where nobody has to fight, they come out by themselves. */
+    public static boolean isOpen(ItemStack mirror, long now) {
+        return of(mirror).filter(glass -> CopyMark.isOver(glass.since(), now)).isPresent();
     }
 
     /** Sets all of them free. */

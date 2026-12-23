@@ -71,7 +71,7 @@ final class CopyTest {
 
     static ItemStack cursed(MachineStage stage, Item item) {
         var stack = new ItemStack(item);
-        stack.set(ModComponents.COPY.get(), new CopyMark(CopyMark.State.CURSED, Optional.of(stage.player.getUUID()), List.of("minecraft:cow")));
+        stack.set(ModComponents.COPY.get(), new CopyMark(CopyMark.State.CURSED, Optional.of(stage.player.getUUID()), List.of("minecraft:cow"), 0));
         return stack;
     }
 
@@ -163,7 +163,7 @@ final class CopyTest {
 
     private static void movingTheMirrorKeepsWhatWaits(MachineStage stage) {
         var stand = richMirror(stage);
-        BehindGlass.add(stand.item(), new ItemStack(Items.DIAMOND), List.of("minecraft:cow"));
+        BehindGlass.add(stand.item(), new ItemStack(Items.DIAMOND), List.of("minecraft:cow"), 0);
         stand.giveSpiritTo(stage.player);
         var mirror = stage.player.getMainHandItem();
         stage.equal(BehindGlass.count(mirror), 1, "diamonds in the mirror in a hand");
@@ -249,7 +249,7 @@ final class CopyTest {
         for (boolean isCopy : new boolean[] {false, true}) {
             var sword = new ItemStack(Items.IRON_SWORD);
             sword.enchant(sharpness, 5);
-            if (isCopy) sword.set(ModComponents.COPY.get(), new CopyMark(CopyMark.State.WON_BACK, Optional.empty(), List.of()));
+            if (isCopy) sword.set(ModComponents.COPY.get(), new CopyMark(CopyMark.State.WON_BACK, Optional.empty(), List.of(), 0));
             var grindstone = new GrindstoneMenu(1, stage.player.getInventory(), ContainerLevelAccess.create(level, stage.at(0, 1, 0)));
             grindstone.getSlot(0).set(sword);
             grindstone.getSlot(2).onTake(stage.player, grindstone.getSlot(2).getItem());

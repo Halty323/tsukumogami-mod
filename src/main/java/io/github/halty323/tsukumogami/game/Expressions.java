@@ -24,6 +24,11 @@ public final class Expressions {
         set(creepy, new Expression(Expression.Type.UNCANNY, now, CREEPY_TICKS));
     }
 
+    /** Afraid of something that isn't one of them. */
+    public static void scare(ItemStack spirit, long now, int ticks) {
+        set(spirit, new Expression(Expression.Type.SCARED, now + TICKS_TO_NOTICE, ticks));
+    }
+
     static void set(ItemStack stack, Expression expression) {
         stack.set(ModComponents.EXPRESSION.get(), expression);
     }

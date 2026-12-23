@@ -23,6 +23,8 @@ public final class Speech {
     public record Pending(Component speaker, String text, long at, boolean echo) {}
 
     private static final int TICKS_BETWEEN_LINES = 60;
+    private static final int LONGEST_REMEMBERED = 80;
+    private static final int MOST_REMEMBERED = 12;
 
     private Speech() {}
 
@@ -32,7 +34,17 @@ public final class Speech {
 
     private static void say(ServerPlayer player, Component speaker, String text, boolean isEcho) {
         player.sendSystemMessage(Component.literal("<").append(speaker).append("> " + text));
-        if (!isEcho) CopyVoice.hear(player, text, RandomGenerator.getDefault());
+        if (isEcho) return;
+        remember(player, text);
+        CopyVoice.hear(player, text, RandomGenerator.getDefault());
+    }
+
+    /** Something in a mirror may say it once more. */
+    private static void remember(ServerPlayer player, String text) {
+        var heard = player.getData(ModAttachments.HEARD);
+        if (text.length() > LONGEST_REMEMBERED || heard.contains(text)) return;
+        heard.add(text);
+        if (heard.size() > MOST_REMEMBERED) heard.removeFirst();
     }
 
     /** Everything that a spirit of this kind could say to this player. */

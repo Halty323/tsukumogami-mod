@@ -143,6 +143,15 @@
     { "use": "reads_aloud", "text": "{count} of them. {item}. You save THIS, and you wonder why your guests leave early.", "stand_in": true },
     { "use": "trick", "text": "The paper started it. I only provided the lighting.", "stand_in": true },
     { "use": "trick", "text": "Oh, that? We've been rehearsing. You're never home.", "stand_in": true },
-    { "use": "trick", "text": "I nearly went out laughing. That would have been embarrassing for both of us.", "stand_in": true }
+    { "use": "trick", "text": "I nearly went out laughing. That would have been embarrassing for both of us.", "stand_in": true },
+    { "use": "two_of_you", "text": "Two of you. Two! Whose hand am I in?", "stand_in": true },
+    { "use": "two_of_you", "text": "One of you casts no shadow. Please let it be the other one.", "stand_in": true },
+    { "use": "two_of_you", "text": "Everything went dark and now there's one more of you. I don't like how that adds up.", "stand_in": true },
+    { "use": "duel_won", "text": "You broke yourself. Well done, I think.", "stand_in": true },
+    { "use": "duel_won", "text": "It looked scared at the end. So did you, by the way.", "stand_in": true },
+    { "use": "duel_won", "text": "My flame is still shaking. Don't tell the others.", "stand_in": true },
+    { "use": "duel_lost", "text": "It bowed. Why did it BOW?", "stand_in": true },
+    { "use": "duel_lost", "text": "You're alive. You're a bit dim, but you're alive.", "stand_in": true },
+    { "use": "duel_lost", "text": "It climbed back in. It left the light on for you, though.", "stand_in": true }
   ]
 }

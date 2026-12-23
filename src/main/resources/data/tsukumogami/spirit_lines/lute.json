@@ -138,6 +138,15 @@
     { "use": "reads_aloud", "text": "Ladies and gentlemen, tonight's program: {item}. {count} times. There will be no intermission.", "stand_in": true },
     { "use": "trick", "text": "Bravo! Bravo! The paper bows. You may close your mouth now.", "stand_in": true },
     { "use": "trick", "text": "We call that one 'Overture for Paper and One Confused Human'.", "stand_in": true },
-    { "use": "trick", "text": "An encore? No? You're shaking your head. The birds took that as a yes.", "stand_in": true }
+    { "use": "trick", "text": "An encore? No? You're shaking your head. The birds took that as a yes.", "stand_in": true },
+    { "use": "two_of_you", "text": "A duet! Oh. No. NOT that kind of duet.", "stand_in": true },
+    { "use": "two_of_you", "text": "Same song, half a beat late. Listen to its feet!", "stand_in": true },
+    { "use": "two_of_you", "text": "One of you is out of tune. I'm not going to say which.", "stand_in": true },
+    { "use": "duel_won", "text": "What a finish! Shattering! Encore? No. No encore.", "stand_in": true },
+    { "use": "duel_won", "text": "That last note was glass. I'll be humming it for weeks.", "stand_in": true },
+    { "use": "duel_won", "text": "It lost its voice. You kept yours. Applause!", "stand_in": true },
+    { "use": "duel_lost", "text": "It took a bow. On YOUR stage.", "stand_in": true },
+    { "use": "duel_lost", "text": "That was the sad ending. We rehearse, and we go again.", "stand_in": true },
+    { "use": "duel_lost", "text": "I'll leave this verse out when I sing about you.", "stand_in": true }
   ]
 }
