@@ -92,6 +92,7 @@ class BookFilesTest {
         var wanted = new ArrayList<>(List.of("bench", "small shrine", "transfer shrine", "potato", "wish", "thanks", "waterfall",
                 "the place it remembers", "the hundred tales", "upgrading core", "acquainted", "friends", "inseparable", "rivals", "duet", "{key.tsukumogami.call}", "{key.tsukumogami.notebook}"));
         wanted.addAll(List.of("tatara", "pounder", "bellows", "charcoal", "trough", "silk touch", "hopper"));
+        wanted.addAll(List.of("yorishiro", "shimenawa", "ema", "crane", "sweep up"));
         for (var upgrade : Upgrade.values()) wanted.add(lang.get("item.tsukumogami." + Codecs.lowerCase(upgrade)).getAsString());
         for (var kind : SpiritKind.relics()) wanted.add(Codecs.lowerCase(kind) + ": ");
         for (var word : wanted) assertTrue(text.contains(word.toLowerCase(Locale.ROOT)), "the book doesn't explain " + word);

@@ -2,15 +2,19 @@ package io.github.halty323.tsukumogami.game.machine;
 
 import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.core.Bonds;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Mood;
+import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModAttachments;
+import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.shrine.SeatBlockEntity;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
@@ -40,9 +44,12 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private static final String BONDS = "bonds";
     private static final String ORDER = "order";
     private static final String HOMES = "homes";
+    private static final String CARRIED = "carried";
     private static final Codec<List<BlockPos>> POSITIONS = BlockPos.CODEC.listOf();
     private static final Codec<Map<String, List<BlockPos>>> HOMES_CODEC = Codec.unboundedMap(Codec.STRING, POSITIONS);
+    private static final RandomGenerator RNG = RandomGenerator.getDefault();
     private static final int TICKS_PER_MINUTE = 1_200;
+    private static final int TICKS_UNTIL_COMPLAINT = 30;
 
     private @Nullable BoundingBox rope;
     private @Nullable UUID owner;
@@ -52,6 +59,9 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private List<BlockPos> order = List.of();
     /** Which kind of item lives in which chests. */
     private Map<String, List<BlockPos>> homes = Map.of();
+    private long carried;
+    /** Whose spirit sat here before. Not saved. */
+    private @Nullable UUID last;
     /** Only while a rope hangs, and only on the server. */
     private @Nullable Place place;
 
@@ -61,10 +71,25 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
 
     // The spirit
 
-    void seat(ServerPlayer player, ItemStack spirit) {
+    void seat(ServerPlayer player, ItemStack stack) {
         owner = player.getUUID();
         bonds = player.getData(ModAttachments.BONDS);
-        setItem(spirit);
+        setItem(stack);
+        SpiritItems.spiritOf(stack).ifPresent(newcomer -> complainAbout(player, newcomer));
+        praise();
+    }
+
+    /** The one that sat here before isn't happy about it. */
+    private void complainAbout(ServerPlayer player, Spirit newcomer) {
+        SpiritItems.awakeCarriedBy(player).stream().map(one -> SpiritItems.spiritOf(one).orElseThrow())
+                .filter(one -> one.id().equals(last) && !one.id().equals(newcomer.id())).findFirst()
+                .ifPresent(old -> Speech.linesFor(player, old.kind()).pick(LineUse.REPLACED, old, RNG)
+                        .ifPresent(text -> Speech.sayLater(player, old, text.replace("{name}", newcomer.name()), TICKS_UNTIL_COMPLAINT)));
+        last = null;
+    }
+
+    private void praise() {
+        if (rope != null && !item().isEmpty() && level instanceof ServerLevel here) Praise.everybodyAround(here, worldPosition, "yorishiro");
     }
 
     /** The player who seated the spirit. */
@@ -73,8 +98,18 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     }
 
     /** @return the player who seated the spirit, if they are in the same world */
-    Optional<ServerPlayer> ownerNearby() {
+    private Optional<ServerPlayer> ownerHere() {
         return owner == null || level == null || !(level.getPlayerByUUID(owner) instanceof ServerPlayer player) ? Optional.empty() : Optional.of(player);
+    }
+
+    /** @return the player who seated the spirit, if they are close enough to hear it */
+    Optional<ServerPlayer> ownerNearby() {
+        return ownerHere().filter(player -> player.blockPosition().closerThan(worldPosition, MachinePranks.NEAR));
+    }
+
+    /** After something about the spirit has changed. */
+    public void spiritChanged() {
+        saveAndSend();
     }
 
     void giveSpiritTo(ServerPlayer player) {
@@ -87,6 +122,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     @Override
     protected ItemStack takeItem() {
         if (level != null) SpiritItems.update(item(), spirit -> spirit.withLastCarried(level.getGameTime()));
+        last = SpiritItems.spiritOf(item()).map(Spirit::id).orElse(null);
         return super.takeItem();
     }
 
@@ -95,7 +131,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         var spirit = SpiritItems.spiritOf(item());
         long now = level.getGameTime();
         if (spirit.isEmpty() || now >= spirit.get().lastCarried() && now - spirit.get().lastCarried() < TICKS_PER_MINUTE) return;
-        ownerNearby().ifPresent(player -> bonds = player.getData(ModAttachments.BONDS));
+        ownerHere().ifPresent(player -> bonds = player.getData(ModAttachments.BONDS));
         SpiritItems.setSpirit(item(), Mood.afterCarriedMinute(spirit.get().withLastCarried(now)));
         saveAndSend();
     }
@@ -126,6 +162,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         place = null;
         if (level instanceof ServerLevel serverLevel) Places.of(serverLevel).put(worldPosition, box);
         saveAndSend();
+        praise();
     }
 
     void takeRopeDown() {
@@ -152,6 +189,16 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     void rememberHomes(Map<String, List<BlockPos>> newHomes) {
         if (homes.equals(newHomes)) return;
         homes = Map.copyOf(newHomes);
+        setChanged();
+    }
+
+    /** How many things the cranes here have carried so far. */
+    long carried() {
+        return carried;
+    }
+
+    void setCarried(long items) {
+        carried = items;
         setChanged();
     }
 
@@ -204,6 +251,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         bonds = input.read(BONDS, Codecs.BONDS.codec()).orElse(Bonds.NONE);
         order = input.read(ORDER, POSITIONS).orElse(List.of());
         homes = input.read(HOMES, HOMES_CODEC).orElse(Map.of());
+        carried = input.getLongOr(CARRIED, 0);
         place = null;
     }
 
@@ -215,13 +263,14 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         output.store(BONDS, Codecs.BONDS.codec(), bonds);
         output.store(ORDER, POSITIONS, order);
         output.store(HOMES, HOMES_CODEC, homes);
+        output.putLong(CARRIED, carried);
     }
 
     /** The client only needs to know what it draws. */
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = super.getUpdateTag(registries);
-        for (var secret : List.of(BONDS, ORDER, HOMES)) tag.remove(secret);
+        for (var secret : List.of(BONDS, ORDER, HOMES, CARRIED)) tag.remove(secret);
         return tag;
     }
 }

@@ -4,6 +4,7 @@ import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.machine.Move;
 import io.github.halty323.tsukumogami.core.machine.Plaque;
 import io.github.halty323.tsukumogami.core.machine.Planner;
+import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.net.CraneFlight;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
@@ -43,7 +44,7 @@ public final class Cranes {
     private static final int MOST_CHECKS = 5;
     private static final int TICKS_AFTER_CLOSING = 40;
     private static final double OPEN_DISTANCE = 12;
-    private static final double SEEN_DISTANCE = 64;
+    static final double SEEN_DISTANCE = 64;
 
     /**
      * @param item  what it carries
@@ -60,11 +61,13 @@ public final class Cranes {
     private long thinksAt;
     private int checks;
     private Optional<String> tooMuchOf = Optional.empty();
+    private final RoomTalk talk;
 
     Cranes(ServerLevel level, Place place) {
         this.level = level;
         this.place = place;
         shelves = new Shelves(level, place);
+        talk = new RoomTalk(place);
     }
 
     /** What takes up the most room, when nothing fits anymore. */
@@ -78,7 +81,9 @@ public final class Cranes {
 
     public int count() {
         var workers = place.workers();
-        return workers.stream().mapToInt(one -> BY_MOOD[MoodLevel.of(SpiritItems.spiritOf(one.item()).orElseThrow().mood()).ordinal()]).max().orElse(0);
+        int happiest = workers.stream().mapToInt(one -> BY_MOOD[MoodLevel.of(SpiritItems.spiritOf(one.item()).orElseThrow().mood()).ordinal()])
+                .max().orElse(0);
+        return Math.min(happiest, ServerConfig.mostCranes());
     }
 
     void thinkSoon() {
@@ -91,7 +96,9 @@ public final class Cranes {
         for (var flight : List.copyOf(flights)) {
             if (now < flight.landsAt()) continue;
             flights.remove(flight);
-            if (!land(flight)) shrug(flight);
+            int items = land(flight);
+            if (items == 0) shrug(flight);
+            else talk.carried(flight.move(), items);
         }
         // The clock can run backwards.
         if (now >= thinksAt || thinksAt - now > MOST_CHECKS * TICKS_BETWEEN_CHECKS) think(now);
@@ -99,7 +106,7 @@ public final class Cranes {
 
     private void think(long now) {
         int cranes = count();
-        if (cranes <= flights.size() || place.isBeingWritten(Plaque.ON_THE_STAND)) {
+        if (cranes <= flights.size() || place.isBeingWritten(Plaque.ON_THE_STAND) || !ServerConfig.isPlaceEnabled() || place.pranks().needsTheCranes()) {
             thinksAt = now + TICKS_BETWEEN_THOUGHTS;
             return;
         }
@@ -116,6 +123,7 @@ public final class Cranes {
         tooMuchOf = plan.tooMuchOf();
         for (var move : plan.moves()) takeOff(move, now);
         if (flights.isEmpty()) {
+            tooMuchOf.ifPresentOrElse(talk::isFull, talk::rests);
             checks = Math.min(checks + 1, MOST_CHECKS);
             thinksAt = now + (long) checks * TICKS_BETWEEN_CHECKS;
         } else {
@@ -216,24 +224,25 @@ public final class Cranes {
 
     // Landing
 
-    /** Everything is checked once more, because a lot can happen while a crane flies. @return whether something has moved */
-    private boolean land(Flight flight) {
+    /** Everything is checked once more, because a lot can happen while a crane flies. @return how many things have moved */
+    private int land(Flight flight) {
         long now = level.getGameTime();
         noticeOpenChests(now);
-        return !flight.item().isEmpty() && switch (flight.move()) {
+        if (flight.item().isEmpty()) return 0;
+        return switch (flight.move()) {
             case Move.Carry carry -> {
                 var from = ready(carry.from(), now);
                 var to = ready(carry.to(), now);
-                yield from != null && to != null && carry(from, carry.fromSlot(), to, carry.toSlot(), flight.item(), carry.amount());
+                yield from == null || to == null ? 0 : carry(from, carry.fromSlot(), to, carry.toSlot(), flight.item(), carry.amount());
             }
             case Move.Swap swap -> {
                 var a = ready(swap.a(), now);
                 var b = ready(swap.b(), now);
-                yield a != null && b != null && swap(a, swap.slotA(), flight.item(), b, swap.slotB(), flight.other());
+                yield a == null || b == null ? 0 : swap(a, swap.slotA(), flight.item(), b, swap.slotB(), flight.other());
             }
             case Move.PickUp pickUp -> {
                 var to = ready(pickUp.to(), now);
-                yield to != null && level.getEntity(pickUp.lying()) instanceof ItemEntity lying && pickUp(lying, to, flight.item(), pickUp.amount());
+                yield to != null && level.getEntity(pickUp.lying()) instanceof ItemEntity lying ? pickUp(lying, to, flight.item(), pickUp.amount()) : 0;
             }
         };
     }
@@ -242,52 +251,56 @@ public final class Cranes {
         return place.container(storage).filter(one -> place.isStillThere(one) && !isBlocked(one, now)).map(one -> one.slots(level)).orElse(null);
     }
 
-    /** Takes out and puts in at once, and only if both are the same amount. When there is less room than expected, it carries less. */
-    static boolean carry(ResourceHandler<ItemResource> from, int fromSlot, ResourceHandler<ItemResource> to, int toSlot, ItemResource item, int amount) {
-        if (fromSlot >= from.size() || toSlot >= to.size() || !from.getResource(fromSlot).equals(item)) return false;
+    /**
+     * Takes out and puts in at once, and only if both are the same amount. When there is less room than expected, it carries less.
+     *
+     * @return how many
+     */
+    static int carry(ResourceHandler<ItemResource> from, int fromSlot, ResourceHandler<ItemResource> to, int toSlot, ItemResource item, int amount) {
+        if (fromSlot >= from.size() || toSlot >= to.size() || !from.getResource(fromSlot).equals(item)) return 0;
         int wanted = amount;
         while (wanted > 0) {
             try (var transaction = Transaction.openRoot()) {
                 int taken = from.extract(fromSlot, item, wanted, transaction);
                 int put = taken == 0 ? 0 : put(to, toSlot, item, taken, transaction);
-                if (put == 0) return false;
+                if (put == 0) return 0;
                 if (put == taken) {
                     transaction.commit();
-                    return true;
+                    return put;
                 }
                 wanted = put;
             }
         }
-        return false;
+        return 0;
     }
 
     private static int put(ResourceHandler<ItemResource> to, int slot, ItemResource item, int amount, Transaction transaction) {
         return slot == Move.ANYWHERE ? ResourceHandlerUtil.insertStacking(to, item, amount, transaction) : to.insert(slot, item, amount, transaction);
     }
 
-    static boolean swap(ResourceHandler<ItemResource> a, int slotA, ItemResource itemA, ResourceHandler<ItemResource> b, int slotB, ItemResource itemB) {
-        if (slotA >= a.size() || slotB >= b.size() || !a.getResource(slotA).equals(itemA) || !b.getResource(slotB).equals(itemB)) return false;
+    static int swap(ResourceHandler<ItemResource> a, int slotA, ItemResource itemA, ResourceHandler<ItemResource> b, int slotB, ItemResource itemB) {
+        if (slotA >= a.size() || slotB >= b.size() || !a.getResource(slotA).equals(itemA) || !b.getResource(slotB).equals(itemB)) return 0;
         int amountA = a.getAmountAsInt(slotA);
         int amountB = b.getAmountAsInt(slotB);
         try (var transaction = Transaction.openRoot()) {
             boolean fits = a.extract(slotA, itemA, amountA, transaction) == amountA && b.extract(slotB, itemB, amountB, transaction) == amountB
                     && a.insert(slotA, itemB, amountB, transaction) == amountB && b.insert(slotB, itemA, amountA, transaction) == amountA;
             if (fits) transaction.commit();
-            return fits;
+            return fits ? amountA + amountB : 0;
         }
     }
 
-    private boolean pickUp(ItemEntity lying, ResourceHandler<ItemResource> to, ItemResource item, int amount) {
-        if (!shelves.mayPickUp(lying) || !item.matches(lying.getItem())) return false;
+    private int pickUp(ItemEntity lying, ResourceHandler<ItemResource> to, ItemResource item, int amount) {
+        if (!shelves.mayPickUp(lying) || !item.matches(lying.getItem())) return 0;
         int put;
         try (var transaction = Transaction.openRoot()) {
             put = ResourceHandlerUtil.insertStacking(to, item, Math.min(amount, lying.getItem().getCount()), transaction);
-            if (put == 0) return false;
+            if (put == 0) return 0;
             transaction.commit();
         }
         int left = lying.getItem().getCount() - put;
         if (left == 0) lying.discard();
         else lying.setItem(lying.getItem().copyWithCount(left));
-        return true;
+        return put;
     }
 }

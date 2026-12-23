@@ -60,6 +60,10 @@ final class Places extends SavedData {
         return ropes.entrySet().stream().filter(rope -> rope.getValue().isInside(pos)).map(Map.Entry::getKey).findFirst();
     }
 
+    List<BlockPos> standsNear(BlockPos pos, int blocks) {
+        return ropes.keySet().stream().filter(stand -> stand.closerThan(pos, blocks)).toList();
+    }
+
     void put(BlockPos stand, BoundingBox box) {
         if (!box.equals(ropes.put(stand, box))) setDirty();
     }

@@ -123,6 +123,26 @@
     { "use": "went_out", "text": "I don't want to talk about it. I don't want to talk near it, either.", "stand_in": true },
     { "use": "went_out", "text": "Who said I went out? I'm saving light. Come on, the path is this way.", "stand_in": true },
     { "use": "remember", "text": "I hung here in the {place} and listened to the door for years. Then it opened. That was you, you know.", "needs": "abandoned", "stand_in": true },
-    { "use": "tale", "text": "In an empty house in the {place}, a lantern lit itself every night. Not to see. To be seen, by whoever walked around the house until morning.", "needs": "abandoned", "stand_in": true }
+    { "use": "tale", "text": "In an empty house in the {place}, a lantern lit itself every night. Not to see. To be seen, by whoever walked around the house until morning.", "needs": "abandoned", "stand_in": true },
+    { "use": "room_done", "text": "Done. I held the light, the paper did the rest. We're a wonderful team, and I'm the wonderful part.", "stand_in": true },
+    { "use": "room_done", "text": "Every chest in order. I looked into each one with my own flame. Carefully. It's all wood in here.", "stand_in": true },
+    { "use": "room_done", "text": "Finished! You can turn me up now, so that everybody sees it.", "stand_in": true },
+    { "use": "room_full", "text": "There isn't room for a moth in here. It's the {item}. It's always the {item}.", "stand_in": true },
+    { "use": "room_full", "text": "The chests are full. I can light up the problem for you: {item}.", "stand_in": true },
+    { "use": "room_full", "text": "No more space. I'd hold something myself, but I'm on fire.", "stand_in": true },
+    { "use": "room_messy", "text": "Did you just... throw it all in there? In the light? Where I could SEE?", "stand_in": true },
+    { "use": "room_messy", "text": "I looked away for one flicker. One.", "stand_in": true },
+    { "use": "room_messy", "text": "That chest was tidy. I have witnesses. They're moths, but they're witnesses.", "stand_in": true },
+    { "use": "replaced", "text": "{name}? You gave my seat to {name}? Fine. I'll just be dark over here.", "stand_in": true },
+    { "use": "replaced", "text": "I hope {name} likes sitting in the dark. Because I'm leaving. With the light.", "stand_in": true },
+    { "use": "replaced", "text": "It's all right. {name} needs the seat more. I GLOW. I can sit anywhere.", "stand_in": true },
+    { "use": "counted", "text": "{count} things carried. I flickered once for each of them. You thought I was running out of oil.", "stand_in": true },
+    { "use": "counted", "text": "That was number {count}! Nobody blow anything out.", "stand_in": true },
+    { "use": "reads_aloud", "text": "Let's see what we have here. {item}: {count}. I'm not judging. I'm illuminating.", "stand_in": true },
+    { "use": "reads_aloud", "text": "I looked into your chests. {count} times {item}. Some things should stay in the dark.", "stand_in": true },
+    { "use": "reads_aloud", "text": "{count} of them. {item}. You save THIS, and you wonder why your guests leave early.", "stand_in": true },
+    { "use": "trick", "text": "The paper started it. I only provided the lighting.", "stand_in": true },
+    { "use": "trick", "text": "Oh, that? We've been rehearsing. You're never home.", "stand_in": true },
+    { "use": "trick", "text": "I nearly went out laughing. That would have been embarrassing for both of us.", "stand_in": true }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "parent": "tsukumogami:spirit",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:yorishiro"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.yorishiro.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.yorishiro.description"
+    }
+  },
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

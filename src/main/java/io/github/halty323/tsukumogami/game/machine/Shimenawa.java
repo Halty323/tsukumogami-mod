@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.ServerConfig;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -110,7 +111,7 @@ public final class Shimenawa extends Item {
 
     private static boolean isPossible(ServerPlayer player, RopeMarks marks, BoundingBox box) {
         if (!Place.isSmallEnough(box)) {
-            tell(player, "too_large", Place.WIDEST, Place.HIGHEST, Place.WIDEST);
+            tell(player, "too_large", ServerConfig.widestPlace(), Place.HIGHEST, ServerConfig.widestPlace());
             return false;
         }
         if (Places.of(player.level()).overlaps(box, marks.stand().pos())) {

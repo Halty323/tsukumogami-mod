@@ -23,6 +23,8 @@ import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.machine.MachinePranks;
+import io.github.halty323.tsukumogami.game.machine.Place;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.duet.Duets;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
@@ -62,6 +64,10 @@ final class ModCommands {
             trigger.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> trigger(c.getSource(), player -> Mischief.run(player, kind, RNG))));
         }
         trigger.then(Commands.literal("stare").executes(c -> trigger(c.getSource(), player -> Terror.stare(player, RNG))));
+        for (var trick : MachinePranks.Trick.values()) {
+            trigger.then(Commands.literal(Codecs.lowerCase(trick)).executes(c -> trigger(c.getSource(),
+                    player -> Place.seatsOf(player).stream().findFirst().filter(seat -> MachinePranks.run(player, seat, trick, RNG)).isPresent())));
+        }
         var grow = Commands.literal("grow").then(Commands.argument("minutes", IntegerArgument.integer(1, 1_000))
                 .executes(c -> grow(c.getSource(), IntegerArgument.getInteger(c, "minutes"))));
         var rarity = Commands.literal("rarity");

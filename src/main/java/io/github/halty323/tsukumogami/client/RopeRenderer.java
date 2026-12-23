@@ -78,7 +78,8 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
 
     @Override
     public AABB getRenderBoundingBox(YorishiroBlockEntity stand) {
-        var itself = super.getRenderBoundingBox(stand);
+        var seat = super.getRenderBoundingBox(stand);
+        var itself = CraneShows.bounds(stand.getBlockPos()).map(seat::minmax).orElse(seat);
         return stand.rope().map(rope -> AABB.of(rope).inflate(1).minmax(itself)).orElse(itself);
     }
 

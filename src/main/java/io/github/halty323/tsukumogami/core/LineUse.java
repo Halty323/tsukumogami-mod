@@ -47,6 +47,20 @@ public enum LineUse {
     TATARA,
     /** Next to a pounder that was built. */
     POUNDER,
+    /** On a stand, after its cranes have cleaned up a messy room. */
+    ROOM_DONE,
+    /** On a stand, when nothing fits into the chests anymore. {@code {item}} takes up the most room. */
+    ROOM_FULL,
+    /** On a stand, when somebody has thrown everything into a tidy chest. */
+    ROOM_MESSY,
+    /** After another spirit took its seat on a stand. {@code {name}} is the other one. */
+    REPLACED,
+    /** On a stand, by a spirit that {@link Quirk#COUNTS_EVERYTHING}. Its cranes have carried {@code {count}} things. */
+    COUNTED,
+    /** On a stand, as a prank. There are {@code {count}} of {@code {item}} in the player's chests, and it's embarrassing. */
+    READS_ALOUD,
+    /** On a stand, after a prank with its cranes or with the chests. */
+    TRICK,
     /** Only for lanterns, near an old well. */
     WENT_OUT,
 

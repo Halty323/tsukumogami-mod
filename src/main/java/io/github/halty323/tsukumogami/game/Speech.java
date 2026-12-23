@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
+import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -34,8 +35,13 @@ public final class Speech {
 
     /** @return false when the spirit has nothing to say */
     public static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {
+        return sayLine(player, spirit, use, rng, UnaryOperator.identity());
+    }
+
+    /** @param words puts names and numbers where the line has gaps for them */
+    public static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng, UnaryOperator<String> words) {
         var line = linesFor(player, spirit.kind()).pick(use, spirit, rng);
-        line.ifPresent(text -> say(player, spirit, text));
+        line.ifPresent(text -> say(player, spirit, words.apply(text)));
         return line.isPresent();
     }
 

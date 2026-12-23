@@ -1,0 +1,124 @@
+{
+  "stand_in": true,
+  "order": 10,
+  "title": "Spirits at work",
+  "icon": "tsukumogami:yorishiro",
+  "unlocked_by": "tsukumogami:spirit",
+  "hint": "Pick up an old thing with a spirit. The first page of this book knows where to look.",
+  "pages": [
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:yorishiro",
+        "tsukumogami:shimenawa",
+        "tsukumogami:ema"
+      ],
+      "text": "A seat, a rope and a few plaques. With these, a spirit looks after a whole room.",
+      "remarks": [
+        {
+          "text": "A seat for everybody. And who holds ME? Your sweaty hands.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I never needed a seat. I have you. ...Forget I said that.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "A seat for a spirit",
+      "text": "On a yorishiro, a spirit works while you do something else. It folds cranes out of paper, and they carry your things.\n1. Put the yorishiro into the room with your chests.\n2. Use it with an old thing or with gear that has a spirit.\n3. Sneak and use it with an empty hand to take the spirit back.\nWork makes a spirit as happy as being carried. A furious or upset one folds 3 paper cranes, a calm one 4, a happy one 6 and a devoted one 8.",
+      "remarks": [
+        {
+          "text": "It sits all day and orders paper around. I've done that for centuries.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Say hello to it now and then. It won't ask. We never ask.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "A rope around the room",
+      "text": "1. Use a shimenawa on the yorishiro.\n2. Use it on two opposite corners of the room. The box grows with every block that you touch.\n3. Use it on the yorishiro again, and the rope hangs.\nA room goes up to 48 blocks in each direction and 24 blocks up, with up to 128 chests. A large chest counts as one. Treasure that nobody has opened yet and locked chests stay as they are.\nTo take the rope down, press the button in the menu of the yorishiro.",
+      "remarks": [
+        {
+          "text": "Inside the rope, everything is holy. Even your socks. Mostly your socks.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "We hung these on old trees. The trees liked it. They told me. Slowly.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Telling it what to do",
+      "text": "An ema is a wooden plaque with a sentence on it. Hang it up and choose the words: what to do, with which things, and when.\nOn the yorishiro: for the whole room.\nOn a chest: for this chest.\nOn a machine: for the side where it hangs. In a furnace, the top is for what you smelt, the sides are for fuel, and the bottom lets the results out.\nOnly a broom sorts and sweeps up. Every spirit brings things and takes them away.\nWhen two plaques want the same thing, the one higher up in the menu of the yorishiro wins.",
+      "remarks": [
+        {
+          "text": "Write clearly. It does what you wrote, not what you meant. Ask me how I know.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "People once wrote wishes on these. You write \"cobblestone\". It's a wish, too.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Five sentences to copy",
+      "text": "1. Every kind in its own chest, on the yorishiro: \"Give each item its own chest\" with \"Everything\".\n2. A clean floor, on the yorishiro: \"Sweep up\" with \"Everything\".\n3. Bread at the door, on a chest: \"Bring here\" with bread, \"While fewer than 64 are here\".\n4. A chest of your own, on it: \"Leave alone\" with \"Everything\".\n5. A furnace that feeds itself: \"Bring here\" with raw iron on its top, \"Bring here\" with charcoal on one side, and \"Take away from here\" with \"Everything\" below it.\nA plaque in your hand that has a sentence copies it onto another one.",
+      "remarks": [
+        {
+          "text": "Copying. The highest form of laziness. Page five, go on.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Number four is my favorite. Everybody needs one chest that nobody asks about.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

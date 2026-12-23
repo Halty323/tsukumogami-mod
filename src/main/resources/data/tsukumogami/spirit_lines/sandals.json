@@ -118,6 +118,26 @@
     { "use": "score", "text": "{score}, {name}! And there are two of us, so it feels like twice as much!", "stand_in": true },
     { "use": "score", "text": "Left, what's the score? {score}! Right, who's winning? WE are!", "stand_in": true },
     { "use": "remember", "text": "Here! Right here in the {place}, that's the doorstep! We know every splinter of it. Let's never stand there again.", "needs": "abandoned", "stand_in": true },
-    { "use": "tale", "text": "A pair of sandals stood at a door in the {place}, pointing in. In the morning they pointed out, and they were warm.", "needs": "abandoned", "stand_in": true }
+    { "use": "tale", "text": "A pair of sandals stood at a door in the {place}, pointing in. In the morning they pointed out, and they were warm.", "needs": "abandoned", "stand_in": true },
+    { "use": "room_done", "text": "Done! Done! We ran every step of it! Well, the birds flew. We ran in spirit!", "stand_in": true },
+    { "use": "room_done", "text": "Finished! Left's side is tidier. Right's side is ALSO tidier! It's all tidy!", "stand_in": true },
+    { "use": "room_done", "text": "Everything's home! Now can we go out? Can we? You did say after the chores!", "stand_in": true },
+    { "use": "room_full", "text": "There's no room! We jumped on it! It still doesn't close! Too much {item}!", "stand_in": true },
+    { "use": "room_full", "text": "Full! Left says throw out the {item}. Right says throw out Left.", "stand_in": true },
+    { "use": "room_full", "text": "We'd carry the {item} somewhere else. Far, far away. Just say when!", "stand_in": true },
+    { "use": "room_messy", "text": "You just ran in, dumped it and ran out! Rude! ...Fast, though. Respect.", "stand_in": true },
+    { "use": "room_messy", "text": "That chest was done! We were DONE! Left's lying down. He's not getting up.", "stand_in": true },
+    { "use": "room_messy", "text": "Footprints lead to that chest. Your size. We KNOW your size.", "stand_in": true },
+    { "use": "replaced", "text": "{name} got our seat! Good! We hate sitting! ...Why do we feel sad, Left?", "stand_in": true },
+    { "use": "replaced", "text": "{name} can't even walk away from there! We could! We WILL! In a minute!", "stand_in": true },
+    { "use": "replaced", "text": "Both of us, replaced by one {name}? That's not even a fair trade!", "stand_in": true },
+    { "use": "counted", "text": "{count}! Left counted half, Right counted half, and for once it's the same half!", "stand_in": true },
+    { "use": "counted", "text": "That was number {count}! If every one was a step, we'd be at the sea by now!", "stand_in": true },
+    { "use": "reads_aloud", "text": "{item}! {count} of them! We counted! Twice! We hoped we were wrong!", "stand_in": true },
+    { "use": "reads_aloud", "text": "Left found {count} of {item} in your chests. Right says it's a collection. Is it a collection?", "stand_in": true },
+    { "use": "reads_aloud", "text": "Hey! Hey! Why do you have {count} of {item}? Are we LEAVING? Is that for the road?", "stand_in": true },
+    { "use": "trick", "text": "You should've seen your feet! WE saw your feet!", "stand_in": true },
+    { "use": "trick", "text": "Again! Again! Left wants to see it again!", "stand_in": true },
+    { "use": "trick", "text": "The birds get to fly, and we get to sit. This was only fair.", "stand_in": true }
   ]
 }

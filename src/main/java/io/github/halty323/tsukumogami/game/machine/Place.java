@@ -8,6 +8,7 @@ import io.github.halty323.tsukumogami.core.machine.Hanging;
 import io.github.halty323.tsukumogami.core.machine.Homes;
 import io.github.halty323.tsukumogami.core.machine.Plaque;
 import io.github.halty323.tsukumogami.core.machine.Problem;
+import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.Level;
@@ -39,7 +41,6 @@ import org.jspecify.annotations.Nullable;
 
 /** Everything inside one rope. It looks at the blocks only once per second, and only at those that can hold something. */
 public final class Place {
-    public static final int WIDEST = 48;
     public static final int HIGHEST = 24;
     static final int MOST_CONTAINERS = 128;
     static final int MOST_PLAQUES = 32;
@@ -68,6 +69,7 @@ public final class Place {
     private final BoundingBox box;
     private final Map<Key, Integer> ids = new HashMap<>();
     private final Cranes cranes;
+    private final MachinePranks pranks;
     private Homes homes;
     private int nextId;
     private int ticksUntilLook;
@@ -83,10 +85,20 @@ public final class Place {
         this.box = box;
         homes = remembered(stand.homes());
         cranes = new Cranes(level, this);
+        pranks = new MachinePranks(level, this);
     }
 
     public static boolean isSmallEnough(BoundingBox box) {
-        return box.getXSpan() <= WIDEST && box.getYSpan() <= HIGHEST && box.getZSpan() <= WIDEST;
+        int widest = ServerConfig.widestPlace();
+        return box.getXSpan() <= widest && box.getYSpan() <= HIGHEST && box.getZSpan() <= widest;
+    }
+
+    /** Those of this player's spirits that sit and work close to their owner. */
+    public static List<YorishiroBlockEntity> seatsOf(ServerPlayer player) {
+        var level = player.level();
+        return Places.of(level).standsNear(player.blockPosition(), MachinePranks.NEAR).stream().filter(level::isLoaded)
+                .flatMap(stand -> level.getBlockEntity(stand) instanceof YorishiroBlockEntity one ? one.place().stream() : Stream.empty())
+                .flatMap(place -> place.workers().stream()).filter(seat -> seat.owner().filter(player.getUUID()::equals).isPresent()).toList();
     }
 
     /** @return the place that a block belongs to, if its stand is loaded */
@@ -107,6 +119,7 @@ public final class Place {
     void tick() {
         if (--ticksUntilLook <= 0) lookAgain();
         cranes.tick(level.getGameTime());
+        pranks.tick(level.getGameTime());
     }
 
     BoundingBox box() {
@@ -119,6 +132,10 @@ public final class Place {
 
     public Cranes cranes() {
         return cranes;
+    }
+
+    MachinePranks pranks() {
+        return pranks;
     }
 
     Homes homes() {

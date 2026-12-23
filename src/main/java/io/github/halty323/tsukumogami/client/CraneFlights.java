@@ -95,10 +95,8 @@ final class CraneFlights {
             hasLanded = false;
         }
 
-        /** Its place on the edge of the stand. */
         private Vec3 home() {
-            double angle = Math.PI / 4 * number;
-            return Vec3.atCenterOf(stand).add(Math.sin(angle) * 0.38, 0.19 + SITTING, Math.cos(angle) * 0.38);
+            return CraneFlights.home(stand, number);
         }
 
         private int ticksHome() {
@@ -174,9 +172,20 @@ final class CraneFlights {
             return new Shown(at.add(0, 0.01 * breath, 0), yaw + 25 * wiggle, 0, 10 * wiggle, wings, 1, ItemStack.EMPTY, false, isChicken());
         }
 
-        private static float yaw(Vec3 from, Vec3 to) {
-            return (float) Math.toDegrees(Math.atan2(to.x - from.x, to.z - from.z));
-        }
+    }
+
+    /** The place of a crane on the edge of its stand. */
+    static Vec3 home(BlockPos stand, int number) {
+        double angle = Math.PI / 4 * number;
+        return Vec3.atCenterOf(stand).add(Math.sin(angle) * 0.38, 0.19 + SITTING, Math.cos(angle) * 0.38);
+    }
+
+    static Shown sitting(Vec3 at, float yaw, float roll) {
+        return new Shown(at, yaw, 0, roll, FOLDED_WINGS, 1, ItemStack.EMPTY, false, false);
+    }
+
+    static float yaw(Vec3 from, Vec3 to) {
+        return (float) Math.toDegrees(Math.atan2(to.x - from.x, to.z - from.z));
     }
 
     static Collection<Crane> of(BlockPos stand) {

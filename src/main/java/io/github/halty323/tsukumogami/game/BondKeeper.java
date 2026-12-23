@@ -255,9 +255,7 @@ public final class BondKeeper {
         if (mine == theirs) return false;
         var winner = mine > theirs ? spirit : rival.get();
         var loser = winner == spirit ? rival.get() : spirit;
-        var line = Speech.linesFor(player, winner.kind()).pick(LineUse.SCORE, winner, rng);
-        line.ifPresent(text -> Speech.say(player, winner, text.replace("{name}", loser.name())
-                .replace("{score}", Math.max(mine, theirs) + " to " + Math.min(mine, theirs))));
-        return line.isPresent();
+        return Speech.sayLine(player, winner, LineUse.SCORE, rng, text -> text.replace("{name}", loser.name())
+                .replace("{score}", Math.max(mine, theirs) + " to " + Math.min(mine, theirs)));
     }
 }

@@ -59,6 +59,10 @@ public final class ServerConfig {
     private static final Map<String, ModConfigSpec.BooleanValue> MACHINES = new HashMap<>();
     private static final Map<String, ModConfigSpec.DoubleValue> MACHINE_SPEEDS = new HashMap<>();
     private static final ModConfigSpec.ConfigValue<List<? extends String>> PREFERRED_MODS;
+    private static final ModConfigSpec.BooleanValue PLACES;
+    private static final ModConfigSpec.IntValue WIDEST_PLACE;
+    private static final ModConfigSpec.IntValue MOST_CRANES;
+    private static final ModConfigSpec.BooleanValue PLACE_PRANKS;
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
@@ -102,6 +106,15 @@ public final class ServerConfig {
         }
         PREFERRED_MODS = builder.comment("Whose dust comes out of the pounder, when more than one mod has it. The first one here that has it wins")
                 .defineListAllowEmpty("preferred_mods", List.of(), () -> Tsukumogami.ID, mod -> mod instanceof String);
+        builder.comment("Spirits on a yorishiro, with a rope around the room that they look after").push("places");
+        PLACES = builder.comment("When this is off, spirits only sit there").define("enabled", true);
+        WIDEST_PLACE = builder.comment("How many blocks a new rope can go in each direction. Ropes that hang already stay as they are")
+                .defineInRange("widest", 48, 8, 48);
+        MOST_CRANES = builder.comment("How many paper cranes fly in one place, when the spirit there is as happy as it can be")
+                .defineInRange("most_cranes", 8, 1, 8);
+        PLACE_PRANKS = builder.comment("Whether spirits on a yorishiro play pranks, too. They never touch your things, and there are never more pranks because of them")
+                .define("pranks", true);
+        builder.pop();
         builder.pop();
         SPEC = builder.build();
     }
@@ -151,6 +164,35 @@ public final class ServerConfig {
 
     public static ModConfigSpec.ConfigValue<List<? extends String>> preferredMods() {
         return PREFERRED_MODS;
+    }
+
+    public static boolean isPlaceEnabled() {
+        return PLACES.get();
+    }
+
+    public static ModConfigSpec.BooleanValue placeSwitch() {
+        return PLACES;
+    }
+
+    /** In blocks. */
+    public static int widestPlace() {
+        return WIDEST_PLACE.get();
+    }
+
+    public static int mostCranes() {
+        return MOST_CRANES.get();
+    }
+
+    public static ModConfigSpec.IntValue mostCranesSetting() {
+        return MOST_CRANES;
+    }
+
+    static boolean arePlacePranksEnabled() {
+        return PLACE_PRANKS.get();
+    }
+
+    public static ModConfigSpec.BooleanValue placePrankSwitch() {
+        return PLACE_PRANKS;
     }
 
     public static ModConfigSpec.BooleanValue terrorSwitch() {

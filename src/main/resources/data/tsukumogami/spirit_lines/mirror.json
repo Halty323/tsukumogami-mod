@@ -118,6 +118,26 @@
     { "use": "score", "text": "{score}, {name}. Take a long look at the winner. I certainly do.", "stand_in": true },
     { "use": "score", "text": "{score}. You're a good second, {name}. It frames me nicely.", "stand_in": true },
     { "use": "remember", "text": "This room in the {place}. I know every crack of it. I had nothing else to show until your face came in.", "needs": "abandoned", "stand_in": true },
-    { "use": "tale", "text": "In a house in the {place} hung a mirror with a candle in it. The room was dark. Whoever looked for the candle behind them never told anybody what they found.", "needs": "abandoned", "stand_in": true }
+    { "use": "tale", "text": "In a house in the {place} hung a mirror with a candle in it. The room was dark. Whoever looked for the candle behind them never told anybody what they found.", "needs": "abandoned", "stand_in": true },
+    { "use": "room_done", "text": "The room is in order. I've compared it with itself. It matches.", "stand_in": true },
+    { "use": "room_done", "text": "Finished. For once, I'm looking at something tidy. Do keep out of the picture.", "stand_in": true },
+    { "use": "room_done", "text": "Everything's in its place. I've seen the difference, and so should you.", "stand_in": true },
+    { "use": "room_full", "text": "I show things as they are. They're full. Of {item}, mostly.", "stand_in": true },
+    { "use": "room_full", "text": "There's no more room. I've looked twice. In me, there'd be twice as much {item}. You don't want that.", "stand_in": true },
+    { "use": "room_full", "text": "Reflect on this: how much {item} does one person need?", "stand_in": true },
+    { "use": "room_messy", "text": "I have a clear picture of that chest from this morning. It's a very different picture.", "stand_in": true },
+    { "use": "room_messy", "text": "Somebody has thrown everything into one chest. I don't name names. I show faces.", "stand_in": true },
+    { "use": "room_messy", "text": "You did it very fast and looked over your shoulder. I'm what was over your shoulder.", "stand_in": true },
+    { "use": "replaced", "text": "{name}. I see. I always see. I see you've made a choice.", "stand_in": true },
+    { "use": "replaced", "text": "I'd say {name} looks good up there, but I don't lie.", "stand_in": true },
+    { "use": "replaced", "text": "Two of us, one seat. It's usually the other way around with me.", "stand_in": true },
+    { "use": "counted", "text": "{count} things carried. From where I'm sitting, it's {count}, too. I checked it backwards.", "stand_in": true },
+    { "use": "counted", "text": "According to my observations, that was number {count}. My observations are never wrong.", "stand_in": true },
+    { "use": "reads_aloud", "text": "The facts: {item}, {count} of them. The opinion: oh dear.", "stand_in": true },
+    { "use": "reads_aloud", "text": "You keep {count} of {item}. I've reflected on it for hours. I have nothing.", "stand_in": true },
+    { "use": "reads_aloud", "text": "I'll say it once, clearly, to your face. {count} times {item}.", "stand_in": true },
+    { "use": "trick", "text": "It looked even better from this side.", "stand_in": true },
+    { "use": "trick", "text": "I'd do an impression of your face right now, but it's what I always do.", "stand_in": true },
+    { "use": "trick", "text": "Observe: paper, one. You, zero.", "stand_in": true }
   ]
 }

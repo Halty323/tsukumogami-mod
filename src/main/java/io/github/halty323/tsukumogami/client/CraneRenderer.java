@@ -84,19 +84,22 @@ final class CraneRenderer {
         if (level == null) return;
         var quirk = SpiritItems.spiritOf(stand.item()).map(Spirit::quirk).orElse(null);
         float now = level.getGameTime() + partialTicks;
-        for (var crane : CraneFlights.of(stand.getBlockPos())) {
-            crane.shown(now, quirk).forEach(shown -> state.birds.add(bird(level, stand.getBlockPos(), crane, shown, quirk, partialTicks)));
+        var pos = stand.getBlockPos();
+        for (var actor : CraneShows.of(pos, now)) state.birds.add(bird(level, pos, actor.crane(), actor.shown(), quirk, partialTicks));
+        if (CraneShows.needsTheCranes(pos)) return;
+        for (var crane : CraneFlights.of(pos)) {
+            crane.shown(now, quirk).forEach(shown -> state.birds.add(bird(level, pos, crane.number(), shown, quirk, partialTicks)));
         }
     }
 
-    private Bird bird(Level level, BlockPos stand, CraneFlights.Crane crane, CraneFlights.Shown shown, @Nullable Quirk quirk, float partialTicks) {
+    private Bird bird(Level level, BlockPos stand, int number, CraneFlights.Shown shown, @Nullable Quirk quirk, float partialTicks) {
         var bird = new Bird();
         bird.at = shown.at().subtract(Vec3.atLowerCornerOf(stand));
         bird.yaw = shown.yaw();
         bird.pitch = shown.pitch();
         bird.wings = shown.wings();
         bird.size = shown.size();
-        bird.color = COLORS[Math.floorMod(crane.number() + stand.hashCode(), COLORS.length)];
+        bird.color = COLORS[Math.floorMod(number + stand.hashCode(), COLORS.length)];
         var pos = BlockPos.containing(shown.at());
         bird.light = LightCoordsUtil.getLightCoords(level, level.getBlockState(pos).isSolidRender() ? pos.above() : pos);
         boolean isNight = level.isDarkOutside();

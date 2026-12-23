@@ -118,6 +118,26 @@
     { "use": "score", "text": "{score}! That's a song now, {name}. It has nine verses about you losing.", "stand_in": true },
     { "use": "score", "text": "And the score is {score}. Shall I play something sad for you, {name}?", "stand_in": true },
     { "use": "remember", "text": "I played for an empty room here in the {place}. The acoustics were wonderful. The applause was poor.", "needs": "abandoned", "stand_in": true },
-    { "use": "tale", "text": "A lute lay in an empty farm in the {place} and played one note whenever somebody left. One night nobody had been there, and it played.", "needs": "abandoned", "stand_in": true }
+    { "use": "tale", "text": "A lute lay in an empty farm in the {place} and played one note whenever somebody left. One night nobody had been there, and it played.", "needs": "abandoned", "stand_in": true },
+    { "use": "room_done", "text": "And... rest. The room is in tune. Every chest a clean note.", "stand_in": true },
+    { "use": "room_done", "text": "Finished. That was a piece in many small movements. Hold your applause. Now. Now you may.", "stand_in": true },
+    { "use": "room_done", "text": "It's done, and it's beautiful. I'll write a song about it. 'The Ballad of the Sorted Seeds'.", "stand_in": true },
+    { "use": "room_full", "text": "This hall is sold out. {item} took all the good seats.", "stand_in": true },
+    { "use": "room_full", "text": "Full! It's the same note over and over: {item}, {item}, {item}.", "stand_in": true },
+    { "use": "room_full", "text": "Not one more thing fits. I tried it in every key.", "stand_in": true },
+    { "use": "room_messy", "text": "That chest was a harmony. Now it's a cat on a drum.", "stand_in": true },
+    { "use": "room_messy", "text": "Who was that? Who put everything into one chest? It's NOISE. Look at it. Listen to it!", "stand_in": true },
+    { "use": "room_messy", "text": "I spent the whole evening composing that room. You sat down on the keys.", "stand_in": true },
+    { "use": "replaced", "text": "{name} takes the stage. I see. Every artist has a farewell tour. This isn't mine.", "stand_in": true },
+    { "use": "replaced", "text": "Let {name} try. I'll be in the last row, sighing in key.", "stand_in": true },
+    { "use": "replaced", "text": "I've been replaced by {name}. I feel a very long, very sad song coming.", "stand_in": true },
+    { "use": "counted", "text": "One, two, three... and {count}! What a finale! From the top!", "stand_in": true },
+    { "use": "counted", "text": "{count} things, all of them on the beat. I counted us in, and I never stopped.", "stand_in": true },
+    { "use": "reads_aloud", "text": "A new verse! 'Oh, {count} times {item}, my love, why do you keep it?' I'm still working on it.", "stand_in": true },
+    { "use": "reads_aloud", "text": "I've found my next lament. It's called '{item}'. It has {count} verses. One for each.", "stand_in": true },
+    { "use": "reads_aloud", "text": "Ladies and gentlemen, tonight's program: {item}. {count} times. There will be no intermission.", "stand_in": true },
+    { "use": "trick", "text": "Bravo! Bravo! The paper bows. You may close your mouth now.", "stand_in": true },
+    { "use": "trick", "text": "We call that one 'Overture for Paper and One Confused Human'.", "stand_in": true },
+    { "use": "trick", "text": "An encore? No? You're shaking your head. The birds took that as a yes.", "stand_in": true }
   ]
 }

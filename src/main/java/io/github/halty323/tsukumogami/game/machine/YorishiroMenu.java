@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game.machine;
 
+import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import io.github.halty323.tsukumogami.game.net.PlaceContents;
 import java.util.List;
@@ -85,6 +86,7 @@ public final class YorishiroMenu extends AbstractContainerMenu {
 
     private static Status status(Place place, boolean isSilent) {
         int containers = place.containers().size();
+        if (!ServerConfig.isPlaceEnabled()) return Status.bad("switched_off");
         if (place.workers().isEmpty()) return Status.bad(place.stands().stream().allMatch(one -> one.item().isEmpty()) ? "nobody" : "asleep");
         if (isSilent) return Status.bad("no_plaques");
         var tooMuch = place.cranes().tooMuchOf();
