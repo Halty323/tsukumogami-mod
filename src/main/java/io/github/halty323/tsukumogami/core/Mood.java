@@ -25,11 +25,17 @@ public final class Mood {
 
     /** After the spirit's body got a main part of another metal, or it moved into a body of that metal. */
     public static Spirit afterNewMetal(Spirit spirit, String material) {
-        if (Wishes.of(spirit.id()).loves().isCalled(material)) return spirit.withMood(spirit.mood() + LOVED_METAL_GAIN);
+        if (loves(spirit, material)) return spirit.withMood(spirit.mood() + LOVED_METAL_GAIN);
         return hates(spirit, material) ? spirit.withMood(spirit.mood() - HATED_METAL_COST) : spirit;
     }
 
+    private static boolean loves(Spirit spirit, String material) {
+        if (material.equals(JewelSteel.ID)) return JewelSteel.feelingOf(spirit.id()) == JewelSteel.Feeling.LOVES;
+        return Wishes.of(spirit.id()).loves().isCalled(material);
+    }
+
     public static boolean hates(Spirit spirit, String material) {
+        if (material.equals(JewelSteel.ID)) return JewelSteel.feelingOf(spirit.id()) == JewelSteel.Feeling.HATES;
         return Wishes.of(spirit.id()).hates().isCalled(material);
     }
 

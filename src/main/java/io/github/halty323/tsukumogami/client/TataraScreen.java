@@ -1,14 +1,20 @@
 package io.github.halty323.tsukumogami.client;
 
 import io.github.halty323.tsukumogami.core.Heat;
+import io.github.halty323.tsukumogami.game.machine.MachineItems;
 import io.github.halty323.tsukumogami.game.machine.MachineStatus;
 import io.github.halty323.tsukumogami.game.machine.TataraBlockEntity;
 import io.github.halty323.tsukumogami.game.machine.TataraMenu;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 /** What a tatara smelts, how hot it is, and how much air it still has. */
 final class TataraScreen extends BookMachineScreen<TataraMenu> {
@@ -33,6 +39,52 @@ final class TataraScreen extends BookMachineScreen<TataraMenu> {
 
     TataraScreen(TataraMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, "tatara", TataraMenu.INVENTORY_Y);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (menu.showsSteel(minecraft.player)) addRenderableWidget(new SteelButton());
+    }
+
+    /** An ingot in the corner, for those who know how to make it. It fills up while the steel is in the fire. */
+    private final class SteelButton extends AbstractButton {
+        private static final int SIZE = 18;
+        private static final int EDGE = 4;
+        private static final int FILLED = 0x60F0901E;
+        private static final int NOT_NOW = 0x90C6C6C6;
+
+        private final ItemStack icon = new ItemStack(MachineItems.JEWEL_STEEL_INGOT.get());
+
+        SteelButton() {
+            super(TataraScreen.this.leftPos + TataraScreen.this.imageWidth - SIZE - EDGE, TataraScreen.this.topPos - SIZE - 1, SIZE, SIZE,
+                    Component.translatable("tsukumogami.tatara.steel"));
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            if (menu.canStartSteel()) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, TataraMenu.STEEL_BUTTON);
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            active = menu.canStartSteel();
+            extractDefaultSprite(graphics);
+            graphics.item(icon, getX() + 1, getY() + 1);
+            float done = menu.steel();
+            if (done > 0) graphics.fill(getX() + 1, getY() + 1 + Math.round((1 - done) * (SIZE - 2)), getX() + SIZE - 1, getY() + SIZE - 1, FILLED);
+            else if (!active) graphics.fill(getX() + 1, getY() + 1, getX() + SIZE - 1, getY() + SIZE - 1, NOT_NOW);
+            if (!isMouseOver(graphics.mouseX(), graphics.mouseY()) && !isHovered()) return;
+            var explained = done > 0 ? Component.translatable("tsukumogami.tatara.steel.running", Math.round(done * 100))
+                    : Component.translatable("tsukumogami.tatara.steel.needs");
+            graphics.setTooltipForNextFrame(font, List.of(getMessage().getVisualOrderText(),
+                    explained.withStyle(ChatFormatting.GRAY).getVisualOrderText()), graphics.mouseX(), graphics.mouseY());
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
     }
 
     private float air() {

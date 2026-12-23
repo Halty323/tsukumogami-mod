@@ -1,7 +1,9 @@
 package io.github.halty323.tsukumogami.game.machine;
 
+import io.github.halty323.tsukumogami.game.Knowledge;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -14,7 +16,10 @@ public final class TataraMenu extends BookMachineMenu<TataraBlockEntity> {
     public static final int FUEL_Y = 82;
     public static final int INVENTORY_Y = 114;
     static final int FIRST_PROGRESS = 4;
-    static final int DATA = FIRST_PROGRESS + TataraBlockEntity.INPUTS;
+    static final int STEEL = FIRST_PROGRESS + TataraBlockEntity.INPUTS;
+    static final int DATA = STEEL + 1;
+    /** The only button, and only for those who know. */
+    public static final int STEEL_BUTTON = 0;
     private static final float FULL_BAR = 1_000;
 
     /** On the client. */
@@ -31,6 +36,25 @@ public final class TataraMenu extends BookMachineMenu<TataraBlockEntity> {
         addSlots(0, TataraBlockEntity.INPUTS, INPUT_X, SLOTS_Y, Slot.Section.INPUT);
         addSlots(TataraBlockEntity.INPUTS, TataraBlockEntity.FUELS, INPUT_X, FUEL_Y, Slot.Section.FUEL);
         addSlots(machine.slots().results(), TataraBlockEntity.RESULTS, RESULT_X, SLOTS_Y, Slot.Section.RESULT);
+    }
+
+    /** Whether this player sees anything about jewel steel. */
+    public boolean showsSteel(Player player) {
+        return Knowledge.has(player, Knowledge.JEWEL_STEEL);
+    }
+
+    public boolean canStartSteel() {
+        return steel() == 0 && machine.hasEnoughForSteel();
+    }
+
+    /** How far the jewel steel is. 0 when there's none in the fire. */
+    public float steel() {
+        return data(STEEL) / FULL_BAR;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        return button == STEEL_BUTTON && machine.startSteel(player);
     }
 
     /** From 0 to 1, like the others. */

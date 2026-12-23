@@ -43,7 +43,7 @@
     "pickaxe": {
       "layers": {
         "body": { "styles": ["straight", "knotted"] },
-        "pattern": { "styles": ["horned", "round", "blocky"] },
+        "pattern": { "styles": ["horned", "round", "blocky"], "grains": 6 },
         "frame": { "styles": ["band", "tied"] }
       },
       "move_face": { "eyes": [3, -2], "mouth": [3, -2] }
@@ -51,7 +51,7 @@
     "axe": {
       "layers": {
         "body": { "styles": ["straight", "knotted"] },
-        "pattern": { "styles": ["wide", "bearded", "double"] },
+        "pattern": { "styles": ["wide", "bearded", "double"], "grains": 6 },
         "frame": { "styles": ["band", "tied"] }
       },
       "move_face": { "eyes": [0, -1], "mouth": [0, -1] }
@@ -59,7 +59,7 @@
     "shovel": {
       "layers": {
         "body": { "styles": ["straight", "knotted"] },
-        "pattern": { "styles": ["leaf", "round", "square"] },
+        "pattern": { "styles": ["leaf", "round", "square"], "grains": 6 },
         "frame": { "styles": ["band", "tied"] }
       },
       "move_face": { "eyes": [3, -2], "mouth": [3, -2] }
@@ -67,7 +67,7 @@
     "sword": {
       "layers": {
         "body": { "styles": ["straight", "knotted"] },
-        "pattern": { "styles": ["straight", "curved", "notched"] },
+        "pattern": { "styles": ["straight", "curved", "notched"], "grains": 6 },
         "frame": { "styles": ["band", "tied"] }
       },
       "move_face": { "eyes": [-1, 2], "mouth": [-1, 2] }

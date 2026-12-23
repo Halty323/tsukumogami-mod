@@ -84,6 +84,8 @@ final class Pages {
                 if (text.needs().filter(needed -> !player.getData(ModAttachments.KNOWLEDGE).contains(needed)).isPresent()) return;
                 text.title().ifPresent(title -> writer.title(Component.literal(title)));
                 writer.paragraphs(text.text());
+                text.picture().ifPresent(picture -> writer.add(new Pictures.Drawing(Tsukumogami.id("textures/gui/book/" + picture + ".png"),
+                        text.title().orElse(picture))));
             }
             case BookPage.Recipes about -> {
                 writer.paragraphs(about.text());

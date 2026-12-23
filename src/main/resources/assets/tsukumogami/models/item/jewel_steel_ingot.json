@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tsukumogami:item/jewel_steel_ingot"
+  }
+}

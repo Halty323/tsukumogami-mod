@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class BookIndexTest {
-    private static final BookPage PAGE = new BookPage.Text(Optional.empty(), "Text.", Optional.empty(), List.of());
+    private static final BookPage PAGE = new BookPage.Text(Optional.empty(), "Text.", Optional.empty(), Optional.empty(), List.of());
 
     private static Chapter chapter(String id, int order, Optional<String> unlockedBy) {
         return new Chapter(id, order, "Title of " + id, "minecraft:book", unlockedBy, "Hint.", List.of(PAGE));
@@ -35,7 +35,7 @@ class BookIndexTest {
     }
 
     @Test void theBestRemarkWins() {
-        var page = new BookPage.Text(Optional.empty(), "Text.", Optional.empty(), List.of(
+        var page = new BookPage.Text(Optional.empty(), "Text.", Optional.empty(), Optional.empty(), List.of(
                 new Remark("always", List.of(), List.of()),
                 new Remark("angry", List.of(MoodLevel.FURIOUS), List.of()),
                 new Remark("friend", List.of(), List.of(Friendship.FRIEND)),

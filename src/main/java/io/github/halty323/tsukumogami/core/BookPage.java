@@ -29,10 +29,11 @@ public sealed interface BookPage {
     }
 
     /**
-     * @param text  one paragraph per line. {@code {key.use}} becomes the key that does that.
-     * @param needs what the player has to know before this page is in their book
+     * @param text    one paragraph per line. {@code {key.use}} becomes the key that does that.
+     * @param picture 120×80 pixels, in {@code textures/gui/book}
+     * @param needs   what the player has to know before this page is in their book
      */
-    record Text(Optional<String> title, String text, Optional<String> needs, List<Remark> remarks) implements BookPage {
+    record Text(Optional<String> title, String text, Optional<String> picture, Optional<String> needs, List<Remark> remarks) implements BookPage {
         public Text {
             remarks = List.copyOf(remarks);
         }

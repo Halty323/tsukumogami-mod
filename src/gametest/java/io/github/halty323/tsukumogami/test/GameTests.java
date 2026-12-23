@@ -57,6 +57,7 @@ final class GameTests {
         DuetGameTest.addTo(TESTS);
         BookMachineTest.addTo(TESTS);
         TataraTest.addTo(TESTS);
+        SteelTest.addTo(TESTS);
         PounderTest.addTo(TESTS);
     }
 

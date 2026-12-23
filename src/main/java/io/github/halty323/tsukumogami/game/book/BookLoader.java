@@ -41,6 +41,7 @@ public final class BookLoader extends SimpleJsonResourceReloadListener<BookLoade
             "text", RecordCodecBuilder.<BookPage.Text>mapCodec(i -> i.group(
                     Codec.STRING.optionalFieldOf("title").forGetter(BookPage.Text::title),
                     Codec.STRING.fieldOf("text").forGetter(BookPage.Text::text),
+                    Codec.STRING.optionalFieldOf("picture").forGetter(BookPage.Text::picture),
                     Codec.STRING.optionalFieldOf("needs").forGetter(BookPage.Text::needs),
                     REMARKS.forGetter(BookPage.Text::remarks)
             ).apply(i, BookPage.Text::new)),

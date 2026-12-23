@@ -4,19 +4,26 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.BookMachines;
 import io.github.halty323.tsukumogami.core.Heat;
+import io.github.halty323.tsukumogami.core.JewelSteel;
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.game.Knowledge;
 import io.github.halty323.tsukumogami.game.ServerConfig;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -24,6 +31,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -57,6 +65,8 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
     /** Adding up many small steps is never exact. */
     private static final float NOTHING = 0.01F;
     private static final int FULL_BAR = 1_000;
+    private static final int NO_STEEL = -1;
+    private static final TagKey<Item> IRON_DUSTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dusts/iron"));
 
     /** What is in work in one slot: so many items at once, and how much of the work is done, in ticks of a furnace. */
     private static final class Batch {
@@ -89,6 +99,7 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
                 case 0 -> status().ordinal();
                 case 1 -> (int) (heat.share() * FULL_BAR);
                 case 2 -> heat.airTicks();
+                case TataraMenu.STEEL -> steelTicks < 0 ? 0 : 1 + (FULL_BAR - 1) * steelTicks / JewelSteel.SMELT_TICKS;
                 case 3 -> fuelOfPiece > 0 ? Mth.ceil(fuel / fuelOfPiece * FULL_BAR) : 0;
                 default -> {
                     var batch = batches[index - TataraMenu.FIRST_PROGRESS];
@@ -113,6 +124,10 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
     private float fuel;
     private float fuelOfPiece;
     private float experience;
+    /** How long the jewel steel in it has been smelting, or {@link #NO_STEEL}. */
+    private int steelTicks = NO_STEEL;
+    /** What the steel is made of. It comes back when somebody breaks the core. */
+    private List<ItemStack> steelParts = List.of();
     /** The slot that gets the next free lane first, so that none has to wait forever. */
     private int turn;
 
@@ -157,7 +172,7 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
 
     @Override
     protected MachineStatus work(boolean mayWork) {
-        var status = mayWork ? smelt() : MachineStatus.IDLE;
+        var status = !mayWork ? MachineStatus.IDLE : steelTicks == NO_STEEL ? smelt() : smeltSteel();
         boolean running = status == MachineStatus.RUNNING;
         if (running || !heat.equals(Heat.COLD)) {
             heat = heat.next(running);
@@ -193,6 +208,69 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
         for (int slot = 0; slot < INPUTS; slot++) finish(slot);
         return MachineStatus.RUNNING;
     }
+
+    // Jewel steel
+
+    public boolean isSmeltingSteel() {
+        return steelTicks != NO_STEEL;
+    }
+
+    /** Whether enough iron dust lies in the tatara, and enough charcoal. */
+    public boolean hasEnoughForSteel() {
+        return countForSteel(0, INPUTS, IRON_DUSTS) >= JewelSteel.SMELT_AMOUNT
+                && countForSteel(INPUTS, INPUTS + FUELS, MachineItems.CHARCOAL) >= JewelSteel.SMELT_AMOUNT;
+    }
+
+    private int countForSteel(int from, int to, TagKey<Item> wanted) {
+        int count = 0;
+        for (int slot = from; slot < to; slot++) if (slots().stack(slot).is(wanted)) count += slots().stack(slot).getCount();
+        return count;
+    }
+
+    /** Puts everything for one ingot into the fire. That always works, for those who know how. @return whether it has begun */
+    boolean startSteel(Player player) {
+        if (!Knowledge.has(player, Knowledge.JEWEL_STEEL) || !wasComplete() || isSmeltingSteel() || !hasEnoughForSteel()) return false;
+        var parts = new ArrayList<ItemStack>();
+        takeForSteel(0, INPUTS, IRON_DUSTS, parts);
+        takeForSteel(INPUTS, INPUTS + FUELS, MachineItems.CHARCOAL, parts);
+        steelParts = List.copyOf(parts);
+        steelTicks = 0;
+        setChanged();
+        level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1, 0.6F);
+        return true;
+    }
+
+    private void takeForSteel(int from, int to, TagKey<Item> wanted, List<ItemStack> parts) {
+        int left = JewelSteel.SMELT_AMOUNT;
+        for (int slot = from; slot < to && left > 0; slot++) {
+            var stack = slots().stack(slot);
+            if (!stack.is(wanted)) continue;
+            int taken = Math.min(left, stack.getCount());
+            parts.add(stack.copyWithCount(taken));
+            slots().take(slot, taken);
+            left -= taken;
+        }
+    }
+
+    /** Everything else waits until it's done. */
+    private MachineStatus smeltSteel() {
+        if (steelTicks < JewelSteel.SMELT_TICKS) {
+            steelTicks = Math.min(JewelSteel.SMELT_TICKS, steelTicks + Math.max(1, Math.round(ServerConfig.machineSpeed(id()))));
+            return MachineStatus.RUNNING;
+        }
+        if (!slots().addResults(List.of(new ItemStack(MachineItems.JEWEL_STEEL_INGOT.get())))) return MachineStatus.FULL;
+        steelTicks = NO_STEEL;
+        steelParts = List.of();
+        level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.4F);
+        return MachineStatus.RUNNING;
+    }
+
+    /** What luck makes of iron dust while the tatara is as hot as it gets. */
+    public int lumpsFrom(ItemStack stack, int count, RandomGenerator rng) {
+        return heat.isFull() && stack.is(IRON_DUSTS) ? JewelSteel.lumps(count, rng) : 0;
+    }
+
+    // Everything else
 
     /** A batch that is done but has no room for its results needs no more fuel. */
     private float ticksToDo(int slot, float ticks) {
@@ -264,7 +342,10 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
         var batch = batches[slot];
         if (batch.count == 0 || batch.done < batch.needed - NOTHING) return;
         var recipe = recipe(slot, slots().stack(slot)).orElseThrow();
-        if (!slots().addResults(List.of(result(slot, batch.count)))) return;
+        int lumps = lumpsFrom(slots().stack(slot), batch.count, RandomGenerator.getDefault());
+        var lucky = List.of(result(slot, batch.count - lumps), new ItemStack(MachineItems.JEWEL_STEEL_LUMP.get(), lumps));
+        // No luck when there's no room for it.
+        if ((lumps == 0 || !slots().addResults(lucky)) && !slots().addResults(List.of(result(slot, batch.count)))) return;
         experience += recipe.experience() * batch.count;
         slots().take(slot, batch.count);
         batch.stop();
@@ -334,6 +415,9 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         giveExperience(Vec3.atCenterOf(pos));
+        for (var stack : steelParts) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        steelParts = List.of();
+        steelTicks = NO_STEEL;
     }
 
     // Look
@@ -381,6 +465,8 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
         fuel = input.getFloatOr("fuel", 0);
         fuelOfPiece = input.getFloatOr("fuel_of_piece", 0);
         experience = input.getFloatOr("experience", 0);
+        steelTicks = input.getIntOr("steel_ticks", NO_STEEL);
+        steelParts = input.read("steel_parts", ItemStack.CODEC.listOf()).orElse(List.of());
         input.read("batches", Batch.CODEC.listOf(INPUTS, INPUTS)).ifPresent(saved -> {
             for (int slot = 0; slot < INPUTS; slot++) batches[slot] = saved.get(slot);
         });
@@ -394,6 +480,10 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
         output.putFloat("fuel", fuel);
         output.putFloat("fuel_of_piece", fuelOfPiece);
         output.putFloat("experience", experience);
+        if (isSmeltingSteel()) {
+            output.putInt("steel_ticks", steelTicks);
+            output.store("steel_parts", ItemStack.CODEC.listOf(), steelParts);
+        }
         output.store("batches", Batch.CODEC.listOf(INPUTS, INPUTS), List.of(batches));
     }
 

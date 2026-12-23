@@ -22,7 +22,8 @@ public final class LookFile {
             Codec.STRING.listOf(1, 1_000).fieldOf("styles").forGetter(LookBook.Options::styles),
             // The parts of gear have the colours of their materials instead.
             JsonFile.COLOR.listOf(1, 1_000).optionalFieldOf("colors", List.of(0xFFFFFF)).forGetter(LookBook.Options::colors),
-            Codec.BOOL.optionalFieldOf("one_picture_per_body", false).forGetter(LookBook.Options::perBody)
+            Codec.BOOL.optionalFieldOf("one_picture_per_body", false).forGetter(LookBook.Options::perBody),
+            Codec.INT.optionalFieldOf("grains", 0).forGetter(LookBook.Options::grains)
     ).apply(i, LookBook.Options::new));
 
     private static final Codec<Map<LookLayer, LookBook.Options>> LAYERS = Codec.unboundedMap(Codecs.LOOK_LAYER, OPTIONS);

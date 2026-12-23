@@ -56,6 +56,16 @@ class MachineStage extends Stage {
         return machine;
     }
 
+    /** As if the world had been closed and opened again. */
+    <T extends BlockEntity> T reload(Class<T> type, T entity) {
+        var level = helper.getLevel();
+        var saved = entity.saveWithFullMetadata(level.registryAccess());
+        var loaded = type.cast(BlockEntity.loadStatic(entity.getBlockPos(), entity.getBlockState(), saved, level.registryAccess()));
+        level.removeBlockEntity(entity.getBlockPos());
+        level.setBlockEntity(loaded);
+        return loaded;
+    }
+
     @SuppressWarnings("unchecked")
     static void tick(BlockEntity entity, int ticks) {
         var state = entity.getBlockState();

@@ -75,9 +75,12 @@ public final class MachineItems {
     public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
     public static final DeferredItem<Item> COPPER_DUST = ITEMS.registerSimpleItem("copper_dust");
     public static final DeferredItem<Item> WHEAT_FLOUR = ITEMS.registerSimpleItem("wheat_flour");
+    /** What luck leaves in a hot tatara. */
+    public static final DeferredItem<Item> JEWEL_STEEL_LUMP = ITEMS.registerSimpleItem("jewel_steel_lump");
+    public static final DeferredItem<Item> JEWEL_STEEL_INGOT = ITEMS.registerSimpleItem("jewel_steel_ingot");
     /** It takes twice as long to chew as anything else. */
     public static final DeferredItem<Item> MOCHI = ITEMS.registerSimpleItem("mochi", properties -> properties.food(
-            new FoodProperties.Builder().nutrition(9).saturationModifier(1).build(), Consumables.defaultFood().consumeSeconds(3.2F).build()));
+            new FoodProperties.Builder().nutrition(8).saturationModifier(0.6F).build(), Consumables.defaultFood().consumeSeconds(3.2F).build()));
 
     private MachineItems() {}
 
@@ -126,6 +129,8 @@ public final class MachineItems {
             event.accept(IRON_DUST);
             event.accept(GOLD_DUST);
             event.accept(COPPER_DUST);
+            event.accept(JEWEL_STEEL_LUMP);
+            event.accept(JEWEL_STEEL_INGOT);
             event.accept(WHEAT_FLOUR);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(MOCHI);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tsukumogami:jewel_steel_lump",
+    "tsukumogami:jewel_steel_lump",
+    "tsukumogami:jewel_steel_lump",
+    "tsukumogami:jewel_steel_lump"
+  ],
+  "result": {
+    "id": "tsukumogami:jewel_steel_ingot"
+  }
+}

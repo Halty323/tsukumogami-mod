@@ -435,9 +435,39 @@ def covers():
     sheet.save(ASSETS / "gui" / "book_covers.png")
 
 
+def hole():
+    """Somebody has torn out what stood here. A few letters at the rim are left."""
+    width, height = 120, 80
+    rng = random.Random("hole")
+    picture = Image.new("RGBA", (width, height))
+    for row in range(6, height - 6, 9):
+        x = 4
+        while x < width - 8:
+            word = rng.randint(4, 12)
+            for i in range(word):
+                for y in range(row, row + 5):
+                    if rng.random() < 0.45:
+                        picture.putpixel((min(x + i, width - 1), y), (*INK, 150))
+            x += word + 4
+    for y in range(height):
+        for x in range(width):
+            dx, dy = (x - 60) / 46, (y - 40) / 29
+            away = math.hypot(dx, dy) + 0.05 * uneven(dx, dy, 2.1) + 0.05 * math.sin(9 * math.atan2(dy, dx) + 1)
+            if away < 0.86:
+                picture.putpixel((x, y), (*noisy(mix((22, 16, 14), (52, 38, 30), max(0, away - 0.45) * 2), rng, 3), 255))
+            elif away < 0.95:
+                picture.putpixel((x, y), (*noisy(mix(PAPER, (255, 250, 235), 0.7), rng, 6), 255))
+            elif away < 1.02:
+                picture.putpixel((x, y), (*noisy(OLD_PAPER, rng, 8), 255))
+    path = ASSETS / "gui" / "book" / "hole.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    picture.save(path)
+
+
 if __name__ == "__main__":
     for stage in STAGES:
         item(stage)
     open_book()
     eye()
     covers()
+    hole()

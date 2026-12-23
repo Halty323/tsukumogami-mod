@@ -19,6 +19,13 @@
     "color": "#55dcd2",
     "main": {"like_minecrafts": "diamond", "tool": {"durability": 1561, "speed": 8, "damage": 3, "axe_damage": 5, "axe_speed": -3.0, "enchantability": 10}, "armor": {"durability": 33, "points": {"helmet": 3, "chestplate": 8, "leggings": 6, "boots": 3}, "toughness": 2, "enchantability": 10}}
   },
+  "jewel_steel": {
+    "item": "#c:ingots/tamahagane",
+    "returns": "tsukumogami:jewel_steel_ingot",
+    "color": "#96a5be",
+    "grained": true,
+    "main": {"like_minecrafts": "diamond", "tool": {"durability": 1800, "speed": 9, "damage": 3.5, "axe_damage": 5, "axe_speed": -3.0, "enchantability": 18}, "armor": {"durability": 35, "points": {"helmet": 3, "chestplate": 8, "leggings": 6, "boots": 3}, "toughness": 2.5, "enchantability": 18}}
+  },
   "wood": {
     "item": "#minecraft:planks",
     "returns": "minecraft:oak_planks",

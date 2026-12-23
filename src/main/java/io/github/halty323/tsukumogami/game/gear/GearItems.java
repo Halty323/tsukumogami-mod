@@ -127,8 +127,8 @@ public final class GearItems {
         for (var slot : PartSlot.values()) {
             var layer = layer(slot, type);
             if (look.containsKey(layer) && before.filter(old -> old.get(slot).equals(parts.get(slot))).isPresent()) continue;
-            int color = GearStats.known(slot, type, parts, GearMaterials.all()).color();
-            look.put(layer, new Look.Part(LookFile.book().randomStyle(type, layer, rng), color));
+            var material = GearStats.known(slot, type, parts, GearMaterials.all());
+            look.put(layer, new Look.Part(LookFile.book().randomStyle(type, layer, material.grained(), rng), material.color()));
         }
         stack.set(ModComponents.BODY_LOOK.get(), new Look(look));
         refresh(stack);

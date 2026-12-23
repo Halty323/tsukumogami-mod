@@ -97,6 +97,53 @@
       ]
     },
     {
+      "type": "text",
+      "needs": "lucky_jewel_steel",
+      "title": "Jewel steel",
+      "text": "While a tatara is as hot as it gets, 1 iron dust in 64 becomes a lump of jewel steel instead of an ingot. Four lumps make an ingot.\nIt's a metal for heads and plates of gear. It's better than diamond, and no two blades have the same waves.\nThat was luck. Somebody once knew how to do this on purpose. Nobody alive does.",
+      "picture": "hole",
+      "remarks": [
+        {
+          "text": "Don't look at me. I didn't tear that out.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I remember that there was something here. That's all I remember. It bothers me.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "needs": "jewel_steel",
+      "title": "Jewel steel on purpose",
+      "text": "1. Put 16 iron dust and 16 charcoal into a finished tatara.\n2. Press the button with the ingot, in the upper right corner of its menu.\n3. Wait two minutes. Everything else in the tatara waits, too.\nYou get one ingot. It never fails.",
+      "remarks": [
+        {
+          "text": "So that's what stood there.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "So that's what stood there. Who told you? ...No. Don't tell me who told you.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
       "type": "machine",
       "machine": "pounder",
       "text": "A hammer on a beam. Water fills the trough, the beam tips, and the hammer falls.",

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class LookBookTest {
     private static LookBook.Options options(String... styles) {
-        return new LookBook.Options(List.of(styles), List.of(1, 2, 3), false);
+        return new LookBook.Options(List.of(styles), List.of(1, 2, 3), false, 0);
     }
 
     private static final LookBook BOOK = new LookBook(
@@ -45,7 +45,7 @@ class LookBookTest {
     private static final LookBook SHAPED = new LookBook(
             Map.of(BodyType.LANTERN, new LookBook.Item(Map.of(
                     BODY, options("round", "tall"),
-                    FRAME, new LookBook.Options(List.of("caps"), List.of(7), true)), Map.of())),
+                    FRAME, new LookBook.Options(List.of("caps"), List.of(7), true, 0)), Map.of())),
             Map.of(EYES, options("one"), CHARM, options("none", "bell")));
 
     private static Look look(LookLayer layer, String style) {
