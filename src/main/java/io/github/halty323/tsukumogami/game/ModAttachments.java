@@ -7,6 +7,7 @@ import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
+import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -50,6 +51,10 @@ public final class ModAttachments {
     /** What makes gear grow. Not saved. */
     public static final Supplier<AttachmentType<GrowthTracker.Activity>> ACTIVITY = ATTACHMENTS.register("activity",
             () -> AttachmentType.builder(() -> new GrowthTracker.Activity()).build());
+
+    /** Which spirits have asked for a night beside the bed. Not saved. */
+    public static final Supplier<AttachmentType<Dreams.Nights>> NIGHTS = ATTACHMENTS.register("nights",
+            () -> AttachmentType.builder(() -> new Dreams.Nights()).build());
 
     /** What the player's notebook knows. */
     public static final Supplier<AttachmentType<Notes>> NOTES = ATTACHMENTS.register("notes",

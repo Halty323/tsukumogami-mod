@@ -21,6 +21,11 @@ public final class Notebook {
         return write(player, player.getData(ModAttachments.NOTES).learnRitual(spirit, body, ritual));
     }
 
+    /** @return whether that was news */
+    public static boolean learnMachine(ServerPlayer player, Spirit spirit, BodyType body) {
+        return write(player, player.getData(ModAttachments.NOTES).learnMachine(spirit, body));
+    }
+
     private static boolean write(ServerPlayer player, Notes notes) {
         var before = player.getData(ModAttachments.NOTES);
         if (notes.equals(before)) return false;

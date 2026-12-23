@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "tsukumogami:wooden_gear",
+    "S": "tsukumogami:coil_spring",
+    "P": "#minecraft:planks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "PGP",
+    "SIS",
+    "PGP"
+  ],
+  "result": {
+    "id": "tsukumogami:upgrading_core"
+  }
+}

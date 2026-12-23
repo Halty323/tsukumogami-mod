@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
@@ -32,7 +33,9 @@ public final class TsukumogamiClient {
     static {
         SPRITE_SOURCES.register("spirit_sheets", () -> SpiritSheets.CODEC);
         ITEM_MODELS.register("spirit", () -> SpiritModel.Unbaked.CODEC);
-        BLOCK_RENDERERS.registerRenderer(Shrines.SMALL_SHRINE_ENTITY, SeatRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(Shrines.SMALL_SHRINE_ENTITY,
+                context -> new SeatRenderer<>(context, SeatRenderer.State::new, SeatRenderer.ON_SHRINE));
+        BLOCK_RENDERERS.registerRenderer(UpgradeItems.UPGRADING_CORE_ENTITY, CoreRenderer::new);
         BLOCK_RENDERERS.registerRenderer(GrowthItems.TOFU_ENTITY, TofuRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);
     }

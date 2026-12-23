@@ -20,6 +20,7 @@ import io.github.halty323.tsukumogami.game.growth.TalesRitual;
 import io.github.halty323.tsukumogami.game.growth.ThanksRitual;
 import io.github.halty323.tsukumogami.game.growth.TofuBlockEntity;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
+import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -55,6 +56,15 @@ public final class Checklist {
         var ritual = list.found.isEmpty() ? page.ritual()
                 : page.ritual().filter(known -> GrowthTracker.growthOf(list.found.get().gear()).ritual().equals(page.ritual()));
         ritual.ifPresentOrElse(list::addRitual, list::addGrowing);
+        return list.steps;
+    }
+
+    /** How to find out what the machine looks like. */
+    public static List<Step> ofDream(Player player, Page page) {
+        var list = new Checklist(player, page);
+        if (list.found.filter(where -> SpiritItems.isAsleep(where.gear())).isPresent()) list.add(false, "dream.worn_out");
+        list.add(list.shrine() != null && Dreams.hasBedNear(player.level(), list.shrine()), "dream.shrine", Dreams.DISTANCE);
+        list.add(false, "dream.sleep");
         return list.steps;
     }
 

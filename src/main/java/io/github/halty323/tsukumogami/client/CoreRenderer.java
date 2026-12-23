@@ -1,0 +1,66 @@
+package io.github.halty323.tsukumogami.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradingCore;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradingCoreBlockEntity;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** The gear on an upgrading core, and the clockwork on its sides. It turns while the machine is complete. */
+final class CoreRenderer extends SeatRenderer<UpgradingCoreBlockEntity, CoreRenderer.State> {
+    private static final float DEGREES_PER_TICK = 1.8F;
+    private static final int FULL_TURN = 360;
+    private static final float MIDDLE = 7 / 16F;
+
+    static final class State extends SeatRenderer.State {
+        final ItemStackRenderState wheel = new ItemStackRenderState();
+        float facing;
+        float turn;
+    }
+
+    CoreRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, State::new, ON_CORE);
+    }
+
+    @Override
+    public void extractRenderState(UpgradingCoreBlockEntity core, State state, float partialTicks, Vec3 camera,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
+        super.extractRenderState(core, state, partialTicks, camera, breaking);
+        models.updateForTopItem(state.wheel, new ItemStack(UpgradeItems.WOODEN_GEAR.get()), ItemDisplayContext.FIXED, core.getLevel(), null, 0);
+        state.facing = -core.getBlockState().getValue(UpgradingCore.FACING).toYRot();
+        state.turn = core.getBlockState().getValue(UpgradingCore.LIT) && core.getLevel() != null
+                ? (core.getLevel().getGameTime() % FULL_TURN + partialTicks) * DEGREES_PER_TICK : 0;
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, pose, collector, camera);
+        for (int side = -1; side <= 1; side += 2) {
+            submitWheel(state, pose, collector, side, -0.1F * side, 0, 0.5F, 0.72F, state.turn);
+            submitWheel(state, pose, collector, side, 0.3F * side, 0.2F, 0.54F, 0.36F, 22.5F - 2 * state.turn);
+        }
+    }
+
+    /** @param side 1 for the right side, -1 for the left one */
+    private static void submitWheel(State state, PoseStack pose, SubmitNodeCollector collector, int side,
+                                    float x, float y, float out, float size, float turn) {
+        pose.pushPose();
+        pose.translate(0.5F, MIDDLE, 0.5F);
+        pose.rotateDegrees(Axis.YP, state.facing + 90 * side);
+        pose.translate(x, y, out);
+        pose.rotateDegrees(Axis.ZP, turn * side);
+        pose.scale(size, size, 1);
+        state.wheel.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        pose.popPose();
+    }
+}

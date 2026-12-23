@@ -21,5 +21,7 @@ public enum LineUse {
     /** Back at a place where something happened. It's only told about that one memory. */
     REMEMBER,
     /** By candlelight, one for each candle. */
-    TALE
+    TALE,
+    /** After it has shown its owner a machine in a dream. */
+    DREAM
 }

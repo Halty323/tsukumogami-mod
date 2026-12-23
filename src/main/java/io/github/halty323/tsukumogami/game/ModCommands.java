@@ -19,6 +19,7 @@ import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -68,6 +69,7 @@ final class ModCommands {
                 .then(grow)
                 .then(rarity)
                 .then(mood)
+                .then(Commands.literal("dream").executes(c -> dream(c.getSource())))
                 .then(trigger));
     }
 
@@ -137,6 +139,15 @@ final class ModCommands {
         var stack = source.getPlayerOrException().getMainHandItem();
         if (SpiritItems.spiritOf(stack).isEmpty()) return holdsNothingFitting(source);
         SpiritItems.update(stack, spirit -> spirit.withMood(mood));
+        return 1;
+    }
+
+    /** The dream of its machine, without a bed. */
+    private static int dream(CommandSourceStack source) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        var stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof GearItem) || SpiritItems.spiritOf(stack).isEmpty()) return holdsNothingFitting(source);
+        Dreams.show(player, stack);
         return 1;
     }
 

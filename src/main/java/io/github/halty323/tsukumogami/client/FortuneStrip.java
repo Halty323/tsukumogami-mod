@@ -1,7 +1,7 @@
 package io.github.halty323.tsukumogami.client;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
-import io.github.halty323.tsukumogami.game.net.Learned;
+import io.github.halty323.tsukumogami.game.net.FortuneDrawn;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -39,7 +39,7 @@ final class FortuneStrip {
     private static final int GLOW_TICKS = 12;
     private static final int FADE_TICKS = 12;
 
-    private static @Nullable Learned strip;
+    private static @Nullable FortuneDrawn strip;
     private static int ticks;
 
     private FortuneStrip() {}
@@ -51,14 +51,15 @@ final class FortuneStrip {
 
     @SubscribeEvent
     static void register(RegisterClientPayloadHandlersEvent event) {
-        event.register(Learned.TYPE, (learned, context) -> {
-            strip = learned;
+        event.register(FortuneDrawn.TYPE, (drawn, context) -> {
+            strip = drawn;
             ticks = 0;
+            NotebookScreen.openNextAt(drawn.spirit(), false);
         });
     }
 
     /** When the words start to glow. */
-    private static int readUntil(Learned shown) {
+    private static int readUntil(FortuneDrawn shown) {
         return APPEAR_TICKS + Math.clamp(shown.text().length() * 3 / 2, SHORTEST_READING, LONGEST_READING);
     }
 

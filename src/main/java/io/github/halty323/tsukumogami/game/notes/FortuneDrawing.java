@@ -9,7 +9,7 @@ import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.Rituals;
-import io.github.halty323.tsukumogami.game.net.Learned;
+import io.github.halty323.tsukumogami.game.net.FortuneDrawn;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import io.github.halty323.tsukumogami.game.shrine.SmallShrineBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -45,7 +45,7 @@ public final class FortuneDrawing {
         // Looking at the same strip again is free.
         if (Notebook.learnRitual(player, spirit, ((GearItem) gear.getItem()).body(), ritual)) paper.consume(1, player);
         player.level().playSound(null, shrine.getBlockPos(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 0.8F);
-        ModPayloads.send(player, new Learned(Fortunes.of(spirit, ritual), Rituals.lightColor(spirit)));
+        ModPayloads.send(player, new FortuneDrawn(spirit.id(), Fortunes.of(spirit, ritual), Rituals.lightColor(spirit)));
     }
 
     private static boolean exists(MinecraftServer server, String dimension) {

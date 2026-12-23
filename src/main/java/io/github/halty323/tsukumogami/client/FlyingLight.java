@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -54,7 +55,8 @@ final class FlyingLight {
 
     private FlyingLight() {}
 
-    @SubscribeEvent
+    /** Last, so that the lights fly over everything else of ours. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     static void register(RegisterHudLayersEvent event) {
         event.registerAboveAll(Tsukumogami.id("flying_light"), FlyingLight::draw);
     }

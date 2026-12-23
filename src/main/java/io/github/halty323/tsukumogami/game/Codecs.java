@@ -13,6 +13,7 @@ import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
+import io.github.halty323.tsukumogami.core.MachinePart;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
@@ -56,6 +57,7 @@ public final class Codecs {
             PLACE.optionalFieldOf("place").forGetter(Memory::place)
     ).apply(i, Memory::new));
 
+    public static final Codec<MachinePart> MACHINE_PART = enumCodec(MachinePart.class);
     static final Codec<LookLayer> LOOK_LAYER = enumCodec(LookLayer.class);
 
     static final Codec<Look> LOOK = Codec.unboundedMap(LOOK_LAYER, RecordCodecBuilder.<Look.Part>create(i -> i.group(

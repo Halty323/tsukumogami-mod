@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_wooden_gear": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tsukumogami:wooden_gear"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "tsukumogami:upgrading_core"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_wooden_gear"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tsukumogami:upgrading_core"
+    ]
+  }
+}

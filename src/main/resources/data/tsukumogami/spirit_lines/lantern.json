@@ -277,6 +277,18 @@
       "use": "tale",
       "text": "PLACEHOLDER lantern tale 13 (first_diamond) {place}",
       "needs": "first_diamond"
+    },
+    {
+      "use": "dream",
+      "text": "PLACEHOLDER lantern dream 1"
+    },
+    {
+      "use": "dream",
+      "text": "PLACEHOLDER lantern dream 2"
+    },
+    {
+      "use": "dream",
+      "text": "PLACEHOLDER lantern dream 3"
     }
   ]
 }

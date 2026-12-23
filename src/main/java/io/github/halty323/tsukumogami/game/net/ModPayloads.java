@@ -22,6 +22,8 @@ public final class ModPayloads {
 
     @SubscribeEvent
     static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar(VERSION).playToClient(Learned.TYPE, Learned.CODEC);
+        event.registrar(VERSION)
+                .playToClient(FortuneDrawn.TYPE, FortuneDrawn.CODEC)
+                .playToClient(Dreamt.TYPE, Dreamt.CODEC);
     }
 }
