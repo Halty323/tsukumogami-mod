@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tsukumogami:block/ema"
+    },
+    "facing=east": {
+      "model": "tsukumogami:block/ema",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tsukumogami:block/ema",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tsukumogami:block/ema",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "tsukumogami:block/ema",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "tsukumogami:block/ema",
+      "x": 90
+    }
+  }
+}

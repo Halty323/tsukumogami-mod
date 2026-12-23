@@ -363,9 +363,9 @@ def slots(draw, x, y, columns, rows):
             slot(draw, x + 18 * column, y + 18 * row)
 
 
-def inventory(draw, y):
-    slots(draw, 8, y, 9, 3)
-    slots(draw, 8, y + 58, 9, 1)
+def inventory(draw, y, x=8):
+    slots(draw, x, y, 9, 3)
+    slots(draw, x, y + 58, 9, 1)
 
 
 def arrow(draw, x, y, color):

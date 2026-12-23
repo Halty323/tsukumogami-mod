@@ -6,9 +6,9 @@ It needs Pillow. It overwrites every picture it draws, so don't run it once you 
 """
 import random
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from draw_machines import CLEAR, SIZE, boards, from_text, save, shade
+from draw_machines import CLEAR, SIZE, boards, from_text, inventory, panel, save, shade
 
 CEDAR = [(196, 150, 98), (206, 161, 108), (214, 171, 118)]
 CEDAR_GAP = (160, 116, 72)
@@ -37,6 +37,176 @@ ROPE_ITEM = """
     ..Ppp...Ppp.....
     ...ppP...ppP....
     ..Ppp...Ppp....."""
+
+BOARD = (226, 188, 130)
+BOARD_EDGE = (186, 144, 90)
+ROOF = (128, 76, 48)
+CORD = (190, 48, 40)
+INK = (62, 46, 40)
+COLORS.update({"w": BOARD, "e": BOARD_EDGE, "R": ROOF, "o": CORD, "i": INK, "g": (120, 160, 84), "y": GOLD, "s": (112, 116, 124),
+               "S": (170, 176, 184), "u": (92, 132, 190), "h": (150, 104, 62), "H": (188, 138, 88), "D": (92, 60, 36), "x": (206, 60, 50)})
+
+EMA_ITEM = """
+    .......oo.......
+    ......o..o......
+    ......o..o......
+    .....RRooRR.....
+    ...RRRRRRRRRR...
+    .RRRRRRRRRRRRRR.
+    RReeeeeeeeeeeeRR
+    .ewwwwwwwwwwwwe.
+    .ewiiwwwwwiiiwe.
+    .ewwwwoowwwwwwe.
+    .ewiioooowiiwwe.
+    .ewwwoooowwwwwe.
+    .ewiiwoowwiiiwe.
+    .ewwwwwwwwwwwwe.
+    .eeeeeeeeeeeeee.
+    ................"""
+
+# What the spirit does, for the plaque itself and for the list on its screen.
+ACTIONS = {
+    "sort": """
+    DDDDDDDDDDDDDDDD
+    DHHHHHDHHHHHDHHD
+    DxxHxxDuuHuuDggD
+    DxxHxxDuuHuuDggD
+    DxxHxxDuuHuuDggD
+    DDDDDDDDDDDDDDDD
+    DHHHHHDHHHHHDHHD
+    DyyHyyDSSHSSDooD
+    DyyHyyDSSHSSDooD
+    DyyHyyDSSHSSDooD
+    DDDDDDDDDDDDDDDD
+    DHHHHHDHHHHHDHHD
+    DggHggDxxHxxDuuD
+    DggHggDxxHxxDuuD
+    DggHggDxxHxxDuuD
+    DDDDDDDDDDDDDDDD""",
+    "sweep": """
+    .............DD.
+    ............DhD.
+    ...........DhD..
+    ..........DhD...
+    .........DhD....
+    ........DhD.....
+    .......DhD......
+    ......DhD.......
+    ....xxxD........
+    ...cxxxx........
+    ..cbcbxx........
+    .cbcbcbc....SS..
+    .bcbcbcb..y.SS..
+    cbcbcbc..yy.....
+    bcb.b.b....g....
+    c.b..b....ggg...""",
+    "bring": """
+    ......gggg......
+    ......gggg......
+    ......gggg......
+    ......gggg......
+    ...gggggggggg...
+    ....gggggggg....
+    .....gggggg.....
+    ......gggg......
+    .DDDD..gg..DDDD.
+    .DhhhD....DhhhD.
+    .DhhhhDDDDhhhhD.
+    .DhhhhhyyhhhhhD.
+    .DDDDDDyyDDDDDD.
+    .DhhhhhyyhhhhhD.
+    .DhhhhhhhhhhhhD.
+    .DDDDDDDDDDDDDD.""",
+    "take": """
+    .......xx.......
+    ......xxxx......
+    .....xxxxxx.....
+    ....xxxxxxxx....
+    ...xxxxxxxxxx...
+    ......xxxx......
+    ......xxxx......
+    ......xxxx......
+    .DDDD.xxxx.DDDD.
+    .DhhhD....DhhhD.
+    .DhhhhDDDDhhhhD.
+    .DhhhhhyyhhhhhD.
+    .DDDDDDyyDDDDDD.
+    .DhhhhhyyhhhhhD.
+    .DhhhhhhhhhhhhD.
+    .DDDDDDDDDDDDDD.""",
+    "leave": """
+    .....xxxxxx.....
+    ...xxxxxxxxxx...
+    ..xxxx....xxxx..
+    .xxxxx......xxx.
+    .xxxxxx......xx.
+    xxx.DxxxDDDD.xxx
+    xx.DhhxxxhhhD.xx
+    xx.DhhhxxxhhD.xx
+    xx.DDDDyxxxDD.xx
+    xx.DhhhyyxxxD.xx
+    xxx.hhhhhhxxxxxx
+    .xx.DDDDDDDxxxx.
+    .xxx......xxxxx.
+    ..xxxx....xxxx..
+    ...xxxxxxxxxx...
+    .....xxxxxx.....""",
+}
+
+
+def draw_plaque():
+    """The north side of the model: a roof in the first two rows, then the board."""
+    front = Image.new("RGBA", (SIZE, SIZE))
+    grain = random.Random("ema")
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if y < 2:
+                color = shade(ROOF, grain.randint(-8, 8) - 14 * y)
+            else:
+                edge = x in (1, 14) or y in (2, 13)
+                color = shade(BOARD_EDGE if edge else BOARD, grain.randint(-6, 4) - (6 if y % 4 == 1 else 0))
+            front.putpixel((x, y), color + (255,))
+    save(front, "block", "ema")
+    save(from_text(EMA_ITEM, COLORS), "item", "ema")
+    for name, picture in ACTIONS.items():
+        save(from_text(picture, COLORS), "gui/sprites/plaque", name)
+
+
+def draw_crane():
+    """Folded paper. The first half is the paper itself, the second one a page of a newspaper for a hat."""
+    paper = Image.new("RGBA", (2 * SIZE, SIZE))
+    fibers = random.Random("crane")
+    for y in range(SIZE):
+        for x in range(SIZE):
+            fold = abs(x - y) < 1 or x + y == 15
+            paper.putpixel((x, y), shade(PAPER_SHADE if fold else PAPER, fibers.randint(-4, 3)) + (255,))
+            line = y % 3 == 1 and x % 7 != 6 and fibers.random() < 0.85
+            paper.putpixel((SIZE + x, y), shade((112, 110, 106) if line else (226, 222, 206), fibers.randint(-5, 5)) + (255,))
+    save(paper, "entity", "paper_crane")
+    glow = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            far = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if far < 7.6:
+                glow.putpixel((x, y), ((255, 244, 200) if far < 3 else (255, 206, 110) if far < 5.5 else (240, 160, 70)) + (255,))
+    save(glow, "entity", "crane_light")
+
+
+def hollow(draw, x, y, width, height, fill):
+    draw.rectangle((x - 1, y - 1, x + width, y + height), fill=(255, 255, 255, 255))
+    draw.rectangle((x - 1, y - 1, x + width - 1, y + height - 1), fill=(55, 55, 55, 255))
+    draw.rectangle((x, y, x + width - 1, y + height - 1), fill=fill)
+
+
+def draw_menus():
+    picture, draw = panel(234, 222)
+    hollow(draw, 8, 112, 206, 35, BOARD + (255,))
+    inventory(draw, 152, x=30)
+    save(picture, "gui", "ema")
+    picture, draw = panel(214, 248)
+    hollow(draw, 8, 41, 226, 142, (198, 170, 126, 255))
+    hollow(draw, 236, 41, 4, 142, (139, 139, 139, 255))
+    save(picture, "gui", "yorishiro")
 
 
 def draw_stand():
@@ -76,6 +246,9 @@ def draw_rope():
 def main():
     draw_stand()
     draw_rope()
+    draw_plaque()
+    draw_crane()
+    draw_menus()
 
 
 if __name__ == "__main__":
