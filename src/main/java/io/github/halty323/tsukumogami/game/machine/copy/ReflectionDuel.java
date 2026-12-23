@@ -92,6 +92,8 @@ public final class ReflectionDuel {
     private static final int[] TICKS_BETWEEN_BLOWS = {34, 34, 40};
     private static final int[] EXPERIENCE = {50, 150, 400};
     private static final float LEFT_AFTER_A_DEADLY_HIT = 1;
+    /** Glass is hard. So a better weapon needs fewer hits, until {@link FightLevel#fewestHits} is reached. */
+    private static final float GETS_THROUGH = 0.5F;
     private static final float HEALTH_AFTER_LOSING = 2;
     private static final int SAFE_TICKS_AFTERWARDS = 60;
     private static final int FAKES = 2;
@@ -521,7 +523,7 @@ public final class ReflectionDuel {
             hitSoFar = 0;
         }
         float most = hurt.getMaxHealth() / fightLevel.fewestHits();
-        float allowed = Math.clamp(damage, 0, Math.max(0, most - hitSoFar));
+        float allowed = Math.clamp(damage * GETS_THROUGH, 0, Math.max(0, most - hitSoFar));
         hitSoFar += allowed;
         float left = hurt.getHealth() - allowed;
         float half = hurt.getMaxHealth() / 2;

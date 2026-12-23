@@ -94,7 +94,7 @@ final class ReflectionModel extends PlayerModel {
     private static void raise(ModelPart arm, int side, float part) {
         arm.xRot = Mth.lerp(part, arm.xRot, -2.75F);
         arm.yRot = Mth.lerp(part, arm.yRot, 0);
-        arm.zRot = Mth.lerp(part, arm.zRot, 0.35F * side);
+        arm.zRot = Mth.lerp(part, arm.zRot, -0.3F * side);
     }
 
     private static void guard(ModelPart arm, int side, float part) {

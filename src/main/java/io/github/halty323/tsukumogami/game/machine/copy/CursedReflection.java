@@ -340,7 +340,7 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
     }
 
     void shimmer() {
-        if (level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 20, 0.25, 0.5, 0.25, 0.04);
+        if (level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 10, 0.25, 0.5, 0.25, 0.04);
     }
 
     // Being hit
