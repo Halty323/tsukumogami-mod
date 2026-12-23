@@ -38,6 +38,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
@@ -126,6 +127,11 @@ public final class Place {
     static Optional<Place> at(ServerLevel level, BlockPos pos) {
         return Places.of(level).standAround(pos).filter(stand -> level.isLoaded(stand))
                 .flatMap(stand -> level.getBlockEntity(stand) instanceof YorishiroBlockEntity one ? one.place() : Optional.empty());
+    }
+
+    /** Puts something into the chests of the place around here. @return what is left */
+    public static ItemStack bring(ServerLevel level, BlockPos pos, ItemStack stack) {
+        return at(level, pos).map(place -> place.stores.put(stack)).orElse(stack);
     }
 
     /** What a plaque on this side of a block would be for. Works on both sides. */

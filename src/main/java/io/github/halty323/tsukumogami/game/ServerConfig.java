@@ -222,7 +222,7 @@ public final class ServerConfig {
         return TERROR;
     }
 
-    static boolean isTerrorEnabled() {
+    public static boolean isTerrorEnabled() {
         return TERROR.get();
     }
 

@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.machine.copy.RepairRecipe;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -88,6 +89,7 @@ public final class MachineItems {
 
     static {
         RECIPE_SERIALIZERS.register("pounding", () -> PoundingRecipe.SERIALIZER);
+        RECIPE_SERIALIZERS.register("repair_item", () -> RepairRecipe.SERIALIZER);
     }
 
     public static final DeferredItem<Item> IRON_DUST = ITEMS.registerSimpleItem("iron_dust");

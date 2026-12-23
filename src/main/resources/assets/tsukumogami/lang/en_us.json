@@ -766,5 +766,14 @@
   "tsukumogami.mirror.dimensions": "They have to come from two dimensions.",
   "tsukumogami.mirror.copies_today": "Copies today: %s. Each one makes the next a quarter dearer, until tomorrow.",
   "tsukumogami.mirror.ready": "Everything is paid. The copy comes as soon as there is room.",
-  "tsukumogami.mirror.enough": "Everything is paid, but there are enough here already."
+  "tsukumogami.mirror.enough": "Everything is paid, but there are enough here already.",
+  "tsukumogami.transfer.behind_glass": "Something still waits behind its glass. Win it back first.",
+  "tsukumogami.mirror.refuses.cursed": "The mirror says: \"Not that one. It still looks back at me.\"",
+  "tsukumogami.mirror.glass_is_full": "%s copies wait behind the glass. There's no room for more until you win them back.",
+  "tsukumogami.copy.plain": "Copied by a mirror",
+  "tsukumogami.copy.won_back": "Won back from the mirror",
+  "tsukumogami.copy.cursed": "Cursed copy",
+  "tsukumogami.copy.cursed.how": "Use it on a mirror that sits on a yorishiro, and win it back.",
+  "tsukumogami.copy.behind_the_glass": "Behind the glass:",
+  "entity.tsukumogami.runaway": "Runaway Copy"
 }

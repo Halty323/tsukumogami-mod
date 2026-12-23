@@ -2,14 +2,19 @@ package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.machine.Curse;
 import io.github.halty323.tsukumogami.core.machine.MirrorPrice;
 import io.github.halty323.tsukumogami.core.machine.Offerings;
 import io.github.halty323.tsukumogami.core.machine.Plaque;
 import io.github.halty323.tsukumogami.core.machine.SpiritWork;
 import io.github.halty323.tsukumogami.game.ModAttachments;
+import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.machine.Place.Task;
+import io.github.halty323.tsukumogami.game.machine.copy.BehindGlass;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyMark;
+import io.github.halty323.tsukumogami.game.machine.copy.Runaway;
 import io.github.halty323.tsukumogami.game.net.PaperStep;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,6 +36,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -46,6 +52,8 @@ final class MirrorWork implements Work {
     private static final long TICKS_PER_DAY = 24_000;
     /** Paper people who carry gifts don't get mixed up with the others. */
     private static final int GIVER = 300;
+    /** It only runs away from somebody. */
+    private static final double SEES_IT_RUN = 24;
     private static final TagKey<EntityType<?>> FROM_NETHER = TagKey.create(Registries.ENTITY_TYPE, Tsukumogami.id("from_nether"));
     private static final TagKey<EntityType<?>> FROM_END = TagKey.create(Registries.ENTITY_TYPE, Tsukumogami.id("from_end"));
 
@@ -112,7 +120,16 @@ final class MirrorWork implements Work {
         if (!task.isCounting()) return true;
         var wanted = Stores.about(task.target());
         var chest = place.container(task.storage());
-        return task.sentence().countHolds(chest.isPresent() ? place.stores().count(chest.get(), wanted) : place.stores().count(wanted));
+        int here = chest.isPresent() ? place.stores().count(chest.get(), wanted) : place.stores().count(wanted);
+        return task.sentence().countHolds(here + waiting(task));
+    }
+
+    /** What is still behind the glass is on its way, too. */
+    private int waiting(Task task) {
+        if (task.sentence().action() != SpiritWork.COPY) return 0;
+        var named = task.target().named();
+        return mirror().map(mirror -> named.stream().map(Identifier::tryParse).filter(id -> id != null)
+                .mapToInt(id -> BehindGlass.count(mirror.item(), BuiltInRegistries.ITEM.getValue(id))).sum()).orElse(0);
     }
 
     /** A mirror can only copy what it sees. If there are several, it takes the first one that it can copy. */
@@ -200,7 +217,7 @@ final class MirrorWork implements Work {
         for (var wish : wishes(mirror)) {
             var memory = mirror.memory();
             if (!memory.offerings().missing(wish.price(), MirrorWork::home).isNothing()) continue;
-            if (!comesOut(wish)) continue;
+            if (!comesOut(mirror, wish, memory.offerings().chosen(wish.price(), MirrorWork::home))) continue;
             // From here on nothing can go wrong, so there's never a copy without its price, or a price without its copy.
             mirror.remember(memory.with(memory.offerings().pay(wish.price(), MirrorWork::home)).withCopy(today(), wish.item()));
             var at = Vec3.atCenterOf(mirror.getBlockPos()).add(0, 0.6, 0);
@@ -211,8 +228,37 @@ final class MirrorWork implements Work {
     }
 
     /** @return whether there was room for it */
-    private boolean comesOut(Wish wish) {
+    private boolean comesOut(YorishiroBlockEntity mirror, Wish wish, List<String> creatures) {
         var copy = wish.original().copyWithCount(1);
+        copy.remove(ModComponents.COPY.get());
+        // A block forgets what it was once somebody puts it down, so it waits behind the glass like things that stack.
+        boolean isSingle = copy.getMaxStackSize() == 1 && !(copy.getItem() instanceof BlockItem);
+        var curse = Curse.of(wish.value(), isSingle, level.getRandom().nextDouble());
+        if (curse == Curse.BEHIND_THE_GLASS) {
+            if (BehindGlass.count(mirror.item()) >= BehindGlass.MOST) return false;
+            BehindGlass.add(mirror.item(), copy, creatures);
+            mirror.spiritChanged();
+            return true;
+        }
+        if (isSingle) {
+            copy.set(ModComponents.COPY.get(), new CopyMark(curse == Curse.CURSED ? CopyMark.State.CURSED : CopyMark.State.PLAIN, mirror.owner(), creatures));
+        }
+        if (curse == Curse.RUNS_AWAY && hasRoomFor(wish, copy) && isSomebodyThere(mirror)) {
+            Runaway.jumpOut(level, Vec3.atCenterOf(mirror.getBlockPos()).add(0, 0.6, 0), copy, place.box());
+            return true;
+        }
+        return goesIntoTheChest(wish, copy);
+    }
+
+    private boolean isSomebodyThere(YorishiroBlockEntity mirror) {
+        return level.hasNearbyAlivePlayer(mirror.getBlockPos().getX(), mirror.getBlockPos().getY(), mirror.getBlockPos().getZ(), SEES_IT_RUN);
+    }
+
+    private boolean hasRoomFor(Wish wish, ItemStack copy) {
+        return place.container(wish.task().storage()).map(chest -> place.stores().hasRoomFor(chest, copy)).orElseGet(() -> place.stores().hasRoomFor(copy));
+    }
+
+    private boolean goesIntoTheChest(Wish wish, ItemStack copy) {
         var chest = place.container(wish.task().storage());
         if (chest.isPresent()) return place.stores().put(chest.get(), copy).isEmpty();
         return place.stores().hasRoomFor(copy) && place.stores().put(copy).isEmpty();
@@ -245,7 +291,9 @@ final class MirrorWork implements Work {
         if (missing.dimensions() > 0) lines.add(Component.translatable("tsukumogami.mirror.dimensions"));
         int copies = mirror.memory().copiesOn(today(), wish.item());
         if (copies > 0) lines.add(Component.translatable("tsukumogami.mirror.copies_today", copies));
-        if (missing.isNothing()) lines.add(Component.translatable(isWanted(task) ? "tsukumogami.mirror.ready" : "tsukumogami.mirror.enough"));
+        int waiting = BehindGlass.count(mirror.item());
+        if (waiting >= BehindGlass.MOST) lines.add(Component.translatable("tsukumogami.mirror.glass_is_full", waiting));
+        else if (missing.isNothing()) lines.add(Component.translatable(isWanted(task) ? "tsukumogami.mirror.ready" : "tsukumogami.mirror.enough"));
         return lines;
     }
 

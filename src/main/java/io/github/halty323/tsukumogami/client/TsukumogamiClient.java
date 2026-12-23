@@ -53,6 +53,7 @@ public final class TsukumogamiClient {
         BLOCK_RENDERERS.registerRenderer(MachineItems.EMA_ENTITY, EmaRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.RUNAWAY, RunawayRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);
         SCREENS.registerScreen(MachineItems.TATARA_MENU, TataraScreen::new);
         SCREENS.registerScreen(MachineItems.MORTAR_MENU, PounderScreen::new);

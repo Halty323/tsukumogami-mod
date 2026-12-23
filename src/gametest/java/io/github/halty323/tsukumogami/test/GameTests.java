@@ -67,6 +67,7 @@ final class GameTests {
         LanternUmbrellaTest.addTo(TESTS);
         LuteSandalsTest.addTo(TESTS);
         MirrorTest.addTo(TESTS);
+        CopyTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

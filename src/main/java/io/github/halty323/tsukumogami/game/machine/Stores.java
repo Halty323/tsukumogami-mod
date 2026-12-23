@@ -178,6 +178,12 @@ final class Stores {
     }
 
     /** Whether all of it would find room. */
+    boolean hasRoomFor(Storage storage, ItemStack stack) {
+        try (var transaction = Transaction.openRoot()) {
+            return ResourceHandlerUtil.insertStacking(storage.slots(level), ItemResource.of(stack), stack.getCount(), transaction) == stack.getCount();
+        }
+    }
+
     boolean hasRoomFor(ItemStack stack) {
         var item = ItemResource.of(stack);
         int left = stack.getCount();

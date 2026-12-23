@@ -66,6 +66,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> LAST_HURT = ATTACHMENTS.register("last_hurt",
             () -> AttachmentType.builder(() -> -1_000_000L).build());
 
+    /** Game time until which the echoes in cursed copies are quiet. Not saved. */
+    public static final Supplier<AttachmentType<Long>> ECHO_QUIET_UNTIL = ATTACHMENTS.register("echo_quiet_until",
+            () -> AttachmentType.builder(() -> -1_000_000L).build());
+
     /** An arrow that a spirit has swept aside can't hit anyone any more. Not saved. */
     public static final Supplier<AttachmentType<Boolean>> SWEPT_ASIDE = ATTACHMENTS.register("swept_aside",
             () -> AttachmentType.builder(() -> false).build());

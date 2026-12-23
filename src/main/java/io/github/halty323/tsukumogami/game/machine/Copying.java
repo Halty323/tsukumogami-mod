@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.game.machine;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyMark;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponentType;
@@ -30,6 +31,7 @@ public final class Copying {
     /** @return what the mirror says about it, or nothing if it can copy this */
     public static Optional<Component> refusal(ItemStack stack) {
         if (SpiritItems.spiritOf(stack).isPresent()) return no("spirit");
+        if (CopyMark.isCursed(stack)) return no("cursed");
         if (stack.is(NEVER_COPIED) || stack.getItem() instanceof SpawnEggItem) return no("never");
         if (isFull(stack)) return no("full");
         if (!isOrdinary(stack)) return no("unknown");
@@ -38,7 +40,7 @@ public final class Copying {
 
     /** Whether the mirror may take it as a price. Nothing that somebody would miss is ever taken. */
     static boolean mayPay(ItemStack stack) {
-        return SpiritItems.spiritOf(stack).isEmpty() && !isFull(stack) && isOrdinary(stack);
+        return SpiritItems.spiritOf(stack).isEmpty() && !CopyMark.isCursed(stack) && !isFull(stack) && isOrdinary(stack);
     }
 
     private static Optional<Component> no(String why) {
@@ -56,7 +58,7 @@ public final class Copying {
 
     /** Whether there's only data on it that the mirror knows: Minecraft's own. Gear with parts, upgrades or a past isn't ordinary either. */
     private static boolean isOrdinary(ItemStack stack) {
-        return stack.getComponentsPatch().keySet().stream().map(BuiltInRegistries.DATA_COMPONENT_TYPE::getKey)
+        return stack.getComponentsPatch().keySet().stream().filter(type -> type != ModComponents.COPY.get()).map(BuiltInRegistries.DATA_COMPONENT_TYPE::getKey)
                 .allMatch(type -> type != null && type.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) && !type.getPath().equals("custom_data"));
     }
 }

@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
 import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
@@ -18,14 +19,20 @@ public final class Speech {
             ChatFormatting.GOLD, ChatFormatting.AQUA, ChatFormatting.GREEN,
             ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW, ChatFormatting.RED};
 
-    public record Pending(Spirit spirit, String text, long at) {}
+    /** @param echo whether it only repeats something. Nobody repeats that again */
+    public record Pending(Component speaker, String text, long at, boolean echo) {}
 
     private static final int TICKS_BETWEEN_LINES = 60;
 
     private Speech() {}
 
     public static void say(ServerPlayer player, Spirit spirit, String text) {
-        player.sendSystemMessage(Component.literal("<").append(nameOf(spirit)).append("> " + text));
+        say(player, nameOf(spirit), text, false);
+    }
+
+    private static void say(ServerPlayer player, Component speaker, String text, boolean isEcho) {
+        player.sendSystemMessage(Component.literal("<").append(speaker).append("> " + text));
+        if (!isEcho) CopyVoice.hear(player, text, RandomGenerator.getDefault());
     }
 
     /** Everything that a spirit of this kind could say to this player. */
@@ -46,7 +53,12 @@ public final class Speech {
     }
 
     public static void sayLater(ServerPlayer player, Spirit spirit, String text, int ticks) {
-        player.getData(ModAttachments.SPEECH).add(new Pending(spirit, text, player.level().getGameTime() + ticks));
+        player.getData(ModAttachments.SPEECH).add(new Pending(nameOf(spirit), text, player.level().getGameTime() + ticks, false));
+    }
+
+    /** For a voice that is no spirit. */
+    public static void echoLater(ServerPlayer player, Component speaker, String text, int ticks) {
+        player.getData(ModAttachments.SPEECH).add(new Pending(speaker, text, player.level().getGameTime() + ticks, true));
     }
 
     /** One line after another. @return ticks until the last word is said */
@@ -62,10 +74,10 @@ public final class Speech {
     static void sayWhatIsDue(ServerPlayer player) {
         var pending = player.getData(ModAttachments.SPEECH);
         long now = player.level().getGameTime();
-        for (var line : pending) {
-            if (line.at() <= now) say(player, line.spirit(), line.text());
-        }
-        pending.removeIf(line -> line.at() <= now);
+        var due = pending.stream().filter(line -> line.at() <= now).toList();
+        pending.removeAll(due);
+        // An echo of these can be the next one in the list.
+        for (var line : due) say(player, line.speaker(), line.text(), line.echo());
     }
 
     /** The spirit's name in its own colour, which never changes. */

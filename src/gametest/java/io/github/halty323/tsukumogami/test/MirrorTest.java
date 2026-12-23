@@ -117,11 +117,11 @@ final class MirrorTest {
         stage.equal(Copying.refusal(stack).isPresent(), isRefused, "no to " + stack.getHoverName().getString());
     }
 
-    private static Target oneOf(Item item) {
+    static Target oneOf(Item item) {
         return new Target.These("one_item", Field.Row.ONE_ITEM, List.of(Values.id(item)));
     }
 
-    private static Offerings rich() {
+    static Offerings rich() {
         var offerings = Offerings.NONE.withItem("a", 1e6).withItem("b", 1e6).withItem("c", 1e6);
         for (var kind : List.of("cow", "pig", "sheep", "zombie", "skeleton", "blaze", "ghast", "shulker")) offerings = offerings.withCreature("minecraft:" + kind);
         return offerings;

@@ -62,6 +62,7 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         final CraneRenderer.State cranes = new CraneRenderer.State();
         final PaperFigureRenderer.State figures = new PaperFigureRenderer.State();
         final RainRenderer.State rain = new RainRenderer.State();
+        final MirrorGlass.State glass = new MirrorGlass.State();
     }
 
     private static final Supplier<ItemStack> SECOND_SANDAL = Suppliers.memoize(() -> new ItemStack(ModItems.OLD_SANDALS.get()));
@@ -69,12 +70,14 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
     private final CraneRenderer cranes;
     private final PaperFigureRenderer figures;
     private final RainRenderer rain = new RainRenderer();
+    private final MirrorGlass glass;
     private final Map<YorishiroBlockEntity, Rope> ropes = new WeakHashMap<>();
 
     RopeRenderer(BlockEntityRendererProvider.Context context) {
         super(context, State::new, ON_STAND);
         cranes = new CraneRenderer(context);
         figures = new PaperFigureRenderer(context);
+        glass = new MirrorGlass(context.itemModelResolver());
     }
 
     /** The second sandal has no spirit, so there's no real item for it. */
@@ -108,6 +111,7 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         cranes.extract(stand, state.cranes, partialTicks);
         figures.extract(stand, state.figures, partialTicks);
         rain.extract(stand, state.rain, partialTicks, camera);
+        glass.extract(stand, state.glass, state, ON_STAND, partialTicks);
         var level = stand.getLevel();
         if (level == null || stand.rope().isEmpty()) {
             state.rope = Rope.NONE;
@@ -189,6 +193,7 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         cranes.submit(state.cranes, pose, collector, camera);
         figures.submit(state.figures, pose, collector);
         rain.submit(state.rain, pose, collector);
+        glass.submit(state.glass, pose, collector);
         if (state.rope.sides().isEmpty()) return;
         var rope = state.rope;
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(ROPE), (at, buffer) -> {

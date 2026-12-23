@@ -12,6 +12,8 @@ import io.github.halty323.tsukumogami.core.machine.Sentence;
 import io.github.halty323.tsukumogami.game.book.BookCopy;
 import io.github.halty323.tsukumogami.game.machine.RopeMarks;
 import io.github.halty323.tsukumogami.game.machine.Sentences;
+import io.github.halty323.tsukumogami.game.machine.copy.BehindGlass;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyMark;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
@@ -77,6 +79,14 @@ public final class ModComponents {
     /** On a plaque that somebody has written on. */
     public static final Supplier<DataComponentType<Sentence>> SENTENCE = COMPONENTS.registerComponentType(
             "sentence", builder -> builder.persistent(Sentences.CODEC));
+
+    /** On single things that came out of a mirror. */
+    public static final Supplier<DataComponentType<CopyMark>> COPY = COMPONENTS.registerComponentType(
+            "copy", builder -> builder.persistent(CopyMark.CODEC));
+
+    /** On a mirror in which copies wait until somebody wins them back. */
+    public static final Supplier<DataComponentType<BehindGlass>> BEHIND_GLASS = COMPONENTS.registerComponentType(
+            "behind_glass", builder -> builder.persistent(BehindGlass.CODEC).ignoreSwapAnimation());
 
     static {
         // The name in version 0.3.0. Minecraft can't load an item that has a component it doesn't know.
