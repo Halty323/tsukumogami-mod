@@ -38,6 +38,7 @@ final class GameTests {
         RitualGameTest.addTo(TESTS);
         NotesTest.addTo(TESTS);
         UpgradingMachineTest.addTo(TESTS);
+        ToolUpgradeTest.addTo(TESTS);
     }
 
     private GameTests() {}

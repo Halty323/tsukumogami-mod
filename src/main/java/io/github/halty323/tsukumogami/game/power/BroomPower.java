@@ -69,8 +69,7 @@ final class BroomPower {
             return;
         }
         if (!ServerConfig.isEnabled(Power.SWEEP_ARROWS)) return;
-        double chance = SpiritPower.armorLevels(player, SpiritKind.BROOM).stream().mapToDouble(Powers::sweepChance).sum();
-        if (player.getRandom().nextFloat() >= chance) return;
+        if (player.getRandom().nextFloat() >= Powers.sweepChance(SpiritPower.armorLevels(player, SpiritKind.BROOM))) return;
         event.setCanceled(true);
         arrow.setData(ModAttachments.SWEPT_ASIDE, true);
         var movement = arrow.getDeltaMovement();

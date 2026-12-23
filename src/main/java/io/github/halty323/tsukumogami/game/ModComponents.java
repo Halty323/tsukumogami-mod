@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
@@ -34,6 +35,10 @@ public final class ModComponents {
     /** Missing on gear that was never used. */
     public static final Supplier<DataComponentType<Growth>> GROWTH = COMPONENTS.registerComponentType(
             "growth", builder -> builder.persistent(Codecs.GROWTH).ignoreSwapAnimation());
+
+    /** Missing on gear without any upgrades. */
+    public static final Supplier<DataComponentType<Installed>> UPGRADES = COMPONENTS.registerComponentType(
+            "upgrades", builder -> builder.persistent(Codecs.INSTALLED));
 
     /** Present while gear is worn out. */
     public static final Supplier<DataComponentType<Unit>> ASLEEP = COMPONENTS.registerComponentType(

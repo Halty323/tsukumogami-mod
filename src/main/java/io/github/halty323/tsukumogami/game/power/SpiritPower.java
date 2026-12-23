@@ -4,8 +4,10 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.PowerLevel;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -19,11 +21,11 @@ final class SpiritPower {
 
     private SpiritPower() {}
 
-    /** @return 1 to 3, or 0 without a spirit of this kind or while it sleeps */
+    /** @return 1 to 3, up to 2 more with spirit lenses, or 0 without a spirit of this kind or while it sleeps */
     static int level(ItemStack stack, SpiritKind kind) {
         if (SpiritItems.isAsleep(stack)) return 0;
         return SpiritItems.spiritOf(stack).filter(spirit -> spirit.kind() == kind)
-                .map(spirit -> PowerLevel.of(MoodLevel.of(spirit.mood()))).orElse(0);
+                .map(spirit -> PowerLevel.of(MoodLevel.of(spirit.mood())) + UpgradeItems.activeAmount(stack, Upgrade.SPIRIT_LENS)).orElse(0);
     }
 
     static boolean isTool(ItemStack stack) {

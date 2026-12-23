@@ -2,11 +2,13 @@ package io.github.halty323.tsukumogami.game.gear;
 
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
 import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
@@ -18,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +33,8 @@ import org.jspecify.annotations.Nullable;
 
 /** A tool or a piece of armor that is built from parts. A spirit can move in. */
 public final class GearItem extends Item implements SpiritBody {
+    private static final RandomGenerator RNG = RandomGenerator.getDefault();
+
     private final BodyType type;
 
     GearItem(BodyType type, Properties properties) {
@@ -46,7 +51,7 @@ public final class GearItem extends Item implements SpiritBody {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         if (!stack.has(ModComponents.GEAR_PARTS.get())) {
-            GearItems.setParts(stack, GearItems.partsOf(stack), RandomGenerator.getDefault());
+            GearItems.setParts(stack, GearItems.partsOf(stack), RNG);
         }
         if (owner instanceof ServerPlayer player) GearRepair.tick(stack, player);
     }
@@ -55,6 +60,18 @@ public final class GearItem extends Item implements SpiritBody {
     @Override
     public void setDamage(ItemStack stack, int damage) {
         super.setDamage(stack, Math.min(damage, stack.getMaxDamage() - 1));
+    }
+
+    /** An oil can saves some of the wear. */
+    @Override
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T owner, Consumer<ItemStack> onBroken) {
+        int savedPercent = UpgradeItems.activeAmount(stack, Upgrade.OIL_CAN);
+        if (savedPercent == 0) return amount;
+        int wear = 0;
+        for (int i = 0; i < Math.min(amount, stack.getMaxDamage()); i++) {
+            if (RNG.nextInt(100) >= savedPercent) wear++;
+        }
+        return wear;
     }
 
     /** Two pieces would become one, and the second spirit would be gone. */

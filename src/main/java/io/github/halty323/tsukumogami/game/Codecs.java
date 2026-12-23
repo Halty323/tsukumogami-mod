@@ -11,6 +11,7 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.MachinePart;
@@ -29,6 +30,7 @@ import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Temperament;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
 import java.util.Arrays;
 import java.util.List;
@@ -91,6 +93,8 @@ public final class Codecs {
             Codec.INT.optionalFieldOf("used_ticks", 0).forGetter(Growth::usedTicks),
             RITUAL.optionalFieldOf("ritual").forGetter(Growth::ritual)
     ).apply(i, Growth::new));
+
+    static final Codec<Installed> INSTALLED = enumCodec(Upgrade.class).listOf().xmap(Installed::new, Installed::sockets);
 
     static final Codec<Expression> EXPRESSION = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
             enumCodec(Expression.Type.class).fieldOf("type").forGetter(Expression::type),

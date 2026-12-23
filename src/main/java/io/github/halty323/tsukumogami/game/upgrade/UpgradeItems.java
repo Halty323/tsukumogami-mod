@@ -1,9 +1,18 @@
 package io.github.halty323.tsukumogami.game.upgrade;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.Installed;
+import io.github.halty323.tsukumogami.core.Upgrade;
+import io.github.halty323.tsukumogami.game.Codecs;
+import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.ServerConfig;
+import io.github.halty323.tsukumogami.game.SpiritItems;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -35,7 +44,35 @@ public final class UpgradeItems {
     public static final DeferredItem<Item> WOODEN_GEAR = ITEMS.registerSimpleItem("wooden_gear");
     public static final DeferredItem<Item> COIL_SPRING = ITEMS.registerSimpleItem("coil_spring");
 
+    private static final Map<Upgrade, DeferredItem<UpgradeItem>> UPGRADES = new EnumMap<>(Upgrade.class);
+
+    static {
+        for (var upgrade : Upgrade.values()) {
+            UPGRADES.put(upgrade, ITEMS.registerItem(Codecs.lowerCase(upgrade), properties -> new UpgradeItem(upgrade, properties)));
+        }
+    }
+
     private UpgradeItems() {}
+
+    public static UpgradeItem of(Upgrade upgrade) {
+        return UPGRADES.get(upgrade).get();
+    }
+
+    public static Installed installedIn(ItemStack gear) {
+        return gear.getOrDefault(ModComponents.UPGRADES.get(), Installed.NOTHING);
+    }
+
+    /** How strong an upgrade is right now. They rest while no spirit is awake in the gear. */
+    public static int activeLevel(ItemStack gear, Upgrade upgrade) {
+        int level = installedIn(gear).level(upgrade);
+        return level > 0 && SpiritItems.spiritOf(gear).isPresent() && !SpiritItems.isAsleep(gear) && ServerConfig.isEnabled(upgrade) ? level : 0;
+    }
+
+    /** What the upgrade does at its level right now, or 0 while it rests. */
+    public static int activeAmount(ItemStack gear, Upgrade upgrade) {
+        int level = activeLevel(gear, upgrade);
+        return level == 0 ? 0 : upgrade.amount(level);
+    }
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
@@ -49,6 +86,7 @@ public final class UpgradeItems {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(WOODEN_GEAR.get());
             event.accept(COIL_SPRING.get());
+            UPGRADES.values().forEach(upgrade -> event.accept(upgrade.get()));
         }
     }
 }
