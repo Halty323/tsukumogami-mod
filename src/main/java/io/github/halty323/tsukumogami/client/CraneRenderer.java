@@ -9,7 +9,6 @@ import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.machine.YorishiroBlockEntity;
-import io.github.halty323.tsukumogami.game.net.CraneFlight;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,6 +23,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -101,7 +101,7 @@ final class CraneRenderer {
         bird.size = shown.size();
         bird.color = COLORS[Math.floorMod(number + stand.hashCode(), COLORS.length)];
         var pos = BlockPos.containing(shown.at());
-        bird.light = LightCoordsUtil.getLightCoords(level, level.getBlockState(pos).isSolidRender() ? pos.above() : pos);
+        bird.light = lightAt(level, pos);
         boolean isNight = level.isDarkOutside();
         bird.hasHat = quirk == Quirk.HATES_RAIN && level.isRaining();
         bird.hasLight = quirk == Quirk.AFRAID_OF_THE_DARK && isNight;
@@ -210,5 +210,13 @@ final class CraneRenderer {
 
     private static Vector3f v(float x, float y, float z) {
         return new Vector3f(x, y, z);
+    }
+
+    /** Paper stays bright where it reaches into a wall. */
+    static int lightAt(Level level, BlockPos pos) {
+        int light = LightCoordsUtil.getLightCoords(level, pos);
+        if (!level.getBlockState(pos).isSolidRender()) return light;
+        for (var side : Direction.values()) light = LightCoordsUtil.max(light, LightCoordsUtil.getLightCoords(level, pos.relative(side)));
+        return light;
     }
 }

@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
@@ -61,7 +60,7 @@ final class PaperFigureRenderer {
             var item = new ItemStackRenderState();
             if (!shown.item().isEmpty()) models.updateForTopItem(item, shown.item(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, level, null, 0);
             var pos = BlockPos.containing(shown.at().add(0, 0.5, 0));
-            int light = LightCoordsUtil.getLightCoords(level, level.getBlockState(pos).isSolidRender() ? pos.above() : pos);
+            int light = CraneRenderer.lightAt(level, pos);
             state.figures.add(new Figure(shown, shown.at().subtract(Vec3.atLowerCornerOf(stand.getBlockPos())), light, item));
         }
     }

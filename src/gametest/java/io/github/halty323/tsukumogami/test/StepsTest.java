@@ -4,6 +4,7 @@ import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
 import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.BookIndex;
 import io.github.halty323.tsukumogami.core.BookPage;
 import io.github.halty323.tsukumogami.core.Chapter;
 import io.github.halty323.tsukumogami.core.Friendship;
@@ -29,6 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -43,6 +45,7 @@ final class StepsTest {
         tests.put("chapters_reach_the_player_with_their_recipes", StepsTest::chaptersReachThePlayerWithTheirRecipes);
         tests.put("missing_recipe_only_costs_its_page", StepsTest::missingRecipeOnlyCostsItsPage);
         tests.put("album_shows_whoever_was_carried", withPlayer(StepsTest::albumShowsWhoeverWasCarried));
+        tests.put("every_chapter_can_be_opened", withPlayer(StepsTest::everyChapterCanBeOpened));
         tests.put("read_chapters_are_remembered", withPlayer(StepsTest::readChaptersAreRemembered));
     }
 
@@ -103,6 +106,18 @@ final class StepsTest {
             }
         }
         helper.succeed();
+    }
+
+    private static void everyChapterCanBeOpened(GameTestHelper helper, ServerPlayer player) {
+        var advancements = helper.getLevel().getServer().getAdvancements();
+        for (var chapter : BookLoader.index().chapters()) {
+            if (chapter.unlockedBy().isEmpty()) continue;
+            var advancement = advancements.get(Identifier.parse(chapter.unlockedBy().get()));
+            for (var criterion : advancement.value().criteria().keySet()) player.getAdvancements().award(advancement, criterion);
+        }
+        var index = new BookIndex(BookLoader.index().chapters());
+        var closed = index.visible(player.getData(ModAttachments.BOOK_PROGRESS).done()).stream().filter(shown -> !shown.open()).map(shown -> shown.chapter().id()).toList();
+        helper.assertValueEqual(closed, List.of(), "chapters that stay closed");
     }
 
     private static void missingRecipeOnlyCostsItsPage(GameTestHelper helper) {
