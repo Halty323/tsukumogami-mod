@@ -11,28 +11,28 @@ Milestone 3, "Rarities, rituals and upgrades", lets your gear grow from Common t
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.5.2.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.6.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 5. For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
 
 ## Works with
 
-These were checked together with version 0.5.2 on Minecraft 26.4.1. The checks ran without a graphics card, so they say little about speed.
+These were checked together with version 0.6.0 on Minecraft 26.4.1. The checks ran without a graphics card, so they say little about speed.
 
 | Mod or shader pack | Version | Result | Checked |
 | --- | --- | --- | --- |
-| Sodium | 0.9.4 | Works | 2026-12-22 |
-| Lithium | 0.27.1 | Works, also on a server | 2026-12-22 |
-| Iris | 1.12.5 | Works. Without a shader pack, Iris itself makes the sky too bright under water | 2026-12-22 |
-| Complementary Reimagined | r5.10.1 | Works | 2026-12-22 |
-| BSL | 10.1.10 | Works | 2026-12-22 |
-| Solas | 3.10 | Works | 2026-12-22 |
-| Sodium Extra | 0.9.10 | Works | 2026-12-22 |
-| FerriteCore | 9.0.0 | Works, also on a server | 2026-12-22 |
-| Entity Culling | 1.12.3 | Works from version 0.5.2 on. Before, it hid the monsters that a lantern shows through walls | 2026-12-22 |
-| ImmediatelyFast | 1.18.0 | Doesn't start on Minecraft 26.4.1, because it only allows 26.4. Works when that limit is lifted | 2026-12-22 |
-| Distant Horizons | 3.4.1 | The same as ImmediatelyFast | 2026-12-22 |
+| Sodium | 0.9.4 | Works | 2026-12-23 |
+| Lithium | 0.27.1 | Works, also on a server | 2026-12-23 |
+| Iris | 1.12.5 | Works. Without a shader pack, Iris itself makes the sky too bright under water | 2026-12-23 |
+| Complementary Reimagined | r5.10.1 | Works | 2026-12-23 |
+| BSL | 10.1.10 | Works | 2026-12-23 |
+| Solas | 3.10 | Works | 2026-12-23 |
+| Sodium Extra | 0.9.10 | Works | 2026-12-23 |
+| FerriteCore | 9.0.0 | Works, also on a server | 2026-12-23 |
+| Entity Culling | 1.12.3 | Works. Before version 0.5.2, it hid the monsters that a lantern shows through walls | 2026-12-23 |
+| ImmediatelyFast | 1.18.0 | Doesn't start on Minecraft 26.4.1, because it only allows 26.4. Works when that limit is lifted | 2026-12-23 |
+| Distant Horizons | 3.4.1 | The same as ImmediatelyFast | 2026-12-23 |
 
 All of these mods together work too. Krypton Reno and ModernFix have no version for Minecraft 26.4 yet. With shader packs, use version 0.5.1 or newer, because older versions don't show the glow around ores.
 
@@ -104,8 +104,8 @@ Tools count the time while they break blocks or hit something, and armor while y
 | --- | --- |
 | Thanks | Put tofu right beside the small shrine with the gear, and lay the three materials it's made of on the tofu, in the right order. The materials are used up. Four seeds and a bucket of water make four tofu. |
 | Waterfall | Hold or wear the gear under falling water for 20 seconds, at the right time of day. The water has to fall 4 to 8 blocks. A bucket on a cliff is enough. |
-| The place it remembers | Put the gear on a small shrine where something happened to you both, such as the place where you died. Stay beside it for 15 seconds. The notebook shows the way. |
-| The hundred tales | At night, light 7 to 13 candles around the small shrine and put them out one by one with an empty hand. Each one gets a tale. The last one is up to you. |
+| The place it remembers | Put the gear on a small shrine where something happened to you both, such as the place where you died. Stay beside it for 15 seconds. The notebook shows the way. Friends can come along. |
+| The hundred tales | At night, light 7 to 13 candles around the small shrine and put them out one by one with an empty hand. Each one gets a tale. The last one is up to you. Friends can put out candles too. |
 
 ## Upgrade your gear
 
@@ -291,7 +291,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 
 ### Check it with other mods
 
-This builds a test scene in the real game, takes the same 23 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
+This builds a test scene in the real game, takes the same 31 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
 
 1. Set `COMPAT_HOME` to an empty folder, and install the NeoForge client into its `client` folder: `java -jar neoforge-26.4.1.5-beta-installer.jar --installClient $COMPAT_HOME/client`. The installer wants a `launcher_profiles.json` there with `{"profiles":{}}`.
 2. Run `python3 tools/compat/fetch.py`, then `curl --parallel --create-dirs -K /tmp/fetch.cfg`. This downloads the rest of the game.

@@ -82,8 +82,8 @@ public final class UpgradingCore extends BaseEntityBlock {
     }
 
     /**
-     * Minecraft doesn't use a block while a player sneaks with something in either hand. But sneaking takes out upgrades, one after
-     * another, and the last one is in the hand then. A mod that protects this core has the last word.
+     * Minecraft doesn't use a block while a player sneaks with something in either hand. But sneaking takes out upgrades, even with
+     * another one in the hand. A mod that protects this core has the last word.
      */
     @SubscribeEvent
     static void onUse(PlayerInteractEvent.RightClickBlock event) {

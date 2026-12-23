@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all seven parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all eight parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import sys
 steps = {'start': []}
@@ -136,6 +136,28 @@ server('gamemode survival Tester', 'tick rate 5', 'tick unfreeze')
 do('wait 5', 'player tsukumogami trigger stare', 'wait 45', 'inventory', 'wait 2', 'mouse 5 700'); shot('07-stare', 2)
 do('close'); server('tick rate 20', 'tick freeze', 'gamemode creative Tester', 'clear Tester')
 
+# 8. A dream, a fortune, the notebook, the building guide, the sockets and the zoom. Dream and fortune run on the clock
+begin('8')
+PICKAXE = '5 pickaxe iron,wood,string lantern 40'
+def press_n(name): do('press n'); shot(name); do('press Escape')
+server('setblock 48 100 50 tsukumogami:upgrading_core[facing=south]', 'setblock 40 100 50 tsukumogami:small_shrine',
+       'fill 46 100 52 47 101 52 stone', 'item replace entity Tester hotbar.1 with tsukumogami:notebook')
+stand_at(48.5, 100, 52.6, 180, 25)
+do(f'item player/0 {PICKAXE}'); do('wait 45'); server('tick rate 5', 'tick unfreeze')
+do('wait 5', 'player tsukumogami dream'); shot('08-dream', 70); shot('08-flying-light', 65)
+server('tick rate 20'); do('wait 40'); press_n('08-notebook-machine')
+do('wait 5', 'use', 'wait 5'); stand_at(48.5, 101, 55.5, 180, 15); shot('08-building-guide', 25)
+do(f'item player/0 {PICKAXE}', 'wait 5', 'player tsukumogami grow 15'); stand_at(40.5, 100, 52.6, 180, 25); do('wait 30', 'use', 'wait 10')
+server('item replace entity Tester hotbar.0 with paper'); do('wait 5'); server('tick rate 5')
+do('wait 5', 'use'); shot('08-fortune', 30)
+server('tick rate 20'); do('wait 160'); press_n('08-notebook-ritual')
+do(f'item player/0 {item("pickaxe", 90)} legendary +spring_hammer,spring_hammer,spirit_lens,oil_can')
+server('gamemode survival Tester'); do('wait 5', 'inventory', 'wait 5', 'mouse 496 494'); shot('08-sockets', 10); do('close')
+server('summon husk 42.5 100 43 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:9f,Tags:["seen"]}', 'clear Tester')
+do(f'item worn/head {item("helmet", 90)} epic +clockwork_eye,clockwork_eye,clockwork_eye')
+stand_at(42.5, 100, 56, 180, 0); do('wait 20', 'hold v'); shot('08-zoom', 25); do('release v')
+server('tick freeze', 'kill @e[tag=seen]', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
+
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')
 server('kill @e[type=!player]', 'fill 4 100 9 16 104 9 stone_bricks', 'tick rate 20', 'tick unfreeze')
@@ -210,5 +232,5 @@ server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_f
 
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or list('1234567')
+chosen = sys.argv[1:] or list('12345678')
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))
