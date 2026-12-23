@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import net.minecraft.server.dedicated.Settings;
 
 /** Settings that the server and the client both need, so both read them straight from the mod. */
 public final class JsonFile {

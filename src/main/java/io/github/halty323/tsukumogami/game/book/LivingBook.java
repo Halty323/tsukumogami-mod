@@ -10,6 +10,7 @@ import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Step;
 import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.LookFile;
@@ -19,7 +20,10 @@ import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritNamesFile;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
+import io.github.halty323.tsukumogami.game.net.BookScene;
+import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import io.github.halty323.tsukumogami.game.net.ReadsBook;
+import io.github.halty323.tsukumogami.game.prank.Moustache;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
 import java.util.Map;
 import java.util.Optional;
@@ -92,6 +96,7 @@ public final class LivingBook {
         }
         var use = before.isPresent() ? LineUse.BOOK_RETURNS : notebook.isPresent() ? LineUse.WAKE : LineUse.BOOK_ARRIVES;
         Speech.sayLine(player, book.spirit(), use, RNG);
+        Steps.did(player, Step.BOOK);
     }
 
     /** An old scholar who lives in paper. */
@@ -160,11 +165,27 @@ public final class LivingBook {
         if (now.equals(before)) return;
         player.setData(ModAttachments.SUNRISES, now);
         if (now.seen() == before.seen()) return;
+        Moustache.wipeOff(player);
         if (now.seen() >= MORNINGS_WITHOUT_SLEEP || player.hasData(ModAttachments.BOOK)) arrive(player);
     }
 
     public static void isRead(ServerPlayer player, ReadsBook page) {
+        boolean opened = page.open() && !player.getData(ModAttachments.READING).open();
         player.setData(ModAttachments.READING, new Reading(page.open(), page.important()));
+        if (opened) carriedBy(player).ifPresent(stack -> open(player, stack));
+    }
+
+    /** What the player has earned. The book shows it when it's opened next. Works on both sides. */
+    public static Friendship earnedStage(Player player) {
+        return Friendship.of(Step.count(player.getData(ModAttachments.BOOK_PROGRESS).done()), player.getData(ModAttachments.WRITINGS).size());
+    }
+
+    private static void open(ServerPlayer player, ItemStack stack) {
+        player.getData(ModAttachments.BOOK).nextScene(earnedStage(player)).ifPresent(stage -> {
+            showScene(player, stack, stage);
+            Speech.linesFor(player, SpiritKind.BOOK).pick(LineUse.BOOK_SCENE, SpiritItems.spiritOf(stack).orElseThrow(), RNG)
+                    .ifPresent(text -> ModPayloads.send(player, new BookScene(text)));
+        });
     }
 
     /** The next step of the friendship: its face, its cover and maybe its name change. */

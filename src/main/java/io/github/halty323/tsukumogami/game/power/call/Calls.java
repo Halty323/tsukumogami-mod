@@ -3,10 +3,12 @@ package io.github.halty323.tsukumogami.game.power.call;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Call;
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.Step;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
@@ -40,7 +42,7 @@ public final class Calls {
         if (!player.isAlive() || player.isSpectator()) return false;
         if (!ServerConfig.isEnabled(ServerConfig.Power.CALLS)) return tell(player, "switched_off");
         var held = player.getMainHandItem();
-        if (!(held.getItem() instanceof GearItem) && SpiritItems.spiritOf(held).isPresent()) {
+        if (!(held.getItem() instanceof GearItem) && SpiritItems.spiritOf(held).filter(spirit -> Call.of(spirit.kind()).isPresent()).isPresent()) {
             return tell(player, "needs_a_body", Speech.nameOf(SpiritItems.spiritOf(held).get()));
         }
         var found = Caller.of(player);
@@ -58,6 +60,7 @@ public final class Calls {
             Speech.sayLine(player, caller.spirit(), LineUse.CALL, RNG);
             rest(player, caller.call());
         }
+        Steps.did(player, Step.CALL);
         return true;
     }
 

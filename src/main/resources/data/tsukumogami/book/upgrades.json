@@ -1,0 +1,208 @@
+{
+  "stand_in": true,
+  "order": 7,
+  "title": "Upgrades",
+  "icon": "tsukumogami:upgrading_core",
+  "unlocked_by": "tsukumogami:moved",
+  "hint": "Move a spirit into gear with a transfer shrine.",
+  "pages": [
+    {
+      "type": "text",
+      "title": "Upgrading your gear",
+      "text": "Only its spirit knows which machine can upgrade a piece of gear.\n1. Put the gear on a small shrine within 4 blocks of your bed and sleep. You see the machine in a dream.\n2. Lay the gear on an upgrading core. You see where each block goes.\n3. Hold {key.use} there with an empty hand to build with the blocks you carry.\n4. When the clockwork turns, use an upgrade on the core.\nTo take the last one out again, sneak and use the core with an empty hand.",
+      "remarks": [
+        {
+          "text": "I dream too. Of shelves.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "If you dream of somebody grumbling, that's me. I talk in your sleep.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "about": "machines",
+      "remarks": [
+        {
+          "text": "Gears. In MY day a tool was a stick with ambitions.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "It's a beautiful machine. Don't tell it. It's already turning.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:upgrading_core",
+        "tsukumogami:wooden_gear",
+        "tsukumogami:coil_spring"
+      ],
+      "text": "",
+      "remarks": [
+        {
+          "text": "Three things, one of them round. You'll manage.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Mind the spring. It minds you.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:spring_hammer",
+        "tsukumogami:clockwork_saw",
+        "tsukumogami:drill"
+      ],
+      "text": "Spring hammer, for pickaxes: breaks 3×3 blocks, 4×4 in Rare gear and 5×5 in Legendary gear.\nClockwork saw, for axes: fells whole trees.\nDrill, for shovels: digs on and on.",
+      "remarks": [
+        {
+          "text": "Five by five. Try not to stand on it.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Look at the outline before you swing. I like our floor.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:lightning_coil",
+        "tsukumogami:clockwork_eye",
+        "tsukumogami:steam_heart"
+      ],
+      "text": "Lightning coil, for swords: hits jump to others.\nClockwork eye, for helmets: hold {key.tsukumogami.clockwork_eye} to zoom.\nSteam heart, for chestplates: blasts attackers away.",
+      "remarks": [
+        {
+          "text": "With that eye you could finally read my small print.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "A heart of steam. I've known people with less.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:pistons",
+        "tsukumogami:wind_up_dash",
+        "tsukumogami:spirit_lens"
+      ],
+      "text": "Pistons, for leggings: sneak and jump high.\nWind-up dash, for boots: {key.tsukumogami.wind_up_dash} dashes ahead.\nSpirit lens, for all gear: makes the power of the spirit stronger.",
+      "remarks": [
+        {
+          "text": "Hopping. Dignified.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Hold on to me before you jump. I've a loose page.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:oil_can",
+        "tsukumogami:extending_arm",
+        "tsukumogami:flywheel"
+      ],
+      "text": "Oil can, for all gear: less wear.\nExtending arm, for tools: you reach further.\nFlywheel, for tools: faster and faster while you work without a pause.",
+      "remarks": [
+        {
+          "text": "Keep that oil AWAY from me.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "A longer arm. Good. Now you can reach the high shelf, too.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:gyroscope",
+        "tsukumogami:tea_server"
+      ],
+      "text": "Gyroscope, for armor: less knockback.\nTea server, for armor: brings tea after a fight, which heals you.\nThe same upgrade again makes it stronger, up to level 3.",
+      "remarks": [
+        {
+          "text": "TEA. Finally somebody understands civilization.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Drink your tea. I'll turn the page myself.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

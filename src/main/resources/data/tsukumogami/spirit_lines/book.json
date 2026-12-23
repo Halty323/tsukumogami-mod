@@ -42,7 +42,9 @@
     { "use": "prank", "text": "Reading time is over. My eye is tired. YOU are tiring it.", "friendship": ["stranger", "tolerated"], "stand_in": true },
     { "use": "prank", "text": "Lesson one: I decide when I'm open.", "friendship": ["stranger", "tolerated"], "stand_in": true },
     { "use": "prank", "text": "We should do that more often. They looked at YOU.", "friendship": ["companion", "friend", "family"], "stand_in": true },
-    { "use": "prank", "text": "I've improved one of the pictures in the album. Don't tell them it was me. They'll know.", "friendship": ["companion", "friend", "family"], "stand_in": true },
+    { "use": "book_draws", "text": "I've improved one of the pictures in the album. Don't tell them it was me. They'll know.", "friendship": ["companion", "friend", "family"], "stand_in": true },
+    { "use": "book_draws", "text": "Hehehe. I was in the album. I gave somebody a moustache. It suits them.", "friendship": ["companion", "friend", "family"], "stand_in": true },
+    { "use": "book_draws", "text": "I've finished a portrait today. It was missing something under the nose. Go and look.", "friendship": ["companion", "friend", "family"], "stand_in": true },
     { "use": "wake", "text": "So THAT'S where I fell asleep. Between a button and a potato. The name is Kobun-sensei.", "stand_in": true },
     { "use": "wake", "text": "Three sheets of paper and a string. THAT is what you take me for? Kobun-sensei, if you please.", "stand_in": true },
     { "use": "wake", "text": "You've been writing in me while I slept. We'll have to discuss the spelling. Kobun-sensei. With a K.", "stand_in": true },
@@ -60,6 +62,11 @@
     { "use": "book_warns", "text": "Psst. Don't turn around. {name} is up to something.", "friendship": ["friend", "family"], "stand_in": true },
     { "use": "book_warns", "text": "I've said nothing. But if I were you, I'd keep an eye on {name}.", "friendship": ["friend", "family"], "stand_in": true },
     { "use": "book_warns", "text": "{name} is giggling. That never ends well.", "friendship": ["friend", "family"], "stand_in": true },
-    { "use": "book_warns", "text": "A purely scholarly remark: {name} has a plan, and you're in it.", "friendship": ["friend", "family"], "stand_in": true }
+    { "use": "book_warns", "text": "A purely scholarly remark: {name} has a plan, and you're in it.", "friendship": ["friend", "family"], "stand_in": true },
+    { "use": "book_scene", "text": "What. WHAT. Yes, I have an eye. You have two, and you don't see me making a fuss about it. I'm Kobun-sensei. I know everything worth knowing, and I'll tell you, because you clearly won't find out by yourself. Turn the page. GENTLY.", "friendship": ["stranger"], "stand_in": true },
+    { "use": "book_scene", "text": "Oh, it's you. I've thought about it, and you may stay. Don't thank me. You're still holding me wrong.", "friendship": ["tolerated"], "stand_in": true },
+    { "use": "book_scene", "text": "Sit down, I'll only say this once. My name isn't Kobun-sensei. I made that up, it sounded expensive. It's Hogo. That's what people call spoiled paper. Somebody had no more use for me, and threw me away. ...So. Now you know. Turn the page, please.", "friendship": ["companion"], "stand_in": true },
+    { "use": "book_scene", "text": "I've been thinking. I'm a book, it takes a while. You kept me dry. You read me to the end. And you never once used me to light a fire. I'd like to stay with you. That's all. Now stop looking at me like that and turn the page.", "friendship": ["friend"], "stand_in": true },
+    { "use": "book_scene", "text": "There's one more line under your name. I'm keeping it free.", "friendship": ["family"], "stand_in": true }
   ]
 }

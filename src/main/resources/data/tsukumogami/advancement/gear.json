@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:spirit",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:craftsmans_bench"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.gear.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.gear.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "gear"
+      }
+    }
+  }
+}

@@ -48,6 +48,7 @@ final class GameTests {
         CallTest.addTo(TESTS);
         HabitTest.addTo(TESTS);
         LivingBookTest.addTo(TESTS);
+        StepsTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

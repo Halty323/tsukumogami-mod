@@ -11,7 +11,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public final class Pranks {
-    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself(), new RefuseSwing(), new SnapShut());
+    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself(), new RefuseSwing(), new SnapShut(),
+            new Moustache());
     private static final int SAFE_TICKS_AFTER_HIT = 200;
     private static final float THREE_HEARTS = 6;
     /** The spirit gloats a moment later, so the prank has time to work. */

@@ -2,6 +2,8 @@ package io.github.halty323.tsukumogami.game;
 
 import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.Album;
+import io.github.halty323.tsukumogami.core.BookProgress;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
@@ -133,6 +135,30 @@ public final class ModAttachments {
                     .serialize(Codecs.OWN_BOOK)
                     .copyOnDeath()
                     .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.OWN_BOOK.codec()))
+                    .build());
+
+    /** What the player has done and read, for their living book. */
+    public static final Supplier<AttachmentType<BookProgress>> BOOK_PROGRESS = ATTACHMENTS.register("book_progress",
+            () -> AttachmentType.builder(() -> BookProgress.NONE)
+                    .serialize(Codecs.BOOK_PROGRESS)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.BOOK_PROGRESS.codec()))
+                    .build());
+
+    /** Every spirit that the player has carried. */
+    public static final Supplier<AttachmentType<Album>> ALBUM = ATTACHMENTS.register("album",
+            () -> AttachmentType.builder(() -> Album.EMPTY)
+                    .serialize(Codecs.ALBUM)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.ALBUM.codec()))
+                    .build());
+
+    /** Which found writings are in the player's book, in the order in which they came. */
+    public static final Supplier<AttachmentType<List<String>>> WRITINGS = ATTACHMENTS.register("writings",
+            () -> AttachmentType.<List<String>>builder(() -> List.of())
+                    .serialize(Codec.STRING.listOf().fieldOf("writings"))
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
                     .build());
 
     /** How many mornings the player has seen. */

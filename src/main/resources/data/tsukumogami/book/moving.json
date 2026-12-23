@@ -1,0 +1,129 @@
+{
+  "stand_in": true,
+  "order": 5,
+  "title": "Moving a spirit",
+  "icon": "tsukumogami:transfer_shrine",
+  "unlocked_by": "tsukumogami:gear",
+  "hint": "Build a tool, a sword or a piece of armor on a craftsman's bench.",
+  "pages": [
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:transfer_shrine"
+      ],
+      "text": "It carries a spirit from one body to another.",
+      "remarks": [
+        {
+          "text": "Not me. I'm staying where my pages are.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Hold its new body steady. Moving is hard on anybody.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "How to move it",
+      "text": "1. Place the transfer shrine, and one small shrine two blocks away on each of two opposite sides.\n2. Put the spirit on one of them and empty gear on the other.\n3. Put the things it wishes for within 3 blocks of the transfer shrine. Look at that shrine to see which wishes are fulfilled.\n4. Use the transfer shrine with an empty hand, and touch nothing until the flame has arrived.",
+      "remarks": [
+        {
+          "text": "\"Touch nothing.\" I'll say it again, because it's you. NOTHING.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "You'll do it well. I've read ahead.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "How well it goes",
+      "text": "All 3 wishes: it's a little upset, and remembers everything.\n2 wishes: it forgets the oldest third of its memories.\n1 wish: it forgets half of them, and is very upset.\nNone: it lands in a potato. It keeps its memories, and you can try again.\nThe metal it hates counts as one wish less when it's near.",
+      "remarks": [
+        {
+          "text": "The potato isn't a joke. The potato has never been a joke.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "If it ends in a potato, be kind. It's still them in there.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "Hehe. Potato.",
+          "mood": [
+            "happy",
+            "devoted"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "What it does for you",
+      "text": "In its new body, a spirit has a power. The tooltip says which one, with numbers.\nLantern: smelts what you mine, burns what you hit, and protects you from fire.\nBroom: takes whole veins, sweeps monsters away, and makes you quick.\nUmbrella: holds lava back, blocks and strikes back, and swallows hits.\nMirror: copies ores, strikes twice, and throws damage back.\nLute: more experience, monsters that change sides, and sleepy ones.\nSandals: a tool that flies ahead, strikes from afar, and a rescue from death.",
+      "remarks": [
+        {
+          "text": "My power is KNOWLEDGE. It doesn't fit into a pickaxe.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Whatever they do, I do the explaining. Every hero needs one.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Calling a spirit",
+      "text": "{key.tsukumogami.call} calls the spirit in the gear you hold, or in the armor you wear. It comes out and helps you, once every 90 seconds.\nLantern: soul flames hunt monsters. Broom: you fly on it. Umbrella: lightning.\nMirror: your reflection fights beside you. Lute: monsters have to dance. Sandals: back to a place you marked.\nSneak while you call the sandals to mark the place where you stand.",
+      "remarks": [
+        {
+          "text": "You can't call me. I come when I want to. I'm just always here.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Call, and they come. I had to learn that people do that, too.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

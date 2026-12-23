@@ -1,0 +1,38 @@
+{
+  "stand_in": true,
+  "order": 99,
+  "icon": "minecraft:air",
+  "pages": [
+    {
+      "type": "live",
+      "about": "blank",
+      "remarks": [
+        {
+          "text": "There's nothing here. Stop looking at it. It can tell.",
+          "friendship": [
+            "stranger"
+          ]
+        },
+        {
+          "text": "No, I don't know who writes on this page. Turn it. Now, please.",
+          "friendship": [
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I've asked it, too. It didn't answer. That's not the same as nobody being there.",
+          "friendship": [
+            "companion"
+          ]
+        },
+        {
+          "text": "One day you'll go where this page is. I'd like to be with you then. I'd like it less if you were alone.",
+          "friendship": [
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

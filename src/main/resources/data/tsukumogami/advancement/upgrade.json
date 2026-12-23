@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:dream",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:wooden_gear"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.upgrade.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.upgrade.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "upgrade"
+      }
+    }
+  }
+}

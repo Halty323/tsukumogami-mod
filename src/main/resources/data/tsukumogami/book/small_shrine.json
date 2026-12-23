@@ -1,0 +1,78 @@
+{
+  "stand_in": true,
+  "order": 4,
+  "title": "The small shrine",
+  "icon": "tsukumogami:small_shrine",
+  "unlocked_by": "tsukumogami:gear",
+  "hint": "Build a tool, a sword or a piece of armor on a craftsman's bench.",
+  "pages": [
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:small_shrine"
+      ],
+      "text": "A seat for one spirit. Put its body on it by using the shrine, and take it back with an empty hand.",
+      "remarks": [
+        {
+          "text": "Don't you even THINK of putting me on that.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "A lovely thing. For others.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Offerings",
+      "text": "Use any food on the shrine while a spirit sits on it. Each of the first three offerings teaches you one of its wishes.\nAfter that, food cheers it up a little, once per Minecraft day.\nThe wishes stand in its tooltip and in this book.",
+      "remarks": [
+        {
+          "text": "I don't eat. I once had a bookmark. It was enough.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "If there's cake, I'd like to LOOK at it.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Three wishes",
+      "text": "A spirit wants these things around it when it moves:\n1. Something hot or something cold, such as a campfire or ice.\n2. Water, plants or books.\n3. A block of the metal it loves: copper, iron or gold.\nIt also tells you which metal it hates. Keep that one away, and don't build its body from it.",
+      "remarks": [
+        {
+          "text": "Those who wish for books have taste.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I have one wish. It's quiet. I've given up on it, happily.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

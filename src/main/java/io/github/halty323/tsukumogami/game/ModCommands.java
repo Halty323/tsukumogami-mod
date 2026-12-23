@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.MischiefKind;
@@ -16,6 +17,7 @@ import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Temperament;
+import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.gear.CraftsmansBenchMenu;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
@@ -66,6 +68,10 @@ final class ModCommands {
         }
         var mood = Commands.literal("mood").then(Commands.argument("mood", IntegerArgument.integer(Spirit.MIN_MOOD, Spirit.MAX_MOOD))
                 .executes(c -> mood(c.getSource(), IntegerArgument.getInteger(c, "mood"))));
+        var friendship = Commands.literal("friendship");
+        for (var stage : Friendship.values()) {
+            friendship.then(Commands.literal(Codecs.lowerCase(stage)).executes(c -> friendship(c.getSource(), stage)));
+        }
         dispatcher.register(Commands.literal("tsukumogami")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(give)
@@ -73,6 +79,7 @@ final class ModCommands {
                 .then(grow)
                 .then(rarity)
                 .then(mood)
+                .then(friendship)
                 .then(Commands.literal("call").executes(c -> call(c.getSource())))
                 .then(Commands.literal("dream").executes(c -> dream(c.getSource())))
                 .then(trigger));
@@ -177,6 +184,14 @@ final class ModCommands {
         var stack = source.getPlayerOrException().getMainHandItem();
         if (SpiritItems.spiritOf(stack).isEmpty()) return holdsNothingFitting(source);
         SpiritItems.update(stack, spirit -> spirit.withMood(mood));
+        return 1;
+    }
+
+    /** Between the player and their living book, whatever they have done. */
+    private static int friendship(CommandSourceStack source, Friendship stage) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        LivingBook.arrive(player);
+        LivingBook.showScene(player, LivingBook.carriedBy(player).orElseThrow(), stage);
         return 1;
     }
 

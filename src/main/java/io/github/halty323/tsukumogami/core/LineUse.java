@@ -47,12 +47,16 @@ public enum LineUse {
     /** After it was lost or left somewhere. */
     BOOK_RETURNS,
     /** When it knows about the prank of somebody else. {@code {name}} is who plans it. */
-    BOOK_WARNS;
+    BOOK_WARNS,
+    /** When it's opened for the first time, and when they have become better friends. */
+    BOOK_SCENE,
+    /** After it has painted a moustache on a portrait in the album. */
+    BOOK_DRAWS;
 
-    private static final Set<LineUse> OF_THE_BOOK = EnumSet.of(CHATTER, CRYPTIC, PRANK, WAKE, BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS);
+    private static final Set<LineUse> OF_THE_BOOK = EnumSet.of(CHATTER, CRYPTIC, PRANK, WAKE, BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS, BOOK_SCENE, BOOK_DRAWS);
 
     /** What can happen to a spirit of this kind, and so needs words. */
     public static Set<LineUse> of(SpiritKind kind) {
-        return kind == SpiritKind.BOOK ? OF_THE_BOOK : EnumSet.complementOf(EnumSet.of(BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS));
+        return kind == SpiritKind.BOOK ? OF_THE_BOOK : EnumSet.complementOf(EnumSet.of(BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS, BOOK_SCENE, BOOK_DRAWS));
     }
 }

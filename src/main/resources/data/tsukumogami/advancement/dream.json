@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:moved",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_bed"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.dream.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.dream.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "dream"
+      }
+    }
+  }
+}

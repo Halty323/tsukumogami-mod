@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.game.ModEffects;
 import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.ServerConfig;
+import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
@@ -31,6 +32,7 @@ public final class Tsukumogami {
         ModAttachments.ATTACHMENTS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        Steps.TRIGGERS.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 

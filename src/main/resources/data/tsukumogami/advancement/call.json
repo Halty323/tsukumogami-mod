@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:moved",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.call.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.call.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "call"
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.test;
 
 import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
+import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.LineUse;
@@ -19,6 +20,7 @@ import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.book.Reading;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
+import io.github.halty323.tsukumogami.game.prank.Moustache;
 import io.github.halty323.tsukumogami.game.prank.SnapShut;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,7 @@ final class LivingBookTest {
         tests.put("book_remembers_what_happened_to_it", withPlayer(LivingBookTest::bookRemembersWhatHappenedToIt));
         tests.put("book_has_words_at_every_stage", withPlayer(LivingBookTest::bookHasWordsAtEveryStage));
         tests.put("friends_are_warned_once", withPlayer(LivingBookTest::friendsAreWarnedOnce));
+        tests.put("moustache_is_gone_the_next_morning", withPlayer(LivingBookTest::moustacheIsGoneTheNextMorning));
         tests.put("teasing_stops_at_companion", LivingBookTest::teasingStopsAtCompanion);
         tests.put("nobody_says_its_name_too_early", LivingBookTest::nobodySaysItsNameTooEarly);
     }
@@ -219,6 +222,7 @@ final class LivingBookTest {
         for (var stage : Friendship.values()) {
             for (var use : LineUse.of(SpiritKind.BOOK)) {
                 if (use == LineUse.BOOK_WARNS && !stage.isAtLeast(Friendship.FRIEND)) continue;
+                if (use == LineUse.BOOK_DRAWS && !stage.isAtLeast(Friendship.COMPANION)) continue;
                 helper.assertTrue(LineLoader.book(SpiritKind.BOOK, stage).pick(use, spirit, new Random(1)).isPresent(),
                         "nothing to say to a " + stage + " for " + use);
             }
@@ -237,6 +241,21 @@ final class LivingBookTest {
         helper.assertTrue(Thoughts.warn(player, broom, timers, new Random(1)).isEmpty(), "warns twice in an hour");
         helper.assertValueEqual(Thoughts.takeSuspect(player), Optional.of(broom.id()), "who does it");
         helper.assertValueEqual(Thoughts.takeSuspect(player), Optional.empty(), "who does the next one");
+    }
+
+    private static void moustacheIsGoneTheNextMorning(GameTestHelper helper, ServerPlayer player) {
+        var book = book(helper, player);
+        var prank = new Moustache();
+        var broom = SpiritFactory.create(SpiritKind.BROOM, SpiritNamesFile.names(), 0, new Random(2));
+        player.setData(ModAttachments.ALBUM, Album.EMPTY.with(broom, BodyType.BROOM));
+        helper.assertFalse(prank.canRun(player, book), "a stranger gets a moustache");
+        LivingBook.showScene(player, book, Friendship.COMPANION);
+        helper.assertTrue(prank.canRun(player, book), "a companion gets none");
+        prank.run(player, book, new Random(1));
+        helper.assertValueEqual(player.getData(ModAttachments.ALBUM).moustache(), Optional.of(broom.id()), "who has it");
+        LivingBook.watchTheSky(player, 5 * DAY);
+        LivingBook.watchTheSky(player, 6 * DAY);
+        helper.assertValueEqual(player.getData(ModAttachments.ALBUM).moustache(), Optional.empty(), "who has it the next morning");
     }
 
     private static void teasingStopsAtCompanion(GameTestHelper helper) {

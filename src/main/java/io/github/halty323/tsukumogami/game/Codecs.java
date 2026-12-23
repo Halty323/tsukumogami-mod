@@ -4,7 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.BookPage;
+import io.github.halty323.tsukumogami.core.BookProgress;
 import io.github.halty323.tsukumogami.core.Call;
 import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.Expression;
@@ -20,6 +23,7 @@ import io.github.halty323.tsukumogami.core.MachinePart;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
+import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.Notes;
 import io.github.halty323.tsukumogami.core.OwnBook;
 import io.github.halty323.tsukumogami.core.Page;
@@ -33,6 +37,7 @@ import io.github.halty323.tsukumogami.core.Role;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Step;
 import io.github.halty323.tsukumogami.core.Sunrises;
 import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.Temperament;
@@ -42,6 +47,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.UUIDUtil;
 
@@ -51,6 +57,9 @@ public final class Codecs {
 
     public static final Codec<BodyType> BODY_TYPE = enumCodec(BodyType.class);
     public static final Codec<Friendship> FRIENDSHIP = enumCodec(Friendship.class);
+    public static final Codec<MoodLevel> MOOD = enumCodec(MoodLevel.class);
+    public static final Codec<BookPage.Subject> SUBJECT = enumCodec(BookPage.Subject.class);
+    public static final Codec<Step> STEP = enumCodec(Step.class);
 
     private static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("dimension").forGetter(Place::dimension),
@@ -135,6 +144,21 @@ public final class Codecs {
             Codec.INT.fieldOf("copy").forGetter(OwnBook::copy),
             FRIENDSHIP.optionalFieldOf("shown").forGetter(OwnBook::shown)
     ).apply(i, OwnBook::new));
+
+    private static final Codec<Set<String>> NAMES = Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf);
+
+    static final MapCodec<BookProgress> BOOK_PROGRESS = RecordCodecBuilder.mapCodec(i -> i.group(
+            NAMES.optionalFieldOf("done", Set.of()).forGetter(BookProgress::done),
+            NAMES.optionalFieldOf("read", Set.of()).forGetter(BookProgress::read)
+    ).apply(i, BookProgress::new));
+
+    static final MapCodec<Album> ALBUM = RecordCodecBuilder.mapCodec(i -> i.group(
+            RecordCodecBuilder.<Album.Portrait>create(portrait -> portrait.group(
+                    SPIRIT.fieldOf("spirit").forGetter(Album.Portrait::spirit),
+                    BODY_TYPE.fieldOf("body").forGetter(Album.Portrait::body)
+            ).apply(portrait, Album.Portrait::new)).listOf().fieldOf("portraits").forGetter(Album::portraits),
+            UUIDUtil.STRING_CODEC.optionalFieldOf("moustache").forGetter(Album::moustache)
+    ).apply(i, Album::new));
 
     static final MapCodec<Sunrises> SUNRISES = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.LONG.fieldOf("day").forGetter(Sunrises::day),

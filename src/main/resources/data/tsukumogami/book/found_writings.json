@@ -1,0 +1,31 @@
+{
+  "stand_in": true,
+  "order": 8,
+  "title": "Found writings",
+  "icon": "minecraft:paper",
+  "unlocked_by": "tsukumogami:farm",
+  "hint": "Go to an abandoned farm and look into its chests.",
+  "pages": [
+    {
+      "type": "live",
+      "about": "writings",
+      "remarks": [
+        {
+          "text": "Other people's paper. In ME. I'll allow it.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Somebody wrote these for somebody. We'll keep them dry.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

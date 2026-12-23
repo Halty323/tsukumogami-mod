@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "tsukumogami:notebook"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.book.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.book.description"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/adventure"
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "book"
+      }
+    }
+  }
+}

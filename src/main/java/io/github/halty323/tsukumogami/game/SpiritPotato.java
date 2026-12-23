@@ -4,6 +4,7 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.Spirit;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;

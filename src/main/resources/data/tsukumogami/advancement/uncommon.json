@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:fortune",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:tofu"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.uncommon.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.uncommon.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "uncommon"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:farm",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:old_broom"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.spirit.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.spirit.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "spirit"
+      }
+    }
+  }
+}
