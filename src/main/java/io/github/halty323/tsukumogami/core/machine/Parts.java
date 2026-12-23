@@ -1,15 +1,16 @@
 package io.github.halty323.tsukumogami.core.machine;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Everything that a sentence can be made of, in the order of the dropdowns. All combinations work. */
 public final class Parts {
     private static final int USUAL_NUMBER = 64;
 
-    private static final List<Action> ACTIONS = List.of(Carrying.values());
-    private static final List<Target> TARGETS = List.of(
-            new Target.Everything(), new Target.These(List.of()), new Target.Except(List.of()), new Target.Group("ores"));
+    private static final List<Action> ACTIONS = Stream.<Action>concat(Stream.concat(Arrays.stream(Carrying.values()), PaperWork.ALL.stream()),
+            Arrays.stream(SpiritWork.values())).toList();
     private static final List<Condition> CONDITIONS = List.of(
             new Condition.Always(), new Condition.Fewer(USUAL_NUMBER), new Condition.More(USUAL_NUMBER),
             new Condition.When("day", Condition.Moment::day), new Condition.When("night", moment -> !moment.day()),
@@ -23,7 +24,7 @@ public final class Parts {
     }
 
     public static List<Target> targetsFor(Action action) {
-        return TARGETS;
+        return action.targets();
     }
 
     public static List<Condition> conditions() {

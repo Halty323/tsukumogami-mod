@@ -121,9 +121,10 @@ def save(picture, folder, name):
 
 
 def from_text(text, colors):
-    picture = Image.new("RGBA", (SIZE, SIZE), CLEAR)
     rows = [row.strip() for row in text.strip().splitlines()]
-    assert len(rows) == SIZE and all(len(row) == SIZE for row in rows), text
+    size = len(rows)
+    assert size % SIZE == 0 and all(len(row) == size for row in rows), text
+    picture = Image.new("RGBA", (size, size), CLEAR)
     for y, row in enumerate(rows):
         for x, letter in enumerate(row):
             if letter != ".":

@@ -63,6 +63,7 @@ final class GameTests {
         EmaTest.addTo(TESTS);
         CraneTest.addTo(TESTS);
         MachinePrankTest.addTo(TESTS);
+        PaperPeopleTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

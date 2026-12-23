@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.halty323.tsukumogami.core.machine.Condition.Fewer;
 import io.github.halty323.tsukumogami.core.machine.Condition.Moment;
 import io.github.halty323.tsukumogami.core.machine.Condition.More;
-import io.github.halty323.tsukumogami.core.machine.Target.Everything;
 import io.github.halty323.tsukumogami.core.machine.Target.Group;
 import io.github.halty323.tsukumogami.core.machine.Target.These;
 import java.util.List;
@@ -177,7 +176,7 @@ class PlannerTest {
         var room = new TestRoom();
         var chest = room.chest(9);
         var other = room.chest(9);
-        room.put(chest, IRON, 100).put(chest, BREAD, 3).hang(chest, BRING, new Everything()).hang(chest, TAKE, ONLY_IRON).run();
+        room.put(chest, IRON, 100).put(chest, BREAD, 3).hang(chest, BRING, Target.EVERYTHING).hang(chest, TAKE, ONLY_IRON).run();
         assertEquals(Set.of(BREAD.id()), chest.kinds());
         assertEquals(100, other.count(IRON.id()));
     }
@@ -212,7 +211,7 @@ class PlannerTest {
         var side = room.machine(1, onlyTakes(COAL));
         var bottom = room.machine(1, onlyGives());
         room.put(bottom, 0, ingot, 12);
-        room.hang(top, BRING, ONLY_IRON).hang(side, BRING, new Everything(), new Fewer(16)).hang(bottom, TAKE).run();
+        room.hang(top, BRING, ONLY_IRON).hang(side, BRING, Target.EVERYTHING, new Fewer(16)).hang(bottom, TAKE).run();
         assertEquals(64, top.count(IRON.id()), room::toString);
         assertEquals(16, side.count(COAL.id()));
         assertEquals(0, bottom.count(ingot.id()));
@@ -327,7 +326,7 @@ class PlannerTest {
 
     @Test void everySentenceTheScreenOffersDoesSomething() {
         for (var where : List.of(Hanging.STAND, Hanging.CHEST, Hanging.MACHINE)) {
-            for (var action : Parts.actions()) {
+            for (var action : Carrying.values()) {
                 if (!action.fits(where)) continue;
                 for (var prototype : Parts.targetsFor(action)) {
                     var target = switch (prototype) {
@@ -376,10 +375,10 @@ class PlannerTest {
         }
         for (int i = random.nextInt(4); i > 0; i--) room.lie(randomItem(random), 1);
         for (int i = 1 + random.nextInt(5); i > 0; i--) {
-            var action = Parts.actions().get(random.nextInt(Parts.actions().size()));
+            var action = Carrying.values()[random.nextInt(Carrying.values().length)];
             var box = random.nextInt(3) == 0 ? null : room.boxes.get(1 + random.nextInt(room.boxes.size()));
             var target = switch (random.nextInt(4)) {
-                case 0 -> new Everything();
+                case 0 -> Target.EVERYTHING;
                 case 1 -> new These(List.of(randomItem(random).id(), "ore_none"));
                 case 2 -> new Target.Except(List.of(randomItem(random).id()));
                 default -> new Group(randomItem(random).group());

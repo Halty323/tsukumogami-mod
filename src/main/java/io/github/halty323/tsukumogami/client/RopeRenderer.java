@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
-/** The spirit on its stand, the rope with paper zigzags around everything it looks after, and the cranes that fly in there. */
+/** The spirit on its stand, the rope with paper zigzags around everything it looks after, and all the paper that works in there. */
 final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer.State> {
     private static final Identifier ROPE = Tsukumogami.id("textures/entity/shimenawa.png");
     private static final Identifier PAPER = Tsukumogami.id("textures/entity/shide.png");
@@ -56,14 +56,17 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         Rope rope = Rope.NONE;
         float time;
         final CraneRenderer.State cranes = new CraneRenderer.State();
+        final PaperFigureRenderer.State figures = new PaperFigureRenderer.State();
     }
 
     private final CraneRenderer cranes;
+    private final PaperFigureRenderer figures;
     private final Map<YorishiroBlockEntity, Rope> ropes = new WeakHashMap<>();
 
     RopeRenderer(BlockEntityRendererProvider.Context context) {
         super(context, State::new, ON_STAND);
         cranes = new CraneRenderer(context);
+        figures = new PaperFigureRenderer(context);
     }
 
     /** The rope is far away from its stand, so it's still there when nobody looks at the stand. */
@@ -89,6 +92,7 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         super.extractRenderState(stand, state, partialTicks, camera, breaking);
         cranes.extract(stand, state.cranes, partialTicks);
+        figures.extract(stand, state.figures, partialTicks);
         var level = stand.getLevel();
         if (level == null || stand.rope().isEmpty()) {
             state.rope = Rope.NONE;
@@ -168,6 +172,7 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, pose, collector, camera);
         cranes.submit(state.cranes, pose, collector, camera);
+        figures.submit(state.figures, pose, collector);
         if (state.rope.sides().isEmpty()) return;
         var rope = state.rope;
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(ROPE), (at, buffer) -> {

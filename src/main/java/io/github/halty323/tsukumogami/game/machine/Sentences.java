@@ -46,7 +46,11 @@ public final class Sentences {
             for (int i = 0; i < wanted.size(); i++) {
                 var field = fields.get(i);
                 if (wanted.get(i).getClass() != field.getClass()) return DataResult.error(() -> "Wrong kind of field for " + id);
-                filled.add(field instanceof Field.Choice choice ? new Field.Choice(((Field.Choice) wanted.get(i)).list(), choice.chosen()) : field);
+                filled.add(switch (field) {
+                    case Field.Number number -> number;
+                    case Field.Choice choice -> new Field.Choice(((Field.Choice) wanted.get(i)).list(), choice.chosen());
+                    case Field.Items items -> new Field.Items(((Field.Items) wanted.get(i)).row(), items.ids());
+                });
             }
             return DataResult.success(known.get().with(filled));
         }

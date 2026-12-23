@@ -1,13 +1,18 @@
 package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.BondStage;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.machine.Action;
+import io.github.halty323.tsukumogami.core.machine.Carrying;
 import io.github.halty323.tsukumogami.core.machine.Condition.Moment;
 import io.github.halty323.tsukumogami.core.machine.Conflicts;
 import io.github.halty323.tsukumogami.core.machine.Hanging;
 import io.github.halty323.tsukumogami.core.machine.Homes;
 import io.github.halty323.tsukumogami.core.machine.Plaque;
 import io.github.halty323.tsukumogami.core.machine.Problem;
+import io.github.halty323.tsukumogami.core.machine.Sentence;
+import io.github.halty323.tsukumogami.core.machine.Target;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.ArrayList;
@@ -20,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,6 +76,8 @@ public final class Place {
     private final Map<Key, Integer> ids = new HashMap<>();
     private final Cranes cranes;
     private final MachinePranks pranks;
+    private final Stores stores;
+    private final List<Work> works;
     private Homes homes;
     private int nextId;
     private int ticksUntilLook;
@@ -86,6 +94,8 @@ public final class Place {
         homes = remembered(stand.homes());
         cranes = new Cranes(level, this);
         pranks = new MachinePranks(level, this);
+        stores = new Stores(level, this);
+        works = List.of(new PaperPeople(level, this));
     }
 
     public static boolean isSmallEnough(BoundingBox box) {
@@ -120,6 +130,12 @@ public final class Place {
         if (--ticksUntilLook <= 0) lookAgain();
         cranes.tick(level.getGameTime());
         pranks.tick(level.getGameTime());
+        for (var work : works) work.tick(level.getGameTime());
+    }
+
+    /** The rope is gone. */
+    void stop() {
+        works.forEach(Work::stop);
     }
 
     BoundingBox box() {
@@ -132,6 +148,10 @@ public final class Place {
 
     public Cranes cranes() {
         return cranes;
+    }
+
+    Stores stores() {
+        return stores;
     }
 
     MachinePranks pranks() {
@@ -174,6 +194,23 @@ public final class Place {
         var kinds = EnumSet.noneOf(SpiritKind.class);
         for (var worker : workers()) kinds.add(SpiritItems.spiritOf(worker.item()).orElseThrow().kind());
         return kinds;
+    }
+
+    boolean hasFriendsOrRivals() {
+        var workers = workers();
+        for (int i = 0; i < workers.size(); i++) {
+            for (int j = i + 1; j < workers.size(); j++) {
+                var stage = stageOf(workers.get(i), workers.get(j));
+                if (stage.isFriendly() || stage == BondStage.RIVALS) return true;
+            }
+        }
+        return false;
+    }
+
+    /** How well two of them get along. Spirits of two players don't know each other. */
+    static BondStage stageOf(YorishiroBlockEntity one, YorishiroBlockEntity other) {
+        if (!one.owner().equals(other.owner())) return BondStage.STRANGERS;
+        return one.bonds().stage(SpiritItems.spiritOf(one.item()).orElseThrow().id(), SpiritItems.spiritOf(other.item()).orElseThrow().id());
     }
 
     // Looking
@@ -319,17 +356,56 @@ public final class Place {
     List<Plaque> sentences() {
         var kinds = kinds();
         var written = new ArrayList<Plaque>();
-        boolean isDay = !level.isDarkOutside();
-        boolean isRaining = level.isRaining();
         for (int i = 0; i < plaques.size(); i++) {
             var hung = plaques.get(i);
             var sentence = hung.plaque().sentence();
-            if (hung.storage() == NOTHING || sentence.isEmpty()) continue;
+            if (hung.storage() == NOTHING || sentence.isEmpty() || !(sentence.get().action() instanceof Carrying)) continue;
             if (sentence.get().action().needs().filter(kind -> !kinds.contains(kind)).isPresent()) continue;
-            var moment = new Moment(isDay, isRaining, level.hasNeighborSignal(hung.plaque().getBlockPos()));
-            written.add(new Plaque(i, sentence.get(), hung.storage(), touching(hung), moment));
+            written.add(new Plaque(i, sentence.get(), hung.storage(), touching(hung), moment(hung.plaque())));
         }
         return written;
+    }
+
+    /** A plaque with a sentence that somebody can work on right now, no matter how many things are here. */
+    record Task(EmaBlockEntity plaque, int storage, Sentence sentence) {
+        BlockPos pos() {
+            return plaque.getBlockPos();
+        }
+
+        Target target() {
+            return sentence.target();
+        }
+
+        boolean isCounting() {
+            return sentence.fewerThan() < Integer.MAX_VALUE || sentence.moreThan() >= 0;
+        }
+    }
+
+    /** The first one counts most. */
+    List<Task> tasks(Predicate<Action> wanted) {
+        var kinds = kinds();
+        var tasks = new ArrayList<Task>();
+        if (kinds.isEmpty() || !ServerConfig.isPlaceEnabled()) return tasks;
+        for (var hung : plaques) {
+            var plaque = hung.plaque();
+            var sentence = plaque.sentence().orElse(null);
+            if (sentence == null || !wanted.test(sentence.action()) || plaque.isRemoved() || plaque.isBeingWritten()) continue;
+            if (!sentence.fits(hung.where()) || hung.storage() == NOTHING && hung.where() != Hanging.BLOCK) continue;
+            if (sentence.problem().isPresent() || sentence.action().needs().filter(kind -> !kinds.contains(kind)).isPresent()) continue;
+            if (sentence.holds(moment(plaque))) tasks.add(new Task(plaque, hung.storage(), sentence));
+        }
+        return tasks;
+    }
+
+    private Moment moment(EmaBlockEntity plaque) {
+        return new Moment(!level.isDarkOutside(), level.isRaining(), level.hasNeighborSignal(plaque.getBlockPos()));
+    }
+
+    /** Whether a block belongs to the machine itself: a stand, a plaque, what it hangs on, or a chest that is looked after. */
+    boolean isPartOfIt(BlockPos pos) {
+        var block = level.getBlockState(pos).getBlock();
+        return block instanceof Yorishiro || block instanceof Ema || block instanceof BookMachineBlock
+                || containers.stream().anyMatch(storage -> storage.isAt(pos)) || plaques.stream().anyMatch(hung -> hung.plaque().hangsOn().equals(pos));
     }
 
     /** The chest itself, and all that stand beside, above or below it. */
@@ -354,7 +430,7 @@ public final class Place {
             var hung = plaques.get(i);
             if (hung.plaque() != plaque) continue;
             var sentence = plaque.sentence().orElseThrow();
-            if (hung.storage() == NOTHING) return Optional.of(sentence.fits(hung.where()) ? Problem.OFF_LIMITS : Problem.WRONG_PLACE);
+            if (hung.storage() == NOTHING && hung.where() != Hanging.BLOCK) return Optional.of(sentence.fits(hung.where()) ? Problem.OFF_LIMITS : Problem.WRONG_PLACE);
             if (workers().isEmpty()) return Optional.of(Problem.NO_SPIRIT);
             var moment = new Moment(true, false, false);
             var all = new ArrayList<Plaque>();

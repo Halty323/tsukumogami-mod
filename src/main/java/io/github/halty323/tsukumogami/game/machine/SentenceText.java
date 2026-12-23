@@ -1,12 +1,16 @@
 package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.machine.Action.Counted;
 import io.github.halty323.tsukumogami.core.machine.Condition;
 import io.github.halty323.tsukumogami.core.machine.Field;
 import io.github.halty323.tsukumogami.core.machine.Part;
 import io.github.halty323.tsukumogami.core.machine.Sentence;
+import io.github.halty323.tsukumogami.core.machine.Target;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -22,19 +26,27 @@ public final class SentenceText {
 
     /** Such as "Bring iron ingots here, as long as fewer than 64 are here." */
     public static MutableComponent of(Sentence sentence) {
-        var what = part(sentence.target());
-        var text = Component.translatable(KEY + "action." + sentence.action().id(), what);
+        var parts = Stream.concat(Stream.of(part("target.", sentence.target())), fields(sentence.action()));
+        var text = Component.translatable(KEY + "action." + sentence.action().id(), parts.toArray());
         var when = new ArrayList<Component>();
         for (var condition : sentence.conditions()) {
-            if (!(condition instanceof Condition.Always)) when.add(part(condition));
+            if (!(condition instanceof Condition.Always)) when.add(condition(condition, sentence.action().counted()));
         }
         for (int i = 0; i < when.size(); i++) text = Component.translatable(KEY + (i == 0 ? "when" : "and"), text, when.get(i));
         return Component.translatable(KEY + "end", text);
     }
 
-    private static MutableComponent part(Part<?> part) {
-        var key = KEY + (part instanceof Condition ? "condition." : "target.") + part.id();
-        return Component.translatable(key, part.fields().stream().map(SentenceText::field).toArray());
+    private static MutableComponent condition(Condition condition, Counted counted) {
+        boolean isElsewhere = counted == Counted.IN_THE_CHESTS && !condition.fields().isEmpty();
+        return Component.translatable(KEY + "condition." + condition.id() + (isElsewhere ? ".in_the_chests" : ""), fields(condition).toArray());
+    }
+
+    private static MutableComponent part(String kind, Part<?> part) {
+        return Component.translatable(KEY + kind + part.id(), fields(part).toArray());
+    }
+
+    private static Stream<Component> fields(Part<?> part) {
+        return part.fields().stream().map(SentenceText::field);
     }
 
     private static Component field(Field field) {
@@ -47,7 +59,12 @@ public final class SentenceText {
 
     /** The name of something in one of the lists, such as a group of items. */
     public static MutableComponent choice(String list, String chosen) {
-        return Component.translatableWithFallback(Tsukumogami.ID + "." + list + "." + chosen, chosen);
+        if (list.equals(Target.Creature.MONSTERS) || list.equals(Target.Creature.ANIMALS)) {
+            var known = Optional.ofNullable(Identifier.tryParse(chosen)).flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional);
+            return known.map(type -> type.getDescription().copy()).orElseGet(() -> Component.translatable(KEY + "nothing"));
+        }
+        var names = list.equals(Target.Group.BLOCKS) ? Target.Group.ITEMS : list;
+        return Component.translatableWithFallback(Tsukumogami.ID + "." + names + "." + chosen, chosen);
     }
 
     private static Component names(List<String> ids) {

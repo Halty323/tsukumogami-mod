@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.game.machine;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.machine.Field;
 import io.github.halty323.tsukumogami.core.machine.Hanging;
+import io.github.halty323.tsukumogami.core.machine.PaperWork;
 import io.github.halty323.tsukumogami.core.machine.Problem;
 import io.github.halty323.tsukumogami.core.machine.Sentence;
 import io.github.halty323.tsukumogami.core.machine.Target;
@@ -20,6 +21,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -62,7 +64,7 @@ public final class EmaMenu extends AbstractContainerMenu {
 
     EmaMenu(int id, Inventory inventory, EmaBlockEntity plaque) {
         this(id, inventory, plaque, new About(plaque.getBlockPos(), plaque.where(), plaque.place().map(Place::kinds).orElse(Set.of()),
-                Map.of(Target.Group.LIST, ItemGroups.all())), new ContainerData() {
+                lists((ServerPlayer) inventory.player)), new ContainerData() {
             @Override
             public int get(int index) {
                 return plaque.problem().map(one -> one.ordinal() + 1).orElse(0);
@@ -77,6 +79,11 @@ public final class EmaMenu extends AbstractContainerMenu {
             }
         });
         plaque.startWriting();
+    }
+
+    private static Map<String, List<String>> lists(ServerPlayer player) {
+        return Map.of(Target.Group.ITEMS, ItemGroups.all(), Target.Group.BLOCKS, Rows.blockGroups(), PaperWork.REACH, PaperWork.REACHES,
+                Target.Creature.MONSTERS, Creatures.metBy(player), Target.Creature.ANIMALS, Creatures.raised());
     }
 
     EmaMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {
@@ -122,9 +129,12 @@ public final class EmaMenu extends AbstractContainerMenu {
     private boolean isKnown(Field field) {
         return switch (field) {
             case Field.Number number -> true;
-            case Field.Choice choice -> about.lists().getOrDefault(choice.list(), List.of()).contains(choice.chosen());
+            // Somebody else may have written down a monster that this player has never met.
+            case Field.Choice choice -> about.lists().getOrDefault(choice.list(), List.of()).contains(choice.chosen())
+                    || plaque.sentence().filter(written -> written.target().fields().contains(choice)).isPresent();
             case Field.Items items -> items.ids().stream().allMatch(id ->
-                    Optional.ofNullable(Identifier.tryParse(id)).filter(BuiltInRegistries.ITEM::containsKey).isPresent());
+                    Optional.ofNullable(Identifier.tryParse(id)).flatMap(BuiltInRegistries.ITEM::getOptional).filter(item -> Rows.fits(items.row(), item))
+                            .isPresent());
         };
     }
 

@@ -144,7 +144,7 @@ final class TestRoom {
     }
 
     TestRoom hang(@Nullable Box box, Action action) {
-        return hang(box, action, new Target.Everything());
+        return hang(box, action, Target.EVERYTHING);
     }
 
     Room view() {

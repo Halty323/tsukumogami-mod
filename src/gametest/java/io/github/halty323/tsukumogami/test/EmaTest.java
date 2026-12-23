@@ -45,7 +45,7 @@ import net.minecraft.world.phys.AABB;
 /** Plaques: what stands on them, where they hang, and what the server believes. */
 final class EmaTest {
     static final Condition ALWAYS = new Condition.Always();
-    static final Target EVERYTHING = new Target.Everything();
+    static final Target EVERYTHING = Target.EVERYTHING;
 
     private EmaTest() {}
 

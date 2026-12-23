@@ -35,6 +35,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Cranes {
     private static final int[] BY_MOOD = {3, 3, 4, 6, 8};
+    /** Friends help each other, and rivals want to show each other. */
+    private static final int WITH_FRIENDS_OR_RIVALS = 2;
     private static final int TICKS_BEFORE_TAKING_OFF = 10;
     private static final double TICKS_PER_BLOCK = 20 / 12.0;
     /** Thinking takes time, so it's done for several cranes at once. */
@@ -58,6 +60,7 @@ public final class Cranes {
     private final List<Flight> flights = new ArrayList<>();
     /** When somebody was last seen with an open chest. */
     private final Map<Integer, Long> openAt = new HashMap<>();
+    private long noticedAt = Long.MIN_VALUE;
     private long thinksAt;
     private int checks;
     private Optional<String> tooMuchOf = Optional.empty();
@@ -83,7 +86,7 @@ public final class Cranes {
         var workers = place.workers();
         int happiest = workers.stream().mapToInt(one -> BY_MOOD[MoodLevel.of(SpiritItems.spiritOf(one.item()).orElseThrow().mood()).ordinal()])
                 .max().orElse(0);
-        return Math.min(happiest, ServerConfig.mostCranes());
+        return happiest == 0 ? 0 : Math.min(happiest, ServerConfig.mostCranes()) + (place.hasFriendsOrRivals() ? WITH_FRIENDS_OR_RIVALS : 0);
     }
 
     void thinkSoon() {
@@ -139,7 +142,16 @@ public final class Cranes {
         return lastOpen != null && now >= lastOpen && now - lastOpen < TICKS_AFTER_CLOSING || place.isBeingWritten(storage.id());
     }
 
+    /** Whether somebody looks into it right now, or writes on its plaque. */
+    boolean isBusy(Storage storage) {
+        long now = level.getGameTime();
+        noticeOpenChests(now);
+        return isBlocked(storage, now);
+    }
+
     private void noticeOpenChests(long now) {
+        if (now == noticedAt) return;
+        noticedAt = now;
         for (var player : level.players()) {
             if (player.containerMenu == player.inventoryMenu) continue;
             for (var storage : place.containers()) {

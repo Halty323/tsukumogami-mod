@@ -27,7 +27,9 @@ class SentenceTest {
     }
 
     @Test void everyPartHasItsOwnId() {
-        for (var parts : List.of(Parts.actions(), Parts.targetsFor(Carrying.SORT), Parts.conditions())) {
+        var lists = new ArrayList<List<? extends Part<?>>>(List.of(Parts.actions(), Parts.conditions()));
+        for (var action : Parts.actions()) lists.add(Parts.targetsFor(action));
+        for (var parts : lists) {
             var ids = new HashSet<String>();
             for (var part : parts) assertTrue(ids.add(part.id()), part.id());
         }
@@ -35,11 +37,14 @@ class SentenceTest {
 
     /** The screen changes a part only by its fields. */
     @Test void fieldsFillAPart() {
-        var parts = new ArrayList<Part<?>>(Parts.targetsFor(Carrying.SORT));
-        parts.addAll(Parts.conditions());
+        var parts = new ArrayList<Part<?>>(Parts.conditions());
+        for (var action : Parts.actions()) {
+            parts.add(action);
+            parts.addAll(Parts.targetsFor(action));
+        }
         for (var part : parts) {
             var fields = part.fields().stream().<Field>map(field -> switch (field) {
-                case Field.Items items -> new Field.Items(List.of("minecraft:diamond"));
+                case Field.Items items -> new Field.Items(items.row(), List.of("minecraft:diamond"));
                 case Field.Number number -> new Field.Number(7);
                 case Field.Choice choice -> new Field.Choice(choice.list(), "food");
             }).toList();
@@ -49,25 +54,25 @@ class SentenceTest {
     }
 
     @Test void everyPlaceOffersSomething() {
-        for (var where : List.of(Hanging.STAND, Hanging.CHEST, Hanging.MACHINE)) {
+        for (var where : Hanging.values()) {
             assertTrue(Parts.actions().stream().anyMatch(action -> action.fits(where)), where.name());
         }
         for (var action : Parts.actions()) assertTrue(Arrays.stream(Hanging.values()).anyMatch(action::fits), action.id());
     }
 
     @Test void numbersHaveLimits() {
-        assertTrue(sentence(new Target.Everything(), new Condition.Fewer(1), new Condition.More(9_999)).isAllowed());
-        assertFalse(sentence(new Target.Everything(), new Condition.Fewer(0)).isAllowed());
-        assertFalse(sentence(new Target.Everything(), new Condition.Fewer(10_000)).isAllowed());
-        assertFalse(sentence(new Target.Everything()).isAllowed(), "no condition at all");
-        assertFalse(sentence(new Target.Everything(), when("day"), when("day"), when("day"), when("day")).isAllowed(), "four conditions");
+        assertTrue(sentence(Target.EVERYTHING, new Condition.Fewer(1), new Condition.More(9_999)).isAllowed());
+        assertFalse(sentence(Target.EVERYTHING, new Condition.Fewer(0)).isAllowed());
+        assertFalse(sentence(Target.EVERYTHING, new Condition.Fewer(10_000)).isAllowed());
+        assertFalse(sentence(Target.EVERYTHING).isAllowed(), "no condition at all");
+        assertFalse(sentence(Target.EVERYTHING, when("day"), when("day"), when("day"), when("day")).isAllowed(), "four conditions");
         assertTrue(sentence(new Target.These(IntStream.range(0, 9).mapToObj(String::valueOf).toList()), when("day")).isAllowed());
         assertFalse(sentence(new Target.These(IntStream.range(0, 10).mapToObj(String::valueOf).toList()), when("day")).isAllowed());
         assertFalse(sentence(new Target.These(List.of("a", "a")), when("day")).isAllowed(), "the same thing twice");
     }
 
     @Test void conditionsCountTogether() {
-        var sentence = sentence(new Target.Everything(), new Condition.Fewer(64), new Condition.More(16), when("day"));
+        var sentence = sentence(Target.EVERYTHING, new Condition.Fewer(64), new Condition.More(16), when("day"));
         assertTrue(sentence.countHolds(17));
         assertTrue(sentence.countHolds(63));
         assertFalse(sentence.countHolds(16));
@@ -77,11 +82,11 @@ class SentenceTest {
     }
 
     @Test void contradictionsAreFound() {
-        assertEquals(Optional.empty(), sentence(new Target.Everything(), when("day"), when("rain"), when("redstone_on")).problem());
-        assertEquals(Optional.of(Problem.NEVER), sentence(new Target.Everything(), when("day"), when("night")).problem());
-        assertEquals(Optional.of(Problem.NEVER), sentence(new Target.Everything(), when("redstone_on"), when("redstone_off")).problem());
-        assertEquals(Optional.of(Problem.NEVER), sentence(new Target.Everything(), new Condition.Fewer(5), new Condition.More(4)).problem());
-        assertEquals(Optional.empty(), sentence(new Target.Everything(), new Condition.Fewer(6), new Condition.More(4)).problem());
+        assertEquals(Optional.empty(), sentence(Target.EVERYTHING, when("day"), when("rain"), when("redstone_on")).problem());
+        assertEquals(Optional.of(Problem.NEVER), sentence(Target.EVERYTHING, when("day"), when("night")).problem());
+        assertEquals(Optional.of(Problem.NEVER), sentence(Target.EVERYTHING, when("redstone_on"), when("redstone_off")).problem());
+        assertEquals(Optional.of(Problem.NEVER), sentence(Target.EVERYTHING, new Condition.Fewer(5), new Condition.More(4)).problem());
+        assertEquals(Optional.empty(), sentence(Target.EVERYTHING, new Condition.Fewer(6), new Condition.More(4)).problem());
         assertEquals(Optional.of(Problem.NOTHING_CHOSEN), sentence(new Target.These(List.of()), when("day")).problem());
     }
 
@@ -100,7 +105,7 @@ class SentenceTest {
         var iron = new Target.These(List.of("iron"));
         var bread = new Target.These(List.of("bread"));
         var brings = plaque(1, 7, Carrying.BRING, iron, when("always"));
-        assertEquals(Optional.of(Problem.TAKEN_AWAY), conflict(brings, plaque(2, 7, Carrying.TAKE, new Target.Everything(), when("day"))));
+        assertEquals(Optional.of(Problem.TAKEN_AWAY), conflict(brings, plaque(2, 7, Carrying.TAKE, Target.EVERYTHING, when("day"))));
         assertEquals(Optional.of(Problem.TAKEN_AWAY), conflict(brings, plaque(2, 7, Carrying.TAKE, new Target.Group("ore"), when("day"))));
         assertEquals(Optional.of(Problem.BROUGHT_BACK), conflict(plaque(2, 7, Carrying.TAKE, new Target.Except(List.of("bread")), when("day")), brings));
         assertEquals(Optional.empty(), conflict(brings, plaque(2, 7, Carrying.TAKE, bread, when("always"))));
@@ -113,7 +118,7 @@ class SentenceTest {
     }
 
     @Test void saysWhatIsMissing() {
-        var sorts = plaque(1, 7, Carrying.SORT, new Target.Everything(), when("always"));
+        var sorts = plaque(1, 7, Carrying.SORT, Target.EVERYTHING, when("always"));
         assertEquals(Optional.of(Problem.WRONG_SPIRIT), Conflicts.of(sorts, Hanging.CHEST, List.of(sorts), Set.of(SpiritKind.LUTE), id -> ""));
         assertEquals(Optional.of(Problem.WRONG_PLACE), Conflicts.of(sorts, Hanging.MACHINE, List.of(sorts), Set.of(SpiritKind.BROOM), id -> ""));
         assertEquals(Optional.empty(), Conflicts.of(sorts, Hanging.CHEST, List.of(sorts), Set.of(SpiritKind.BROOM), id -> ""));

@@ -4,17 +4,41 @@ import java.util.List;
 
 /** Something that the player fills in, together with what is in it now. The screen of a plaque knows only these. */
 public sealed interface Field {
-    /** @param ids of items, such as "minecraft:diamond" */
-    record Items(List<String> ids) implements Field {
-        public static final int MOST = 9;
+    /** What belongs into a row of items, and how many of it. */
+    enum Row {
+        ITEMS(9),
+        ONE_ITEM(1),
+        BLOCKS(9),
+        /** What grows. */
+        PLANTS(9),
+        /** What grows again after a harvest. */
+        CROPS(9),
+        MACHINES(9);
 
+        private final int most;
+
+        Row(int most) {
+            this.most = most;
+        }
+
+        public int most() {
+            return most;
+        }
+    }
+
+    /** @param ids of items, such as "minecraft:diamond" */
+    record Items(Row row, List<String> ids) implements Field {
         public Items {
             ids = List.copyOf(ids);
         }
 
+        public Items(List<String> ids) {
+            this(Row.ITEMS, ids);
+        }
+
         @Override
         public boolean isAllowed() {
-            return ids.size() <= MOST && ids.stream().distinct().count() == ids.size();
+            return ids.size() <= row.most() && ids.stream().distinct().count() == ids.size();
         }
     }
 

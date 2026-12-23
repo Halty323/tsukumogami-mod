@@ -1,9 +1,14 @@
 package io.github.halty323.tsukumogami.core.machine;
 
+import io.github.halty323.tsukumogami.core.machine.Field.Row;
 import java.util.List;
 
 /** What a plaque is about. */
 public interface Target extends Part<Target> {
+    Target EVERYTHING = new All("everything");
+    /** For everything that is done with items. */
+    List<Target> ITEMS = List.of(EVERYTHING, new These(List.of()), new Except(List.of()), new Group("ores"));
+
     boolean matches(ItemKey item);
 
     /** The items that it mentions by name. */
@@ -16,22 +21,18 @@ public interface Target extends Part<Target> {
         return false;
     }
 
-    record Everything() implements Target {
-        @Override
-        public String id() {
-            return "everything";
-        }
-
+    /** Whatever there is. */
+    record All(String id) implements Target {
         @Override
         public boolean matches(ItemKey item) {
             return true;
         }
     }
 
-    record These(List<String> named) implements Target {
-        @Override
-        public String id() {
-            return "these";
+    /** @param row what may be named */
+    record These(String id, Row row, List<String> named) implements Target {
+        public These(List<String> named) {
+            this("these", Row.ITEMS, named);
         }
 
         @Override
@@ -46,12 +47,12 @@ public interface Target extends Part<Target> {
 
         @Override
         public List<Field> fields() {
-            return List.of(new Field.Items(named));
+            return List.of(new Field.Items(row, named));
         }
 
         @Override
         public Target with(List<Field> fields) {
-            return new These(((Field.Items) fields.getFirst()).ids());
+            return new These(id, row, ((Field.Items) fields.getFirst()).ids());
         }
     }
 
@@ -82,9 +83,15 @@ public interface Target extends Part<Target> {
         }
     }
 
-    record Group(String group) implements Target {
-        /** The list with the groups. */
-        public static final String LIST = "group";
+    /** @param list the list with the groups that can be chosen */
+    record Group(String list, String group) implements Target {
+        public static final String ITEMS = "group";
+        /** Only those with something that can stand in the world. */
+        public static final String BLOCKS = "block_group";
+
+        public Group(String group) {
+            this(ITEMS, group);
+        }
 
         @Override
         public String id() {
@@ -98,12 +105,51 @@ public interface Target extends Part<Target> {
 
         @Override
         public List<Field> fields() {
-            return List.of(new Field.Choice(LIST, group));
+            return List.of(new Field.Choice(list, group));
         }
 
         @Override
         public Target with(List<Field> fields) {
-            return new Group(((Field.Choice) fields.getFirst()).chosen());
+            return new Group(list, ((Field.Choice) fields.getFirst()).chosen());
         }
+    }
+
+    /**
+     * One kind of creature.
+     *
+     * @param list which ones can be chosen
+     * @param kind such as "minecraft:zombie"
+     */
+    record Creature(String list, String kind) implements Target {
+        public static final String MONSTERS = "monster";
+        public static final String ANIMALS = "animal";
+
+        @Override
+        public String id() {
+            return list;
+        }
+
+        @Override
+        public boolean matches(ItemKey item) {
+            return kind.equals(item.id());
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return kind.equals(NOBODY);
+        }
+
+        @Override
+        public List<Field> fields() {
+            return List.of(new Field.Choice(list, kind));
+        }
+
+        @Override
+        public Target with(List<Field> fields) {
+            return new Creature(list, ((Field.Choice) fields.getFirst()).chosen());
+        }
+
+        /** Stands there as long as there is no creature to choose from. */
+        public static final String NOBODY = "nobody";
     }
 }

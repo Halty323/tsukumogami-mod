@@ -97,6 +97,11 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         return Optional.ofNullable(owner);
     }
 
+    /** What its owner's spirits thought about each other when the owner was here last. */
+    Bonds bonds() {
+        return bonds;
+    }
+
     /** @return the player who seated the spirit, if they are in the same world */
     private Optional<ServerPlayer> ownerHere() {
         return owner == null || level == null || !(level.getPlayerByUUID(owner) instanceof ServerPlayer player) ? Optional.empty() : Optional.of(player);
@@ -166,6 +171,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     }
 
     void takeRopeDown() {
+        if (place != null) place.stop();
         rope = null;
         place = null;
         if (level instanceof ServerLevel serverLevel) Places.of(serverLevel).remove(worldPosition);

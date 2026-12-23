@@ -32,7 +32,7 @@ public final class Conflicts {
         for (var other : all) {
             if (other.id() == plaque.id() || other.sentence().problem().isPresent() || !doMeet(plaque, other, groupOf)) continue;
             var action = other.sentence().action();
-            if (action == Carrying.LEAVE && sentence.action() instanceof Carrying && sentence.action() != Carrying.LEAVE
+            if (action == Carrying.LEAVE && sentence.action().usesChests() && sentence.action() != Carrying.LEAVE
                     && (other.isOnTheStand() || other.chest() == plaque.chest())) return Optional.of(Problem.LEFT_ALONE);
             if (other.chest() != plaque.chest()) continue;
             if (sentence.action() == Carrying.BRING && action == Carrying.TAKE && !leavesEnough(other, plaque)) return Optional.of(Problem.TAKEN_AWAY);

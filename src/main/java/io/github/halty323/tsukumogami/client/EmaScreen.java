@@ -12,6 +12,7 @@ import io.github.halty323.tsukumogami.core.machine.Sentence;
 import io.github.halty323.tsukumogami.core.machine.Target;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.machine.EmaMenu;
+import io.github.halty323.tsukumogami.game.machine.Rows;
 import io.github.halty323.tsukumogami.game.machine.SentenceText;
 import io.github.halty323.tsukumogami.game.net.SaveSentence;
 import java.util.ArrayList;
@@ -64,6 +65,8 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     private static final int WHEN_Y = ITEMS_Y + 19;
     /** Right of a condition: a number, and a button that removes it. */
     private static final int NUMBER_WIDTH = 34;
+    /** Right of an action, such as how far it reaches. */
+    private static final int EXTRA_WIDTH = 48;
     private static final int REMOVE_WIDTH = 12;
     private static final int GAP = 3;
     private static final int SLOT = 18;
@@ -89,7 +92,7 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     EmaScreen(EmaMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
         sentence = menu.plaque().sentence().or(() -> Sentence.usual(menu.about().where())).orElseGet(() ->
-                new Sentence(Parts.actions().getFirst(), new Target.Everything(), List.of(new Condition.Always())));
+                new Sentence(Parts.actions().getFirst(), Target.EVERYTHING, List.of(new Condition.Always())));
     }
 
     // Changing
@@ -109,14 +112,31 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     private void change(Action action) {
         var targets = Parts.targetsFor(action);
         var target = targets.stream().anyMatch(one -> one.id().equals(sentence.target().id())) ? sentence.target() : targets.getFirst();
-        change(new Sentence(action, target, sentence.conditions()));
+        change(new Sentence(withKnownWords(action), withKnownWords(target), sentence.conditions()));
+    }
+
+    /** A new part can name something that isn't on the list of this player, such as a monster that they have never met. */
+    private <P extends Part<P>> P withKnownWords(P part) {
+        return part.with(part.fields().stream().map(field -> {
+            if (!(field instanceof Field.Choice choice)) return field;
+            var words = menu.about().lists().getOrDefault(choice.list(), List.of());
+            return words.isEmpty() || words.contains(choice.chosen()) ? choice : new Field.Choice(choice.list(), words.getFirst());
+        }).toList());
     }
 
     /** The items stay when only the word before them changes. */
     private void change(Target target) {
         boolean sameFields = target.fields().size() == sentence.target().fields().size() && IntStream.range(0, target.fields().size())
-                .allMatch(i -> target.fields().get(i).getClass() == sentence.target().fields().get(i).getClass());
-        change(new Sentence(sentence.action(), sameFields ? target.with(sentence.target().fields()) : target, sentence.conditions()));
+                .allMatch(i -> isSameKind(target.fields().get(i), sentence.target().fields().get(i)));
+        change(new Sentence(sentence.action(), sameFields ? target.with(sentence.target().fields()) : withKnownWords(target), sentence.conditions()));
+    }
+
+    private static boolean isSameKind(Field one, Field other) {
+        return switch (one) {
+            case Field.Number number -> other instanceof Field.Number;
+            case Field.Choice choice -> other instanceof Field.Choice another && choice.list().equals(another.list());
+            case Field.Items items -> other instanceof Field.Items others && items.row() == others.row();
+        };
     }
 
     private void change(List<Condition> conditions) {
@@ -156,7 +176,14 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
         var where = menu.about().where();
         var actions = Parts.actions().stream().filter(action -> action.fits(where) || action.id().equals(sentence.action().id()))
                 .sorted(Comparator.comparing(action -> missing(action).isPresent())).toList();
-        add(FIELD_X, DO_Y, FIELD_WIDTH, "do", actions.stream().map(action -> new Dropdown.Option<>(action, name("action", action),
+        var extras = sentence.action().fields();
+        int doWidth = FIELD_WIDTH - extras.size() * (EXTRA_WIDTH + GAP);
+        for (int i = 0; i < extras.size(); i++) {
+            int index = i;
+            addField(extras.get(i), FIELD_X + doWidth + GAP + i * (EXTRA_WIDTH + GAP), DO_Y, EXTRA_WIDTH, field ->
+                    new Sentence(with(sentence.action(), index, field), sentence.target(), sentence.conditions()));
+        }
+        add(FIELD_X, DO_Y, doWidth, "do", actions.stream().map(action -> new Dropdown.Option<>(action, name("action", action),
                 Optional.of(explanation("action", action)), missing(action), Optional.of(picture(action)))).toList(), indexOf(actions, sentence.action()),
                 this::change);
         var targets = Parts.targetsFor(sentence.action());
@@ -205,7 +232,7 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
             case Field.Items items -> {}
             case Field.Choice choice -> {
                 var words = menu.about().lists().getOrDefault(choice.list(), List.of(choice.chosen()));
-                var options = words.stream().map(word -> new Dropdown.Option<>(word, capitalized(SentenceText.choice(choice.list(), word)))).toList();
+                var options = words.stream().map(word -> new Dropdown.Option<>(word, word(choice.list(), word))).toList();
                 add(x, y, width, "with", options, Math.max(0, words.indexOf(choice.chosen())),
                         word -> change(change.to(new Field.Choice(choice.list(), word))));
             }
@@ -221,6 +248,12 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
                 addRenderableWidget(box);
             }
         }
+    }
+
+    /** Some words have a shorter name for the list. */
+    private static Component word(String list, String word) {
+        var shortName = KEY + list + "." + word;
+        return Language.getInstance().has(shortName) ? Component.translatable(shortName) : capitalized(SentenceText.choice(list, word));
     }
 
     private static Optional<Field> numberIn(String text) {
@@ -281,29 +314,33 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     }
 
     private void changeItems(List<String> ids) {
-        var fields = sentence.target().fields().stream().<Field>map(field -> field instanceof Field.Items ? new Field.Items(ids) : field).toList();
+        var fields = sentence.target().fields().stream()
+                .<Field>map(field -> field instanceof Field.Items items ? new Field.Items(items.row(), ids) : field).toList();
         change(new Sentence(sentence.action(), sentence.target().with(fields), sentence.conditions()));
     }
 
-    /** @return whether there was room for it, or it was there already */
+    /** @return whether it belongs here and there was room for it, or it was there already */
     public boolean addItem(ItemStack stack) {
         var items = items();
-        if (items.isEmpty() || stack.isEmpty()) return false;
+        if (items.isEmpty() || stack.isEmpty() || !Rows.fits(items.get().row(), stack.getItem())) return false;
         var id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        if (items.get().ids().contains(id)) return true;
-        if (items.get().ids().size() >= Field.Items.MOST) return false;
-        changeItems(Stream.concat(items.get().ids().stream(), Stream.of(id)).toList());
+        var ids = items.get().ids();
+        if (ids.contains(id)) return true;
+        int most = items.get().row().most();
+        if (ids.size() >= most && most > 1) return false;
+        changeItems(most == 1 ? List.of(id) : Stream.concat(ids.stream(), Stream.of(id)).toList());
         return true;
     }
 
     /** Where things can be dropped from the outside, such as from a list of recipes. Empty if this sentence has no items. */
     public Optional<int[]> itemsArea() {
-        return items().map(items -> new int[] {leftPos + FIELD_X, topPos + ITEMS_Y, Field.Items.MOST * SLOT, SLOT});
+        return items().map(items -> new int[] {leftPos + FIELD_X, topPos + ITEMS_Y, items.row().most() * SLOT, SLOT});
     }
 
     private int itemAt(double x, double y) {
         double column = (x - leftPos - FIELD_X) / SLOT;
-        boolean isInside = items().isPresent() && y >= topPos + ITEMS_Y && y < topPos + ITEMS_Y + SLOT && column >= 0 && column < Field.Items.MOST;
+        int slots = items().map(items -> items.row().most()).orElse(0);
+        boolean isInside = y >= topPos + ITEMS_Y && y < topPos + ITEMS_Y + SLOT && column >= 0 && column < slots;
         return isInside ? (int) column : -1;
     }
 
@@ -381,7 +418,7 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
         label(graphics, "do", DO_Y);
         label(graphics, "with", WITH_Y);
         label(graphics, "when", WHEN_Y);
-        items().ifPresent(items -> extractItems(graphics, items.ids()));
+        items().ifPresent(items -> extractItems(graphics, items));
         extractSentence(graphics);
     }
 
@@ -389,9 +426,10 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
         graphics.text(font, Component.translatable(KEY + label), LABEL_X, y + 3, LABEL, false);
     }
 
-    private void extractItems(GuiGraphicsExtractor graphics, List<String> ids) {
+    private void extractItems(GuiGraphicsExtractor graphics, Field.Items items) {
+        var ids = items.ids();
         int pointed = dropdowns.stream().anyMatch(Dropdown::isOpen) ? -1 : itemAt(graphics.mouseX(), graphics.mouseY());
-        for (int i = 0; i < Field.Items.MOST; i++) {
+        for (int i = 0; i < items.row().most(); i++) {
             int x = FIELD_X + i * SLOT;
             graphics.fill(x, ITEMS_Y, x + SLOT, ITEMS_Y + SLOT, 0xFF373737);
             graphics.fill(x + 1, ITEMS_Y + 1, x + SLOT, ITEMS_Y + SLOT, 0xFFFFFFFF);
@@ -404,7 +442,7 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
             lines.add(item(ids.get(pointed)).getDefaultInstance().getHoverName());
             lines.add(Component.translatable(KEY + "items.remove").withStyle(ChatFormatting.GRAY));
         } else {
-            lines.add(Component.translatable(KEY + "items"));
+            lines.add(Component.translatable(KEY + "items." + items.row().name().toLowerCase(Locale.ROOT)));
         }
         graphics.setTooltipForNextFrame(font, lines.stream().flatMap(line -> font.split(line, 180).stream()).toList(), graphics.mouseX(), graphics.mouseY());
     }
