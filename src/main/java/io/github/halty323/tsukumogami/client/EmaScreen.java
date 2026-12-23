@@ -14,6 +14,7 @@ import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.machine.EmaMenu;
 import io.github.halty323.tsukumogami.game.machine.Rows;
 import io.github.halty323.tsukumogami.game.machine.SentenceText;
+import io.github.halty323.tsukumogami.game.net.PlaqueNews;
 import io.github.halty323.tsukumogami.game.net.SaveSentence;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,23 +34,30 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Three dropdowns: do what, with what, and when. They are filled from {@link Parts}, so that a new part needs no change here. Below them
  * stands the whole sentence in plain words. Every change is saved at once.
  */
+@EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
 public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     private static final Identifier PICTURE = Tsukumogami.id("textures/gui/ema.png");
     private static final String KEY = "tsukumogami.plaque.";
@@ -83,6 +91,13 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     private static final int SLOT_COLOR = 0xFF8B8B8B;
     private static final int LIT_SLOT_COLOR = 0xFFB0A898;
     private static final int TICKS_BEFORE_LISTENING = 20;
+    /** The paper beside the plaque, which only hangs there when there is something to say. */
+    private static final int PAPER_WIDTH = 124;
+    private static final int LEAST_PAPER_WIDTH = 72;
+    private static final int PAPER_EDGE = 5;
+    private static final int PAPER_LINE = 9;
+    private static final int PAPER = 0xFFF2E8D0;
+    private static final int PAPER_BORDER = 0xFF8A7458;
 
     private Sentence sentence;
     private final List<Dropdown<?>> dropdowns = new ArrayList<>();
@@ -93,6 +108,13 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
         super(menu, inventory, title, WIDTH, HEIGHT);
         sentence = menu.plaque().sentence().or(() -> Sentence.usual(menu.about().where())).orElseGet(() ->
                 new Sentence(Parts.actions().getFirst(), Target.EVERYTHING, List.of(new Condition.Always())));
+    }
+
+    @SubscribeEvent
+    static void receiveNews(RegisterClientPayloadHandlersEvent event) {
+        event.register(PlaqueNews.TYPE, (news, context) -> {
+            if (context.player().containerMenu instanceof EmaMenu open && open.containerId == news.menu()) open.receive(news.lines());
+        });
     }
 
     // Changing
@@ -333,8 +355,8 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     }
 
     /** Where things can be dropped from the outside, such as from a list of recipes. Empty if this sentence has no items. */
-    public Optional<int[]> itemsArea() {
-        return items().map(items -> new int[] {leftPos + FIELD_X, topPos + ITEMS_Y, items.row().most() * SLOT, SLOT});
+    public Optional<Rect2i> itemsArea() {
+        return items().map(items -> new Rect2i(leftPos + FIELD_X, topPos + ITEMS_Y, items.row().most() * SLOT, SLOT));
     }
 
     private int itemAt(double x, double y) {
@@ -410,6 +432,7 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
     public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
         graphics.blit(GuiPipeline.TEXTURED, PICTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, BookMachineScreen.PICTURE, BookMachineScreen.PICTURE);
+        paper().ifPresent(paper -> extractPaper(graphics, paper));
     }
 
     @Override
@@ -465,8 +488,40 @@ public final class EmaScreen extends AbstractContainerScreen<EmaMenu> {
             graphics.text(font, Language.getInstance().getVisualOrder(line), TEXT_X, y, INK, false);
             y += LINE;
         }
-        if (isCut && isHovering(TEXT_X, TEXT_Y, TEXT_WIDTH, MOST_LINES * LINE, graphics.mouseX(), graphics.mouseY())) {
-            graphics.setTooltipForNextFrame(font, font.split(text, TEXT_WIDTH), graphics.mouseX(), graphics.mouseY());
+        var more = new ArrayList<Component>();
+        if (isCut) more.add(text);
+        if (paper().isEmpty()) more.addAll(menu.news());
+        if (!more.isEmpty() && isHovering(TEXT_X, TEXT_Y, TEXT_WIDTH, MOST_LINES * LINE, graphics.mouseX(), graphics.mouseY())) {
+            graphics.setTooltipForNextFrame(font, more.stream().flatMap(line -> font.split(line, TEXT_WIDTH).stream()).toList(), graphics.mouseX(), graphics.mouseY());
+        }
+    }
+
+    // The paper beside it
+
+    private int paperWidth() {
+        return Math.min(PAPER_WIDTH, leftPos - 6);
+    }
+
+    private List<FormattedCharSequence> paperLines() {
+        return menu.news().stream().flatMap(line -> font.split(line, paperWidth() - 2 * PAPER_EDGE).stream()).toList();
+    }
+
+    /** Where the paper hangs, if there is one. In small windows, the text of the sentence shows it instead. */
+    public Optional<Rect2i> paper() {
+        if (menu.news().isEmpty() || paperWidth() < LEAST_PAPER_WIDTH) return Optional.empty();
+        int height = paperLines().size() * PAPER_LINE + 2 * PAPER_EDGE;
+        return Optional.of(new Rect2i(leftPos - 3 - paperWidth(), Math.clamp(topPos + 14, 0, Math.max(0, this.height - height)), paperWidth(), height));
+    }
+
+    private void extractPaper(GuiGraphicsExtractor graphics, Rect2i paper) {
+        int right = paper.getX() + paper.getWidth();
+        int bottom = paper.getY() + paper.getHeight();
+        graphics.fill(paper.getX(), paper.getY(), right, bottom, PAPER_BORDER);
+        graphics.fill(paper.getX() + 1, paper.getY() + 1, right - 1, bottom - 1, PAPER);
+        int y = paper.getY() + PAPER_EDGE;
+        for (var line : paperLines()) {
+            graphics.text(font, line, paper.getX() + PAPER_EDGE, y, INK, false);
+            y += PAPER_LINE;
         }
     }
 

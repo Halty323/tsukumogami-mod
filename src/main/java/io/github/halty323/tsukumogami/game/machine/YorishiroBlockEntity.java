@@ -53,6 +53,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private static final String MET = "met";
     private static final String RAIN = "rain";
     private static final String TWIN_OF = "twin_of";
+    private static final String MIRROR = "mirror";
     private static final Codec<List<String>> NAMES = Codec.STRING.listOf();
     private static final Codec<List<BoundingBox>> BOXES = BoundingBox.CODEC.listOf();
     private static final Codec<List<BlockPos>> POSITIONS = BlockPos.CODEC.listOf();
@@ -79,6 +80,8 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private List<BoundingBox> rain = List.of();
     /** Only a second sandal stands here. This is the spirit in the first one. */
     private @Nullable UUID twinOf;
+    /** What a mirror has got here. It stays when the mirror goes. */
+    private MirrorMemory memory = MirrorMemory.NONE;
     /** Whose spirit sat here before. Not saved. */
     private @Nullable UUID last;
     /** Only while a rope hangs, and only on the server. */
@@ -326,6 +329,15 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         saveAndSend();
     }
 
+    public MirrorMemory memory() {
+        return memory;
+    }
+
+    public void remember(MirrorMemory newMemory) {
+        memory = newMemory;
+        setChanged();
+    }
+
     /** How many things the cranes here have carried so far. */
     long carried() {
         return carried;
@@ -393,6 +405,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         met = input.read(MET, NAMES).orElse(List.of());
         rain = input.read(RAIN, BOXES).orElse(List.of());
         twinOf = input.read(TWIN_OF, UUIDUtil.CODEC).orElse(null);
+        memory = input.read(MIRROR, MirrorMemory.CODEC).orElse(MirrorMemory.NONE);
         place = null;
     }
 
@@ -408,13 +421,14 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         output.store(MET, NAMES, met);
         output.store(RAIN, BOXES, rain);
         output.storeNullable(TWIN_OF, UUIDUtil.CODEC, twinOf);
+        output.store(MIRROR, MirrorMemory.CODEC, memory);
     }
 
     /** The client only needs to know what it draws. */
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = super.getUpdateTag(registries);
-        for (var secret : List.of(BONDS, ORDER, HOMES, CARRIED, MET)) tag.remove(secret);
+        for (var secret : List.of(BONDS, ORDER, HOMES, CARRIED, MET, MIRROR)) tag.remove(secret);
         return tag;
     }
 }

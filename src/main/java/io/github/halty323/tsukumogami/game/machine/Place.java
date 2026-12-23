@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -82,6 +83,7 @@ public final class Place {
     private final Cranes cranes;
     private final MachinePranks pranks;
     private final Stores stores;
+    private final MirrorWork mirror;
     private final List<Work> works;
     private Homes homes;
     private int nextId;
@@ -102,8 +104,9 @@ public final class Place {
         pranks = new MachinePranks(level, this);
         stores = new Stores(level, this);
         var garden = new Garden(level, this);
+        mirror = new MirrorWork(level, this);
         works = List.of(new PaperPeople(level, this, garden), new LanternWork(level, this), new UmbrellaWork(level, this, garden),
-                new LuteWork(level, this), new SandalsWork(level, this));
+                new LuteWork(level, this), new SandalsWork(level, this), mirror);
     }
 
     public static boolean isSmallEnough(BoundingBox box) {
@@ -164,6 +167,10 @@ public final class Place {
 
     MachinePranks pranks() {
         return pranks;
+    }
+
+    MirrorWork mirrorWork() {
+        return mirror;
     }
 
     Homes homes() {
@@ -429,7 +436,7 @@ public final class Place {
             var sentence = plaque.sentence().orElse(null);
             if (sentence == null || !wanted.test(sentence.action()) || plaque.isRemoved() || plaque.isBeingWritten()) continue;
             if (!sentence.fits(hung.where()) || hung.storage() == NOTHING && hung.where() != Hanging.BLOCK) continue;
-            if (sentence.problem().isPresent() || sentence.action().needs().filter(kind -> !kinds.contains(kind)).isPresent()) continue;
+            if (sentence.problem().isPresent() || !ServerConfig.canWork(sentence.action().id()) || sentence.action().needs().filter(kind -> !kinds.contains(kind)).isPresent()) continue;
             if (sentence.holds(moment(plaque))) tasks.add(new Task(plaque, hung.storage(), sentence));
         }
         return tasks;
@@ -478,6 +485,7 @@ public final class Place {
             if (hung.plaque() != plaque) continue;
             var sentence = plaque.sentence().orElseThrow();
             if (hung.storage() == NOTHING && hung.where() != Hanging.BLOCK) return Optional.of(sentence.fits(hung.where()) ? Problem.OFF_LIMITS : Problem.WRONG_PLACE);
+            if (!ServerConfig.canWork(sentence.action().id())) return Optional.of(Problem.SWITCHED_OFF);
             if (workers().isEmpty()) return Optional.of(Problem.NO_SPIRIT);
             var moment = new Moment(true, false, false);
             var all = new ArrayList<Plaque>();
@@ -495,6 +503,13 @@ public final class Place {
             return problem;
         }
         return Optional.empty();
+    }
+
+    /** What else the screen of this plaque shows. */
+    public List<Component> news(EmaBlockEntity plaque) {
+        var action = plaque.sentence().map(Sentence::action).orElse(null);
+        if (action == SpiritWork.COPY || action == SpiritWork.OFFER) return mirror.describe(plaque);
+        return action == SpiritWork.SEND ? sandal().flatMap(SandalsWork::describe).stream().toList() : List.of();
     }
 
     /** One step up or down in the list. */

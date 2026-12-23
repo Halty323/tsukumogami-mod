@@ -749,5 +749,22 @@
   "tsukumogami.book.body.chestplate": "your chestplate",
   "tsukumogami.book.body.leggings": "your leggings",
   "tsukumogami.book.body.boots": "your boots",
-  "tsukumogami.book.body.book": "a book"
+  "tsukumogami.book.body.book": "a book",
+  "tsukumogami.problem.switched_off": "Spirits don't do this in this world. Its settings say so.",
+  "tsukumogami.mirror.refuses.spirit": "The mirror says: \"There is only one of me. The same goes for them.\"",
+  "tsukumogami.mirror.refuses.never": "The mirror says: \"I don't see that. And neither do you.\"",
+  "tsukumogami.mirror.refuses.full": "The mirror says: \"Empty it first. I only do outsides.\"",
+  "tsukumogami.mirror.refuses.unknown": "The mirror says: \"Somebody has worked on this one. I only copy what's plain.\"",
+  "tsukumogami.mirror.takes_only_what_it_needs": "The mirror takes from here only what the next copy still needs.",
+  "tsukumogami.mirror.no_original": "The mirror can only copy what it sees. Put one into any chest here.",
+  "tsukumogami.mirror.no_original_here": "The mirror can only copy what it sees. Put one into this chest.",
+  "tsukumogami.mirror.worth": "%s is worth %s.",
+  "tsukumogami.mirror.items": "The mirror has got %s of %s in items.",
+  "tsukumogami.mirror.half": "One kind of item can pay at most half.",
+  "tsukumogami.mirror.creatures": "Different creatures that died here: %s of %s.",
+  "tsukumogami.mirror.creatures_so_far": "Different creatures that died here: %s of %s (%s).",
+  "tsukumogami.mirror.dimensions": "They have to come from two dimensions.",
+  "tsukumogami.mirror.copies_today": "Copies today: %s. Each one makes the next a quarter dearer, until tomorrow.",
+  "tsukumogami.mirror.ready": "Everything is paid. The copy comes as soon as there is room.",
+  "tsukumogami.mirror.enough": "Everything is paid, but there are enough here already."
 }

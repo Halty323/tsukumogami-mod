@@ -7,6 +7,8 @@ import io.github.halty323.tsukumogami.core.machine.PaperWork;
 import io.github.halty323.tsukumogami.core.machine.Problem;
 import io.github.halty323.tsukumogami.core.machine.Sentence;
 import io.github.halty323.tsukumogami.core.machine.Target;
+import io.github.halty323.tsukumogami.game.net.ModPayloads;
+import io.github.halty323.tsukumogami.game.net.PlaqueNews;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -18,6 +20,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -35,6 +38,7 @@ public final class EmaMenu extends AbstractContainerMenu {
     public static final int INVENTORY_X = 30;
     public static final int INVENTORY_Y = 152;
     private static final int INVENTORY_SLOTS = 27;
+    private static final int TICKS_BETWEEN_NEWS = 10;
 
     /**
      * What the player's own game can't know.
@@ -61,6 +65,9 @@ public final class EmaMenu extends AbstractContainerMenu {
     private final EmaBlockEntity plaque;
     private final About about;
     private final ContainerData problem;
+    private final Player player;
+    private List<Component> news = List.of();
+    private int ticks;
 
     EmaMenu(int id, Inventory inventory, EmaBlockEntity plaque) {
         this(id, inventory, plaque, new About(plaque.getBlockPos(), plaque.where(), plaque.place().map(Place::kinds).orElse(Set.of()),
@@ -99,6 +106,7 @@ public final class EmaMenu extends AbstractContainerMenu {
         this.plaque = plaque;
         this.about = about;
         this.problem = problem;
+        player = inventory.player;
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
         addDataSlots(problem);
     }
@@ -109,6 +117,26 @@ public final class EmaMenu extends AbstractContainerMenu {
 
     public About about() {
         return about;
+    }
+
+    /** What else there is to know, such as a price. */
+    public List<Component> news() {
+        return news;
+    }
+
+    /** From the server. */
+    public void receive(List<Component> newNews) {
+        news = newNews;
+    }
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (ticks++ % TICKS_BETWEEN_NEWS != 0 || !(player instanceof ServerPlayer serverPlayer)) return;
+        var now = plaque.place().map(place -> place.news(plaque)).orElse(List.of());
+        if (now.equals(news)) return;
+        news = now;
+        ModPayloads.send(serverPlayer, new PlaqueNews(containerId, news));
     }
 
     public Optional<Problem> problem() {
@@ -123,6 +151,7 @@ public final class EmaMenu extends AbstractContainerMenu {
                 sentence.conditions().stream().flatMap(condition -> condition.fields().stream()));
         if (!fields.allMatch(this::isKnown)) return false;
         plaque.write(sentence);
+        ticks = 0;
         return true;
     }
 

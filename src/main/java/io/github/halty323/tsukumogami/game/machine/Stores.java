@@ -115,6 +115,32 @@ final class Stores {
         return Optional.empty();
     }
 
+    /** Everything that somebody may take out of this chest. */
+    List<Found> all(Storage storage) {
+        var all = new ArrayList<Found>();
+        if (!isReady(storage)) return all;
+        var slots = storage.slots(level);
+        for (int slot = 0; slot < slots.size(); slot++) {
+            var item = slots.getResource(slot);
+            if (!item.isEmpty() && !isLeftAlone(storage, Rows.key(item.getItem()))) all.add(new Found(storage, slot, item, slots.getAmountAsInt(slot)));
+        }
+        return all;
+    }
+
+    /** Only to look at, also what nobody may touch. In one chest, or in all of them. */
+    List<ItemStack> see(Optional<Storage> only, Predicate<ItemResource> wanted) {
+        var seen = new ArrayList<ItemStack>();
+        for (var storage : only.map(List::of).orElse(place.containers())) {
+            if (storage.isFar() || only.isEmpty() && storage.isMachine()) continue;
+            var slots = storage.slots(level);
+            for (int slot = 0; slot < slots.size(); slot++) {
+                var item = slots.getResource(slot);
+                if (!item.isEmpty() && wanted.test(item)) seen.add(item.toStack());
+            }
+        }
+        return seen;
+    }
+
     /** @return what really came out */
     ItemStack take(Found found, int amount) {
         var slots = found.storage().slots(level);

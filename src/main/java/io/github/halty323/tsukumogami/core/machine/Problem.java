@@ -27,7 +27,9 @@ public enum Problem {
     /** The lantern only knows monsters that its owner has met. */
     NOBODY_MET,
     /** Sandals only send something when the second one sits somewhere else. */
-    NO_OTHER_SANDAL;
+    NO_OTHER_SANDAL,
+    /** The settings of this world say that spirits don't do this here. */
+    SWITCHED_OFF;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

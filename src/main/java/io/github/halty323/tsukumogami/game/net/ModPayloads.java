@@ -41,6 +41,7 @@ public final class ModPayloads {
                 .playToClient(CraneShow.TYPE, CraneShow.CODEC)
                 .playToClient(PaperStep.TYPE, PaperStep.CODEC)
                 .playToClient(PlaceContents.TYPE, PlaceContents.CODEC)
+                .playToClient(PlaqueNews.TYPE, PlaqueNews.CODEC)
                 .playToServer(SaveSentence.TYPE, SaveSentence.CODEC, (written, context) -> written.save(context.player()))
                 .playToServer(ChapterRead.TYPE, ChapterRead.CODEC, (read, context) -> Steps.isRead((ServerPlayer) context.player(), read))
                 .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()))

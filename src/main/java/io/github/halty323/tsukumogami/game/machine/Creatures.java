@@ -15,6 +15,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 
@@ -59,6 +61,7 @@ final class Creatures {
     /** Players, villagers, pets and everybody with a name. */
     static boolean isDear(LivingEntity creature) {
         return creature instanceof Player || creature instanceof AbstractVillager || creature.hasCustomName()
-                || creature instanceof OwnableEntity pet && pet.getOwnerReference() != null;
+                || creature instanceof OwnableEntity pet && pet.getOwnerReference() != null
+                || creature instanceof TamableAnimal animal && animal.isTame() || creature instanceof AbstractHorse horse && horse.isTamed();
     }
 }

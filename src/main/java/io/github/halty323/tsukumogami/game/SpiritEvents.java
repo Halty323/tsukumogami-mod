@@ -4,6 +4,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.book.BookLoader;
 import io.github.halty323.tsukumogami.game.machine.ItemGroups;
+import io.github.halty323.tsukumogami.game.machine.Values;
 import io.github.halty323.tsukumogami.game.notes.Fortunes;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.ruin.WritingLoader;
@@ -84,11 +85,13 @@ final class SpiritEvents {
         event.addListener(BookLoader.ID, new BookLoader());
         event.addListener(WritingLoader.ID, new WritingLoader());
         event.addListener(ItemGroups.ID, new ItemGroups());
+        event.addListener(Values.ID, new Values());
     }
 
     @SubscribeEvent
     static void onTagsUpdated(TagsUpdatedEvent event) {
         ItemGroups.forget();
+        Values.forget();
     }
 
     @SubscribeEvent
