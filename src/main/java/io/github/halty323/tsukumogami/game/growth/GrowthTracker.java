@@ -2,14 +2,20 @@ package io.github.halty323.tsukumogami.game.growth;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.MoodLevel;
+import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
+import io.github.halty323.tsukumogami.game.prank.Pranks;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -35,6 +41,13 @@ public final class GrowthTracker {
         private final Map<UUID, Integer> notWritten = new HashMap<>();
         private @Nullable Vec3 position;
         private int movingTicksLeft;
+        private final Map<UUID, Rarity> announced = new HashMap<>();
+        private int announcements;
+
+        /** How often gear has said that it's ready. */
+        public int announced() {
+            return announcements;
+        }
     }
 
     private GrowthTracker() {}
@@ -69,6 +82,7 @@ public final class GrowthTracker {
                 boolean used = gear.body().isTool() ? activity.toolTicksLeft.containsKey(id)
                         : activity.movingTicksLeft > 0 && SpiritItems.isWorn(player, stack);
                 grow(stack, id, used, activity);
+                announce(player, stack, id, activity);
             }
         }
         activity.toolTicksLeft.replaceAll((id, left) -> left - 1);
@@ -88,6 +102,17 @@ public final class GrowthTracker {
         }
         activity.notWritten.remove(id);
         stack.set(ModComponents.GROWTH.get(), after);
+    }
+
+    /** Once for each step, or again after the player comes back another day. */
+    private static void announce(ServerPlayer player, ItemStack stack, UUID id, Activity activity) {
+        var growth = growthOf(stack);
+        if (activity.announced.get(id) == growth.rarity() || growth.ritual().isPresent() || !isReady(stack)
+                || Pranks.isBadMoment(player)) return;
+        activity.announced.put(id, growth.rarity());
+        activity.announcements++;
+        Speech.sayLine(player, SpiritItems.spiritOf(stack).orElseThrow(), LineUse.READY, Rituals.RNG);
+        player.sendSystemMessage(Component.translatable("tsukumogami.ready", stack.getHoverName()).withStyle(ChatFormatting.GRAY));
     }
 
     private static void useTool(ServerPlayer player) {

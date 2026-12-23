@@ -50,14 +50,19 @@ public final class GrowthTooltip {
         if (growth.rarity().next().isPresent()) lines.accept(whatIsMissing(stack).withStyle(ChatFormatting.GRAY));
     }
 
-    private static MutableComponent whatIsMissing(ItemStack stack) {
+    /** Such as "12 of 30 minutes of work until its next ritual". */
+    public static MutableComponent minutes(ItemStack stack) {
         var growth = GrowthTracker.growthOf(stack);
+        return Component.translatable("tsukumogami.growth." + (((GearItem) stack.getItem()).body().isTool() ? "tool" : "armor"),
+                growth.usedTicks() / TICKS_PER_MINUTE, growth.rarity().usedTicksNeeded() / TICKS_PER_MINUTE);
+    }
+
+    public static MutableComponent whatIsMissing(ItemStack stack) {
+        var growth = GrowthTracker.growthOf(stack);
+        if (growth.rarity().next().isEmpty()) return text("legendary");
         var mood = SpiritItems.spiritOf(stack).map(Spirit::mood).map(MoodLevel::of);
         if (mood.isEmpty()) return text("empty");
-        if (!growth.isUsedEnough()) {
-            return Component.translatable("tsukumogami.growth." + (((GearItem) stack.getItem()).body().isTool() ? "tool" : "armor"),
-                    growth.usedTicks() / TICKS_PER_MINUTE, growth.rarity().usedTicksNeeded() / TICKS_PER_MINUTE);
-        }
+        if (!growth.isUsedEnough()) return minutes(stack);
         return text(growth.isReady(mood.get()) ? "ready" : Codecs.lowerCase(growth.rarity().moodNeeded()));
     }
 

@@ -19,6 +19,7 @@ import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
+import io.github.halty323.tsukumogami.game.notes.Notebook;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -114,6 +115,8 @@ public final class TransferShrineBlockEntity extends BlockEntity {
         var result = Transfer.resolve(spirit, Wishes.of(spirit.id()), SurroundingsScan.around(level, worldPosition));
         var moved = result.spirit().remember(Memories.memoryOf(MemoryType.MOVED, level, worldPosition));
         var starter = level.getServer().getPlayerList().getPlayer(done.starter());
+        // Its next body has to be used first.
+        Notebook.forgetRitual(level.getServer(), spirit.id());
         if (result.potato()) {
             moveToPotato(done, moved, starter);
         } else {

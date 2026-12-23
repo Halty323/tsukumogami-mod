@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.notes.Fortunes;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
@@ -62,6 +63,7 @@ final class SpiritEvents {
     @SubscribeEvent
     static void onReload(AddServerReloadListenersEvent event) {
         event.addListener(LineLoader.ID, new LineLoader());
+        event.addListener(Fortunes.ID, new Fortunes());
     }
 
     @SubscribeEvent

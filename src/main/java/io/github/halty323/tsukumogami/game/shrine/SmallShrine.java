@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.game.shrine;
 
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.notes.FortuneDrawing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -38,6 +40,10 @@ public final class SmallShrine extends BaseEntityBlock {
         if (held.getItem() instanceof SpiritBody) {
             if (!shrine.item().isEmpty()) return InteractionResult.FAIL;
             if (!level.isClientSide()) shrine.setItem(held.split(1));
+            return InteractionResult.SUCCESS;
+        }
+        if (held.is(Items.PAPER)) {
+            if (player instanceof ServerPlayer serverPlayer) FortuneDrawing.draw(serverPlayer, shrine, held);
             return InteractionResult.SUCCESS;
         }
         if (held.has(DataComponents.FOOD)) {

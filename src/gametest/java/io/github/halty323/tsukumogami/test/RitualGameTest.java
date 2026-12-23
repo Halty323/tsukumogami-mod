@@ -46,6 +46,9 @@ final class RitualGameTest {
     private static final int LISTENING = 300;
     private static final int WASHING = 400;
 
+    /** Every test gets its own spirit, because notebooks look for them all around the player. */
+    private static int nextSpirit = 1_000;
+
     private RitualGameTest() {}
 
     static void addTo(Map<String, Consumer<GameTestHelper>> tests) {
@@ -94,7 +97,7 @@ final class RitualGameTest {
     }
 
     static ItemStack used(BodyType type, Rarity rarity) {
-        var stack = spiritGear(type, SpiritKind.LANTERN, 1);
+        var stack = spiritGear(type, SpiritKind.LANTERN, nextSpirit++);
         SpiritItems.update(stack, spirit -> spirit.withMood(50));
         stack.set(ModComponents.GROWTH.get(), new Growth(rarity, rarity.usedTicksNeeded()));
         return stack;

@@ -10,6 +10,7 @@ import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.notes.Notebook;
 import io.github.halty323.tsukumogami.game.shrine.SmallShrineBlockEntity;
 import java.util.HashMap;
 import java.util.Optional;
@@ -60,6 +61,7 @@ public final class Rituals {
         SpiritItems.update(stack, spirit -> spirit.withMood(spirit.mood() + MOOD_GAIN).remember(memory));
         var spirit = SpiritItems.spiritOf(stack).orElseThrow();
         forget(player, spirit.id());
+        Notebook.forgetRitual(player.level().getServer(), spirit.id());
         Speech.sayLine(player, spirit, LineUse.GREW, RNG);
         player.sendSystemMessage(Component.translatable("tsukumogami.grew", stack.getHoverName(), GrowthTooltip.name(growth.rarity()),
                 growth.rarity().sockets()).withStyle(ChatFormatting.GRAY));
@@ -97,11 +99,15 @@ public final class Rituals {
         else if (state.isRunning()) TalesRitual.tick(level, shrine, state);
     }
 
-    /** Sparks in the colour of the spirit's own flame. */
-    static void sparkle(ServerLevel level, BlockPos shrine, Spirit spirit, int count) {
+    /** The colour of the spirit's own flame. */
+    public static int lightColor(Spirit spirit) {
         var part = spirit.face().parts().get(LookLayer.WISP);
+        return part == null ? DEFAULT_LIGHT : part.color();
+    }
+
+    static void sparkle(ServerLevel level, BlockPos shrine, Spirit spirit, int count) {
         var pos = Vec3.atBottomCenterOf(shrine).add(0, 1.1, 0);
-        level.sendParticles(new DustParticleOptions(part == null ? DEFAULT_LIGHT : part.color(), 1),
+        level.sendParticles(new DustParticleOptions(lightColor(spirit), 1),
                 pos.x, pos.y, pos.z, count, 0.4, 0.4, 0.4, 0);
     }
 }

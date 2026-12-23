@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
+import io.github.halty323.tsukumogami.core.Notes;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
 import java.util.ArrayList;
@@ -49,6 +50,14 @@ public final class ModAttachments {
     /** What makes gear grow. Not saved. */
     public static final Supplier<AttachmentType<GrowthTracker.Activity>> ACTIVITY = ATTACHMENTS.register("activity",
             () -> AttachmentType.builder(() -> new GrowthTracker.Activity()).build());
+
+    /** What the player's notebook knows. */
+    public static final Supplier<AttachmentType<Notes>> NOTES = ATTACHMENTS.register("notes",
+            () -> AttachmentType.builder(() -> Notes.EMPTY)
+                    .serialize(Codecs.NOTES)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.NOTES.codec()))
+                    .build());
 
     /** How long the player's spirits have been under a waterfall. Not saved. */
     public static final Supplier<AttachmentType<WaterfallRitual.Washing>> WASHING = ATTACHMENTS.register("washing",

@@ -16,6 +16,8 @@ import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
+import io.github.halty323.tsukumogami.core.Notes;
+import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.PartSlot;
 import io.github.halty323.tsukumogami.core.Place;
 import io.github.halty323.tsukumogami.core.Quirk;
@@ -116,6 +118,16 @@ public final class Codecs {
             Codec.LONG.fieldOf("conversation_in").forGetter(MischiefState::conversationIn),
             Codec.LONG.fieldOf("chatter_in").forGetter(MischiefState::chatterIn)
     ).apply(i, MischiefState::new));
+
+    private static final Codec<Page> PAGE = RecordCodecBuilder.create(i -> i.group(
+            UUIDUtil.STRING_CODEC.fieldOf("spirit").forGetter(Page::spirit),
+            Codec.STRING.fieldOf("name").forGetter(Page::spiritName),
+            BODY_TYPE.fieldOf("body").forGetter(Page::body),
+            RITUAL.optionalFieldOf("ritual").forGetter(Page::ritual),
+            Codec.BOOL.optionalFieldOf("machine", false).forGetter(Page::machineKnown)
+    ).apply(i, Page::new));
+
+    static final MapCodec<Notes> NOTES = PAGE.listOf().fieldOf("pages").xmap(Notes::new, Notes::pages);
 
     private static final Codec<Wishes.Wish> WISH = Codec.STRING.comapFlatMap(name ->
             Stream.<Wishes.Wish[]>of(Wishes.Warmth.values(), Wishes.Company.values(), Wishes.Metal.values())
