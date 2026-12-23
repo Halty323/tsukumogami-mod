@@ -92,7 +92,7 @@ final class YorishiroScreen extends AbstractContainerScreen<YorishiroMenu> {
             addOrder(row, y + ORDER_SIZE, false);
         }
         addButton(0, "tidy_up", YorishiroMenu.TIDY_UP, () -> plaques().stream().anyMatch(plaque -> plaque.sentence().action() == Carrying.SORT));
-        addButton(1, "take_spirit", YorishiroMenu.TAKE_SPIRIT, () -> !menu.stand().item().isEmpty());
+        addButton(1, "take_spirit", YorishiroMenu.TAKE_SPIRIT, () -> !menu.stand().item().isEmpty() || menu.stand().hasTwin());
         addButton(2, "take_rope", YorishiroMenu.TAKE_ROPE, () -> menu.contents().hasRope());
         updateButtons();
     }

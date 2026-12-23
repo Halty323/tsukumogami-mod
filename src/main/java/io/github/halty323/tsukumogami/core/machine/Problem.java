@@ -25,7 +25,9 @@ public enum Problem {
     /** Another plaque says that this mustn't be touched. */
     LEFT_ALONE,
     /** The lantern only knows monsters that its owner has met. */
-    NOBODY_MET;
+    NOBODY_MET,
+    /** Sandals only send something when the second one sits somewhere else. */
+    NO_OTHER_SANDAL;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

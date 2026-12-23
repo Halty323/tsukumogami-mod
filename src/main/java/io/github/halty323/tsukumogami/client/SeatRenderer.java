@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -47,6 +48,11 @@ class SeatRenderer<T extends SeatBlockEntity, S extends SeatRenderer.State> impl
         return newState.get();
     }
 
+    /** What floats there. */
+    protected ItemStack shown(T seat) {
+        return seat.item();
+    }
+
     /** The item floats above the block, so it has to be drawn even when only that part is in view. */
     @Override
     public AABB getRenderBoundingBox(T seat) {
@@ -56,7 +62,7 @@ class SeatRenderer<T extends SeatBlockEntity, S extends SeatRenderer.State> impl
     @Override
     public void extractRenderState(T seat, S state, float partialTicks, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(seat, state, partialTicks, camera, breaking);
-        models.updateForTopItem(state.item, seat.item(), ItemDisplayContext.FIXED, seat.getLevel(), null, 0);
+        models.updateForTopItem(state.item, shown(seat), ItemDisplayContext.FIXED, seat.getLevel(), null, 0);
         boolean alive = SpiritItems.spiritOf(seat.item()).isPresent() && !SpiritItems.isAsleep(seat.item());
         if (alive && seat.getLevel() != null) {
             var toCamera = camera.subtract(Vec3.atCenterOf(seat.getBlockPos()));

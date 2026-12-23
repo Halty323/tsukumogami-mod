@@ -1,15 +1,18 @@
 package io.github.halty323.tsukumogami.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.client.Shapes.Uv;
+import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.machine.YorishiroBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.IntFunction;
+import java.util.function.Supplier;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -19,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -60,6 +64,8 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         final RainRenderer.State rain = new RainRenderer.State();
     }
 
+    private static final Supplier<ItemStack> SECOND_SANDAL = Suppliers.memoize(() -> new ItemStack(ModItems.OLD_SANDALS.get()));
+
     private final CraneRenderer cranes;
     private final PaperFigureRenderer figures;
     private final RainRenderer rain = new RainRenderer();
@@ -69,6 +75,12 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         super(context, State::new, ON_STAND);
         cranes = new CraneRenderer(context);
         figures = new PaperFigureRenderer(context);
+    }
+
+    /** The second sandal has no spirit, so there's no real item for it. */
+    @Override
+    protected ItemStack shown(YorishiroBlockEntity stand) {
+        return stand.hasTwin() ? SECOND_SANDAL.get() : super.shown(stand);
     }
 
     /** The rope is far away from its stand, so it's still there when nobody looks at the stand. */

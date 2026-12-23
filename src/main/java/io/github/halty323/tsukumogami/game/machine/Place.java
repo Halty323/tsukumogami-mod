@@ -90,6 +90,7 @@ public final class Place {
     private Map<Integer, Storage> byId = Map.of();
     private List<YorishiroBlockEntity> stands = List.of();
     private List<Hung> plaques = List.of();
+    private List<BlockPos> machines = List.of();
     private boolean hasTooMany;
 
     Place(ServerLevel level, YorishiroBlockEntity stand, BoundingBox box) {
@@ -101,7 +102,8 @@ public final class Place {
         pranks = new MachinePranks(level, this);
         stores = new Stores(level, this);
         var garden = new Garden(level, this);
-        works = List.of(new PaperPeople(level, this, garden), new LanternWork(level, this), new UmbrellaWork(level, this, garden));
+        works = List.of(new PaperPeople(level, this, garden), new LanternWork(level, this), new UmbrellaWork(level, this, garden),
+                new LuteWork(level, this), new SandalsWork(level, this));
     }
 
     public static boolean isSmallEnough(BoundingBox box) {
@@ -199,7 +201,19 @@ public final class Place {
     Set<SpiritKind> kinds() {
         var kinds = EnumSet.noneOf(SpiritKind.class);
         for (var worker : workers()) kinds.add(SpiritItems.spiritOf(worker.item()).orElseThrow().kind());
+        // Others can send things back through a second sandal.
+        if (!kinds.isEmpty() && stands.stream().anyMatch(YorishiroBlockEntity::hasTwin)) kinds.add(SpiritKind.SANDALS);
         return kinds;
+    }
+
+    /** The first stand here with one sandal of a pair. */
+    Optional<YorishiroBlockEntity> sandal() {
+        return stands.stream().filter(stand -> stand.pair().isPresent()).findFirst();
+    }
+
+    /** All that keep the beat of a lute. */
+    List<BlockPos> machines() {
+        return machines;
     }
 
     /** From 1 to 5 for the happiest one of this kind, or 0 if there is none. */
@@ -261,6 +275,7 @@ public final class Place {
         found.sort(Comparator.comparingDouble(entity -> entity.getBlockPos().distSqr(stand.getBlockPos())));
         stands = found.stream().filter(one -> one instanceof YorishiroBlockEntity && box.isInside(one.getBlockPos()))
                 .map(YorishiroBlockEntity.class::cast).limit(MOST_SPIRITS).toList();
+        machines = found.stream().filter(one -> one.getBlockState().is(Rows.KEEPS_THE_BEAT) && box.isInside(one.getBlockPos())).map(BlockEntity::getBlockPos).toList();
         // A plaque in front of the last chest hangs outside of the rope.
         var written = found.stream().filter(one -> one instanceof EmaBlockEntity plaque && box.isInside(plaque.hangsOn()) && plaque.sentence().isPresent())
                 .map(EmaBlockEntity.class::cast).toList();
@@ -472,7 +487,12 @@ public final class Place {
             }
             var problem = Conflicts.of(new Plaque(i, sentence, hung.storage(), Set.of(), moment), hung.where(), all, kinds(), ItemGroups::of);
             boolean needsMonsters = sentence.action() == SpiritWork.LURE && sentence.target() instanceof Target.All;
-            return problem.isEmpty() && needsMonsters && met().isEmpty() ? Optional.of(Problem.NOBODY_MET) : problem;
+            if (problem.isEmpty() && needsMonsters && met().isEmpty()) return Optional.of(Problem.NOBODY_MET);
+            boolean needsPair = sentence.action() == SpiritWork.SEND;
+            if (problem.isEmpty() && needsPair && sandal().flatMap(YorishiroBlockEntity::pair).filter(Parcels.Pair::isComplete).isEmpty()) {
+                return Optional.of(Problem.NO_OTHER_SANDAL);
+            }
+            return problem;
         }
         return Optional.empty();
     }

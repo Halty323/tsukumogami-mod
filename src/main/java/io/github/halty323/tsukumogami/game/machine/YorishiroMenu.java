@@ -68,13 +68,16 @@ public final class YorishiroMenu extends AbstractContainerMenu {
 
     private PlaceContents describe() {
         var place = stand.around();
-        if (place.isEmpty()) return new PlaceContents(containerId, Component.translatable("tsukumogami.place.no_rope"), false, false, List.of());
+        if (place.isEmpty()) {
+            var status = stand.hasTwin() ? withPair(new Status(Component.empty(), true)) : Status.bad("no_rope");
+            return new PlaceContents(containerId, status.text(), status.isFine(), false, List.of());
+        }
         var rows = place.get().plaques().stream().filter(hung -> hung.plaque().sentence().isPresent()).map(hung -> {
             var plaque = hung.plaque();
             var on = plaque.getLevel().getBlockState(plaque.hangsOn()).getBlock().getName();
             return new PlaceContents.Row(plaque.getBlockPos(), on, plaque.sentence().get(), plaque.problem().map(one -> one.ordinal() + 1).orElse(0));
         }).toList();
-        var status = status(place.get(), rows.isEmpty());
+        var status = withPair(status(place.get(), rows.isEmpty()));
         return new PlaceContents(containerId, status.text(), status.isFine(), stand.rope().isPresent(), rows);
     }
 
@@ -82,6 +85,11 @@ public final class YorishiroMenu extends AbstractContainerMenu {
         static Status bad(String what, Object... with) {
             return new Status(Component.translatable("tsukumogami.place." + what, with), false);
         }
+    }
+
+    /** Where the other sandal is. */
+    private Status withPair(Status status) {
+        return SandalsWork.describe(stand).map(pair -> new Status(Component.empty().append(pair).append(" ").append(status.text()), status.isFine())).orElse(status);
     }
 
     private static Status status(Place place, boolean isSilent) {

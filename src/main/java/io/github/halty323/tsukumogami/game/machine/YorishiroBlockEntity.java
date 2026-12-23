@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.core.Bonds;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
@@ -16,13 +17,17 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -47,6 +52,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private static final String CARRIED = "carried";
     private static final String MET = "met";
     private static final String RAIN = "rain";
+    private static final String TWIN_OF = "twin_of";
     private static final Codec<List<String>> NAMES = Codec.STRING.listOf();
     private static final Codec<List<BoundingBox>> BOXES = BoundingBox.CODEC.listOf();
     private static final Codec<List<BlockPos>> POSITIONS = BlockPos.CODEC.listOf();
@@ -54,6 +60,9 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private static final RandomGenerator RNG = RandomGenerator.getDefault();
     private static final int TICKS_PER_MINUTE = 1_200;
     private static final int TICKS_UNTIL_COMPLAINT = 30;
+    private static final int TICKS_BETWEEN_PARCELS = 10;
+    /** What came back falls at the feet of somebody who is this close. */
+    private static final double SEES_IT = 8;
 
     private @Nullable BoundingBox rope;
     private @Nullable UUID owner;
@@ -68,6 +77,8 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private List<String> met = List.of();
     /** Where an umbrella lets it rain. The client draws it. */
     private List<BoundingBox> rain = List.of();
+    /** Only a second sandal stands here. This is the spirit in the first one. */
+    private @Nullable UUID twinOf;
     /** Whose spirit sat here before. Not saved. */
     private @Nullable UUID last;
     /** Only while a rope hangs, and only on the server. */
@@ -83,6 +94,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         owner = player.getUUID();
         rememberFrom(player);
         setItem(stack);
+        if (level instanceof ServerLevel here) sandals().ifPresent(first -> Parcels.of(here.getServer()).seatFirst(first, here()));
         SpiritItems.spiritOf(stack).ifPresent(newcomer -> complainAbout(player, newcomer));
         praise();
     }
@@ -131,6 +143,12 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     }
 
     public void giveSpiritTo(ServerPlayer player) {
+        if (hasTwin()) {
+            bringPairTogether(twinOf);
+            twinOf = null;
+            saveAndSend();
+            player.sendOverlayMessage(Component.translatable("tsukumogami.sandals.together"));
+        }
         if (item().isEmpty()) return;
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, takeItem());
         else player.getInventory().placeItemBackInInventory(takeItem(), Prediction.SERVER_ONLY);
@@ -141,7 +159,89 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     protected ItemStack takeItem() {
         if (level != null) SpiritItems.update(item(), spirit -> spirit.withLastCarried(level.getGameTime()));
         last = SpiritItems.spiritOf(item()).map(Spirit::id).orElse(null);
+        sandals().ifPresent(this::bringPairTogether);
         return super.takeItem();
+    }
+
+    // The pair of sandals
+
+    /** Whether nothing stands here. */
+    boolean isFree() {
+        return item().isEmpty() && twinOf == null;
+    }
+
+    /** Works on both sides. */
+    public boolean hasTwin() {
+        return twinOf != null;
+    }
+
+    GlobalPos here() {
+        return GlobalPos.of(level.dimension(), worldPosition);
+    }
+
+    /** @return the spirit of the pair that has one of its sandals here */
+    private Optional<UUID> sandals() {
+        return twinOf != null ? Optional.of(twinOf)
+                : SpiritItems.spiritOf(item()).filter(spirit -> spirit.kind() == SpiritKind.SANDALS).map(Spirit::id);
+    }
+
+    Optional<Parcels.Pair> pair() {
+        if (!(level instanceof ServerLevel here)) return Optional.empty();
+        return sandals().flatMap(spirit -> Parcels.of(here.getServer()).pair(spirit))
+                .filter(pair -> here().equals(pair.second()) || pair.first().filter(here()::equals).isPresent());
+    }
+
+    public void leaveSecond(UUID spirit) {
+        if (!(level instanceof ServerLevel here)) return;
+        Parcels.of(here.getServer()).leaveSecond(spirit, here());
+        twinOf = spirit;
+        saveAndSend();
+        sparkle();
+    }
+
+    private void bringPairTogether(UUID spirit) {
+        if (level instanceof ServerLevel here) drop(Parcels.of(here.getServer()).bringTogether(spirit, here()));
+    }
+
+    private void drop(List<ItemStack> stacks) {
+        for (var stack : stacks) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), stack);
+    }
+
+    void sparkle() {
+        if (!(level instanceof ServerLevel here)) return;
+        here.sendParticles(ParticleTypes.REVERSE_PORTAL, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.02);
+        here.playSound(null, worldPosition, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 0.3F, 1.7F);
+    }
+
+    /** One stack at a time, into the chests of this place. */
+    private void unpack(ServerLevel here) {
+        var spirit = sandals();
+        var parcels = Parcels.of(here.getServer());
+        var at = here();
+        if (twinOf != null && parcels.pair(twinOf).filter(pair -> pair.second().equals(at)).isEmpty()) {
+            // Somebody has taken the other one.
+            twinOf = null;
+            saveAndSend();
+        } else if (twinOf == null) {
+            spirit.ifPresent(first -> parcels.seatFirst(first, at));
+        }
+        var waiting = parcels.waitingAt(at, spirit.orElse(null));
+        if (waiting.isEmpty()) return;
+        var stores = around().map(Place::stores).orElse(null);
+        for (int i = 0; stores != null && i < waiting.size(); i++) {
+            var stack = waiting.get(i);
+            var rest = stores.put(stack);
+            if (rest.getCount() == stack.getCount()) continue;
+            if (rest.isEmpty()) waiting.remove(i);
+            else waiting.set(i, rest);
+            parcels.changed();
+            sparkle();
+            return;
+        }
+        if (!parcels.hasComeBack(at) || !here.hasNearbyAlivePlayer(at.pos().getX() + 0.5, at.pos().getY(), at.pos().getZ() + 0.5, SEES_IT)) return;
+        drop(List.of(waiting.removeFirst()));
+        parcels.changed();
+        sparkle();
     }
 
     /** Once per minute, so that nothing has to be sent all the time. Work makes as happy as being carried. */
@@ -239,6 +339,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     void tick() {
         if (!(level instanceof ServerLevel serverLevel)) return;
         spendTime(serverLevel);
+        if (level.getGameTime() % TICKS_BETWEEN_PARCELS == 0) unpack(serverLevel);
         if (rope == null) return;
         if (place == null && Places.of(serverLevel).overlaps(rope, worldPosition)) {
             // Somebody has copied the stand, for example with a command.
@@ -272,6 +373,9 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
+        if (twinOf != null) bringPairTogether(twinOf);
+        twinOf = null;
+        if (level instanceof ServerLevel here) drop(Parcels.of(here.getServer()).takeAllLeft(here()));
         if (rope == null || level == null) return;
         Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(MachineItems.SHIMENAWA.get()));
         takeRopeDown();
@@ -288,6 +392,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         carried = input.getLongOr(CARRIED, 0);
         met = input.read(MET, NAMES).orElse(List.of());
         rain = input.read(RAIN, BOXES).orElse(List.of());
+        twinOf = input.read(TWIN_OF, UUIDUtil.CODEC).orElse(null);
         place = null;
     }
 
@@ -302,6 +407,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         output.putLong(CARRIED, carried);
         output.store(MET, NAMES, met);
         output.store(RAIN, BOXES, rain);
+        output.storeNullable(TWIN_OF, UUIDUtil.CODEC, twinOf);
     }
 
     /** The client only needs to know what it draws. */

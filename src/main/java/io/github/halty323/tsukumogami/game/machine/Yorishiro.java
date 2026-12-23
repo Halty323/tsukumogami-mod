@@ -40,7 +40,7 @@ public final class Yorishiro extends BaseEntityBlock {
             if (player instanceof ServerPlayer serverPlayer) serverPlayer.sendOverlayMessage(Component.translatable("tsukumogami.book.stays"));
             return InteractionResult.FAIL;
         }
-        if (!stand.item().isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!stand.isFree()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (player instanceof ServerPlayer serverPlayer) stand.seat(serverPlayer, held.split(1));
         return InteractionResult.SUCCESS;
     }
