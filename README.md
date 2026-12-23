@@ -242,7 +242,7 @@ On a **yorishiro**, a spirit works while you do something else. Work makes it as
 | Lantern | Lures monsters that you've met, and its paper fox hunts them |
 | Umbrella | Lets it rain, so that plants grow 3 to 6 times as fast, and harvests what's ripe |
 | Lute | Makes furnaces, brewing stands, the tatara and the pounder run 1.5 to 3 times as fast, and raises animals |
-| Sandals | Send things to the second sandal, on a yorishiro anywhere else, also in another dimension |
+| Sandals | Send things to the second sandal, on a yorishiro anywhere else, also in another dimension. Hold the pair, sneak and use it on a yorishiro to leave the second one there |
 | Mirror | Copies things, for a price |
 
 Up to 3 spirits share a place, each on its own yorishiro inside the same rope. They still play pranks there, but only funny ones, and they never touch your things.
@@ -554,6 +554,6 @@ This builds a test scene in the real game, takes the same 51 pictures with any s
 5. Take the reference pictures with `python3 tools/compat/run.py reference pictures.scene`, then the others, for example with `python3 tools/compat/run.py sodium pictures.scene --mods sodium.jar`.
 6. `python3 tools/compat/compare.py reference sodium` shows how much each picture differs. Dropped items and particles always differ a little.
 
-Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `gui 3` changes the size of the interface, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
+Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `gui 3` changes the size of the interface, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. To join with two clients, start `run.py` twice and give the second one another name with `--player Guest`. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
 
 `scene.py speed` compares the frame times of our gear with Minecraft's iron gear. `scene.py world` builds a world to walk through on a computer with a graphics card.

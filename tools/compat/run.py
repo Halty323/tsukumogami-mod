@@ -21,6 +21,7 @@ a.add_argument('--size', default='1280x720')
 a.add_argument('--world', help='folder of a world to open a copy of, instead of a new one')
 a.add_argument('--chat', action='store_true', help='shows the chat in the pictures')
 a.add_argument('--gui', type=int, default=2, help='size of the interface, like "GUI Scale" in the settings')
+a.add_argument('--player', default='Tester', help='name of the player, to join a server with two clients')
 a.add_argument('--threads', default='2', help='processor threads for the software renderer')
 a = a.parse_args()
 
@@ -49,7 +50,7 @@ if a.shader:
 launch = json.load(open(home / 'client/launch.json'))
 natives = run / 'natives'
 values = {'natives_directory': natives, 'classpath': ':'.join(launch['cp']), 'library_directory': home / 'client/libraries',
-          'launcher_name': 'compat', 'launcher_version': '1', 'auth_player_name': 'Tester', 'version_name': launch['version'],
+          'launcher_name': 'compat', 'launcher_version': '1', 'auth_player_name': a.player, 'version_name': launch['version'],
           'game_directory': run, 'assets_root': home / 'client/assets', 'assets_index_name': launch['asset'],
           'auth_uuid': '00000000000000000000000000000001', 'auth_access_token': '0', 'clientid': '', 'auth_xuid': '', 'version_type': 'release'}
 def fill(text):
