@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /** What a spirit item looks like at one moment, in the inventory and when it's worn. */
-record Appearance(Look body, Look face, MoodLevel mood, long ownTiming, boolean asleep, boolean readyToGrow,
+record Appearance(Look body, Look face, MoodLevel mood, long ownTiming, boolean asleep, boolean wentOut, boolean readyToGrow,
                   @Nullable Expression expression, long time) {
     private static final float DARK = 0.5F;
     /** How much white is mixed into each frame of the flame when the item is ready for its next ritual. */
@@ -33,13 +33,15 @@ record Appearance(Look body, Look face, MoodLevel mood, long ownTiming, boolean 
                 MoodLevel.of(spirit.map(Spirit::mood).orElse(0)),
                 spirit.map(s -> s.id().hashCode()).orElse(0),
                 SpiritItems.isAsleep(stack),
+                stack.has(ModComponents.WENT_OUT.get()),
                 GrowthTracker.isReady(stack),
                 expression != null && expression.lastsAt(time) ? expression : null,
                 time);
     }
 
     List<LookBook.Picture> pictures(BodyType type) {
-        return LookFile.book().pictures(type, body, face);
+        var all = LookFile.book().pictures(type, body, face);
+        return wentOut ? all.stream().filter(picture -> picture.layer() != LookLayer.WISP).toList() : all;
     }
 
     int frame(LookLayer layer) {

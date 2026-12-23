@@ -1,7 +1,9 @@
 package io.github.halty323.tsukumogami.core;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 /** Every line the spirits know. Picks one that fits and fills its gap. */
@@ -53,16 +55,39 @@ public record LineBook(List<Line> lines, List<Conversation> conversations) {
         return about.pick(LineUse.WISH, spirit, rng).or(() -> any.pick(LineUse.WISH, spirit, rng));
     }
 
-    /** Only conversations that these spirits can play. When three or more pieces are worn, a group argument comes first. */
-    public Optional<Conversation.Cast> conversation(List<Actor> actors, RandomGenerator rng) {
-        var possible = conversations.stream()
-                .flatMap(c -> Casting.cast(c.roles(), actors, rng).map(cast -> new Conversation.Cast(c, cast)).stream())
-                .toList();
+    /**
+     * Only conversations that these spirits can play. When three or more pieces are worn, a group argument comes first. Friends talk twice
+     * as often as others.
+     */
+    public Optional<Conversation.Cast> conversation(List<Actor> actors, Bonds bonds, RandomGenerator rng) {
+        var possible = casts(Conversation::isSmallTalk, actors, bonds, rng);
         if (actors.stream().filter(Actor::worn).count() >= GROUP) {
             var groups = possible.stream().filter(cast -> cast.actors().size() >= GROUP).toList();
             if (!groups.isEmpty()) possible = groups;
         }
-        return pickOne(possible, rng);
+        var often = new ArrayList<>(possible);
+        possible.stream().filter(cast -> stage(cast.actors(), bonds).isFriendly()).forEach(often::add);
+        return pickOne(often, rng);
+    }
+
+    /** What two spirits say in the moment when they become friends or rivals. */
+    public Optional<Conversation.Cast> beginning(BondStage stage, List<Actor> two, Bonds bonds, RandomGenerator rng) {
+        return pickOne(casts(conversation -> conversation.begins() && conversation.bond().equals(Optional.of(stage)), two, bonds, rng), rng);
+    }
+
+    public Optional<Conversation.Cast> duet(Duet duet, List<Actor> two, Bonds bonds, RandomGenerator rng) {
+        return pickOne(casts(conversation -> conversation.duet().equals(Optional.of(duet)), two, bonds, rng), rng);
+    }
+
+    private List<Conversation.Cast> casts(Predicate<Conversation> which, List<Actor> actors, Bonds bonds, RandomGenerator rng) {
+        return conversations.stream().filter(which)
+                .flatMap(one -> Casting.cast(one.roles(), actors, cast -> one.fits(stage(cast, bonds)), rng)
+                        .map(cast -> new Conversation.Cast(one, cast)).stream())
+                .toList();
+    }
+
+    private static BondStage stage(List<Actor> cast, Bonds bonds) {
+        return cast.size() < 2 ? BondStage.STRANGERS : bonds.stage(cast.get(0).spirit().id(), cast.get(1).spirit().id());
     }
 
     /** Empty when the spirit lacks the memory that the line needs. */

@@ -8,17 +8,19 @@ Milestone 2, "Tools and armor", lets you build tools and armor from parts, learn
 
 Milestone 3, "Rarities, rituals and upgrades", lets your gear grow from Common to Legendary through four rituals. A machine that its spirit shows you in a dream builds clockwork upgrades into it.
 
+Milestone 4, "Spirit powers, ruins and duets", has six kinds of spirits with strong powers that come when you call them. You find them in abandoned farmhouses. The notebook became a living book, and spirits become friends or rivals.
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.6.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.9.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
-4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
-5. For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
+4. Create a world and look for an abandoned farmhouse. After your first night, the old notebook lies in your things. Its first page shows the way.
+5. To try things without searching, allow commands and run `/tsukumogami give lantern`. The six old things are also in the creative inventory under "Tools & Utilities". For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
 
 ## Works with
 
-These were checked together with version 0.6.0 on Minecraft 26.4.1. The checks ran without a graphics card, so they say little about speed.
+These were checked together with version 0.6.0 on Minecraft 26.4.1. Version 0.9.0 has not been checked with them yet. The checks ran without a graphics card, so they say little about speed.
 
 | Mod or shader pack | Version | Result | Checked |
 | --- | --- | --- | --- |
@@ -55,14 +57,84 @@ To swap parts later, put the finished gear in the left slot with the new materia
 
 Gear never breaks. When it's worn out it falls asleep and does nothing until you repair it to a tenth of its durability. Use its main material on an anvil. A vine binding repairs it slowly by itself.
 
-What a spirit does for you grows with its mood:
+A furious tool sometimes refuses to work for three seconds. It stops at once when you get hurt.
+
+## What spirits do for you
+
+Every spirit has a talent, which depends on the gear it's in. It has five levels: a furious or upset spirit has level 1, a calm one level 2 and a happy or devoted one level 3. A Spirit Lens adds one or two. The numbers here are for level 1 / 3 / 5, and for armor they count for each piece.
 
 | Spirit | In a pickaxe, axe or shovel | In a sword | In armor |
 | --- | --- | --- | --- |
-| Lantern | Nearby ores glow through stone for 3 of every 10 seconds | Monsters you hit glow through walls | Monsters in the dark glow through walls |
-| Broom | Drops go straight into your inventory | Drops go straight into your inventory | Some arrows are swept aside |
+| Lantern | Smelts ores. 50 / 100 / 100% give a second ingot and 0 / 25 / 75% a third | Soul fire: 7 / 13 / 20 damage a second. It jumps to 2 / 4 / 6 others | 35 / 75 / 100% less damage from fire, and attackers burn |
+| Broom | An ore brings up to 16 / 64 / 128 blocks of its vein | Every third hit sweeps all away with 120 / 210 / 300% of its damage | 6 / 12 / 18% faster, and 4 / 9 / 15% of all hits miss |
+| Umbrella | Lava, water and gravel stay put, 2 / 4 / 6 blocks around | Hold "use" to block. Then the next hit does 150 / 300 / 450% more | Swallows a hit every 20 / 10 / 6 seconds. Two pieces glide |
+| Mirror | 40 / 80 / 100% of all ores drop everything twice | Every hit happens again with 80 / 120 / 150% of its damage | Throws 20 / 40 / 60% of all damage back |
+| Lute | 3 / 7 / 11 times the experience from ores | 12 / 25 / 40% chance that a monster fights for you for 15 seconds. 3 / 7 / 11 times the experience from monsters | Monsters near you are 8 / 15 / 20% slower |
+| Sandals | Sneak and use: it flies ahead and breaks 10 / 24 / 40 blocks | Strike from 6 / 8 / 10 blocks away, from behind, for four times the damage | Saves you from a deadly hit, every 8 / 4 / 2 minutes |
 
-A furious tool sometimes refuses to work for three seconds. It stops at once when you get hurt.
+Lanterns in tools still make ores glow through stone, and in swords and armor they show monsters through walls. Brooms in tools and swords still put drops into your inventory.
+
+The temperament changes how strong a talent is:
+
+| Temperament | What it does |
+| --- | --- |
+| Grumpy | Up to twice as strong when you're hurt |
+| Vain | Stronger with each kill or ore, until you get hurt |
+| Patient | Four times as strong after 10 seconds of rest |
+| Playful | One time in eight, four times as strong |
+
+Talents that work all the time are 30% stronger with a patient or playful spirit. Each spirit also has a quirk with a small extra, such as creepers that flee from one that thinks it's a cat. The tooltip shows all of it.
+
+### Call a spirit
+
+Press R. The spirit in your hand comes out and does something big. If your hand has none, your armor answers: first the chestplate, then the helmet, the leggings and the boots. Afterwards that kind of spirit rests for 90 seconds. The ring beside the hotbar shows how long.
+
+| Spirit | What it does, at level 1 / 3 / 5 |
+| --- | --- |
+| Lantern | 8 / 14 / 20 soul flames hunt monsters |
+| Broom | You fly for 10 / 16 / 25 seconds |
+| Umbrella | Lightning strikes 8 / 14 / 20 times |
+| Mirror | Your reflection fights for 15 / 22 / 30 seconds |
+| Lute | Monsters dance for 5 / 7 / 10 seconds |
+| Sandals | They carry you to a marked place, up to 500 / 2,500 / any number of blocks away. The first call marks it, and sneaking marks a new one. Call again within 30 seconds to go back |
+
+### Friends, rivals and duets
+
+Two spirits get closer while they're awake, you hold or wear both, and you're busy. After 30 minutes they're acquainted, after 90 friends, and after 300 inseparable. Some pairs become rivals instead: they insult each other and keep score, and both are 15% stronger.
+
+Hold R for a second, and two friends do a duet. The spirit in your hand picks its best friend. If it has none, the two best friends in your armor do it. Then all duets rest for 4 minutes. Every pair of two kinds has its own, 15 in all:
+
+| Duet | Spirits | What happens |
+| --- | --- | --- |
+| Firestorm | Lantern and broom | A burning whirlwind goes where you look. It pulls monsters in, for 10 seconds. |
+| The Fox's Wedding | Lantern and umbrella | Rain out of a clear sky. For 20 seconds, a procession of lanterns heals you and burns every monster it meets. |
+| Hall of Flames | Lantern and mirror | A beam of light jumps from monster to monster, 12 times. |
+| Summer Festival | Lantern and lute | Monsters dance around you for 8 seconds. Then they go up as fireworks. |
+| Will-o'-the-Wisp | Lantern and sandals | For 12 seconds you run three times as fast and leave soul fire behind. Nothing can hurt you. |
+| Typhoon | Broom and umbrella | Every monster within 16 blocks goes up 20 blocks. Then the wind lets go. |
+| Flying Squad | Broom and mirror | You fly for 20 seconds, and two reflections on brooms attack from the air. |
+| Big Cleaning | Broom and lute | For 20 seconds, monsters bring you everything that lies around within 32 blocks. What is left comes at the end. |
+| Express Delivery | Broom and sandals | One jump to where you look, up to 200 blocks, with a crash that hurts everyone but you. |
+| House of Mirrors | Umbrella and mirror | For 10 seconds, a dome throws every hit and every arrow back, three times as hard. |
+| Thunder Drums | Umbrella and lute | For 12 seconds, each of your hits calls lightning on up to 6 monsters. |
+| Falling Star | Umbrella and sandals | 40 blocks up, 3 seconds to aim, and down you go. You need room above you. |
+| Choir | Mirror and lute | For 12 seconds, every monster within 12 blocks has to fight its own reflection. |
+| Everywhere at Once | Mirror and sandals | Within 2 seconds, you strike every monster within 16 blocks from behind. |
+| Marching Band | Lute and sandals | For 15 seconds, monsters march behind you in a line. Also off a cliff, or into lava. |
+
+Two friends of the same kind can't do a duet. Instead, calls of one are two levels higher while you carry the other.
+
+## Find old things
+
+Abandoned farms are in plains, forests, taigas and other lands where rice and wood grow. On average, there's one about every 400 blocks. Each has a farmhouse with a yard, and two old things that wait for somebody. They sit still while you look at them. Pick one up, and its spirit wakes up.
+
+In about one of eight farmhouses, light burns and the table is set. You may take one thing from there.
+
+In the chests you find letters, diaries and drawings. The book collects them.
+
+## The living book
+
+After your first night, an old notebook lies in your things. Open it with N, or hold it and use it. It explains everything in plain words, chapter by chapter, and new chapters open when you get there. It never keeps help from you, but it has opinions, and it gets friendlier the more you do and find. If you lose it, it comes back the next morning.
 
 ## Move a spirit into your gear
 
@@ -96,7 +168,7 @@ Handmade gear with a spirit grows while you use it. The rarity belongs to the it
 
 Tools count the time while they break blocks or hit something, and armor while you walk around in it. The tooltip shows how far it is.
 
-1. When the gear is ready, its spirit tells you. Put it on a small shrine and use paper on it. You draw a fortune, and the ritual flies into your old notebook. The notebook comes with your first fortune or dream. Three sheets of paper and a string make a new one.
+1. When the gear is ready, its spirit tells you. Put it on a small shrine and use paper on it. You draw a fortune, and the ritual flies into your old notebook. 
 2. Open the notebook with N. It says exactly what to do, with the numbers for your gear.
 3. Hold the ritual. If it fails, you lose nothing and can try again.
 
@@ -145,6 +217,7 @@ You can change them under Controls, in the group "Tsukumogami".
 | N | Opens the old notebook |
 | V | Zooms with the clockwork eye |
 | B | Dashes with the wind-up dash |
+| R | Calls a spirit. Hold it for a second for a duet |
 
 ## Commands
 
@@ -152,12 +225,17 @@ All of them need operator rights, or a world with commands allowed.
 
 | Command | What it does |
 | --- | --- |
-| `/tsukumogami give <lantern\|broom>` | Gives you the item. Its spirit wakes up when you carry it. |
-| `/tsukumogami give <gear> <main part> <second part> <binding> [lantern\|broom]` | Gives you gear made of these materials, with a spirit if you name one. |
+| `/tsukumogami give <spirit> [temperament] [quirk]` | Gives you an old thing: `lantern`, `broom`, `umbrella`, `mirror`, `lute` or `sandals`. Its spirit wakes up when you carry it. |
+| `/tsukumogami give <gear> <main part> <second part> <binding> [spirit] [temperament] [quirk]` | Gives you gear made of these materials, with a spirit if you name one. |
 | `/tsukumogami inspect` | Shows your spirits' personality, exact mood and memories, and the minutes until the next mischief. |
 | `/tsukumogami grow <minutes>` | Adds minutes of use to the gear in your hand. |
 | `/tsukumogami mood <-100 to 100>` | Sets the mood of its spirit. |
 | `/tsukumogami rarity <common\|uncommon\|rare\|epic\|legendary>` | Sets its rarity. |
+| `/tsukumogami call` | Calls the spirit, even if it still rests. |
+| `/tsukumogami befriend` | Makes the spirits that you hold and wear friends. |
+| `/tsukumogami rival` | Makes them rivals. |
+| `/tsukumogami duet` | Starts a duet, even if they still rest. |
+| `/tsukumogami friendship <stranger\|tolerated\|companion\|friend\|family>` | Sets how much the living book likes you. |
 | `/tsukumogami dream` | Shows you the dream of its upgrading machine now. |
 | `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter\|stare>` | Makes it happen now. A conversation and a stare need two spirits. |
 
@@ -167,7 +245,7 @@ Nothing happens while you are in danger or have a container open, and that inclu
 
 The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or server folder. The file appears once you've opened a world. In multiplayer, the server's settings count. You can turn each kind of mischief off and set the minutes between pranks. New prank times apply after the next prank.
 
-`powers` turns off what spirits do for the player, such as glowing ores. `upgrades` turns off single upgrades. They stay in the gear, but do nothing.
+`powers` turns off what spirits do for the player, one switch for each kind of spirit, one for calls, one for duets, and some for smaller things such as glowing ores. `strength` makes all talents and calls weaker or stronger, from a quarter to twice as strong. `upgrades` turns off single upgrades. They stay in the gear, but do nothing.
 
 `terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off.
 
@@ -179,11 +257,15 @@ Every picture and every line in this list was generated and only fills the gap u
 | --- | --- |
 | Pictures of the items and faces | `assets/tsukumogami/textures/spirit`, see [Draw the spirits](#draw-the-spirits) |
 | Spirit lines | `data/tsukumogami/spirit_lines`, one file for each kind of spirit |
-| Conversations | `data/tsukumogami/spirit_lines/conversations.json` |
+| Conversations | `data/tsukumogami/spirit_lines/conversations.json`, and `bonds.json` beside it for friends, rivals and duets |
+| Lines of the living book | `data/tsukumogami/spirit_lines/book.json` and `book_conversations.json` |
+| Chapters of the living book | `data/tsukumogami/book`, see [Write for the book](#write-for-the-book) |
+| Letters, diaries and drawings | `data/tsukumogami/writings`, their pictures in `assets/tsukumogami/textures/gui/writing` |
+| Buildings | `data/tsukumogami/structure/ruin`, see [Replace a building](#replace-a-building) |
 | Fortunes, three for each ritual | `data/tsukumogami/fortunes` |
-| Pictures of upgrades, gears and springs, the notebook | `assets/tsukumogami/textures/item` |
+| Pictures of upgrades, gears and springs | `assets/tsukumogami/textures/item` |
 | Pictures of the upgrading core and tofu | `assets/tsukumogami/textures/block` |
-| Notebook page, tea cup, flying light | `assets/tsukumogami/textures/gui` |
+| Pages, covers and eye of the living book, tea cup, flying light | `assets/tsukumogami/textures/gui` |
 | Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.10` in `assets/tsukumogami/lang/en_us.json`. This file can't hold a `stand_in` entry |
 | Spirit names | `tsukumogami/spirit_names.json`, a list for each kind of spirit |
 
@@ -209,9 +291,21 @@ A spirit line looks like this:
   - `meal`: after you ate something, from a spirit that eats everything.
   - `call`: when you call it.
   - `silly`: when a playful spirit does something four times as well as usual.
-- `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out`, `neglected`, `part_swapped` (for the metal it hates) or `moved`, and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
+  - `found`: the first words after somebody has taken it out of a ruin.
+  - `score`: ahead of a rival. `{score}` becomes something like "12 to 9", and `{name}` is the rival.
+  - `went_out`: only for lanterns, near an old well.
+
+  These are only for the living book:
+  - `book_arrives`: on the first morning, when it lies in the player's things.
+  - `book_returns`: after it was lost.
+  - `book_warns`: when it knows about the prank of somebody else. `{name}` is who plans it.
+  - `book_scene`: when it's opened for the first time, and when they have become better friends.
+  - `book_draws`: after it has painted a moustache on a portrait in the album.
+  - `book_warm_house`: after something was taken from a house where light still burned.
+- `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out`, `neglected`, `part_swapped` (for the metal it hates), `moved`, `grew` (after a ritual) or `abandoned` (for spirits from a ruin), and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
 - `temperament` (`vain`, `patient`, `grumpy`, `playful`) and `quirk` (`afraid_of_the_dark`, `loves_chickens`, `counts_everything`, `hates_rain`, `thinks_its_a_cat`, `hoards_shiny_things`, `eats_everything`, `sleepwalks`) are optional. They keep a line for spirits with that personality.
 - `wish` is optional and only for `wish` lines: `hot`, `cold`, `water`, `plants`, `books`, `copper`, `iron` or `gold`.
+- `friendship` is optional and only for the living book: a list out of `stranger`, `tolerated`, `companion`, `friend` and `family`.
 
 A conversation has roles and lines. Each line starts with the number of the role that says it, counted from 0:
 
@@ -223,6 +317,12 @@ A conversation has roles and lines. Each line starts with the number of the role
 ```
 
 A role can ask for a `body` (`lantern`, `broom`, `pickaxe`, `helmet` and so on), a `spirit` (`lantern`, `broom`, `umbrella`, `mirror`, `lute` or `sandals`), both, or nothing. When a player wears three or more pieces with spirits, conversations with three or more roles come first.
+
+Conversations in `bonds.json` can have three more entries:
+
+- `"bond"`: the two are `acquainted`, `friends`, `inseparable` or `rivals`. Others never say it.
+- `"begins": true`: they say it once, at the moment when that begins.
+- `"duet"`: they say it when they start this duet, for example `"firestorm"`.
 
 You can add as many lines as you like. Keep at least one line per `use` without any conditions, so every spirit always has something to say. The in-game tests check this.
 
@@ -258,6 +358,53 @@ Each armor style also needs a picture for when somebody wears it, 64×32 pixels 
 Worn eyes are copied from the `eyes` sheets. After changing those, run `python3 tools/textures/draw_gear.py eyes`. It needs Python and Pillow. Without `eyes`, the script draws all stand-in pictures of the gear again and overwrites yours.
 
 Items in existing worlds keep their look when you add styles. If you remove a style, items that had it show the first one in the list.
+
+## Write for the book
+
+Each file in `data/tsukumogami/book` is one chapter:
+
+```json
+{
+  "order": 3,
+  "title": "Friends and rivals",
+  "icon": "minecraft:cake",
+  "unlocked_by": "tsukumogami:company",
+  "hint": "How to open this chapter, in plain words.",
+  "pages": [
+    { "type": "text", "title": "Friends", "text": "One paragraph.\nThe next one.",
+      "remarks": [{ "text": "I was friends with an inkwell once.", "friendship": ["companion", "friend"] }] },
+    { "type": "recipes", "recipes": ["tsukumogami:tofu"], "text": "What to say beside it." },
+    { "type": "live", "about": "pairs" }
+  ]
+}
+```
+
+- `order` is its place in the book, and `icon` the item on its bookmark. `unlocked_by` is an advancement. Without it, the chapter is always open.
+- `{key.tsukumogami.call}` in a text becomes the key that the player has set for it. A text that is too long goes on to the next page by itself.
+- `recipes` shows up to three recipes by their ids.
+- `live` pages are different for each player. `about` is `compass`, `spirits`, `pairs`, `duets`, `rituals`, `machines`, `writings` or `blank`.
+- `remarks` are what the book thinks about the page. `mood` and `friendship` are lists that say when. Help belongs into `text`, never into remarks, so that nobody misses it.
+
+A file in `data/tsukumogami/writings` is one thing that players can find: `kind` is `letter`, `diary` or `drawing`, and players find those with a low `order` first. A drawing names its `picture`, 120×80 pixels.
+
+## Replace a building
+
+A ruin starts with a farmhouse. Ways lead from it to up to four other buildings. Each one is a structure file in `data/tsukumogami/structure/ruin`.
+
+1. In a creative world, use a structure block in "Load" mode with a name such as `tsukumogami:ruin/shed`.
+2. Rebuild it, and save it under the same name. The file is then in the folder of your world, in `generated/tsukumogami/structure`.
+3. Copy it over the old one, and run `./gradlew runGameTestServer -Pgametests='.*ruin.*'`.
+
+Some blocks have a meaning:
+
+- **Relic marker** (`/give @s tsukumogami:relic_marker`): a waiting old thing sits here and looks where the marker's front points. Use it with an empty hand to change its number, 1 or 2. The two are never the same kind of spirit. Every farmhouse needs both.
+- **Jigsaw blocks** connect the buildings. Leave them where they are, or copy all their settings.
+- **Chests** hold what their loot table says: `tsukumogami:chests/farmhouse` for one chest in each farmhouse, because a found writing lies there, and `tsukumogami:chests/ruin` for all others.
+- **Structure void** keeps what the world has there. Air clears it.
+
+The game itself makes some blocks old, with moss, cracks and cobwebs. `data/tsukumogami/worldgen/processor_list/weathering.json` says how. The warm house isn't weathered.
+
+`tools/ruins/build.py` built the stand-ins. It overwrites your files, so don't run it for a building that you have replaced. To make ruins rarer, raise `spacing` in `data/tsukumogami/worldgen/structure_set/ruins.json`: the size of the area with one ruin, in chunks.
 
 ## Change the machines
 
@@ -305,6 +452,6 @@ This builds a test scene in the real game, takes the same 31 pictures with any s
 5. Take the reference pictures with `python3 tools/compat/run.py reference pictures.scene`, then the others, for example with `python3 tools/compat/run.py sodium pictures.scene --mods sodium.jar`.
 6. `python3 tools/compat/compare.py reference sodium` shows how much each picture differs. Dropped items and particles always differ a little.
 
-Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, and `hold v` keeps it down until `release v`. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
+Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
 
 `scene.py speed` compares the frame times of our gear with Minecraft's iron gear. `scene.py world` builds a world to walk through on a computer with a graphics card.

@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Draws a machine on the screen, turned as far as you like. */
 @EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
-final class MachinePicture extends PictureInPictureRenderer<MachinePicture.State> {
+public final class MachinePicture extends PictureInPictureRenderer<MachinePicture.State> {
     /** Machines are 5 wide, 5 deep and up to 4 high, so this many blocks fit side by side, however they are turned. */
     private static final float WIDEST = 7.2F;
     private static final BlockDisplayContext CONTEXT = BlockDisplayContext.create();
@@ -52,14 +52,14 @@ final class MachinePicture extends PictureInPictureRenderer<MachinePicture.State
     }
 
     /** The finished machine with its core at 0 0 0. Its front faces north. */
-    static Map<BlockPos, BlockState> machineOf(UUID spirit) {
+    public static Map<BlockPos, BlockState> machineOf(UUID spirit) {
         var blocks = new LinkedHashMap<>(Machines.around(BlockPos.ZERO, Direction.NORTH, spirit));
         blocks.put(BlockPos.ZERO, UpgradeItems.UPGRADING_CORE.get().defaultBlockState().setValue(UpgradingCore.LIT, true));
         return blocks;
     }
 
     /** @param zoom 1 fills the width */
-    static void draw(GuiGraphicsExtractor graphics, Map<BlockPos, BlockState> machine, float yaw, float pitch, float zoom,
+    public static void draw(GuiGraphicsExtractor graphics, Map<BlockPos, BlockState> machine, float yaw, float pitch, float zoom,
                      ScreenRectangle where) {
         var cut = graphics.peekScissorStack();
         graphics.submitPictureInPictureRenderState(new State(machine, yaw, pitch, where.width() / WIDEST * zoom,

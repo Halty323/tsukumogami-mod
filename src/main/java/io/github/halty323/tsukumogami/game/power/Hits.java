@@ -18,7 +18,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Which hits wake up the talent of a sword: the player's own, once for each swing. */
 @EventBusSubscriber(modid = Tsukumogami.ID)
-final class Hits {
+public final class Hits {
     /** Minecraft's own limit for a swing that sweeps. Hitting faster only does less damage. */
     private static final float FULL_SWING = 0.9F;
 
@@ -28,7 +28,7 @@ final class Hits {
     private Hits() {}
 
     /** @return who hit somebody by hand, unless it's the work of an upgrade or another spirit */
-    static Optional<ServerPlayer> attacker(DamageSource source) {
+    public static Optional<ServerPlayer> attacker(DamageSource source) {
         return source.is(DamageTypeTags.IS_PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer player && !Clockwork.isRunning(player)
                 ? Optional.of(player) : Optional.empty();
     }

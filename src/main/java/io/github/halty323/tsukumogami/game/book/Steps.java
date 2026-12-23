@@ -9,13 +9,13 @@ import io.github.halty323.tsukumogami.core.Step;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
-import io.github.halty323.tsukumogami.game.SpiritItem;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.net.ChapterRead;
 import io.github.halty323.tsukumogami.game.net.ChaptersLearned;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
+import io.github.halty323.tsukumogami.game.ruin.WritingLoader;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Optional;
@@ -74,7 +74,7 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
         if (player.hasData(ModAttachments.BOOK)) done.add(Step.BOOK);
         for (var stack : player.getInventory()) {
             var spirit = SpiritItems.spiritOf(stack).filter(one -> one.kind() != SpiritKind.BOOK);
-            if (stack.getItem() instanceof SpiritItem && spirit.isPresent()) done.add(Step.SPIRIT);
+            if (spirit.isPresent()) done.add(Step.SPIRIT);
             if (spirit.filter(one -> one.wishesKnown() > 0).isPresent()) done.add(Step.WISH);
             if (!(stack.getItem() instanceof GearItem)) continue;
             done.add(Step.GEAR);
@@ -97,6 +97,8 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
         if (!event.getAdvancement().id().getNamespace().equals(Tsukumogami.ID)) return;
         var player = event.getEntity();
         updateProgress(player);
+        // Before the first morning, there's no book in which it could be written.
+        if (!player.hasData(ModAttachments.BOOK)) return;
         BookLoader.index().openedBy(event.getAdvancement().id().toString()).stream().findFirst()
                 .ifPresent(chapter -> ModPayloads.send(player, new ChaptersLearned(chapter.id())));
     }
@@ -126,7 +128,7 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
     /** When a player joins, and for everybody after {@code /reload}. */
     @SubscribeEvent
     static void onDatapackSync(OnDatapackSyncEvent event) {
-        var contents = BookContents.of(BookLoader.index().chapters(), event.getPlayerList().getServer().getRecipeManager());
+        var contents = BookContents.of(BookLoader.index().chapters(), event.getPlayerList().getServer().getRecipeManager(), WritingLoader.writings());
         event.getRelevantPlayers().forEach(player -> ModPayloads.send(player, contents));
     }
 }

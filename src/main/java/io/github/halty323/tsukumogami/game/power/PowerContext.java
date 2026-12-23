@@ -1,16 +1,18 @@
 package io.github.halty323.tsukumogami.game.power;
 
 import io.github.halty323.tsukumogami.core.LineUse;
+import io.github.halty323.tsukumogami.core.Rivalry;
 import io.github.halty323.tsukumogami.core.Spirit;
-import io.github.halty323.tsukumogami.core.Style;
 import io.github.halty323.tsukumogami.core.Style.StyleState;
+import io.github.halty323.tsukumogami.core.Style;
 import io.github.halty323.tsukumogami.core.Talent;
+import io.github.halty323.tsukumogami.game.BondKeeper;
 import io.github.halty323.tsukumogami.game.ModAttachments;
-import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.ServerConfig.Power;
+import io.github.halty323.tsukumogami.game.ServerConfig;
+import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
-import io.github.halty323.tsukumogami.game.Speech;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntToDoubleFunction;
@@ -34,12 +36,15 @@ final class PowerContext {
     private final Spirit spirit;
     private final int level;
     private final StyleState state;
+    /** 1, or a little more while a rival watches. */
+    private final float rivalry;
 
     private PowerContext(ServerPlayer player, Talent talent, Spirit spirit, int level) {
         this.player = player;
         this.talent = talent;
         this.spirit = spirit;
         this.level = level;
+        this.rivalry = BondKeeper.hasRival(player, spirit) ? 1 + Rivalry.BONUS : 1;
         var happened = player.getData(ModAttachments.POWER_STATE);
         this.state = new StyleState(player.getHealth() / player.getMaxHealth(), happened.streak,
                 player.level().getGameTime() - happened.lastUse.getOrDefault(spirit.id(), Long.MIN_VALUE / 2), player.getRandom().nextFloat());
@@ -86,7 +91,7 @@ final class PowerContext {
 
     /** What this spirit makes of one of its numbers in this use. */
     float scaled(float number) {
-        return number * Style.factor(spirit.temperament(), state) * ServerConfig.strength();
+        return number * Style.factor(spirit.temperament(), state) * rivalry * ServerConfig.strength();
     }
 
     /** The same for a number that should be small, such as a time to wait. */
@@ -96,7 +101,7 @@ final class PowerContext {
 
     /** The same for something that works all the time. */
     private float steadily(float number) {
-        return number * Style.steadyFactor(spirit.temperament(), state) * ServerConfig.strength();
+        return number * Style.steadyFactor(spirit.temperament(), state) * rivalry * ServerConfig.strength();
     }
 
     boolean isLucky(float chance) {

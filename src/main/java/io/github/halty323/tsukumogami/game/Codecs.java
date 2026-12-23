@@ -6,10 +6,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Bond;
+import io.github.halty323.tsukumogami.core.BondStage;
+import io.github.halty323.tsukumogami.core.Bonds;
 import io.github.halty323.tsukumogami.core.BookPage;
 import io.github.halty323.tsukumogami.core.BookProgress;
 import io.github.halty323.tsukumogami.core.Call;
 import io.github.halty323.tsukumogami.core.Conversation;
+import io.github.halty323.tsukumogami.core.Duet;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.GearParts;
@@ -34,6 +38,7 @@ import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.Role;
+import io.github.halty323.tsukumogami.core.RuinWay;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
@@ -43,10 +48,12 @@ import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
+import io.github.halty323.tsukumogami.core.Writing;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.UUIDUtil;
@@ -60,8 +67,9 @@ public final class Codecs {
     public static final Codec<MoodLevel> MOOD = enumCodec(MoodLevel.class);
     public static final Codec<BookPage.Subject> SUBJECT = enumCodec(BookPage.Subject.class);
     public static final Codec<Step> STEP = enumCodec(Step.class);
+    public static final Codec<Writing.Kind> WRITING_KIND = enumCodec(Writing.Kind.class);
 
-    private static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("dimension").forGetter(Place::dimension),
             Codec.INT.fieldOf("x").forGetter(Place::x),
             Codec.INT.fieldOf("y").forGetter(Place::y),
@@ -74,6 +82,11 @@ public final class Codecs {
             Codec.LONG.fieldOf("game_time").forGetter(Memory::gameTime),
             PLACE.optionalFieldOf("place").forGetter(Memory::place)
     ).apply(i, Memory::new));
+
+    static final MapCodec<RuinWay> RUIN_WAY = RecordCodecBuilder.mapCodec(i -> i.group(
+            PLACE.optionalFieldOf("ruin").forGetter(RuinWay::ruin),
+            PLACE.optionalFieldOf("searched_at").forGetter(RuinWay::searchedAt)
+    ).apply(i, RuinWay::new));
 
     public static final Codec<MachinePart> MACHINE_PART = enumCodec(MachinePart.class);
     static final Codec<LookLayer> LOOK_LAYER = enumCodec(LookLayer.class);
@@ -110,9 +123,17 @@ public final class Codecs {
             RITUAL.optionalFieldOf("ritual").forGetter(Growth::ritual)
     ).apply(i, Growth::new));
 
+    static final MapCodec<Bonds> BONDS = RecordCodecBuilder.<Bond>create(i -> i.group(
+            UUIDUtil.STRING_CODEC.fieldOf("first").forGetter(Bond::first),
+            UUIDUtil.STRING_CODEC.fieldOf("second").forGetter(Bond::second),
+            Codec.INT.fieldOf("minutes").forGetter(Bond::minutes),
+            Codec.BOOL.optionalFieldOf("rivals", false).forGetter(Bond::rivals)
+    ).apply(i, Bond::new)).listOf().fieldOf("bonds").xmap(Bonds::new, Bonds::all);
+
     static final MapCodec<PowerTimes> POWER_TIMES = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.unboundedMap(enumCodec(Talent.class), Codec.LONG).optionalFieldOf("talents", Map.of()).forGetter(PowerTimes::talents),
-            Codec.unboundedMap(enumCodec(Call.class), Codec.LONG).optionalFieldOf("calls", Map.of()).forGetter(PowerTimes::calls)
+            Codec.unboundedMap(enumCodec(Call.class), Codec.LONG).optionalFieldOf("calls", Map.of()).forGetter(PowerTimes::calls),
+            Codec.LONG.optionalFieldOf("duet", 0L).forGetter(PowerTimes::duet)
     ).apply(i, PowerTimes::new));
 
     static final Codec<Installed> INSTALLED = enumCodec(Upgrade.class).listOf().xmap(Installed::new, Installed::sockets);
@@ -187,6 +208,8 @@ public final class Codecs {
                     .flatMap(Arrays::stream).filter(wish -> name(wish).equals(name)).findFirst()
                     .map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Unknown wish: " + name)), Codecs::name);
 
+    public static final Codec<Duet> DUET = enumCodec(Duet.class);
+
     static final Codec<Line> LINE = RecordCodecBuilder.create(i -> i.group(
             enumCodec(LineUse.class).fieldOf("use").forGetter(Line::use),
             Codec.STRING.fieldOf("text").forGetter(Line::text),
@@ -210,13 +233,18 @@ public final class Codecs {
     static final Codec<Conversation> CONVERSATION = RecordCodecBuilder.<RawConversation>create(i -> i.group(
             ROLE.listOf(2, 10).fieldOf("roles").forGetter(RawConversation::roles),
             SAID.listOf(1, 20).fieldOf("lines").forGetter(RawConversation::lines),
-            FRIENDSHIP.listOf().optionalFieldOf("friendship", List.of()).forGetter(RawConversation::friendship)
-    ).apply(i, RawConversation::new)).comapFlatMap(RawConversation::check, c -> new RawConversation(c.roles(), c.lines(), c.friendship()));
+            FRIENDSHIP.listOf().optionalFieldOf("friendship", List.of()).forGetter(RawConversation::friendship),
+            enumCodec(BondStage.class).optionalFieldOf("bond").forGetter(RawConversation::bond),
+            Codec.BOOL.optionalFieldOf("begins", false).forGetter(RawConversation::begins),
+            DUET.optionalFieldOf("duet").forGetter(RawConversation::duet)
+    ).apply(i, RawConversation::new)).comapFlatMap(RawConversation::check,
+            c -> new RawConversation(c.roles(), c.lines(), c.friendship(), c.bond(), c.begins(), c.duet()));
 
-    private record RawConversation(List<Role> roles, List<Said> lines, List<Friendship> friendship) {
+    private record RawConversation(List<Role> roles, List<Said> lines, List<Friendship> friendship, Optional<BondStage> bond, boolean begins,
+                                   Optional<Duet> duet) {
         DataResult<Conversation> check() {
             try {
-                return DataResult.success(new Conversation(roles, lines, friendship));
+                return DataResult.success(new Conversation(roles, lines, friendship, bond, begins, duet));
             } catch (IllegalArgumentException e) {
                 return DataResult.error(e::getMessage);
             }

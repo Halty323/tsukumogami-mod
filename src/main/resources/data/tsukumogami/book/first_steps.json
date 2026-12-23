@@ -77,7 +77,7 @@
     {
       "type": "text",
       "title": "This book",
-      "text": "{key.tsukumogami.notebook} opens this book, wherever it is in your things. The ribbons lead to the chapters. Arrow keys and the mouse wheel turn pages.\nA chapter that nobody can read yet says what opens it.\nIf you lose the book, it's back after the next night. All pages are saved with you, not with the paper.",
+      "text": "{key.tsukumogami.notebook} opens this book, wherever it is in your things. The bookmarks above lead to the chapters. Arrow keys and the mouse wheel turn pages.\nA chapter that nobody can read yet says what opens it.\nIf you lose the book, it's back after the next night, with all its pages.",
       "remarks": [
         {
           "text": "\"This book.\" I have a NAME.",
@@ -133,7 +133,7 @@
     {
       "type": "text",
       "title": "Living with spirits",
-      "text": "Spirits play tricks on you, about once or twice an hour for all of them together. A trick never breaks or takes anything, and never happens while you're in danger.\nSometimes they say strange things. That's normal.\nThey don't like to be left alone. After three days in a chest, a spirit is offended.",
+      "text": "Spirits play tricks on you, about once or twice an hour. A trick never breaks or takes anything, and never happens in danger.\nSometimes they say strange things.\nThey don't like to be left alone. After three days in a chest, a spirit is offended.",
       "remarks": [
         {
           "text": "I don't play tricks. I have METHODS.",

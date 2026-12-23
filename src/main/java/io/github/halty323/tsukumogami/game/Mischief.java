@@ -1,16 +1,14 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.core.Actor;
-import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.BondStage;
 import io.github.halty323.tsukumogami.core.LineUse;
-import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
-import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
@@ -26,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 public final class Mischief {
     private static final RandomGenerator RNG = RandomGenerator.getDefault();
     private static final int TICKS_PER_MINUTE = 1_200;
-    private static final int TICKS_BETWEEN_CONVERSATION_LINES = 60;
 
     private Mischief() {}
 
@@ -52,22 +49,10 @@ public final class Mischief {
     private static void wakeNewSpirits(ServerPlayer player) {
         for (var stack : player.getInventory()) {
             if (!(stack.getItem() instanceof SpiritItem item)) continue;
-            giveLook(stack, item.body());
+            SpiritItems.giveLook(stack, item.body(), RNG);
             if (SpiritItems.spiritOf(stack).isPresent() || stack.has(ModComponents.EMPTIED.get())) continue;
-            var spirit = SpiritFactory.create(item.kind(), SpiritNamesFile.names(), player.level().getGameTime(), RNG)
-                    .withFace(LookFile.book().randomFace(RNG));
-            SpiritItems.setSpirit(stack, spirit);
+            var spirit = SpiritItems.awaken(stack, item, player.level().getGameTime(), RNG);
             Speech.sayLine(player, spirit, LineUse.WAKE, RNG);
-        }
-    }
-
-    /** Also reaches items from versions that had no looks yet. */
-    private static void giveLook(ItemStack stack, BodyType type) {
-        if (!stack.has(ModComponents.BODY_LOOK.get())) {
-            stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(type, RNG));
-        }
-        if (SpiritItems.spiritOf(stack).filter(spirit -> spirit.face().equals(Look.EMPTY)).isPresent()) {
-            SpiritItems.update(stack, spirit -> spirit.withFace(LookFile.book().randomFace(RNG)));
         }
     }
 
@@ -131,11 +116,22 @@ public final class Mischief {
         var spirits = spirits(carried);
         int chosen = SpiritChooser.choose(spirits, rng);
         return switch (kind) {
-            case PRANK -> Pranks.runOne(player, prankster(player, carried, chosen), rng);
+            case PRANK -> playPrank(player, prankster(player, carried, chosen), rng);
             case CRYPTIC -> sayCrypticLine(player, carried.get(chosen), rng);
-            case CHATTER -> Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
+            case CHATTER -> BondKeeper.brag(player, spirits.get(chosen), rng) || Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
             case CONVERSATION -> converse(player, carried, rng);
         };
+    }
+
+    /** Those who are inseparable do it together. It counts as one. */
+    private static boolean playPrank(ServerPlayer player, ItemStack prankster, RandomGenerator rng) {
+        if (!Pranks.runOne(player, prankster, rng)) return false;
+        var spirit = SpiritItems.spiritOf(prankster).orElseThrow();
+        var bonds = player.getData(ModAttachments.BONDS);
+        BondKeeper.bestFriend(player, spirit, kind -> true)
+                .filter(friend -> bonds.stage(spirit.id(), SpiritItems.spiritOf(friend).orElseThrow().id()) == BondStage.INSEPARABLE)
+                .ifPresent(friend -> Pranks.runOne(player, friend, rng));
+        return true;
     }
 
     private static boolean sayCrypticLine(ServerPlayer player, ItemStack stack, RandomGenerator rng) {
@@ -147,14 +143,10 @@ public final class Mischief {
     /** Who talks is up to the conversation, so any spirit can be left out. */
     private static boolean converse(ServerPlayer player, List<ItemStack> carried, RandomGenerator rng) {
         var actors = carried.stream().map(stack -> actor(player, stack)).toList();
-        var found = Speech.linesFor(player, actors.getFirst().spirit().kind()).conversation(actors, rng);
+        var found = Speech.linesFor(player, actors.getFirst().spirit().kind()).conversation(actors, player.getData(ModAttachments.BONDS), rng);
         if (found.isEmpty()) return false;
-        var lines = found.get().conversation().lines();
-        for (int i = 0; i < lines.size(); i++) {
-            var line = lines.get(i);
-            Speech.sayLater(player, found.get().actors().get(line.role()).spirit(), line.text(), i * TICKS_BETWEEN_CONVERSATION_LINES);
-        }
-        Thoughts.listen(player, found.get().conversation(), lines.size() * TICKS_BETWEEN_CONVERSATION_LINES, rng);
+        Thoughts.listen(player, found.get().conversation(), Speech.converse(player, found.get()), rng);
+        BondKeeper.talked(player, found.get().actors());
         return true;
     }
 

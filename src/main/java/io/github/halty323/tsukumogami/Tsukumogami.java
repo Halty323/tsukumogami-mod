@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
+import io.github.halty323.tsukumogami.game.ruin.RuinBlocks;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import net.minecraft.resources.Identifier;
@@ -28,6 +29,7 @@ public final class Tsukumogami {
         Shrines.register(modBus);
         GrowthItems.register(modBus);
         UpgradeItems.register(modBus);
+        RuinBlocks.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModEffects.EFFECTS.register(modBus);

@@ -26,30 +26,30 @@ class CastingTest {
     }
 
     @Test void everyRoleGetsItsOwnSpirit() {
-        assertEquals(Optional.empty(), Casting.cast(List.of(role(HELMET), Role.ANYONE), List.of(actor(HELMET)), rng));
+        assertEquals(Optional.empty(), Casting.cast(List.of(role(HELMET), Role.ANYONE), List.of(actor(HELMET)), all -> true, rng));
     }
 
     @Test void findsTheOnlyPossibleCast() {
         for (int i = 0; i < 50; i++) {
-            var cast = Casting.cast(List.of(Role.ANYONE, role(HELMET)), List.of(actor(HELMET), actor(BOOTS)), rng);
+            var cast = Casting.cast(List.of(Role.ANYONE, role(HELMET)), List.of(actor(HELMET), actor(BOOTS)), all -> true, rng);
             assertEquals(List.of(BOOTS, HELMET), cast.orElseThrow().stream().map(Actor::body).toList());
         }
     }
 
     @Test void copiesOfOneSpiritCanTalkToEachOther() {
-        assertTrue(Casting.cast(List.of(Role.ANYONE, Role.ANYONE), List.of(actor(HELMET), actor(HELMET)), rng).isPresent());
+        assertTrue(Casting.cast(List.of(Role.ANYONE, Role.ANYONE), List.of(actor(HELMET), actor(HELMET)), all -> true, rng).isPresent());
     }
 
     @Test void aRoleCanAskForTheNatureOfTheSpirit() {
         var broom = new Actor(spirit(SpiritKind.BROOM), HELMET, true);
-        var cast = Casting.cast(List.of(role(SpiritKind.BROOM)), List.of(actor(HELMET), broom), rng);
+        var cast = Casting.cast(List.of(role(SpiritKind.BROOM)), List.of(actor(HELMET), broom), all -> true, rng);
         assertEquals(Optional.of(List.of(broom)), cast);
     }
 
     @Test void everyoneGetsAChance() {
         var first = new HashSet<BodyType>();
         for (int i = 0; i < 100; i++) {
-            first.add(Casting.cast(List.of(Role.ANYONE), List.of(actor(HELMET), actor(BOOTS), actor(SWORD)), rng)
+            first.add(Casting.cast(List.of(Role.ANYONE), List.of(actor(HELMET), actor(BOOTS), actor(SWORD)), all -> true, rng)
                     .orElseThrow().getFirst().body());
         }
         assertEquals(3, first.size());

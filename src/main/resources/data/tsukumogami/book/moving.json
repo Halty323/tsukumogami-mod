@@ -1,6 +1,6 @@
 {
   "stand_in": true,
-  "order": 5,
+  "order": 6,
   "title": "Moving a spirit",
   "icon": "tsukumogami:transfer_shrine",
   "unlocked_by": "tsukumogami:gear",
@@ -55,7 +55,7 @@
     {
       "type": "text",
       "title": "How well it goes",
-      "text": "All 3 wishes: it's a little upset, and remembers everything.\n2 wishes: it forgets the oldest third of its memories.\n1 wish: it forgets half of them, and is very upset.\nNone: it lands in a potato. It keeps its memories, and you can try again.\nThe metal it hates counts as one wish less when it's near.",
+      "text": "All 3 wishes: it remembers everything.\n2 wishes: it forgets a third of its memories.\n1 wish: it forgets half of them, and is very upset.\nNone: it lands in a potato. You can try again.\nThe metal it hates counts as one wish less.",
       "remarks": [
         {
           "text": "The potato isn't a joke. The potato has never been a joke.",

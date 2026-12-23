@@ -18,9 +18,11 @@ import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.power.Apparition;
 import io.github.halty323.tsukumogami.game.power.SafePlace;
+import io.github.halty323.tsukumogami.game.power.SpiritDamage;
 import io.github.halty323.tsukumogami.game.power.call.BroomRide;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.call.Journey;
+import io.github.halty323.tsukumogami.game.power.call.RunningCall;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,7 +41,6 @@ import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -61,6 +62,8 @@ final class CallTest {
         tests.put("broom_needs_room", Stage.on(CallTest::broomNeedsRoom));
         tests.put("broom_comes_back_from_the_void", Stage.on(CallTest::broomComesBackFromTheVoid));
         tests.put("dropped_gear_ends_the_call", Stage.on(CallTest::droppedGearEndsTheCall));
+        tests.put("dying_during_a_call_ends_all_of_them", Stage.on(CallTest::dyingDuringACallEndsAllOfThem));
+        tests.put("spirits_stay_away_from_thorns", Stage.on(CallTest::spiritsStayAwayFromThorns));
         tests.put("lightning_sets_nothing_on_fire", Stage.on(CallTest::lightningSetsNothingOnFire));
         tests.put("reflection_drops_nothing", Stage.on(CallTest::reflectionDropsNothing));
         tests.put("dancing_monsters_dont_attack", Stage.on(CallTest::dancingMonstersDontAttack));
@@ -107,6 +110,34 @@ final class CallTest {
         assertCalled(stage, true, "after 90 seconds");
         stage.helper.assertTrue(Calls.call(stage.player, true), "the command has to wait");
         stage.helper.assertValueEqual(spirits(stage).size(), 1, "spirits after two calls of the same kind");
+    }
+
+    /** Such as from the thorns of whoever a spirit has hit. */
+    private static void dyingDuringACallEndsAllOfThem(Stage stage) {
+        stage.hold(talented(BodyType.SWORD, SpiritKind.LUTE, HAPPY));
+        stage.spawn(EntityTypes.RAVAGER, 0, 0);
+        assertCalled(stage, true, "for a dance");
+        var running = stage.player.getData(ModAttachments.RUNNING_CALLS);
+        running.add(new RunningCall(stage.player, List.of(), COOLDOWN, false) {
+            @Override
+            protected boolean act() {
+                player.setHealth(1);
+                player.hurtServer(level(), player.damageSources().generic(), 100);
+                return true;
+            }
+        });
+        stage.helper.assertValueEqual(running.size(), 2, "calls");
+        stage.live(1);
+        stage.helper.assertTrue(stage.player.isDeadOrDying(), "nobody died");
+        assertGone(stage, "after the player's death");
+    }
+
+    /** A guardian only hurts whoever touches it. */
+    private static void spiritsStayAwayFromThorns(Stage stage) {
+        var guardian = stage.spawn(EntityTypes.GUARDIAN, 0, 0);
+        for (var type : List.of(SpiritDamage.BLOW, SpiritDamage.SOUL_FIRE)) SpiritDamage.hurt(stage.player, guardian, type, 5);
+        stage.assertLost(guardian, 10, "the guardian");
+        stage.assertLost(stage.player, 0, "the player");
     }
 
     private static void rejoiningKeepsTheCooldown(Stage stage) {

@@ -1,5 +1,7 @@
-package io.github.halty323.tsukumogami.client;
+package io.github.halty323.tsukumogami.client.book;
 
+import io.github.halty323.tsukumogami.client.FlyingLight;
+import io.github.halty323.tsukumogami.client.MachinePicture;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,6 +19,8 @@ import org.jspecify.annotations.Nullable;
 final class MachineView extends AbstractWidget {
     private static final float FROM_THE_FRONT = -28;
     private static final float FROM_ABOVE = 22;
+    /** All of it can be seen, however it's turned. */
+    private static final float ZOOM = 0.92F;
     private static final float LOWEST = -20;
     private static final float HIGHEST = 88;
     private static final float DEGREES_PER_SECOND = 14;
@@ -47,7 +51,7 @@ final class MachineView extends AbstractWidget {
         long now = Util.getMillis();
         if (turnsByItself) yaw += (now - lastFrame) / 1000F * DEGREES_PER_SECOND;
         lastFrame = now;
-        MachinePicture.draw(graphics, machine, yaw, pitch, 1, getRectangle());
+        MachinePicture.draw(graphics, machine, yaw, pitch, ZOOM, getRectangle());
     }
 
     @Override

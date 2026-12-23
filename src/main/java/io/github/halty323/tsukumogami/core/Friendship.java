@@ -12,6 +12,11 @@ public enum Friendship {
         this.points = points;
     }
 
+    /** One for each advancement of this mod, and one for each found writing. */
+    public int points() {
+        return points;
+    }
+
     /**
      * @param advancements how many steps of the mod the player has done
      * @param writings     how many different ones they have found

@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all nine parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all ten parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import sys
 steps = {'start': []}
@@ -180,6 +180,17 @@ shot('09-reflection', 20)
 server('kill @e[type=!player]'); do(f'item player/0 {item("axe", 90, spirit="broom")}', 'wait 20', 'player tsukumogami call')
 do('camera front'); shot('09-broom-ride', 20); do('camera first'); shot('09-broom-ride-first-person', 5)
 server('tick rate 20', 'tick freeze', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
+
+# 10. The living book: what it says on its cover, the family album, a page with recipes, and the page that it doesn't like
+begin('10')
+def bookmark(number, name):
+    """Without clicking on the page, which could follow a link."""
+    do(f'mouse {2 * (165 + 14 + 26 * number + 12)} 164', 'click', 'mouse 640 600'); shot(name, 8)
+for i, body in enumerate(RELICS): do(f'item player/{i} {item(body, 40)}')
+server('tick unfreeze'); do('wait 5', 'player tsukumogami friendship stranger', 'wait 40')
+server('advancement grant Tester through tsukumogami:book'); do('wait 80', 'press n'); shot('10-book-cover', 110)
+do('press Return', 'wait 30'); bookmark(1, '10-book-family'); bookmark(6, '10-book-recipes'); do('press Right', 'press Right', 'press Right', 'press Right'); shot('10-book-upgrades', 8)
+do('press Escape', 'wait 5'); server('tick freeze', 'clear Tester'); do('gametime 1000')
 
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')

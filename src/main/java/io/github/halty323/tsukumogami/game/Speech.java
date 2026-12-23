@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.Conversation;
 import io.github.halty323.tsukumogami.core.LineBook;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
@@ -17,6 +18,8 @@ public final class Speech {
             ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW, ChatFormatting.RED};
 
     public record Pending(Spirit spirit, String text, long at) {}
+
+    private static final int TICKS_BETWEEN_LINES = 60;
 
     private Speech() {}
 
@@ -38,6 +41,16 @@ public final class Speech {
 
     public static void sayLater(ServerPlayer player, Spirit spirit, String text, int ticks) {
         player.getData(ModAttachments.SPEECH).add(new Pending(spirit, text, player.level().getGameTime() + ticks));
+    }
+
+    /** One line after another. @return ticks until the last word is said */
+    public static int converse(ServerPlayer player, Conversation.Cast cast) {
+        var lines = cast.conversation().lines();
+        for (int i = 0; i < lines.size(); i++) {
+            var line = lines.get(i);
+            sayLater(player, cast.actors().get(line.role()).spirit(), line.text(), i * TICKS_BETWEEN_LINES);
+        }
+        return lines.size() * TICKS_BETWEEN_LINES;
     }
 
     static void sayWhatIsDue(ServerPlayer player) {

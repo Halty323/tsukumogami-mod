@@ -28,6 +28,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -59,6 +60,7 @@ class Stage {
         this.helper = helper;
         this.player = player;
         this.center = helper.absolutePos(new BlockPos(0, height, 0));
+        load();
     }
 
     /** Runs a test with a player who can be hurt, and sets the time back afterwards. */
@@ -78,6 +80,13 @@ class Stage {
                 stage.clear();
             }
         });
+    }
+
+    /** The stage can reach into the next chunk. Nobody finds a monster there before that chunk is ready. */
+    private void load() {
+        var level = helper.getLevel();
+        ChunkPos.rangeClosed(ChunkPos.containing(center), 1).forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
+        while (level.getChunkSource().pollTask()) {}
     }
 
     void clear() {

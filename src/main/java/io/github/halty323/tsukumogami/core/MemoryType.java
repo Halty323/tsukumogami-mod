@@ -4,6 +4,8 @@ public enum MemoryType {
     PLAYER_DEATH, LONG_TRIP, FIRST_DIAMOND,
     /** A ritual raised the rarity of its body. */
     GREW,
+    /** Waited in a ruin until the player came. */
+    ABANDONED,
     // The spirit holds these against the player.
     /** The body of the spirit was used until nothing was left of it. */
     WORN_OUT,

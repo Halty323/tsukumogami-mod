@@ -10,6 +10,7 @@ import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import net.minecraft.network.chat.Component;
@@ -54,7 +55,7 @@ public final class Calls {
         if (resting > 0 && !atOnce && !isFree) {
             return tell(player, "resting", Speech.nameOf(caller.spirit()), Mth.positiveCeilDiv((int) resting, SECOND));
         }
-        end(player, running -> running.caller.call() == caller.call());
+        end(player, running -> running.isBy(caller));
         if (!start(player, caller)) return false;
         if (!isFree) {
             Speech.sayLine(player, caller.spirit(), LineUse.CALL, RNG);
@@ -91,17 +92,19 @@ public final class Calls {
         return true;
     }
 
-    static boolean tell(ServerPlayer player, String key, Object... parts) {
+    public static boolean tell(ServerPlayer player, String key, Object... parts) {
         player.sendOverlayMessage(Component.translatable("tsukumogami.call." + key, parts));
         return false;
     }
 
-    private static void end(ServerPlayer player, Predicate<RunningCall> which) {
-        player.getData(ModAttachments.RUNNING_CALLS).removeIf(running -> {
-            if (!which.test(running)) return false;
+    public static void end(ServerPlayer player, Predicate<RunningCall> which) {
+        var all = player.getData(ModAttachments.RUNNING_CALLS);
+        for (var running : List.copyOf(all)) {
+            if (!all.contains(running) || !which.test(running)) continue;
+            // The player may have died in the middle of it. Then it's no longer here, but it may have gone on, so it has to tidy up again.
+            all.remove(running);
             running.end();
-            return true;
-        });
+        }
     }
 
     @SubscribeEvent

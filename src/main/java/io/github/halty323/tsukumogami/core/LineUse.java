@@ -39,6 +39,12 @@ public enum LineUse {
     CALL,
     /** After a playful spirit's rare big moment. */
     SILLY,
+    /** The first words after somebody has taken it out of a ruin. */
+    FOUND,
+    /** Ahead of a rival. {@code {score}} is something like "12 to 9", and {@code {name}} is the rival. */
+    SCORE,
+    /** Only for lanterns, near an old well. */
+    WENT_OUT,
 
     // Only for the living book.
 
@@ -51,12 +57,22 @@ public enum LineUse {
     /** When it's opened for the first time, and when they have become better friends. */
     BOOK_SCENE,
     /** After it has painted a moustache on a portrait in the album. */
-    BOOK_DRAWS;
+    BOOK_DRAWS,
+    /** After something was taken from a house where the fire still burned. */
+    BOOK_WARM_HOUSE;
 
-    private static final Set<LineUse> OF_THE_BOOK = EnumSet.of(CHATTER, CRYPTIC, PRANK, WAKE, BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS, BOOK_SCENE, BOOK_DRAWS);
+    private static final Set<LineUse> OF_ALL = EnumSet.of(CHATTER, CRYPTIC, PRANK, WAKE);
+    private static final Set<LineUse> OF_THE_BOOK = EnumSet.range(BOOK_ARRIVES, BOOK_WARM_HOUSE);
 
     /** What can happen to a spirit of this kind, and so needs words. */
     public static Set<LineUse> of(SpiritKind kind) {
-        return kind == SpiritKind.BOOK ? OF_THE_BOOK : EnumSet.complementOf(EnumSet.of(BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS, BOOK_SCENE, BOOK_DRAWS));
+        var uses = EnumSet.copyOf(OF_ALL);
+        if (kind == SpiritKind.BOOK) {
+            uses.addAll(OF_THE_BOOK);
+            return uses;
+        }
+        uses.addAll(EnumSet.complementOf(EnumSet.copyOf(OF_THE_BOOK)));
+        if (kind != SpiritKind.LANTERN) uses.remove(WENT_OUT);
+        return uses;
     }
 }

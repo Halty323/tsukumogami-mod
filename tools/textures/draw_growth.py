@@ -60,20 +60,7 @@ def light():
     save(image, "gui/light.png")
 
 
-def paper(width, height, path, seed):
-    """Old paper with a darker edge."""
-    rng = random.Random(seed)
-    image = Image.new("RGBA", (256, 256))
-    for y in range(height):
-        for x in range(width):
-            edge = min(x, y, width - 1 - x, height - 1 - y)
-            tone = rng.choice((0, 0, -3, -6)) - (34 if edge == 0 else 16 if edge == 1 else 6 if edge < 4 else 0)
-            image.putpixel((x, y), (240 + tone, 228 + tone, 198 + tone, 255))
-    save(image, path)
-
-
 if __name__ == "__main__":
     tofu()
     notebook()
     light()
-    paper(248, 200, "gui/notebook.png", 2)

@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.game.book.BookContents;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
+import io.github.halty323.tsukumogami.game.power.duet.Duets;
 import io.github.halty323.tsukumogami.game.upgrade.ArmorUpgrades;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,9 +36,13 @@ public final class ModPayloads {
                 .playToClient(BookContents.TYPE, BookContents.CODEC)
                 .playToClient(ChaptersLearned.TYPE, ChaptersLearned.CODEC)
                 .playToClient(BookScene.TYPE, BookScene.CODEC)
+                .playToClient(WritingFound.TYPE, WritingFound.CODEC)
                 .playToServer(ChapterRead.TYPE, ChapterRead.CODEC, (read, context) -> Steps.isRead((ServerPlayer) context.player(), read))
                 .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()))
-                .playToServer(CallSpirit.TYPE, CallSpirit.CODEC, (call, context) -> Calls.call((ServerPlayer) context.player()))
+                .playToServer(CallSpirit.TYPE, CallSpirit.CODEC, (call, context) -> {
+                    if (call.isDuet()) Duets.start((ServerPlayer) context.player());
+                    else Calls.call((ServerPlayer) context.player());
+                })
                 .playToServer(ReadsBook.TYPE, ReadsBook.CODEC, (reads, context) -> LivingBook.isRead((ServerPlayer) context.player(), reads));
     }
 }

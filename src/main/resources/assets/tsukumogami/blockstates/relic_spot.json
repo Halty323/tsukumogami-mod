@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tsukumogami:block/relic_spot"
+    }
+  }
+}

@@ -11,7 +11,6 @@ import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.book.BookCopy;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
@@ -49,6 +48,10 @@ public final class ModComponents {
     /** On an old object whose spirit moved out, so no new one wakes up in it. */
     public static final Supplier<DataComponentType<Unit>> EMPTIED = COMPONENTS.registerComponentType(
             "emptied", builder -> builder.persistent(Unit.CODEC));
+
+    /** On a lantern whose flame has gone out. */
+    public static final Supplier<DataComponentType<Unit>> WENT_OUT = COMPONENTS.registerComponentType(
+            "went_out", builder -> builder.persistent(Unit.CODEC).ignoreSwapAnimation());
 
     public static final Supplier<DataComponentType<Expression>> EXPRESSION = COMPONENTS.registerComponentType(
             "expression", builder -> builder.persistent(Codecs.EXPRESSION).ignoreSwapAnimation());

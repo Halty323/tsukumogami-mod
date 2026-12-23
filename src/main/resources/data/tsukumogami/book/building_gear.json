@@ -1,6 +1,6 @@
 {
   "stand_in": true,
-  "order": 3,
+  "order": 4,
   "title": "Building gear",
   "icon": "tsukumogami:craftsmans_bench",
   "unlocked_by": "tsukumogami:spirit",
@@ -59,8 +59,8 @@
     },
     {
       "type": "text",
-      "title": "Handles and linings",
-      "text": "Handles of tools:\nWood: nothing special. Bamboo: 10% faster, but 15% less durable. Bone: +1 damage, but 10% less durable.\nLinings of armor:\nLeather: less knockback. Wool: 8% less fall damage for each piece. Bamboo: you walk 2% faster for each piece.",
+      "title": "Handles",
+      "text": "Wood: nothing special.\nBamboo: 10% faster, 15% less durable.\nBone: +1 damage, 10% less durable.\nLinings of armor:\nLeather: less knockback.\nWool: 8% less fall damage.\nBamboo: you walk 2% faster.",
       "remarks": [
         {
           "text": "Bone. How cheerful. Whose?",
@@ -81,8 +81,8 @@
     },
     {
       "type": "text",
-      "title": "Bindings, and wear",
-      "text": "String: nothing special. Leather: 20% more durable. Vine: repairs itself slowly.\nGear with a spirit in it never breaks. When it's worn out, it falls asleep and does nothing until you repair it to a tenth of its durability. Use its main material on an anvil.",
+      "title": "Bindings",
+      "text": "String: nothing special.\nLeather: 20% more durable.\nVine: repairs itself slowly.\nGear with a spirit never breaks. When it's worn out, it falls asleep. Repair a tenth of it on an anvil with its main material to wake it up.",
       "remarks": [
         {
           "text": "Asleep. LUCKY gear.",

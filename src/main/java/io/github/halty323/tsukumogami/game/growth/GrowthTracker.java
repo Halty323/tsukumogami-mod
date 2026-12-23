@@ -90,6 +90,12 @@ public final class GrowthTracker {
         if (activity.movingTicksLeft > 0) activity.movingTicksLeft--;
     }
 
+    /** Whether the player works, fights or walks around, or did so a moment ago. */
+    public static boolean isBusy(ServerPlayer player) {
+        var activity = player.getData(ModAttachments.ACTIVITY);
+        return activity.movingTicksLeft > 0 || !activity.toolTicksLeft.isEmpty();
+    }
+
     private static void grow(ItemStack stack, UUID id, boolean used, Activity activity) {
         var growth = growthOf(stack);
         if (growth.isUsedEnough() || growth.rarity().next().isEmpty()) return;

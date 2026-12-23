@@ -49,6 +49,12 @@ final class GameTests {
         HabitTest.addTo(TESTS);
         LivingBookTest.addTo(TESTS);
         StepsTest.addTo(TESTS);
+        RuinTest.addTo(TESTS);
+        RelicSpotTest.addTo(TESTS);
+        WarmHouseTest.addTo(TESTS);
+        WritingTest.addTo(TESTS);
+        BondsTest.addTo(TESTS);
+        DuetGameTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

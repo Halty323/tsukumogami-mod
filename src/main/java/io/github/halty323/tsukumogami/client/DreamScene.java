@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.client.book.BookInbox;
 import io.github.halty323.tsukumogami.game.net.Dreamt;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +75,7 @@ final class DreamScene {
             machine = MachinePicture.machineOf(dreamt.spirit());
             clouds = someClouds(RandomSource.create());
             ticks = 0;
-            NotebookScreen.openNextAt(dreamt.spirit(), true);
+            BookInbox.openNextAt(dreamt.spirit(), true);
         });
     }
 

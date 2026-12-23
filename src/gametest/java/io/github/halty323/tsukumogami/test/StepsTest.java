@@ -12,6 +12,7 @@ import io.github.halty323.tsukumogami.core.OwnBook;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Step;
+import io.github.halty323.tsukumogami.core.Writings;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -92,7 +93,7 @@ final class StepsTest {
     private static void chaptersReachThePlayerWithTheirRecipes(GameTestHelper helper) {
         var chapters = BookLoader.index().chapters();
         helper.assertTrue(chapters.size() >= 9, "only " + chapters.size() + " chapters");
-        var contents = BookContents.of(chapters, helper.getLevel().getServer().getRecipeManager());
+        var contents = BookContents.of(chapters, helper.getLevel().getServer().getRecipeManager(), Writings.NONE);
         helper.assertValueEqual(contents.chapters(), chapters, "chapters");
         for (var chapter : chapters) {
             for (var page : chapter.pages()) {
@@ -108,7 +109,7 @@ final class StepsTest {
         var gone = new BookPage.Recipes(List.of("tsukumogami:gone"), "", List.of());
         var half = new BookPage.Recipes(List.of("tsukumogami:gone", "tsukumogami:tofu"), "", List.of());
         var chapter = new Chapter("test", 1, "Test", "minecraft:book", Optional.empty(), "", List.of(gone, half));
-        var contents = BookContents.of(List.of(chapter), helper.getLevel().getServer().getRecipeManager());
+        var contents = BookContents.of(List.of(chapter), helper.getLevel().getServer().getRecipeManager(), Writings.NONE);
         helper.assertValueEqual(contents.chapters().getFirst().pages(), List.<BookPage>of(half), "pages");
         helper.succeed();
     }

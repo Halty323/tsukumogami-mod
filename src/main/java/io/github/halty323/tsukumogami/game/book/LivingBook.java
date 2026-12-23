@@ -172,7 +172,9 @@ public final class LivingBook {
     public static void isRead(ServerPlayer player, ReadsBook page) {
         boolean opened = page.open() && !player.getData(ModAttachments.READING).open();
         player.setData(ModAttachments.READING, new Reading(page.open(), page.important()));
-        if (opened) carriedBy(player).ifPresent(stack -> open(player, stack));
+        if (!opened) return;
+        RuinCompass.look(player);
+        carriedBy(player).ifPresent(stack -> open(player, stack));
     }
 
     /** What the player has earned. The book shows it when it's opened next. Works on both sides. */

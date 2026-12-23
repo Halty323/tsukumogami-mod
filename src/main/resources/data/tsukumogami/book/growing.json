@@ -1,6 +1,6 @@
 {
   "stand_in": true,
-  "order": 6,
+  "order": 7,
   "title": "Growing and rituals",
   "icon": "tsukumogami:tofu",
   "unlocked_by": "tsukumogami:moved",
@@ -19,7 +19,7 @@
           ]
         },
         {
-          "text": "I was thin once, too. Look at me now. Eleven chapters.",
+          "text": "I was thin once, too. Look at me now. Nine chapters. And one we don't discuss.",
           "friendship": [
             "companion",
             "friend",
@@ -120,7 +120,7 @@
     {
       "type": "text",
       "title": "The hundred tales",
-      "text": "For Legendary gear.\nAt night, light the candles that your page asks for around the small shrine, 7 to 13 of them. Put them out one by one with an empty hand. The spirit tells a tale for each.\nYou can stop before the last one without losing anything.",
+      "text": "For Legendary gear.\nAt night, light 7 to 13 candles around the small shrine. Your page says how many. Put them out one by one with an empty hand. For each, the spirit tells a tale.\nYou can stop at any time.",
       "remarks": [
         {
           "text": "Candles. Beside BOOKS. Whose idea was that?",

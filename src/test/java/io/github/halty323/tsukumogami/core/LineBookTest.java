@@ -89,11 +89,11 @@ class LineBookTest {
         var book = new LineBook(List.of(), List.of(helmetAndBoots, between(BodyType.SWORD, BodyType.PICKAXE)));
         var actors = List.of(actor(BodyType.BOOTS, true), actor(BodyType.HELMET, true));
         for (int i = 0; i < 20; i++) {
-            var cast = book.conversation(actors, rng).orElseThrow();
+            var cast = book.conversation(actors, Bonds.NONE, rng).orElseThrow();
             assertEquals(helmetAndBoots, cast.conversation());
             assertEquals(List.of(BodyType.HELMET, BodyType.BOOTS), cast.actors().stream().map(Actor::body).toList());
         }
-        assertEquals(empty(), book.conversation(actors.subList(0, 1), rng));
+        assertEquals(empty(), book.conversation(actors.subList(0, 1), Bonds.NONE, rng));
     }
 
     private static final LineBook SUIT_BOOK = new LineBook(List.of(), List.of(
@@ -104,14 +104,14 @@ class LineBookTest {
     @Test void fullSuitPrefersAGroupArgument() {
         var suit = List.of(actor(BodyType.HELMET, true), actor(BodyType.CHESTPLATE, true), actor(BodyType.LEGGINGS, true),
                 actor(BodyType.BOOTS, true));
-        for (int i = 0; i < 100; i++) assertTrue(SUIT_BOOK.conversation(suit, rng).orElseThrow().actors().size() >= 3);
+        for (int i = 0; i < 100; i++) assertTrue(SUIT_BOOK.conversation(suit, Bonds.NONE, rng).orElseThrow().actors().size() >= 3);
     }
 
     @Test void aSuitInTheInventoryIsNotPreferred() {
         var suit = List.of(actor(BodyType.HELMET, false), actor(BodyType.CHESTPLATE, false), actor(BodyType.LEGGINGS, false),
                 actor(BodyType.BOOTS, false));
         var sizes = new HashSet<Integer>();
-        for (int i = 0; i < 100; i++) sizes.add(SUIT_BOOK.conversation(suit, rng).orElseThrow().actors().size());
+        for (int i = 0; i < 100; i++) sizes.add(SUIT_BOOK.conversation(suit, Bonds.NONE, rng).orElseThrow().actors().size());
         assertEquals(Set.of(2, 3, 4), sizes);
     }
 
