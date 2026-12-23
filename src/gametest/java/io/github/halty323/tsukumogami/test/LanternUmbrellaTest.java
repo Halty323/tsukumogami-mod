@@ -138,8 +138,11 @@ final class LanternUmbrellaTest {
         var stand = lantern(stage, EntityTypes.CAVE_SPIDER);
         mood(stand, 100);
         hang(stage, 0, 0, 0, Direction.UP, say(SpiritWork.LURE, EVERY_MONSTER));
+        // The first one comes at once, or after 2 seconds in a world that is younger than that.
         work(stage, stand, 41);
-        stage.equal(mobs(stage).size(), 1, "monsters after 2 seconds");
+        mobs(stage).forEach(Mob::discard);
+        work(stage, stand, 40);
+        stage.equal(mobs(stage).size(), 1, "monsters after 2 more seconds");
         work(stage, stand, 1_200);
         stage.equal(mobs(stage).size(), 16, "monsters after a minute");
         // Nobody comes while nobody is there.
@@ -192,8 +195,8 @@ final class LanternUmbrellaTest {
         hang(stage, 0, 0, 0, Direction.UP, say(SpiritWork.RAIN, EVERY_PLANT));
         work(stage, stand, 2_000);
         int normal = caneAges(stage);
-        // Minecraft picks 3 of 4,096 blocks per tick. The rain adds twice as many.
-        stage.helper.assertTrue(normal > 45 && normal < 105, "growth in a good mood: " + normal);
+        // Minecraft picks 3 of 4,096 blocks per tick. The rain of a calm spirit adds three times as many, so that's 110 on average.
+        stage.helper.assertTrue(normal > 70 && normal < 150, "growth in a calm mood: " + normal);
         stage.equal(stage.helper.getLevel().getBlockState(stage.at(-2, 0, 0)).getValue(FarmlandBlock.MOISTURE), 7, "moisture");
         stage.helper.assertFalse(calf.isBaby(), "still a calf");
         stage.helper.assertTrue(locked.isBaby(), "it wasn't supposed to grow");
