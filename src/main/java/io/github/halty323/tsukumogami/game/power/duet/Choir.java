@@ -27,6 +27,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /** Mirror and lute: every monster meets its own reflection, and has to fight it. */
@@ -134,6 +135,12 @@ public final class Choir extends RunningDuet {
     /** Not even by a command. */
     @SubscribeEvent
     static void onDrops(LivingDropsEvent event) {
+        if (event.getEntity().hasData(ModAttachments.IS_REFLECTION)) event.setCanceled(true);
+    }
+
+    /** Such as into a villager, who would stay. */
+    @SubscribeEvent
+    static void onConversion(LivingConversionEvent.Pre event) {
         if (event.getEntity().hasData(ModAttachments.IS_REFLECTION)) event.setCanceled(true);
     }
 

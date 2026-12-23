@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -29,10 +30,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Ravager;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,6 +71,7 @@ final class DuetGameTest {
         tests.put("mirrors_throw_everything_back", Stage.on(DuetGameTest::mirrorsThrowEverythingBack));
         tests.put("every_hit_is_a_beat", Stage.on(DuetGameTest::everyHitIsABeat));
         tests.put("falling_star_needs_room", Stage.on(DuetGameTest::fallingStarNeedsRoom));
+        tests.put("choir_heals_no_villager_twice", Stage.on(DuetGameTest::choirHealsNoVillagerTwice));
         tests.put("choir_fights_at_its_own_strength", Stage.on(DuetGameTest::choirFightsAtItsOwnStrength));
         tests.put("everywhere_at_once_strikes_all_once", Stage.on(DuetGameTest::everywhereAtOnceStrikesAllOnce));
         tests.put("marchers_follow_and_forget", Stage.on(DuetGameTest::marchersFollowAndForget));
@@ -411,6 +417,21 @@ final class DuetGameTest {
         stage.helper.assertTrue(stage.dropped(Items.SADDLE) == 0, "the reflection drops a saddle");
         live(stage, 1);
         stage.helper.assertTrue(isOver(stage) && ravager.isAlive() && lost(ravager) == strong, "nobody is left to fight, but they go on");
+    }
+
+    /** Somebody has just given it a golden apple. */
+    private static void choirHealsNoVillagerTwice(Stage stage) {
+        var patient = stage.spawn(EntityTypes.ZOMBIE_VILLAGER, 2, 2);
+        var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, patient.registryAccess());
+        patient.saveWithoutId(saved);
+        var tag = saved.buildResult();
+        tag.putInt("ConversionTime", 5);
+        patient.load(TagValueInput.create(ProblemReporter.DISCARDING, patient.registryAccess(), tag));
+        stage.helper.assertTrue(patient.isConverting(), "the golden apple doesn't work");
+        perform(stage, Duet.CHOIR);
+        var copy = around(stage, ZombieVillager.class).stream().filter(one -> one != patient).findFirst().orElseThrow();
+        live(stage, 10, copy);
+        stage.helper.assertTrue(around(stage, Villager.class).isEmpty(), "a reflection turns into a villager");
     }
 
     private static void everywhereAtOnceStrikesAllOnce(Stage stage) {

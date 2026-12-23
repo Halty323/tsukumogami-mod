@@ -53,13 +53,13 @@ public abstract class RunningCall {
             spirit.moveTo(spirit.position().distanceTo(place) > LOST ? place : spirit.position().lerp(place, FOLLOWS));
         }
         ticksLeft--;
-        return act() && ticksLeft > 0;
+        return act() && ticksLeft > 0 && player.isAlive();
     }
 
     /** @return false to stop early */
     protected abstract boolean act();
 
-    /** Whatever the reason, this is always the last thing that happens. */
+    /** Whatever the reason, this is always the last thing that happens. It can come twice, when the player dies in the middle of it. */
     public void end() {
         for (var spirit : spirits) {
             level.sendParticles(ParticleTypes.POOF, spirit.getX(), spirit.getY(0.5), spirit.getZ(), 5, 0.1, 0.1, 0.1, 0.02);
