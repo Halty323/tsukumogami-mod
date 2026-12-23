@@ -127,7 +127,7 @@
   "tsukumogami.notes.intro.5": "A ritual that fails costs nothing. You can always try again.",
   "tsukumogami.notes.gear": "%s (%s)",
   "tsukumogami.notes.next_ritual": "Ritual to become %s",
-  "tsukumogami.notes.until_next_ritual": "Until its next ritual",
+  "tsukumogami.notes.growth": "Its growth",
   "tsukumogami.notes.grow.far_away": "Carry it, or stand near the small shrine that holds it, to see how far it is.",
   "tsukumogami.notes.grow.legendary": "It's Legendary. It can't grow any further.",
   "tsukumogami.notes.grow.paper": "Use paper on it there to draw a fortune.",

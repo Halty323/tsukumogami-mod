@@ -154,7 +154,7 @@ final class NotebookScreen extends Screen {
     private void writeRitual(Page page) {
         writeHeader(page, page.ritual().map(ritual -> Component.translatable("tsukumogami.notes.next_ritual",
                         Component.translatable("tsukumogami.rarity." + nameOfNextRarity(ritual))))
-                .orElseGet(() -> Component.translatable("tsukumogami.notes.until_next_ritual")));
+                .orElseGet(() -> Component.translatable("tsukumogami.notes.growth")));
         writeSteps(Checklist.of(minecraft.player, page));
     }
 
