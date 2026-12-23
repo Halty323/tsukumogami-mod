@@ -31,6 +31,8 @@ final class CallKey {
     static final int HOLD_TICKS = 20;
     /** Since the key was pressed, or -1. */
     private static int held = -1;
+    /** After a duet has begun. A key that is held down longer keeps on clicking, and nobody wants a call as well. */
+    private static boolean mustLetGo;
 
     /** From 0 to 1. */
     static float held(float partialTick) {
@@ -42,8 +44,9 @@ final class CallKey {
     static void onTick(ClientTickEvent.Post event) {
         boolean isPressed = false;
         while (KEY.consumeClick()) isPressed = true;
-        if (Minecraft.getInstance().player == null) {
+        if (mustLetGo || Minecraft.getInstance().player == null) {
             held = -1;
+            mustLetGo &= KEY.isDown();
         } else if (held >= 0) {
             if (!KEY.isDown()) call(false);
             else if (++held >= HOLD_TICKS) call(true);
@@ -55,6 +58,7 @@ final class CallKey {
 
     private static void call(boolean isDuet) {
         held = -1;
+        mustLetGo = isDuet;
         ClientPacketDistributor.sendToServer(new CallSpirit(isDuet));
     }
 }

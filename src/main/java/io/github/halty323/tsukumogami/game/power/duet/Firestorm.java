@@ -1,6 +1,8 @@
 package io.github.halty323.tsukumogami.game.power.duet;
 
 import io.github.halty323.tsukumogami.game.power.Targets;
+import net.minecraft.core.particles.DustColorTransitionOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +23,8 @@ final class Firestorm extends RunningDuet {
     /** Blocks per tick. */
     private static final double SPEED = 0.9;
     private static final double PULL = 0.35;
+    private static final ParticleOptions GLOW = new DustColorTransitionOptions(0xFFC23A, 0xD8300C, 3);
+    private static final ParticleOptions SMOKE = new DustColorTransitionOptions(0xE0480F, 0x2A1512, 4);
     private Vec3 place;
 
     Firestorm(ServerPlayer player, Partners partners) {
@@ -57,16 +61,19 @@ final class Firestorm extends RunningDuet {
         return true;
     }
 
+    /** A funnel of glowing dust with flames in it. It's narrow at the ground, and wide where the smoke is. */
     private void draw() {
-        for (int i = 0; i < 14; i++) {
-            double up = level().getRandom().nextDouble();
-            double angle = ticksLeft * 0.5 + up * 9 + i * Mth.TWO_PI / 2;
-            double radius = 0.5 + up * 2.6;
+        for (int i = 0; i < 24; i++) {
+            double up = (i + level().getRandom().nextDouble()) / 24;
+            double angle = ticksLeft * 0.55 + up * 8 + i % 3 * Mth.TWO_PI / 3;
+            double radius = 0.4 + up * up * 3.2;
             var spark = place.add(Math.cos(angle) * radius, up * HEIGHT, Math.sin(angle) * radius);
-            level().sendParticles(i % 4 == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, spark.x, spark.y, spark.z, 0,
+            show(up > 0.7 ? SMOKE : GLOW, spark, 2, 0.25, 0);
+            if (i % 2 != 0) continue;
+            level().sendParticles(i % 8 == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, spark.x, spark.y, spark.z, 0,
                     -Math.sin(angle), 0.25, Math.cos(angle), 0.12);
         }
-        level().sendParticles(ParticleTypes.LARGE_SMOKE, place.x, place.y + HEIGHT, place.z, 2, 1.2, 0.4, 1.2, 0.02);
-        level().sendParticles(ParticleTypes.LAVA, place.x, place.y + 0.3, place.z, 1, 0.8, 0.1, 0.8, 0);
+        show(ParticleTypes.LARGE_SMOKE, place.add(0, HEIGHT, 0), 2, 1.2, 0.02);
+        show(ParticleTypes.LAVA, place.add(0, 0.3, 0), 1, 0.8, 0);
     }
 }

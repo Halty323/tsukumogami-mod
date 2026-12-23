@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.power.duet;
 
 import io.github.halty323.tsukumogami.game.power.Targets;
+import io.github.halty323.tsukumogami.game.power.call.BroomFlight;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,7 @@ final class ExpressDelivery extends RunningDuet {
         way = way(player).orElseThrow();
         flight = Math.max(SHORTEST_FLIGHT, (int) (way.length() / SPEED));
         ticksLeft = flight;
-        carriage = new Carriage(player, partners.first().spirit());
+        carriage = new Carriage(player, BroomFlight.ridden(partners.first().spirit()));
         play(SoundEvents.FIREWORK_ROCKET_LAUNCH, player.position(), 1.5F, 0.7F);
         show(ParticleTypes.CLOUD, player.position(), 30, 0.5, 0.15);
     }

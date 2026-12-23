@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 
 /** Lantern and lute: monsters dance around the player, and then they go up as fireworks. */
 final class SummerFestival extends RunningDuet {
@@ -15,7 +14,9 @@ final class SummerFestival extends RunningDuet {
     private static final int DANCE_SECONDS = 8;
     /** From leaving the ground to the bang. */
     private static final int RISE_TICKS = 16;
-    private static final double RISE = 0.75;
+    private static final double RISE = 0.6;
+    /** Away from the player, who would have to look straight up otherwise. */
+    private static final double SPREADS = 0.35;
     private static final float DAMAGE = 60;
     private static final double CIRCLE = 4;
     private static final double SPEED = 0.18;
@@ -37,7 +38,7 @@ final class SummerFestival extends RunningDuet {
             if (ticksLeft == RISE_TICKS) play(SoundEvents.FIREWORK_ROCKET_LAUNCH, player.position(), 2, 1);
             for (var guest : guests.present()) {
                 if (Targets.isBoss(guest)) continue;
-                push(guest, new Vec3(0, RISE, 0));
+                push(guest, guest.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(SPREADS).add(0, RISE, 0));
                 show(ParticleTypes.FIREWORK, guest.position(), 2, 0.1, 0.02);
             }
         }

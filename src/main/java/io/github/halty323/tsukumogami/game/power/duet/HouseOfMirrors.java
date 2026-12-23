@@ -6,6 +6,8 @@ import io.github.halty323.tsukumogami.game.power.SpiritDamage;
 import io.github.halty323.tsukumogami.game.power.Targets;
 import java.util.HashSet;
 import java.util.Set;
+import net.minecraft.core.particles.DustColorTransitionOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -27,7 +29,9 @@ final class HouseOfMirrors extends RunningDuet {
     private static final int SECONDS = 10;
     private static final double RADIUS = 4;
     private static final float TIMES = 3;
-    private static final int SPARKS = 26;
+    private static final int RIBS = 8;
+    private static final int TICKS_BETWEEN_PICTURES = 2;
+    private static final ParticleOptions GLASS = new DustColorTransitionOptions(0xF4FBFF, 0x8FB8E8, 1.1F);
     /** What it has already thrown back. */
     private final Set<Projectile> thrown = new HashSet<>();
     /** Two players with mirrors would never stop otherwise. */
@@ -71,15 +75,20 @@ final class HouseOfMirrors extends RunningDuet {
         play(SoundEvents.AMETHYST_BLOCK_CHIME, place, 2, 1.3F);
     }
 
+    /** The ribs of an umbrella, which turn slowly, and the rim. */
     private void draw() {
-        var random = level().getRandom();
-        for (int i = 0; i < SPARKS; i++) {
-            double angle = random.nextDouble() * Mth.TWO_PI;
-            double up = random.nextDouble();
-            double flat = Math.sqrt(1 - up * up);
-            level().sendParticles(i % 3 == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, player.getX() + Math.cos(angle) * flat * RADIUS,
-                    player.getY() + up * RADIUS, player.getZ() + Math.sin(angle) * flat * RADIUS, 1, 0, 0, 0, 0);
+        if (ticksLeft % TICKS_BETWEEN_PICTURES != 0) return;
+        for (int rib = 0; rib < RIBS; rib++) {
+            double angle = ticksLeft * 0.02 + rib * Mth.TWO_PI / RIBS;
+            for (int i = 0; i < RIBS; i++) spark(angle, i * Mth.HALF_PI / RIBS);
+            for (int i = 1; i < 4; i++) spark(angle + i * Mth.TWO_PI / RIBS / 4, 0);
         }
+    }
+
+    private void spark(double angle, double up) {
+        double flat = Math.cos(up) * RADIUS;
+        level().sendParticles(GLASS, player.getX() + Math.cos(angle) * flat, player.getY() + 0.1 + Math.sin(up) * RADIUS,
+                player.getZ() + Math.sin(angle) * flat, 1, 0, 0, 0, 0);
     }
 
     @SubscribeEvent

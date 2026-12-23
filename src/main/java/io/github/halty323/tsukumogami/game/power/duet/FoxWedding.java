@@ -16,8 +16,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,6 +41,9 @@ final class FoxWedding extends RunningDuet {
     private static final int TICKS_BETWEEN_GUESTS = 4;
     private static final double CIRCLE = 4;
     private static final int RAIN_BLOCKS = 9;
+    private static final int DROPS = 12;
+    /** Enough for real drops, but the sky stays clear. */
+    private static final float DRIZZLE = 0.3F;
 
     private final List<Apparition> procession = new ArrayList<>();
     /** Where the first one was, the newest place first. */
@@ -76,6 +81,7 @@ final class FoxWedding extends RunningDuet {
             show(ParticleTypes.HEART, player.getEyePosition().add(0, 0.4, 0), 1, 0.3, 0);
         }
         rain();
+        if (ticksLeft % SECOND == 0 && ticksLeft > SECOND) showRain(Math.max(DRIZZLE, level().getRainLevel(1)));
         // Small bells, and a drum for every other step.
         if (ticksLeft % 16 == 0) play(SoundEvents.NOTE_BLOCK_CHIME.value(), trail.getFirst(), 0.7F, ticksLeft % 32 == 0 ? 1.2F : 0.9F);
         if (ticksLeft % 32 == 8) play(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), trail.getFirst(), 0.5F, 0.8F);
@@ -110,14 +116,25 @@ final class FoxWedding extends RunningDuet {
     }
 
     private void rain() {
-        level().sendParticles(ParticleTypes.FALLING_WATER, player.getX(), player.getY() + 7, player.getZ(), 25, RAIN_BLOCKS / 2.0, 0.5, RAIN_BLOCKS / 2.0, 0);
+        // The others, and players in a desert, only see these drops. They don't fall right in front of anybody's eyes.
+        for (int i = 0; i < DROPS; i++) {
+            double angle = RNG.nextDouble() * Mth.TWO_PI;
+            double distance = RAIN_BLOCKS * (0.4 + 0.6 * RNG.nextDouble());
+            show(ParticleTypes.FALLING_WATER, player.position().add(Math.cos(angle) * distance, 5 + RNG.nextDouble() * 3, Math.sin(angle) * distance), 1, 0, 0);
+        }
         level().sendParticles(ParticleTypes.WAX_OFF, player.getX(), player.getY() + 3, player.getZ(), 1, RAIN_BLOCKS / 2.0, 2, RAIN_BLOCKS / 2.0, 0);
         if (ticksLeft % 5 == 0) play(SoundEvents.WEATHER_RAIN, player.position(), 0.25F, 1.4F);
+    }
+
+    /** Only this player's game believes in it, so it waters no field and puts out no fire. */
+    private void showRain(float strength) {
+        player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, strength));
     }
 
     @Override
     public void end() {
         super.end();
+        showRain(player.level().getRainLevel(1));
         for (var guest : procession) {
             show(ParticleTypes.POOF, guest.position().add(0, 0.25, 0), 3, 0.1, 0.02);
             guest.discard();

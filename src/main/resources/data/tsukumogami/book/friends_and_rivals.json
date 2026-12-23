@@ -9,7 +9,7 @@
     {
       "type": "text",
       "title": "Friends",
-      "text": "Two spirits that are awake get closer while you hold or wear both and are busy.\n30 minutes: acquainted. They talk about it.\n90 minutes: friends. They can do a duet.\n300 minutes: inseparable. Their duets are one level stronger, and they play their pranks together.\nIt goes faster when they talk or sleep beside each other, or when you barely survive something.",
+      "text": "Two spirits get closer while they're awake, you hold or wear both, and you're busy.\n30 minutes: acquainted.\n90 minutes: friends. They can do duets.\n300 minutes: inseparable. Stronger duets, and pranks together.\nTalks, nights and narrow escapes count extra.",
       "remarks": [
         {
           "text": "I was friends with an inkwell once. It dried up.",
@@ -103,7 +103,7 @@
     {
       "type": "text",
       "title": "Duets",
-      "text": "Hold {key.tsukumogami.call} for a second, and two friends do something together, about twice as strong as a call.\nThe spirit in your hand comes with its best friend among the others. With another tool, the two best friends in your armor do it.\nThe weaker one decides how strong it gets.\nAfter a duet, all of them rest for 4 minutes. They still come one at a time when you call.",
+      "text": "Hold {key.tsukumogami.call} for a second, and two friends do something together, about twice as strong as a call.\nThe spirit in your hand picks its best friend. If it has none, the two best friends in your armor do it.\nThe weaker one decides how strong it gets.\nThen all duets rest for 4 minutes. Calls still work.",
       "remarks": [
         {
           "text": "They practise at night. I have complained in writing.",

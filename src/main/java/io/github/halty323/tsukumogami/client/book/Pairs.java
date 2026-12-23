@@ -27,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 /** The pages about two spirits at a time: who likes whom, and what they do together. */
 final class Pairs {
     private static final int ITEM = 16;
+    /** Whoever collects a lot of spirits only wants to see the best friends. */
+    private static final int MOST = 20;
 
     private Pairs() {}
 
@@ -73,14 +75,14 @@ final class Pairs {
         }
     }
 
-    /** Everybody who isn't a stranger to somebody else, the oldest friends first. */
+    /** Everybody who isn't a stranger to somebody else, the best friends first. */
     static void addPairs(Writer writer, LocalPlayer player) {
         var known = player.getData(ModAttachments.ALBUM).portraits().stream().map(Album.Portrait::spirit)
                 .collect(Collectors.toMap(Spirit::id, spirit -> spirit, (one, other) -> one));
         var bonds = player.getData(ModAttachments.BONDS);
         var pairs = bonds.all().stream().filter(bond -> known.containsKey(bond.first()) && known.containsKey(bond.second()))
                 .filter(bond -> bonds.stage(bond.first(), bond.second()) != BondStage.STRANGERS)
-                .sorted(Comparator.comparingInt(Bond::minutes).reversed()).toList();
+                .sorted(Comparator.comparingInt(Bond::minutes).reversed()).limit(MOST).toList();
         writer.title(Component.translatable("tsukumogami.book.pairs"));
         if (pairs.isEmpty()) writer.text(Component.translatable("tsukumogami.book.pairs.none"), Paper.INK);
         for (var bond : pairs) writer.add(new Couple(writer.font, known.get(bond.first()), known.get(bond.second()), stage(bond)));
@@ -98,6 +100,7 @@ final class Pairs {
         private static final int BESIDE = 2 * ITEM + 4;
         private static final int SHADOW = 0xFF4A3B2C;
         private static final int SHEET_HEIGHT = 32;
+        private static final int ROW = 9;
 
         private Component name() {
             var name = Component.translatable("tsukumogami.duet." + duet.id());
@@ -119,7 +122,11 @@ final class Pairs {
                     graphics.blit(GuiPipeline.TEXTURED, shape(kind), x + i * ITEM, y, 0, 0, ITEM, ITEM, ITEM, SHEET_HEIGHT, SHADOW);
                 }
             }
-            graphics.text(font, name(), x + BESIDE, y + 4, isSeen ? Paper.INK : Paper.PALE_INK, false);
+            var rows = font.split(name(), Paper.TEXT_WIDTH - BESIDE);
+            for (int i = 0; i < rows.size(); i++) {
+                int middle = y + (ITEM - rows.size() * ROW) / 2 + i * ROW;
+                graphics.text(font, rows.get(i), x + BESIDE, middle + 1, isSeen ? Paper.INK : Paper.PALE_INK, false);
+            }
         }
 
         private static Identifier shape(SpiritKind kind) {

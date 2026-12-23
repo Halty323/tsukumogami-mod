@@ -1,10 +1,9 @@
 package io.github.halty323.tsukumogami.game.power.duet;
 
-import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.game.ModAttachments;
-import io.github.halty323.tsukumogami.game.power.call.BroomFlight;
 import io.github.halty323.tsukumogami.game.power.call.BroomRide;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** Something that carries the player where the duet wants, or where they steer it. They always come down softly. */
@@ -13,10 +12,11 @@ final class Carriage {
     private final ServerPlayer player;
     private final BroomRide ride;
 
-    Carriage(ServerPlayer player, Spirit spirit) {
+    /** @param item what it looks like, or nothing */
+    Carriage(ServerPlayer player, ItemStack item) {
         this.player = player;
         player.stopRiding();
-        ride = BroomRide.carrying(player.level(), player, BroomFlight.ridden(spirit));
+        ride = BroomRide.carrying(player.level(), player, item);
         player.level().addFreshEntity(ride);
         player.startRiding(ride, true, true);
     }
