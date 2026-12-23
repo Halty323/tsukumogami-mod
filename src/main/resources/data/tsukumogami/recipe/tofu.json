@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:seeds",
+    "#c:seeds",
+    "#c:seeds",
+    "#c:seeds",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "tsukumogami:tofu",
+    "count": 4
+  }
+}

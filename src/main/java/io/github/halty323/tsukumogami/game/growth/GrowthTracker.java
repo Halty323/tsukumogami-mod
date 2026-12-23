@@ -51,7 +51,10 @@ public final class GrowthTracker {
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) tick(player);
+        if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
+            tick(player);
+            WaterfallRitual.tick(player);
+        }
     }
 
     /** Runs 20 times per second for every player. */

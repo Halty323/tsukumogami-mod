@@ -70,6 +70,10 @@ public final class ServerConfig {
         return POWERS.get(power);
     }
 
+    public static ModConfigSpec.BooleanValue terrorSwitch() {
+        return TERROR;
+    }
+
     static boolean isTerrorEnabled() {
         return TERROR.get();
     }

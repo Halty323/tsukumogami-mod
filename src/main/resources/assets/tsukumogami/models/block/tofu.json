@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "tofu": "tsukumogami:block/tofu",
+    "particle": "tsukumogami:block/tofu"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tofu"
+        },
+        "south": {
+          "texture": "#tofu"
+        },
+        "east": {
+          "texture": "#tofu"
+        },
+        "west": {
+          "texture": "#tofu"
+        },
+        "up": {
+          "texture": "#tofu"
+        },
+        "down": {
+          "texture": "#tofu",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

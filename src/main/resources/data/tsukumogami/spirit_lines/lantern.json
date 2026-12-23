@@ -171,6 +171,112 @@
     {
       "use": "potato",
       "text": "PLACEHOLDER lantern potato 2"
+    },
+    {
+      "use": "ready",
+      "text": "PLACEHOLDER lantern ready 1"
+    },
+    {
+      "use": "ready",
+      "text": "PLACEHOLDER lantern ready 2"
+    },
+    {
+      "use": "ready",
+      "text": "PLACEHOLDER lantern ready 3"
+    },
+    {
+      "use": "grew",
+      "text": "PLACEHOLDER lantern grew 1"
+    },
+    {
+      "use": "grew",
+      "text": "PLACEHOLDER lantern grew 2"
+    },
+    {
+      "use": "grew",
+      "text": "PLACEHOLDER lantern grew 3"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER lantern remember 1"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER lantern remember 2"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER lantern remember 3"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER lantern remember 4 (player_death) {place}",
+      "needs": "player_death"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER lantern remember 5 (long_trip) {place}",
+      "needs": "long_trip"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER lantern remember 6 (first_diamond) {place}",
+      "needs": "first_diamond"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 1"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 2"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 3"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 4"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 5"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 6"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 7"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 8"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 9"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 10"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 11 (player_death) {place}",
+      "needs": "player_death"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 12 (long_trip) {place}",
+      "needs": "long_trip"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER lantern tale 13 (first_diamond) {place}",
+      "needs": "first_diamond"
     }
   ]
 }

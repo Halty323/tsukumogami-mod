@@ -5,7 +5,9 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -13,6 +15,7 @@ import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -46,6 +49,17 @@ public final class ModAttachments {
     /** What makes gear grow. Not saved. */
     public static final Supplier<AttachmentType<GrowthTracker.Activity>> ACTIVITY = ATTACHMENTS.register("activity",
             () -> AttachmentType.builder(() -> new GrowthTracker.Activity()).build());
+
+    /** How long the player's spirits have been under a waterfall. Not saved. */
+    public static final Supplier<AttachmentType<WaterfallRitual.Washing>> WASHING = ATTACHMENTS.register("washing",
+            () -> AttachmentType.builder(() -> new WaterfallRitual.Washing()).build());
+
+    /** How far each ritual is, in seconds or tales, by the id of the spirit. The player's notebook shows it. Not saved. */
+    public static final Supplier<AttachmentType<Map<UUID, Integer>>> RITUAL_PROGRESS = ATTACHMENTS.register("ritual_progress",
+            () -> AttachmentType.<Map<UUID, Integer>>builder(() -> Map.of())
+                    .sync((holder, player) -> holder == player,
+                            ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, ByteBufCodecs.VAR_INT))
+                    .build());
 
     /** Lines that will be said soon. Not saved. */
     public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",

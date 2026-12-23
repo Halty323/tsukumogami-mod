@@ -22,6 +22,7 @@ import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -162,6 +163,17 @@ public final class GearItems {
 
     private static boolean isPaidWith(GearMaterial material, ItemStack paid) {
         return paid.is(GearComponents.items(material.item()));
+    }
+
+    /** Whether this item could pay for this part of the gear. */
+    public static boolean isMadeOf(ItemStack gear, PartSlot slot, ItemStack paid) {
+        return !paid.isEmpty() && isPaidWith(GearStats.known(slot, typeOf(gear), partsOf(gear), GearMaterials.all()), paid);
+    }
+
+    /** Such as "Handle: Wood". */
+    public static MutableComponent partName(ItemStack gear, PartSlot slot) {
+        return Component.translatable("tsukumogami.part." + (typeOf(gear).isTool() ? "tool." : "armor.") + Codecs.lowerCase(slot),
+                materialName(partsOf(gear).get(slot)));
     }
 
     /** What comes back when this part is taken out. */

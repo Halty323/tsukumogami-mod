@@ -92,5 +92,22 @@
   "tsukumogami.growth.calm": "It would grow if it weren't so upset.",
   "tsukumogami.growth.happy": "It would grow if it were happier.",
   "tsukumogami.growth.ready": "Ready for its next ritual",
-  "tsukumogami.command.hold_gear": "Hold handmade gear with a spirit in your main hand."
+  "tsukumogami.command.hold_gear": "Hold handmade gear with a spirit in your main hand.",
+  "block.tsukumogami.tofu": "Tofu",
+  "tsukumogami.grew": "%s is %s now and has room for %s upgrades.",
+  "tsukumogami.ritual.thanks.next": "Next it needs a piece of its %s.",
+  "tsukumogami.ritual.thanks.other_parts": "These parts belong to something else. Take them back with an empty hand.",
+  "tsukumogami.ritual.waterfall.too_low": "The water falls %s blocks here. It has to be at least %s.",
+  "tsukumogami.ritual.waterfall.wrong_time": "The water is high enough. Come back %s.",
+  "tsukumogami.ritual.waterfall.seconds": "Under the waterfall: %s of %s seconds",
+  "tsukumogami.ritual.remembered.seconds": "Listening: %s of %s seconds",
+  "tsukumogami.ritual.tales.only_at_night": "It only tells its tales at night.",
+  "tsukumogami.ritual.tales.told": "This candle has already told its tale.",
+  "tsukumogami.ritual.tales.more_candles": "It needs %s more burning candles within 5 blocks of the shrine.",
+  "tsukumogami.ritual.tales.count": "%s of %s tales told",
+  "tsukumogami.ritual.tales.last": "One candle is left. You decide when it goes out.",
+  "tsukumogami.ritual.tales.over": "The evening is over. You can start again on any night.",
+  "tsukumogami.time.morning": "in the morning",
+  "tsukumogami.time.evening": "in the evening",
+  "tsukumogami.time.night": "at night"
 }

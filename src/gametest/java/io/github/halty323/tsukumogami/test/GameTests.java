@@ -35,6 +35,7 @@ final class GameTests {
         ShrineTest.addTo(TESTS);
         TransferShrineTest.addTo(TESTS);
         GrowthGameTest.addTo(TESTS);
+        RitualGameTest.addTo(TESTS);
     }
 
     private GameTests() {}

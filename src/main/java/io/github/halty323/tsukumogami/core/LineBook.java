@@ -16,13 +16,17 @@ public record LineBook(List<Line> lines, List<Conversation> conversations) {
     }
 
     public Optional<String> pick(LineUse use, Spirit spirit, RandomGenerator rng) {
-        var fitting = lines.stream()
+        return pickOne(all(use, spirit), rng);
+    }
+
+    /** Everything this spirit could say, with the gaps filled. */
+    public List<String> all(LineUse use, Spirit spirit) {
+        return lines.stream()
                 .filter(line -> line.use() == use)
                 .filter(line -> line.temperament().isEmpty() || line.temperament().get() == spirit.temperament())
                 .filter(line -> line.quirk().isEmpty() || line.quirk().get() == spirit.quirk())
                 .flatMap(line -> fill(line, spirit).stream())
                 .toList();
-        return pickOne(fitting, rng);
     }
 
     /** What the spirit complains about: the newest thing it holds against the player, or life in general. */

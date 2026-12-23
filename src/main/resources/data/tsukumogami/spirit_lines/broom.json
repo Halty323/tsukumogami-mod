@@ -171,6 +171,112 @@
     {
       "use": "potato",
       "text": "PLACEHOLDER broom potato 2"
+    },
+    {
+      "use": "ready",
+      "text": "PLACEHOLDER broom ready 1"
+    },
+    {
+      "use": "ready",
+      "text": "PLACEHOLDER broom ready 2"
+    },
+    {
+      "use": "ready",
+      "text": "PLACEHOLDER broom ready 3"
+    },
+    {
+      "use": "grew",
+      "text": "PLACEHOLDER broom grew 1"
+    },
+    {
+      "use": "grew",
+      "text": "PLACEHOLDER broom grew 2"
+    },
+    {
+      "use": "grew",
+      "text": "PLACEHOLDER broom grew 3"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER broom remember 1"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER broom remember 2"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER broom remember 3"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER broom remember 4 (player_death) {place}",
+      "needs": "player_death"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER broom remember 5 (long_trip) {place}",
+      "needs": "long_trip"
+    },
+    {
+      "use": "remember",
+      "text": "PLACEHOLDER broom remember 6 (first_diamond) {place}",
+      "needs": "first_diamond"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 1"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 2"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 3"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 4"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 5"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 6"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 7"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 8"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 9"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 10"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 11 (player_death) {place}",
+      "needs": "player_death"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 12 (long_trip) {place}",
+      "needs": "long_trip"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 13 (first_diamond) {place}",
+      "needs": "first_diamond"
     }
   ]
 }

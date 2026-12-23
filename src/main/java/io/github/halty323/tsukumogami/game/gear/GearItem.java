@@ -2,7 +2,6 @@ package io.github.halty323.tsukumogami.game.gear;
 
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.PartSlot;
-import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -104,10 +103,8 @@ public final class GearItem extends Item implements SpiritBody {
         if (SpiritItems.isAsleep(stack)) {
             lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
         }
-        var parts = GearItems.partsOf(stack);
         for (var slot : PartSlot.values()) {
-            lines.accept(Component.translatable("tsukumogami.part." + (type.isTool() ? "tool." : "armor.") + Codecs.lowerCase(slot),
-                    GearItems.materialName(parts.get(slot))).withStyle(ChatFormatting.DARK_GRAY));
+            lines.accept(GearItems.partName(stack, slot).withStyle(ChatFormatting.DARK_GRAY));
         }
         var stats = GearItems.statsOf(stack);
         lines.accept(Component.translatable("tsukumogami.stat.durability", stats.durability()).withStyle(ChatFormatting.GRAY));

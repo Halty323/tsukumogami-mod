@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.client;
 import com.mojang.serialization.MapCodec;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
+import io.github.halty323.tsukumogami.game.growth.GrowthItems;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -32,6 +33,7 @@ public final class TsukumogamiClient {
         SPRITE_SOURCES.register("spirit_sheets", () -> SpiritSheets.CODEC);
         ITEM_MODELS.register("spirit", () -> SpiritModel.Unbaked.CODEC);
         BLOCK_RENDERERS.registerRenderer(Shrines.SMALL_SHRINE_ENTITY, SeatRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(GrowthItems.TOFU_ENTITY, TofuRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);
     }
 
