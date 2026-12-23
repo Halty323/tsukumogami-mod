@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game.notes;
 
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.PartSlot;
@@ -36,12 +37,14 @@ public final class Checklist {
             {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
 
     private final Player player;
+    private final BodyType body;
     private final Optional<Whereabouts> found;
     private final int progress;
     private final List<Step> steps = new ArrayList<>();
 
     private Checklist(Player player, Page page) {
         this.player = player;
+        body = page.body();
         found = Whereabouts.find(player, page.spirit());
         progress = player.getData(ModAttachments.RITUAL_PROGRESS).getOrDefault(page.spirit(), 0);
     }
@@ -112,19 +115,15 @@ public final class Checklist {
     }
 
     private Component part(PartSlot slot) {
-        return found.<Component>map(where -> GearItems.partName(where.gear(), slot))
-                .orElseGet(() -> Component.translatable("tsukumogami.notes.part." + Codecs.lowerCase(slot)));
+        return found.map(where -> GearItems.wanted(where.gear(), slot)).orElseGet(() ->
+                Component.translatable("tsukumogami.notes.thanks.unknown_part", GearItems.shortName(body, slot)));
     }
 
     private void addWaterfall(Ritual.Waterfall ritual) {
         add(found.filter(Whereabouts::inUse).isPresent(), "waterfall.hold");
         add(WaterfallRitual.isUnder(player, ritual), "waterfall.stand", ritual.height());
-        add(isNow(ritual.time()), "waterfall.time", WaterfallRitual.timeName(ritual.time()));
+        add(Rituals.isNow(ritual.time(), player.level()), "waterfall.time", WaterfallRitual.timeName(ritual.time()));
         add(false, "waterfall.stay", progress, WaterfallRitual.SECONDS);
-    }
-
-    private boolean isNow(Ritual.TimeOfDay time) {
-        return Rituals.timeOfDay(player.level()).equals(Optional.of(time));
     }
 
     private void addRemembered(Ritual.Remembered ritual) {
@@ -158,7 +157,7 @@ public final class Checklist {
         int burning = shrine() == null ? 0 : TalesRitual.burningCandles(player.level(), shrine()).size();
         add(shrine() != null, "on_shrine");
         add(burning + progress >= ritual.candles(), "tales.candles", ritual.candles(), TalesRitual.CANDLE_DISTANCE, burning);
-        add(isNow(Ritual.TimeOfDay.NIGHT), "tales.night");
+        add(Rituals.isNow(Ritual.TimeOfDay.NIGHT, player.level()), "tales.night");
         add(false, "tales.tell", progress, ritual.candles());
     }
 }

@@ -49,7 +49,7 @@ public final class ThanksRitual {
         }
         var next = order.order().get(laid);
         if (!GearItems.isMadeOf(gear, next, held)) {
-            player.sendOverlayMessage(Component.translatable("tsukumogami.ritual.thanks.next", GearItems.partName(gear, next)));
+            player.sendOverlayMessage(Component.translatable("tsukumogami.ritual.thanks.next", GearItems.wanted(gear, next)));
             return;
         }
         tofu.lay(held.consumeAndReturn(1, player));

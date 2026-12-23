@@ -8,7 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.MischiefKind;
+import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
@@ -53,6 +55,10 @@ final class ModCommands {
         trigger.then(Commands.literal("stare").executes(c -> trigger(c.getSource(), player -> Terror.stare(player, RNG))));
         var grow = Commands.literal("grow").then(Commands.argument("minutes", IntegerArgument.integer(1, 1_000))
                 .executes(c -> grow(c.getSource(), IntegerArgument.getInteger(c, "minutes"))));
+        var rarity = Commands.literal("rarity");
+        for (var each : Rarity.values()) {
+            rarity.then(Commands.literal(Codecs.lowerCase(each)).executes(c -> rarity(c.getSource(), each)));
+        }
         var mood = Commands.literal("mood").then(Commands.argument("mood", IntegerArgument.integer(Spirit.MIN_MOOD, Spirit.MAX_MOOD))
                 .executes(c -> mood(c.getSource(), IntegerArgument.getInteger(c, "mood"))));
         dispatcher.register(Commands.literal("tsukumogami")
@@ -60,6 +66,7 @@ final class ModCommands {
                 .then(give)
                 .then(Commands.literal("inspect").executes(c -> inspect(c.getSource())))
                 .then(grow)
+                .then(rarity)
                 .then(mood)
                 .then(trigger));
     }
@@ -115,6 +122,14 @@ final class ModCommands {
         var stack = source.getPlayerOrException().getMainHandItem();
         if (!(stack.getItem() instanceof GearItem)) return holdsNothingFitting(source);
         stack.set(ModComponents.GROWTH.get(), GrowthTracker.growthOf(stack).afterUse(minutes * TICKS_PER_MINUTE));
+        return 1;
+    }
+
+    /** As if the rituals until then had been held. */
+    private static int rarity(CommandSourceStack source, Rarity rarity) throws CommandSyntaxException {
+        var stack = source.getPlayerOrException().getMainHandItem();
+        if (!(stack.getItem() instanceof GearItem)) return holdsNothingFitting(source);
+        stack.set(ModComponents.GROWTH.get(), new Growth(rarity, 0));
         return 1;
     }
 

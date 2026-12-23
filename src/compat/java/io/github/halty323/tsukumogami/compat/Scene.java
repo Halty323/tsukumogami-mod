@@ -71,6 +71,9 @@ public final class Scene {
 
     private static final Map<BlockPos, Boolean> GIZMOS = new HashMap<>();
 
+    private static String film;
+    private static int framesOfFilm;
+
     private static String timing;
     private static long timingUntil;
     private static long lastFrame;
@@ -100,6 +103,10 @@ public final class Scene {
             var box = Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(0xFF00FF00, 2, 0x8000FF00));
             if (onTop) box.setAlwaysOnTop();
         });
+        if (framesOfFilm > 0) {
+            grab(minecraft, "%s-%03d".formatted(film, --framesOfFilm));
+            if (framesOfFilm > 0) return;
+        }
         if (waiting > 0) {
             waiting--;
             if (waiting == 0 && framesToWait > 0) waiting = 1;
@@ -156,13 +163,7 @@ public final class Scene {
                 minecraft.player.closeContainer();
                 waiting = 5;
             }
-            case "mouse" -> {
-                try {
-                    new ProcessBuilder("xdotool", "mousemove", words.get(1), words.get(2)).start();
-                } catch (IOException e) {
-                    LOG.warn("SCENE failed to move the mouse", e);
-                }
-            }
+            case "mouse" -> xdotool("mousemove", words.get(1), words.get(2));
             case "hud" -> minecraft.gui.hud.toggle();
             case "camera" -> minecraft.options.setCameraType(switch (rest) {
                 case "back" -> CameraType.THIRD_PERSON_BACK;
@@ -171,9 +172,17 @@ public final class Scene {
             });
             case "shot" -> {
                 LOG.info("SCENE time {}", minecraft.level.getGameTime());
-                Screenshot.grab(minecraft.gameDirectory, rest + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {});
+                grab(minecraft, rest);
                 waiting = 2;
             }
+            // film <name> <ticks>: one picture for each tick, numbered backwards. Slow the game down with "server tick rate 5".
+            case "film" -> {
+                film = words.get(1);
+                framesOfFilm = Integer.parseInt(words.get(2));
+                waiting = 1;
+            }
+            // A key on the keyboard, such as "press n"
+            case "press" -> xdotool("key", rest);
             // frames <name> <seconds>
             case "frames" -> {
                 timing = words.get(1);
@@ -184,6 +193,20 @@ public final class Scene {
             case "orescan" -> LOG.info("SCENE frames ore scan: median {} ms", scanTime(minecraft));
             case "quit" -> minecraft.stop();
             default -> throw new IllegalArgumentException(line);
+        }
+    }
+
+    private static void grab(Minecraft minecraft, String name) {
+        Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {});
+    }
+
+    private static void xdotool(String... arguments) {
+        var command = new ArrayList<>(List.of("xdotool"));
+        command.addAll(List.of(arguments));
+        try {
+            new ProcessBuilder(command).start();
+        } catch (IOException e) {
+            LOG.error("SCENE failed", e);
         }
     }
 

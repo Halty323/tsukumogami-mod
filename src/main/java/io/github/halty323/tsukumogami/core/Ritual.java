@@ -12,13 +12,14 @@ public sealed interface Ritual {
     enum TimeOfDay {
         MORNING, EVENING, NIGHT;
 
-        /** Morning is until 11 o'clock, evening from 4 to 8, and night until 5. Empty around noon. */
-        public static Optional<TimeOfDay> at(long dayTime) {
+        /** Morning is from 5 to 11 o'clock, evening from 4 to 8, and night from 7 to 5. Dusk counts as both. */
+        public boolean includes(long dayTime) {
             long time = Math.floorMod(dayTime, Mood.TICKS_PER_DAY);
-            if (time < 5_000) return Optional.of(MORNING);
-            if (time < 10_000) return Optional.empty();
-            if (time < 14_000) return Optional.of(EVENING);
-            return time < 23_000 ? Optional.of(NIGHT) : Optional.of(MORNING);
+            return switch (this) {
+                case MORNING -> time >= 23_000 || time < 5_000;
+                case EVENING -> time >= 10_000 && time < 14_000;
+                case NIGHT -> time >= 13_000 && time < 23_000;
+            };
         }
     }
 

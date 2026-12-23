@@ -176,6 +176,19 @@ public final class GearItems {
                 materialName(partsOf(gear).get(slot)));
     }
 
+    /** What to look for when this part is asked for, such as "Oak Planks (any kind), for its handle". */
+    public static Component wanted(ItemStack gear, PartSlot slot) {
+        var material = GearStats.known(slot, typeOf(gear), partsOf(gear), GearMaterials.all());
+        Component item = Component.translatable(returned(gear, slot).getItem().getDescriptionId());
+        if (material.item().startsWith("#")) item = Component.translatable("tsukumogami.any_kind", item);
+        return Component.translatable("tsukumogami.for_its_part", item, shortName(typeOf(gear), slot));
+    }
+
+    /** Such as "handle". */
+    public static Component shortName(BodyType type, PartSlot slot) {
+        return Component.translatable("tsukumogami.part_name." + (type.isTool() ? "tool." : "armor.") + Codecs.lowerCase(slot));
+    }
+
     /** What comes back when this part is taken out. */
     static ItemStack returned(ItemStack gear, PartSlot slot) {
         var type = typeOf(gear);

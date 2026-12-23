@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,7 +60,7 @@ public final class WaterfallRitual {
             hint(player, Component.translatable("tsukumogami.ritual.waterfall.too_low", height, ritual.height()));
             return;
         }
-        if (!Rituals.timeOfDay(player.level()).equals(Optional.of(ritual.time()))) {
+        if (!Rituals.isNow(ritual.time(), player.level())) {
             hint(player, Component.translatable("tsukumogami.ritual.waterfall.wrong_time", timeName(ritual.time())));
             return;
         }

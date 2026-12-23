@@ -74,10 +74,10 @@ public final class Rituals {
         level.sendParticles(ParticleTypes.END_ROD, center.x, center.y, center.z, 25, 0.2, 0.3, 0.2, 0.08);
     }
 
-    /** What time a clock on the wall shows. Dimensions without a day follow the overworld. */
-    public static Optional<Ritual.TimeOfDay> timeOfDay(Level level) {
+    /** Dimensions without a day follow the overworld. */
+    public static boolean isNow(Ritual.TimeOfDay time, Level level) {
         boolean hasDays = level.dimensionType().defaultClock().isPresent();
-        return Ritual.TimeOfDay.at(hasDays ? level.getDefaultClockTime() : level.getOverworldClockTime());
+        return time.includes(hasDays ? level.getDefaultClockTime() : level.getOverworldClockTime());
     }
 
     /** Tells the notebook of the player how far a ritual is, in seconds or tales. */

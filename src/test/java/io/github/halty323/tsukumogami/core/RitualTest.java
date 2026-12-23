@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.stream.Stream;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -128,12 +129,22 @@ class RitualTest {
     }
 
     @Test void timesOfDay() {
-        assertEquals(Optional.of(Ritual.TimeOfDay.MORNING), Ritual.TimeOfDay.at(0));
-        assertEquals(Optional.empty(), Ritual.TimeOfDay.at(6_000));
-        assertEquals(Optional.of(Ritual.TimeOfDay.EVENING), Ritual.TimeOfDay.at(12_000));
-        assertEquals(Optional.of(Ritual.TimeOfDay.NIGHT), Ritual.TimeOfDay.at(18_000));
-        assertEquals(Optional.of(Ritual.TimeOfDay.MORNING), Ritual.TimeOfDay.at(23_500));
-        assertEquals(Optional.of(Ritual.TimeOfDay.EVENING), Ritual.TimeOfDay.at(5 * 24_000 + 12_000));
+        assertEquals(List.of(Ritual.TimeOfDay.MORNING), timesAt(0));
+        assertEquals(List.of(), timesAt(6_000));
+        assertEquals(List.of(Ritual.TimeOfDay.EVENING), timesAt(12_000));
+        assertEquals(List.of(Ritual.TimeOfDay.NIGHT), timesAt(18_000));
+        assertEquals(List.of(Ritual.TimeOfDay.MORNING), timesAt(23_500));
+        assertEquals(List.of(Ritual.TimeOfDay.EVENING), timesAt(5 * 24_000 + 12_000));
+    }
+
+    /** The first stars are out, but the sky is still red. Whatever the player calls that is right. */
+    @Test void duskIsEveningAndNight() {
+        assertEquals(List.of(Ritual.TimeOfDay.EVENING, Ritual.TimeOfDay.NIGHT), timesAt(13_000));
+        assertEquals(List.of(Ritual.TimeOfDay.NIGHT), timesAt(14_000));
+    }
+
+    private static List<Ritual.TimeOfDay> timesAt(long dayTime) {
+        return Stream.of(Ritual.TimeOfDay.values()).filter(time -> time.includes(dayTime)).toList();
     }
 
     @Test void growthKeepsTheChosenRitualUntilTheNextStep() {

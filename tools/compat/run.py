@@ -63,7 +63,8 @@ game = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1280x720x24', *comma
 end = time.time() + a.minutes * 60
 while (code := game.poll()) is None:
     time.sleep(1)
-    refused = 'Failed to start FML' in open(run / 'console.log', errors='replace').read()
+    text = open(run / 'console.log', errors='replace').read()
+    refused = 'Failed to start FML' in text or 'Failed to create window' in text
     if refused or time.time() > end:
         # A mod that can't start leaves a window with the error open.
         os.killpg(game.pid, signal.SIGTERM); game.wait()

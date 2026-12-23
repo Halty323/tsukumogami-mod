@@ -11,7 +11,6 @@ import io.github.halty323.tsukumogami.game.shrine.SmallShrineBlockEntity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -46,7 +45,7 @@ public final class TalesRitual {
                 || !AbstractCandleBlock.isLit(event.getLevel().getBlockState(event.getPos()))) return;
         var shrine = shrineNear(event.getLevel(), event.getPos());
         if (shrine == null) return;
-        if (!Rituals.timeOfDay(event.getLevel()).equals(Optional.of(Ritual.TimeOfDay.NIGHT))) {
+        if (!Rituals.isNow(Ritual.TimeOfDay.NIGHT, event.getLevel())) {
             if (player instanceof ServerPlayer) player.sendOverlayMessage(Component.translatable("tsukumogami.ritual.tales.only_at_night"));
             return;
         }
@@ -131,7 +130,7 @@ public final class TalesRitual {
         var holder = state.holder(level);
         boolean stays = holder != null && holder.isAlive() && holder.level() == level
                 && holder.distanceToSqr(Vec3.atCenterOf(shrine.getBlockPos())) < LEAVING_DISTANCE * LEAVING_DISTANCE;
-        if (stays && Rituals.timeOfDay(level).equals(Optional.of(Ritual.TimeOfDay.NIGHT))) return;
+        if (stays && Rituals.isNow(Ritual.TimeOfDay.NIGHT, level)) return;
         if (holder != null && !state.told.isEmpty()) {
             holder.sendOverlayMessage(Component.translatable("tsukumogami.ritual.tales.over"));
         }

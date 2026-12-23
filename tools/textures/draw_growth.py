@@ -67,8 +67,6 @@ def paper(width, height, path, seed):
     for y in range(height):
         for x in range(width):
             edge = min(x, y, width - 1 - x, height - 1 - y)
-            if edge == 0 and rng.random() < 0.15:
-                continue
             tone = rng.choice((0, 0, -3, -6)) - (34 if edge == 0 else 16 if edge == 1 else 6 if edge < 4 else 0)
             image.putpixel((x, y), (240 + tone, 228 + tone, 198 + tone, 255))
     save(image, path)
