@@ -42,17 +42,7 @@ public final class ToolUpgrades {
     private static final int SPEEDS = 10;
     /** The time between two blocks or two hits is still work. */
     private static final int WORKING_TICKS = 15;
-    private static final int PAUSE_TICKS = 40;
     private static final int SLOWDOWN = 5;
-
-    /** What the upgrades in a player's tools are doing. Not saved. */
-    public static final class Clockwork {
-        /** While an upgrade breaks blocks or a spark jumps, so they don't start each other again. */
-        private boolean running;
-        private boolean sparkUsed;
-        private int spin;
-        private int idleTicks = PAUSE_TICKS;
-    }
 
     private ToolUpgrades() {}
 
@@ -126,7 +116,7 @@ public final class ToolUpgrades {
         int percent = UpgradeItems.activeAmount(player.getMainHandItem(), Upgrade.FLYWHEEL);
         if (percent == 0) clockwork.spin = 0;
         else if (clockwork.idleTicks < WORKING_TICKS) clockwork.spin = Math.min(clockwork.spin + 1, TICKS_TO_FULL_SPEED);
-        else if (clockwork.idleTicks >= PAUSE_TICKS) clockwork.spin = Math.max(clockwork.spin - SLOWDOWN, 0);
+        else if (clockwork.idleTicks >= Clockwork.PAUSE_TICKS) clockwork.spin = Math.max(clockwork.spin - SLOWDOWN, 0);
         clockwork.idleTicks++;
         int speed = clockwork.spin * SPEEDS / TICKS_TO_FULL_SPEED;
         double faster = percent / 100.0 * speed / SPEEDS;

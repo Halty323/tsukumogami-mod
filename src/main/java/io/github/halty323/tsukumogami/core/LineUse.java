@@ -27,5 +27,7 @@ public enum LineUse {
     /** After an upgrade was built into its body. */
     UPGRADED,
     /** The same, when there are already many of them. */
-    TOO_MANY_GEARS
+    TOO_MANY_GEARS,
+    /** While its tea server brings a cup of tea. */
+    TEA
 }

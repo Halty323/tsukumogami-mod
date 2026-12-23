@@ -313,6 +313,18 @@
     {
       "use": "too_many_gears",
       "text": "PLACEHOLDER broom too_many_gears 3"
+    },
+    {
+      "use": "tea",
+      "text": "PLACEHOLDER broom tea 1"
+    },
+    {
+      "use": "tea",
+      "text": "PLACEHOLDER broom tea 2"
+    },
+    {
+      "use": "tea",
+      "text": "PLACEHOLDER broom tea 3"
     }
   ]
 }

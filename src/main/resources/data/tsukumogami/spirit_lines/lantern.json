@@ -313,6 +313,18 @@
     {
       "use": "too_many_gears",
       "text": "PLACEHOLDER lantern too_many_gears 3"
+    },
+    {
+      "use": "tea",
+      "text": "PLACEHOLDER lantern tea 1"
+    },
+    {
+      "use": "tea",
+      "text": "PLACEHOLDER lantern tea 2"
+    },
+    {
+      "use": "tea",
+      "text": "PLACEHOLDER lantern tea 3"
     }
   ]
 }

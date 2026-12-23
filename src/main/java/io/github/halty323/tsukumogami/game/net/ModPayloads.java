@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.net;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.upgrade.ArmorUpgrades;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,6 +25,8 @@ public final class ModPayloads {
     static void register(RegisterPayloadHandlersEvent event) {
         event.registrar(VERSION)
                 .playToClient(FortuneDrawn.TYPE, FortuneDrawn.CODEC)
-                .playToClient(Dreamt.TYPE, Dreamt.CODEC);
+                .playToClient(Dreamt.TYPE, Dreamt.CODEC)
+                .playToClient(TeaServed.TYPE, TeaServed.CODEC)
+                .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.dash((ServerPlayer) context.player()));
     }
 }

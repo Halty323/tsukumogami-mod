@@ -40,6 +40,7 @@ final class GameTests {
         UpgradingMachineTest.addTo(TESTS);
         ToolUpgradeTest.addTo(TESTS);
         InstallingTest.addTo(TESTS);
+        ArmorUpgradeTest.addTo(TESTS);
     }
 
     private GameTests() {}

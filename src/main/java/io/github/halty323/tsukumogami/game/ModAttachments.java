@@ -7,8 +7,8 @@ import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
+import io.github.halty323.tsukumogami.game.upgrade.Clockwork;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
-import io.github.halty323.tsukumogami.game.upgrade.ToolUpgrades;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -57,9 +57,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Dreams.Nights>> NIGHTS = ATTACHMENTS.register("nights",
             () -> AttachmentType.builder(() -> new Dreams.Nights()).build());
 
-    /** What the upgrades in the player's tools are doing. Not saved. */
-    public static final Supplier<AttachmentType<ToolUpgrades.Clockwork>> CLOCKWORK = ATTACHMENTS.register("clockwork",
-            () -> AttachmentType.builder(() -> new ToolUpgrades.Clockwork()).build());
+    /** What the player's upgrades are doing. Not saved. */
+    public static final Supplier<AttachmentType<Clockwork>> CLOCKWORK = ATTACHMENTS.register("clockwork",
+            () -> AttachmentType.builder(() -> new Clockwork()).build());
 
     /** What the player's notebook knows. */
     public static final Supplier<AttachmentType<Notes>> NOTES = ATTACHMENTS.register("notes",
