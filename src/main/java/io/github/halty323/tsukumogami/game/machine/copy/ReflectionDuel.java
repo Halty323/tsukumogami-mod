@@ -231,7 +231,7 @@ public final class ReflectionDuel {
         var mirror = Vec3.atBottomCenterOf(stand.getBlockPos());
         var way = challenger.position().subtract(mirror).horizontal();
         var wanted = mirror.add(way.lengthSqr() < 0.01 ? new Vec3(0, 0, 1.3) : way.normalize().scale(1.3));
-        return CursedReflection.freePlace(level, BlockPos.containing(wanted), room).map(Vec3::atBottomCenterOf).orElse(wanted);
+        return CursedReflection.freePlace(level, BlockPos.containing(wanted), room, challenger.blockPosition()).map(Vec3::atBottomCenterOf).orElse(wanted);
     }
 
     /** Something that the player's own spirits have said. */

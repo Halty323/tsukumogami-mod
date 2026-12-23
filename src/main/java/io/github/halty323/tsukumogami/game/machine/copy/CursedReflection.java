@@ -171,7 +171,8 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
         if (ticksUntilBlock > 0) ticksUntilBlock--;
         if (ticksUntilDodge > 0) ticksUntilDodge--;
         if (!room.isInside(blockPosition()) || ticksStuck() > TICKS_STUCK) appearNear(enemy, room);
-        ticksOutOfReach = reaches(enemy) ? 0 : ticksOutOfReach + 1;
+        // Jumping up to somebody for a moment doesn't count as being there.
+        ticksOutOfReach = reaches(enemy) && onGround() ? 0 : ticksOutOfReach + 1;
         if (ticksOutOfReach > TICKS_OUT_OF_REACH) {
             ticksOutOfReach = 0;
             if (!appearNear(enemy, room) || !reaches(enemy)) strikeThroughTheGlass(enemy);
@@ -278,7 +279,7 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
     }
 
     private boolean appearNear(ServerPlayer enemy, BoundingBox room, Vec3 wanted) {
-        var place = freePlace(enemy.level(), BlockPos.containing(wanted), room);
+        var place = freePlace(enemy.level(), BlockPos.containing(wanted), room, enemy.blockPosition());
         if (place.isEmpty()) return false;
         shimmer();
         var at = Vec3.atBottomCenterOf(place.get());
@@ -289,9 +290,10 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
         return true;
     }
 
-    static Optional<BlockPos> freePlace(ServerLevel level, BlockPos middle, BoundingBox room) {
+    /** @param notHere somebody stands there already */
+    static Optional<BlockPos> freePlace(ServerLevel level, BlockPos middle, BoundingBox room, BlockPos notHere) {
         return BlockPos.betweenClosedStream(middle.offset(-2, -2, -2), middle.offset(2, 2, 2)).map(BlockPos::immutable)
-                .filter(pos -> room.isInside(pos) && SafePlace.isSafe(level, pos)).min(Comparator.comparingDouble(pos -> pos.distSqr(middle)));
+                .filter(pos -> !pos.equals(notHere) && room.isInside(pos) && SafePlace.isSafe(level, pos)).min(Comparator.comparingDouble(pos -> pos.distSqr(middle)));
     }
 
     void appearAround(ServerPlayer enemy, BoundingBox room, float yaw) {
