@@ -200,10 +200,12 @@ final class RelicSpotTest {
         stage.live(Stage.SECOND);
         stage.helper.assertFalse(lantern.has(ModComponents.WENT_OUT.get()), "It went out without a well");
         var start = ruinAt(stage, stage.center.offset(-5, -5, -7));
-        var chunk = level.getChunk(stage.center);
+        var chunk = level.getChunk(start.getChunkPos().x(), start.getChunkPos().z());
         var before = Map.copyOf(chunk.getAllStarts());
         chunk.setStartForStructure(start.getStructure(), start);
-        chunk.addReferenceForStructure(start.getStructure(), start.getChunkPos().pack());
+        // The player may stand in the next chunk.
+        var here = level.getChunk(stage.player.blockPosition());
+        here.addReferenceForStructure(start.getStructure(), start.getChunkPos().pack());
         try {
             stage.live(Stage.SECOND);
             stage.helper.assertTrue(lantern.has(ModComponents.WENT_OUT.get()), "It still burns");
@@ -214,7 +216,7 @@ final class RelicSpotTest {
             stage.helper.assertFalse(lantern.has(ModComponents.WENT_OUT.get()), "It doesn't burn again");
         } finally {
             chunk.setAllStarts(before);
-            chunk.setAllReferences(Map.of());
+            here.setAllReferences(Map.of());
         }
     }
 

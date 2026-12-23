@@ -159,17 +159,6 @@
         },
         {
           "input_predicate": {
-            "block": "minecraft:hay_block",
-            "predicate_type": "minecraft:random_block_match",
-            "probability": 0.03
-          },
-          "location_predicate": {
-            "predicate_type": "minecraft:always_true"
-          },
-          "output_state": "minecraft:moss_block"
-        },
-        {
-          "input_predicate": {
             "block": "minecraft:wheat",
             "predicate_type": "minecraft:random_block_match",
             "probability": 0.15

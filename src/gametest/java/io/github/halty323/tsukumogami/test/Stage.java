@@ -60,6 +60,7 @@ class Stage {
         this.helper = helper;
         this.player = player;
         this.center = helper.absolutePos(new BlockPos(0, height, 0));
+        load();
     }
 
     /** Runs a test with a player who can be hurt, and sets the time back afterwards. */
@@ -67,7 +68,6 @@ class Stage {
         return withPlayer((helper, player) -> {
             var stage = new Stage(helper, player);
             long gameTime = helper.getLevel().getGameTime();
-            stage.load();
             stage.clear();
             // Players can't be hurt while they are still loading, and for 3 seconds after that.
             player.connection.markClientLoaded();
