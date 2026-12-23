@@ -105,8 +105,12 @@ class MachineStage extends Stage {
 
     /** Uses the core with an empty hand. The player of a test has no screen, so the menu can't really be sent there. */
     boolean opensMenu() {
+        return opensMenuOf(ItemStack.EMPTY);
+    }
+
+    boolean opensMenuOf(ItemStack held) {
         try {
-            ShrineTest.use(player, center, ItemStack.EMPTY);
+            ShrineTest.use(player, center, held);
             return false;
         } catch (UnsupportedOperationException e) {
             helper.assertTrue(e.getMessage().contains("open_screen"), e.toString());

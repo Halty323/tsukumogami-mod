@@ -47,11 +47,10 @@ public final class Yorishiro extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty() || !player.isSecondaryUseActive()
-                || !(level.getBlockEntity(pos) instanceof YorishiroBlockEntity stand) || stand.item().isEmpty()) {
-            return InteractionResult.PASS;
+        if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof YorishiroBlockEntity stand) {
+            if (player.isSecondaryUseActive()) stand.giveSpiritTo(serverPlayer);
+            else serverPlayer.openMenu(stand);
         }
-        if (!level.isClientSide()) player.setItemInHand(InteractionHand.MAIN_HAND, stand.takeSpirit());
         return InteractionResult.SUCCESS;
     }
 

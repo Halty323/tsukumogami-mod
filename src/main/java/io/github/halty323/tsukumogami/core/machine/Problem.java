@@ -4,6 +4,12 @@ import java.util.Locale;
 
 /** Why a plaque does nothing, or not all that it says. */
 public enum Problem {
+    /** Nobody has put a rope around it. */
+    NO_ROPE,
+    /** No spirit sits on a stand here, or it's asleep. */
+    NO_SPIRIT,
+    /** It hangs on a locked chest, or on one whose treasure nobody has seen yet. */
+    OFF_LIMITS,
     /** Nobody has said yet what it's about. */
     NOTHING_CHOSEN,
     /** Its conditions are never true together. */

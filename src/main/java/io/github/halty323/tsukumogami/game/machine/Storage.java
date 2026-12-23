@@ -1,8 +1,10 @@
 package io.github.halty323.tsukumogami.game.machine;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.EmptyResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -22,6 +24,17 @@ public record Storage(int id, BlockPos pos, @Nullable BlockPos otherHalf, @Nulla
     public ResourceHandler<ItemResource> slots(Level level) {
         var slots = isFar ? null : level.getCapability(Capabilities.Item.BLOCK, pos, side);
         return slots == null ? EmptyResourceHandler.instance() : slots;
+    }
+
+    List<BlockPos> halves() {
+        return otherHalf == null ? List.of(pos) : List.of(pos, otherHalf);
+    }
+
+    /** Where a crane lands: on the lid, or in front of the side of a machine. */
+    Vec3 landing() {
+        var middle = Vec3.atCenterOf(pos);
+        if (otherHalf != null) middle = middle.add(Vec3.atCenterOf(otherHalf)).scale(0.5);
+        return side == null ? middle.add(0, 0.5, 0) : middle.add(Vec3.atLowerCornerOf(side.getUnitVec3i()).scale(0.6));
     }
 
     boolean isAt(BlockPos where) {

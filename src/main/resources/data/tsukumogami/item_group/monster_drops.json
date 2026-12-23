@@ -1,0 +1,33 @@
+{
+  "order": 45,
+  "values": [
+    "#c:bones",
+    "#c:gunpowders",
+    "#c:strings",
+    "#c:slime_balls",
+    "#c:ender_pearls",
+    "#c:feathers",
+    "#c:leathers",
+    "#c:rods/blaze",
+    "#c:rods/breeze",
+    "#c:nether_stars",
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "minecraft:ghast_tear",
+    "minecraft:magma_cream",
+    "minecraft:phantom_membrane",
+    "minecraft:rabbit_hide",
+    "minecraft:rabbit_foot",
+    "minecraft:ink_sac",
+    "minecraft:glow_ink_sac",
+    "minecraft:shulker_shell",
+    "minecraft:blaze_powder",
+    "minecraft:turtle_scute",
+    "minecraft:armadillo_scute",
+    "minecraft:nautilus_shell",
+    "minecraft:honeycomb",
+    "minecraft:totem_of_undying",
+    "minecraft:dragon_breath",
+    "#minecraft:skulls"
+  ]
+}

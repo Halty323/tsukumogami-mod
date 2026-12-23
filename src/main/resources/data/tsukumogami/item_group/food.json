@@ -1,0 +1,11 @@
+{
+  "order": 50,
+  "values": [
+    "#c:foods",
+    "#c:drinks",
+    "minecraft:cake",
+    "minecraft:sugar",
+    "minecraft:egg",
+    "#c:eggs"
+  ]
+}

@@ -46,6 +46,7 @@ final class Rules {
     private final List<List<Rule>> takesFrom = new ArrayList<>();
     private final List<List<Rule>> leavesAlone = new ArrayList<>();
     private final List<Rule> leavesEverywhere;
+    private boolean countsNothing = true;
 
     Rules(List<Plaque> plaques, Stock stock) {
         this.stock = stock;
@@ -82,10 +83,16 @@ final class Rules {
         return rules;
     }
 
+    /** Whether no plaque counts anything, so that it doesn't matter how many things are where. */
+    boolean countNothing() {
+        return countsNothing;
+    }
+
     private int count(Plaque plaque) {
         // Counting everything takes a while.
         var sentence = plaque.sentence();
         if (sentence.fewerThan() == NO_LIMIT && sentence.moreThan() < 0) return 0;
+        countsNothing = false;
         int count = 0;
         for (var chest : stock.chests) {
             if (isAbout(plaque, chest)) count += chest.count(sentence.target());

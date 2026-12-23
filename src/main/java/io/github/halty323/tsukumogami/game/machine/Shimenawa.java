@@ -77,7 +77,7 @@ public final class Shimenawa extends Item {
         }
     }
 
-    private static void takeDown(ServerPlayer player, YorishiroBlockEntity stand) {
+    static void takeDown(ServerPlayer player, YorishiroBlockEntity stand) {
         stand.takeRopeDown();
         player.getInventory().placeItemBackInInventory(new ItemStack(MachineItems.SHIMENAWA.get()), Prediction.SERVER_ONLY);
         sound(player, stand.getBlockPos(), 0.7F);

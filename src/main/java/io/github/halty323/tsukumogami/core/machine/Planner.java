@@ -26,6 +26,8 @@ public final class Planner {
     private final Homes homes;
     private @Nullable Sorting sorting;
     private boolean isTooFull;
+    private boolean isJustSorting;
+    private boolean hasGoneOn;
 
     private Planner(Stock stock, List<Plaque> plaques, Homes homes) {
         this.stock = stock;
@@ -41,15 +43,20 @@ public final class Planner {
     public static Plan plan(Room room, Homes homes, Collection<Move> flying, int cranes) {
         var stock = new Stock(room, flying);
         var moves = new ArrayList<Move>();
+        var planner = new Planner(stock, room.plaques(), homes);
         while (moves.size() < cranes) {
-            var planner = new Planner(stock, room.plaques(), homes);
             var move = planner.next();
+            if (move == null && planner.hasGoneOn) {
+                planner = new Planner(stock, room.plaques(), homes);
+                move = planner.next();
+            }
             if (move == null) {
                 boolean isStuck = planner.isTooFull && moves.isEmpty() && flying.isEmpty();
                 return new Plan(moves, isStuck ? mostOf(stock) : Optional.empty());
             }
             moves.add(move);
             stock.land(move);
+            if (moves.size() < cranes && !planner.goOn(move)) planner = new Planner(stock, room.plaques(), homes);
         }
         return new Plan(moves, Optional.empty());
     }
@@ -66,15 +73,27 @@ public final class Planner {
     }
 
     private @Nullable Move next() {
+        isJustSorting = false;
         for (var rule : rules.brings) {
             var move = bring(rule);
             if (move != null) return move;
         }
-        if (!rules.sorts.isEmpty()) sorting = new Sorting(stock, rules, homes, arriving());
+        if (!rules.sorts.isEmpty() && sorting == null) sorting = new Sorting(stock, rules, homes, arriving());
         var move = takeAway();
         if (move == null) move = sweep();
-        if (move == null && sorting != null) move = sorting.next();
-        return move;
+        isJustSorting = move == null;
+        return move == null && sorting != null ? sorting.next() : move;
+    }
+
+    /** Things that were only carried from one shelf to another change nothing else. @return whether this planner can go on */
+    private boolean goOn(Move last) {
+        if (!isJustSorting || !rules.countNothing()) return false;
+        hasGoneOn = true;
+        return switch (last) {
+            case Move.Carry carry -> sorting.lookAgain(stock.byId.get(carry.from()), stock.byId.get(carry.to()));
+            case Move.Swap swap -> sorting.lookAgain(stock.byId.get(swap.a()), stock.byId.get(swap.b()));
+            case Move.PickUp pickUp -> false;
+        };
     }
 
     // Bringing

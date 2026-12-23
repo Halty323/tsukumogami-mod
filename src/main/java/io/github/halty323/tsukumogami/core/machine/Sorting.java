@@ -13,8 +13,12 @@ import org.jspecify.annotations.Nullable;
 
 /** Brings every kind of item into its own chest. */
 final class Sorting {
-    /** @param free how many of them may be moved */
-    private record Stack(Tenant tenant, Chest chest, int slot, int free) {
+    /**
+     * @param variant of the item that was here when this was noted
+     * @param free    how many of them may be moved
+     * @param counted how many of them need room
+     */
+    private record Stack(Tenant tenant, Chest chest, int slot, int variant, int free, int counted) {
         /** There's only one in each slot. */
         @Override
         public boolean equals(Object other) {
@@ -91,6 +95,12 @@ final class Sorting {
             variants.merge(item.variant(), count, Integer::sum);
             most = Math.min(most, item.most());
         }
+
+        private int slotsNeeded() {
+            int slots = 0;
+            for (int count : variants.values()) slots += Math.ceilDiv(count, most);
+            return slots;
+        }
     }
 
     private record Key(String item, int sorter) {}
@@ -113,39 +123,73 @@ final class Sorting {
         sizes = new int[stock.chests.size()];
         taken = new int[stock.chests.size()];
         for (var chest : stock.chests) {
-            var here = new ArrayList<Stack>();
-            stacks.add(here);
-            sizes[chest.index] = chest.size();
-            var free = rules.free(chest, Integer.MAX_VALUE);
-            for (int slot = 0; slot < chest.size(); slot++) {
-                var item = chest.items[slot];
-                if (item == null) continue;
-                var sorter = rules.sorterOf(chest, item);
-                boolean isSorted = sorter != null && !rules.isLeftAloneEverywhere(item) && (free[slot] > 0 || chest.busy[slot] || chest.view.blocked());
-                if (!isSorted) {
-                    sizes[chest.index]--;
-                    continue;
-                }
-                var tenant = byKey.computeIfAbsent(new Key(item.id(), sorter.rank), key -> new Tenant(item, sorter));
-                int count = chest.busy[slot] || chest.view.blocked() ? chest.counts[slot] : free[slot];
-                tenant.add(item, count);
-                tenant.counts.merge(chest, count, Integer::sum);
-                tenant.slots.merge(chest, 1, Integer::sum);
-                var stack = new Stack(tenant, chest, slot, free[slot]);
-                tenant.stacks.add(stack);
-                here.add(stack);
-            }
+            stacks.add(new ArrayList<>());
+            look(chest);
         }
         arriving.forEach((item, count) -> {
             var sorter = rules.sorterOf(item);
             if (sorter != null) byKey.computeIfAbsent(new Key(item.id(), sorter.rank), key -> new Tenant(item, sorter)).add(item, count);
         });
         tenants = byKey.values().stream().sorted(Comparator.comparingInt((Tenant tenant) -> tenant.sorter.rank).thenComparing(tenant -> tenant.id)).toList();
-        for (var tenant : tenants) {
-            for (int count : tenant.variants.values()) tenant.need += Math.ceilDiv(count, tenant.most);
-        }
+        for (var tenant : tenants) tenant.need = tenant.slotsNeeded();
         homes.settle(tenants, stock.chests, sizes);
         for (var tenant : tenants) tenant.quota.forEach((home, slots) -> taken[home.index] += slots);
+    }
+
+    /** Notes everything in this chest that is sorted. */
+    private void look(Chest chest) {
+        var here = stacks.get(chest.index);
+        sizes[chest.index] = chest.size();
+        var free = rules.free(chest, Integer.MAX_VALUE);
+        for (int slot = 0; slot < chest.size(); slot++) {
+            var item = chest.items[slot];
+            if (item == null) continue;
+            var sorter = rules.sorterOf(chest, item);
+            boolean isSorted = sorter != null && !rules.isLeftAloneEverywhere(item) && (free[slot] > 0 || chest.busy[slot] || chest.view.blocked());
+            if (!isSorted) {
+                sizes[chest.index]--;
+                continue;
+            }
+            var tenant = byKey.computeIfAbsent(new Key(item.id(), sorter.rank), key -> new Tenant(item, sorter));
+            var stack = new Stack(tenant, chest, slot, item.variant(), free[slot],
+                    chest.busy[slot] || chest.view.blocked() ? chest.counts[slot] : free[slot]);
+            tenant.add(item, stack.counted());
+            tenant.counts.merge(chest, stack.counted(), Integer::sum);
+            tenant.slots.merge(chest, 1, Integer::sum);
+            tenant.stacks.add(stack);
+            here.add(stack);
+        }
+    }
+
+    /**
+     * Looks only at the two chests that a crane has just been to. That's a lot faster than looking at all of them.
+     *
+     * @return whether that was enough
+     */
+    boolean lookAgain(Chest a, Chest b) {
+        int known = byKey.size();
+        int sizeA = sizes[a.index];
+        int sizeB = sizes[b.index];
+        var both = a == b ? List.of(a) : List.of(a, b);
+        var changed = new LinkedHashSet<Tenant>();
+        for (var chest : both) {
+            for (var stack : stacks.get(chest.index)) {
+                var tenant = stack.tenant();
+                changed.add(tenant);
+                tenant.variants.merge(stack.variant(), -stack.counted(), Integer::sum);
+                tenant.counts.remove(chest);
+                tenant.slots.remove(chest);
+            }
+            stacks.get(chest.index).clear();
+        }
+        for (var tenant : changed) tenant.stacks.removeIf(stack -> stack.chest() == a || stack.chest() == b);
+        both.forEach(this::look);
+        for (var chest : both) stacks.get(chest.index).forEach(stack -> changed.add(stack.tenant()));
+        for (var tenant : changed) {
+            tenant.stacks.sort(Comparator.comparingInt((Stack stack) -> stack.chest().index).thenComparingInt(Stack::slot));
+            if (tenant.slotsNeeded() != tenant.need) return false;
+        }
+        return known == byKey.size() && sizeA == sizes[a.index] && sizeB == sizes[b.index];
     }
 
     /** Where something from outside goes. Empty if there's no room for it right now. */

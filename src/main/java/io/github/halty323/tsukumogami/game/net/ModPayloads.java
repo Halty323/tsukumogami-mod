@@ -37,6 +37,9 @@ public final class ModPayloads {
                 .playToClient(ChaptersLearned.TYPE, ChaptersLearned.CODEC)
                 .playToClient(BookScene.TYPE, BookScene.CODEC)
                 .playToClient(WritingFound.TYPE, WritingFound.CODEC)
+                .playToClient(CraneFlight.TYPE, CraneFlight.CODEC)
+                .playToClient(PlaceContents.TYPE, PlaceContents.CODEC)
+                .playToServer(SaveSentence.TYPE, SaveSentence.CODEC, (written, context) -> written.save(context.player()))
                 .playToServer(ChapterRead.TYPE, ChapterRead.CODEC, (read, context) -> Steps.isRead((ServerPlayer) context.player(), read))
                 .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()))
                 .playToServer(CallSpirit.TYPE, CallSpirit.CODEC, (call, context) -> {

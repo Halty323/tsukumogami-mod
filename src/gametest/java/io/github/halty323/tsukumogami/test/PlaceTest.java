@@ -228,13 +228,14 @@ final class PlaceTest {
 
     private static void onlySpiritsSitDown(MachineStage stage) {
         var stand = stand(stage, 0, 0, 0);
-        ShrineTest.use(stage.player, stage.center, new ItemStack(Items.IRON_PICKAXE));
+        stage.helper.assertTrue(stage.opensMenuOf(new ItemStack(Items.IRON_PICKAXE)), "no menu");
         stage.helper.assertTrue(stand.item().isEmpty(), "a pickaxe without a spirit sits there");
         ShrineTest.use(stage.player, stage.center, LivingBookTest.book(stage.helper, stage.player));
         stage.helper.assertTrue(stand.item().isEmpty(), "the book sits there");
         var first = spiritGear(BodyType.AXE, SpiritKind.MIRROR, 1);
         ShrineTest.use(stage.player, stage.center, first.copy());
-        ShrineTest.use(stage.player, stage.center, spiritGear(BodyType.AXE, SpiritKind.LUTE, 2));
+        stage.hold(spiritGear(BodyType.AXE, SpiritKind.LUTE, 2));
+        stage.helper.assertTrue(stage.opensMenuOf(stage.player.getMainHandItem()), "no menu");
         stage.equal(SpiritItems.spiritOf(stand.item()).orElseThrow().id(), SpiritItems.spiritOf(first).orElseThrow().id(), "who sits there");
         stage.helper.assertFalse(stage.player.getMainHandItem().isEmpty(), "the second one is gone");
         for (var side : Direction.values()) {

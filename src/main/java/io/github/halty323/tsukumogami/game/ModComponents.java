@@ -8,8 +8,10 @@ import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.core.machine.Sentence;
 import io.github.halty323.tsukumogami.game.book.BookCopy;
 import io.github.halty323.tsukumogami.game.machine.RopeMarks;
+import io.github.halty323.tsukumogami.game.machine.Sentences;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
@@ -71,6 +73,10 @@ public final class ModComponents {
     /** On a rope that a player is just putting around a room. */
     public static final Supplier<DataComponentType<RopeMarks>> ROPE_MARKS = COMPONENTS.registerComponentType(
             "rope_marks", builder -> builder.persistent(RopeMarks.CODEC).ignoreSwapAnimation());
+
+    /** On a plaque that somebody has written on. */
+    public static final Supplier<DataComponentType<Sentence>> SENTENCE = COMPONENTS.registerComponentType(
+            "sentence", builder -> builder.persistent(Sentences.CODEC));
 
     static {
         // The name in version 0.3.0. Minecraft can't load an item that has a component it doesn't know.

@@ -1,0 +1,18 @@
+{
+  "order": 10,
+  "values": [
+    "#c:tools",
+    "#c:armors",
+    "#c:buckets",
+    "minecraft:elytra",
+    "minecraft:compass",
+    "minecraft:recovery_compass",
+    "minecraft:clock",
+    "minecraft:spyglass",
+    "minecraft:lead",
+    "minecraft:name_tag",
+    "minecraft:saddle",
+    "#minecraft:arrows",
+    "#minecraft:harnesses"
+  ]
+}

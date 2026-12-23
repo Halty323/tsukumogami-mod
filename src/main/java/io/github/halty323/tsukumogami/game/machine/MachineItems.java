@@ -59,10 +59,16 @@ public final class MachineItems {
     public static final DeferredBlock<Yorishiro> YORISHIRO = block("yorishiro", Yorishiro::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3).sound(BlockSoundSets.WOOD).noOcclusion()
                     .pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredBlock<Ema> EMA = BLOCKS.registerBlock("ema", Ema::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(BlockSoundSets.WOOD).noOcclusion().noCollision()
+                    .pushReaction(PushReaction.POPPED));
+    public static final DeferredItem<EmaItem> EMA_ITEM = ITEMS.registerItem("ema", properties -> new EmaItem(EMA.get(), properties.useBlockDescriptionPrefix()));
     public static final DeferredItem<Shimenawa> SHIMENAWA = ITEMS.registerItem("shimenawa", Shimenawa::new, properties -> properties.stacksTo(1));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<YorishiroBlockEntity>> YORISHIRO_ENTITY =
             BLOCK_ENTITIES.register("yorishiro", () -> new BlockEntityType<>(YorishiroBlockEntity::new, YORISHIRO.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmaBlockEntity>> EMA_ENTITY =
+            BLOCK_ENTITIES.register("ema", () -> new BlockEntityType<>(EmaBlockEntity::new, EMA.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TataraBlockEntity>> TATARA_ENTITY =
             BLOCK_ENTITIES.register("tatara", () -> new BlockEntityType<>(TataraBlockEntity::new, TATARA.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MortarBlockEntity>> MORTAR_ENTITY =
@@ -71,6 +77,11 @@ public final class MachineItems {
             MENUS.register("tatara", () -> IMenuTypeExtension.create(TataraMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<MortarMenu>> MORTAR_MENU =
             MENUS.register("mortar", () -> IMenuTypeExtension.create(MortarMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<YorishiroMenu>> YORISHIRO_MENU =
+            MENUS.register("yorishiro", () -> IMenuTypeExtension.create(YorishiroMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<EmaMenu>> EMA_MENU =
+            MENUS.register("ema", () -> IMenuTypeExtension.create(EmaMenu::new));
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<PoundingRecipe>> POUNDING =
             RECIPE_TYPES.register("pounding", id -> RecipeType.simple(id));
@@ -134,6 +145,7 @@ public final class MachineItems {
             event.accept(POUNDER_TROUGH);
             event.accept(YORISHIRO);
             event.accept(SHIMENAWA);
+            event.accept(EMA_ITEM);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(IRON_DUST);

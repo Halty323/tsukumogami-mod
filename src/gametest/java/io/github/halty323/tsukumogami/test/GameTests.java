@@ -60,6 +60,8 @@ final class GameTests {
         SteelTest.addTo(TESTS);
         PounderTest.addTo(TESTS);
         PlaceTest.addTo(TESTS);
+        EmaTest.addTo(TESTS);
+        CraneTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

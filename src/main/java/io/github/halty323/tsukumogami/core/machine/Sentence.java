@@ -17,6 +17,13 @@ public record Sentence(Action action, Target target, List<Condition> conditions)
         conditions = List.copyOf(conditions);
     }
 
+    /** What stands on a new plaque. Empty if there is nothing that it could ask for here. */
+    public static Optional<Sentence> usual(Hanging where) {
+        return Parts.actions().stream().filter(action -> action.fits(where)).filter(action -> where == Hanging.STAND || action != Carrying.SORT)
+                .findFirst().map(action -> new Sentence(action, Parts.targetsFor(action).get(where == Hanging.STAND ? 0 : 1),
+                        List.of(Parts.conditions().getFirst())));
+    }
+
     /** Whether it's made of parts that belong together, with sensible numbers. */
     public boolean isAllowed() {
         return !conditions.isEmpty() && conditions.size() <= MOST_CONDITIONS

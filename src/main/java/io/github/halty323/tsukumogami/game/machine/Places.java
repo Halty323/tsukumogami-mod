@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -52,6 +53,11 @@ final class Places extends SavedData {
 
     boolean overlaps(BoundingBox box, BlockPos stand) {
         return ropes.entrySet().stream().anyMatch(rope -> !rope.getKey().equals(stand) && rope.getValue().intersects(box));
+    }
+
+    /** @return the stand with the rope around this block */
+    Optional<BlockPos> standAround(BlockPos pos) {
+        return ropes.entrySet().stream().filter(rope -> rope.getValue().isInside(pos)).map(Map.Entry::getKey).findFirst();
     }
 
     void put(BlockPos stand, BoundingBox box) {
