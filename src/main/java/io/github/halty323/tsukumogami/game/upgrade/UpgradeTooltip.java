@@ -2,8 +2,6 @@ package io.github.halty323.tsukumogami.game.upgrade;
 
 import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Upgrade;
-import io.github.halty323.tsukumogami.game.SpiritItems;
-import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -15,17 +13,18 @@ public final class UpgradeTooltip {
     private UpgradeTooltip() {}
 
     public static void add(ItemStack gear, Consumer<Component> lines) {
-        var installed = UpgradeItems.installedIn(gear);
-        int used = installed.sockets().size();
-        int sockets = GrowthTracker.growthOf(gear).rarity().sockets();
+        var sockets = Sockets.of(gear);
+        int used = sockets.filled().size();
+        int all = sockets.rarity().sockets();
         if (used == 0) {
-            lines.accept(Component.translatable("tsukumogami.sockets", used, sockets).withStyle(ChatFormatting.GRAY));
+            lines.accept(Component.translatable("tsukumogami.sockets", used, all).withStyle(ChatFormatting.GRAY));
             return;
         }
-        var names = installed.sockets().stream().distinct().map(upgrade -> name(upgrade, installed)).toList();
-        lines.accept(Component.translatable("tsukumogami.sockets.list", used, sockets,
+        var installed = UpgradeItems.installedIn(gear);
+        var names = sockets.filled().stream().distinct().map(upgrade -> name(upgrade, installed)).toList();
+        lines.accept(Component.translatable("tsukumogami.sockets.list", used, all,
                 ComponentUtils.formatList(names, Component.literal(", "))).withStyle(ChatFormatting.GRAY));
-        if (SpiritItems.spiritOf(gear).isEmpty() || SpiritItems.isAsleep(gear)) {
+        if (sockets.resting()) {
             lines.accept(Component.translatable("tsukumogami.sockets.resting").withStyle(ChatFormatting.DARK_GRAY));
         }
     }

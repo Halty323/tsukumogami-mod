@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
+import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.LineLoader;
@@ -21,6 +22,7 @@ import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -150,6 +152,8 @@ final class SpiritItemTest {
                 helper.assertTrue(book.pick(use, stranger, new Random(1)).isPresent(),
                         "a new " + kind + " has nothing to say for " + use);
             }
+            helper.assertTrue(Set.copyOf(book.all(LineUse.TALE, stranger)).size() >= Ritual.MOST_CANDLES,
+                    "a new " + kind + " would repeat a tale in a long evening");
             helper.assertFalse(book.conversations().isEmpty(), "no conversations");
         }
         helper.succeed();

@@ -55,6 +55,7 @@
   "tsukumogami.asleep.spirit": "%s is worn out, and its spirit fell asleep. Repair it to wake it up.",
   "tsukumogami.asleep.gear": "%s is worn out. Repair it before you use it again.",
   "tsukumogami.asleep.tooltip": "Worn out. Works again at 10% durability",
+  "tsukumogami.tooltip.shift": "Hold Shift for wishes and parts",
   "block.tsukumogami.small_shrine": "Small Shrine",
   "tsukumogami.wish": "Wish %s of %s: %s",
   "tsukumogami.wish.hot": "something hot nearby, such as a campfire",

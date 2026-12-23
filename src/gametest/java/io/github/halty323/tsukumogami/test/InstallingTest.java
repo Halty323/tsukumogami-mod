@@ -3,25 +3,34 @@ package io.github.halty323.tsukumogami.test;
 import static io.github.halty323.tsukumogami.test.RitualGameTest.used;
 
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
+import io.github.halty323.tsukumogami.game.upgrade.Sockets;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItem;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradingCoreBlockEntity;
 import io.github.halty323.tsukumogami.test.UpgradingMachineTest.Scene;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.TriState;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -51,6 +60,8 @@ final class InstallingTest {
         add(tests, "sneaking_without_upgrades_takes_the_gear", InstallingTest::sneakingWithoutUpgrades);
         add(tests, "core_respects_protection_while_sneaking", InstallingTest::coreRespectsProtection);
         tests.put("every_upgrade_can_be_crafted", InstallingTest::everyUpgradeCanBeCrafted);
+        tests.put("tooltip_shows_a_picture_of_each_socket", InstallingTest::tooltipShowsTheSockets);
+        tests.put("tooltip_keeps_details_behind_shift", InstallingTest::tooltipKeepsDetailsBehindShift);
     }
 
     private static void add(Map<String, Consumer<GameTestHelper>> tests, String name, Consumer<Scene> test) {
@@ -104,6 +115,65 @@ final class InstallingTest {
     private static int onTheGround(Scene scene, Upgrade upgrade) {
         return scene.helper().getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(scene.center()).inflate(4)).stream()
                 .map(ItemEntity::getItem).filter(stack -> stack.is(UpgradeItems.of(upgrade))).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void tooltipShowsTheSockets(GameTestHelper helper) {
+        var pickaxe = used(BodyType.PICKAXE, Rarity.RARE);
+        assertPicture(helper, new Sockets(Rarity.RARE, List.of(), 3, false), pickaxe);
+        pickaxe.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.OIL_CAN, Upgrade.SPRING_HAMMER)));
+        assertPicture(helper, new Sockets(Rarity.RARE, List.of(Upgrade.OIL_CAN, Upgrade.SPRING_HAMMER), 1, false), pickaxe);
+        pickaxe.set(ModComponents.ASLEEP.get(), Unit.INSTANCE);
+        assertPicture(helper, new Sockets(Rarity.RARE, List.of(Upgrade.OIL_CAN, Upgrade.SPRING_HAMMER), 1, true), pickaxe);
+        // A command can take away the rarity, but not the upgrades.
+        var common = used(BodyType.PICKAXE, Rarity.COMMON);
+        common.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.OIL_CAN, Upgrade.OIL_CAN)));
+        assertPicture(helper, new Sockets(Rarity.COMMON, List.of(Upgrade.OIL_CAN, Upgrade.OIL_CAN), 0, false), common);
+        common.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(ModComponents.UPGRADES.get(), true));
+        helper.assertTrue(common.getTooltipImage().isEmpty(), "A map maker hid the upgrades, but the pictures are still there");
+        helper.succeed();
+    }
+
+    /** All of it at once would be taller than the screen. */
+    private static void tooltipKeepsDetailsBehindShift(GameTestHelper helper) {
+        var pickaxe = used(BodyType.PICKAXE, Rarity.LEGENDARY);
+        SpiritItems.update(pickaxe, spirit -> spirit.withWishesKnown(3));
+        pickaxe.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.OIL_CAN)));
+        var play = List.of("tsukumogami.rarity.legendary", "tsukumogami.sockets.list", "tsukumogami.mood.happy");
+        var details = List.of("tsukumogami.wish", "tsukumogami.wish.hates", "tsukumogami.part.tool.main", "tsukumogami.stat.durability");
+        assertLines(helper, pickaxe, false, play, details);
+        assertLines(helper, pickaxe, true, details, play);
+        // Fresh from the bench there's room for everything.
+        pickaxe.remove(ModComponents.SPIRIT.get());
+        assertLines(helper, pickaxe, false, List.of("tsukumogami.rarity.legendary", "tsukumogami.sockets.list",
+                "tsukumogami.part.tool.main", "tsukumogami.stat.durability"), List.of("tsukumogami.tooltip.shift"));
+        helper.succeed();
+    }
+
+    private static void assertLines(GameTestHelper helper, ItemStack stack, boolean shift, List<String> shown, List<String> missing) {
+        var flag = new TooltipFlag() {
+            @Override
+            public boolean isAdvanced() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+
+            @Override
+            public boolean hasShiftDown() {
+                return shift;
+            }
+        };
+        var keys = stack.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), null, flag).stream()
+                .map(line -> line.getContents() instanceof TranslatableContents text ? text.getKey() : "").toList();
+        helper.assertTrue(keys.containsAll(shown), "Shift " + shift + ": " + shown + " should be in " + keys);
+        helper.assertTrue(Collections.disjoint(keys, missing), "Shift " + shift + ": " + missing + " shouldn't be in " + keys);
+    }
+
+    private static void assertPicture(GameTestHelper helper, Sockets expected, ItemStack gear) {
+        helper.assertValueEqual(gear.getTooltipImage().orElse(null), expected, "sockets in the tooltip");
     }
 
     private static void installingTakesFourSeconds(Scene scene) {

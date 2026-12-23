@@ -279,6 +279,18 @@
       "needs": "first_diamond"
     },
     {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 14"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 15"
+    },
+    {
+      "use": "tale",
+      "text": "PLACEHOLDER broom tale 16"
+    },
+    {
       "use": "dream",
       "text": "PLACEHOLDER broom dream 1"
     },

@@ -19,6 +19,7 @@ a.add_argument('--shader'); a.add_argument('--minutes', type=float, default=8)
 a.add_argument('--profile', action='store_true', help='records a Java flight recording next to the log')
 a.add_argument('--size', default='1280x720')
 a.add_argument('--chat', action='store_true', help='shows the chat in the pictures')
+a.add_argument('--gui', type=int, default=2, help='size of the interface, like "GUI Scale" in the settings')
 a.add_argument('--threads', default='2', help='processor threads for the software renderer')
 a = a.parse_args()
 
@@ -30,7 +31,7 @@ for mod in filter(None, a.mods.split(',')): shutil.copy(home / 'mods' / mod, run
 (run / 'options.txt').write_text('\n'.join([
     'version:' + str(json.load(open(home / 'client/versions/26.4.1/version.json'))['world_version'])
     if (home / 'client/versions/26.4.1/version.json').exists() else 'lang:en_us',
-    'enableVsync:false', 'maxFps:260', 'inactivityFpsLimit:"afk"', 'pauseOnLostFocus:false', 'guiScale:2',
+    'enableVsync:false', 'maxFps:260', 'inactivityFpsLimit:"afk"', 'pauseOnLostFocus:false', f'guiScale:{a.gui}',
     'renderDistance:6', 'simulationDistance:5', 'renderClouds:"false"', 'tutorialStep:none', 'onboardAccessibility:false',
     'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'narrator:0', 'bobView:false', 'soundCategory_master:0.0',
     f'chatVisibility:{0 if a.chat else 2}', 'operatorItemsTab:true', 'telemetryOptInExtra:false', 'musicToast:"never"']) + '\n')

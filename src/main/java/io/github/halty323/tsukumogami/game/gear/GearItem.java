@@ -8,9 +8,11 @@ import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
 import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
+import io.github.halty323.tsukumogami.game.upgrade.Sockets;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeTooltip;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
@@ -22,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
@@ -113,15 +116,33 @@ public final class GearItem extends Item implements SpiritBody {
     }
 
     @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        return Sockets.picture(stack);
+    }
+
+    /** With a spirit, all of it at once would be taller than the screen. */
+    @Override
     @SuppressWarnings("deprecation") // Minecraft's own items still use it for tooltips.
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
-        GrowthTooltip.add(stack, lines);
-        UpgradeTooltip.add(stack, lines);
-        SpiritTooltip.add(stack, lines);
-        if (SpiritItems.isAsleep(stack)) {
-            lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
+        boolean hasSpirit = SpiritItems.spiritOf(stack).isPresent();
+        if (!hasSpirit || !flag.hasShiftDown()) {
+            GrowthTooltip.add(stack, lines);
+            UpgradeTooltip.add(stack, lines);
+            SpiritTooltip.addSpirit(stack, lines);
+            if (SpiritItems.isAsleep(stack)) {
+                lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
+            }
         }
+        if (!hasSpirit || flag.hasShiftDown()) {
+            SpiritTooltip.addWishes(stack, lines);
+            addPartsAndStats(stack, lines);
+        } else {
+            lines.accept(Component.translatable("tsukumogami.tooltip.shift").withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    private void addPartsAndStats(ItemStack stack, Consumer<Component> lines) {
         for (var slot : PartSlot.values()) {
             lines.accept(GearItems.partName(stack, slot).withStyle(ChatFormatting.DARK_GRAY));
         }
