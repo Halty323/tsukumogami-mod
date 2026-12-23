@@ -227,7 +227,7 @@ final class ToolTalentTest {
             }
             stage.pickUp();
         }
-        stage.helper.assertTrue(copied > 90 && copied < 150, "copied " + copied + " of 200 ores");
+        stage.helper.assertTrue(copied > 130 && copied < 185, "copied " + copied + " of 200 ores");
         stage.helper.assertTrue(most > 1, "only copied single diamonds");
     }
 

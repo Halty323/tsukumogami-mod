@@ -1,7 +1,7 @@
 package io.github.halty323.tsukumogami.test;
 
-import static io.github.halty323.tsukumogami.test.Stage.UPSET;
 import static io.github.halty323.tsukumogami.test.Stage.HAPPY;
+import static io.github.halty323.tsukumogami.test.Stage.UPSET;
 import static io.github.halty323.tsukumogami.test.Stage.box;
 import static io.github.halty323.tsukumogami.test.Stage.lost;
 import static io.github.halty323.tsukumogami.test.Stage.talented;
@@ -10,15 +10,14 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.TalentNumbers;
 import io.github.halty323.tsukumogami.game.ModAttachments;
-import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.power.SafePlace;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,6 +25,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType;
 
@@ -35,6 +35,7 @@ final class WeaponTalentTest {
 
     static void addTo(Map<String, Consumer<GameTestHelper>> tests) {
         tests.put("soul_fire_jumps", Stage.on(WeaponTalentTest::soulFireJumps));
+        tests.put("soul_fire_burns_between_quick_hits", Stage.on(WeaponTalentTest::soulFireBurnsBetweenQuickHits));
         tests.put("soul_fire_never_hits_pets", Stage.on(WeaponTalentTest::soulFireNeverHitsPets));
         tests.put("third_hit_throws_back", Stage.on(WeaponTalentTest::thirdHitThrowsBack));
         tests.put("blocked_hit_charges_the_next", Stage.on(WeaponTalentTest::blockedHitChargesTheNext));
@@ -42,7 +43,7 @@ final class WeaponTalentTest {
         tests.put("reflection_hits_once_only", Stage.on(WeaponTalentTest::reflectionHitsOnceOnly));
         tests.put("charmed_monster_forgets", Stage.on(WeaponTalentTest::charmedMonsterForgets));
         tests.put("bosses_are_never_charmed", Stage.on(WeaponTalentTest::bossesAreNeverCharmed));
-        tests.put("far_strike_does_triple_damage", Stage.on(WeaponTalentTest::farStrikeDoesTripleDamage));
+        tests.put("far_strike_hits_harder", Stage.on(WeaponTalentTest::farStrikeHitsHarder));
         tests.put("behind_the_target_is_safe_ground", Stage.on(WeaponTalentTest::behindTheTargetIsSafeGround));
     }
 
@@ -54,9 +55,10 @@ final class WeaponTalentTest {
         var near = stage.spawn(EntityTypes.RAVAGER, 2.5, 0);
         var second = stage.spawn(EntityTypes.RAVAGER, 0, 3);
         var third = stage.spawn(EntityTypes.RAVAGER, -4, 0);
+        float wholeFire = TalentNumbers.soulFireDamage(1) * TalentNumbers.SOUL_FIRE_SECONDS;
         stage.strike(first, 1);
         stage.live(5 * Stage.SECOND);
-        stage.assertLost(first, 1 + 4 * TalentNumbers.SOUL_FIRE_SECONDS, "the burning one");
+        stage.assertLost(first, 1 + wholeFire, "the burning one");
         stage.assertLost(near, 0, "the one beside it");
 
         for (var one : List.of(first, near, second, third)) one.setHealth(one.getMaxHealth());
@@ -64,8 +66,8 @@ final class WeaponTalentTest {
         stage.live(1);
         stage.strike(first, 1);
         stage.live(5 * Stage.SECOND);
-        stage.assertLost(near, 16, "the nearest one");
-        stage.assertLost(second, 16, "the second one");
+        stage.assertLost(near, wholeFire, "the nearest one");
+        stage.assertLost(second, wholeFire, "the second one");
         stage.assertLost(third, 0, "the third one");
 
         for (var one : List.of(near, second, third)) one.setHealth(one.getMaxHealth());
@@ -73,6 +75,18 @@ final class WeaponTalentTest {
         stage.live(5 * Stage.SECOND);
         stage.helper.assertTrue(lost(near) > 0 && lost(second) > 0, "the fire of a dead monster doesn't jump");
         stage.assertLost(third, 0, "the third one after that");
+    }
+
+    /** Each hit lights the fire again, and a sword hits again before a second is over. */
+    private static void soulFireBurnsBetweenQuickHits(Stage stage) {
+        stage.hold(Stage.talented(BodyType.SWORD, SpiritKind.LANTERN, Stage.UPSET));
+        var golem = stage.spawn(EntityTypes.IRON_GOLEM, 0, 3);
+        for (int i = 0; i < 6; i++) {
+            golem.damageCooldownTime = 0;
+            golem.hurtServer(stage.helper.getLevel(), stage.player.damageSources().playerAttack(stage.player), 1);
+            stage.live(12);
+        }
+        stage.assertLost(golem, 6 + 3 * TalentNumbers.soulFireDamage(1), "the golem");
     }
 
     private static void soulFireNeverHitsPets(Stage stage) {
@@ -97,8 +111,10 @@ final class WeaponTalentTest {
         stage.assertLost(beside, 0, "the one beside it after two hits");
         stage.helper.assertValueEqual(beside.getDeltaMovement().horizontalDistance(), 0.0, "speed after two hits");
         stage.strike(target, 10);
-        stage.assertLost(target, 38, "the target");
-        stage.helper.assertTrue(lost(beside) > 6 && lost(beside) <= 8, "the one beside it lost " + lost(beside));
+        float swept = 10 * TalentNumbers.sweepDamage(1);
+        stage.assertLost(target, 30 + swept, "the target");
+        // The husk's own armor takes a little.
+        stage.helper.assertTrue(lost(beside) > 0.8F * swept && lost(beside) <= swept, "the one beside it lost " + lost(beside));
         stage.helper.assertTrue(beside.getDeltaMovement().horizontalDistance() > 0.4, "the one beside it stays");
         stage.assertLost(wolf, 0, "the wolf");
         stage.helper.assertValueEqual(wolf.getDeltaMovement().horizontalDistance(), 0.0, "speed of the wolf");
@@ -121,9 +137,10 @@ final class WeaponTalentTest {
         stage.helper.assertValueEqual(stage.hurtBy(target, 6), 0F, "damage from the front");
         stage.player.stopUsingItem();
         stage.strike(target, 10);
-        stage.assertLost(target, 20, "the target of the hit after a block");
+        float charged = 10 + 10 * TalentNumbers.parryBonus(1);
+        stage.assertLost(target, charged, "the target of the hit after a block");
         stage.strike(target, 10);
-        stage.assertLost(target, 30, "the target of the hit after that");
+        stage.assertLost(target, charged + 10, "the target of the hit after that");
 
         sword.setDamageValue(sword.getMaxDamage() - 1); // Falls asleep in the next tick.
         stage.live(2);
@@ -150,9 +167,9 @@ final class WeaponTalentTest {
         stage.strike(target, 10);
         stage.assertLost(target, 10, "the target at once");
         stage.live(TalentNumbers.ECHO_TICKS);
-        stage.assertLost(target, 18, "the target half a second later");
+        stage.assertLost(target, 10 + 10 * TalentNumbers.echoDamage(3), "the target half a second later");
         stage.live(5 * Stage.SECOND);
-        stage.assertLost(target, 18, "the target much later");
+        stage.assertLost(target, 10 + 10 * TalentNumbers.echoDamage(3), "the target much later");
     }
 
     // Lute
@@ -205,7 +222,7 @@ final class WeaponTalentTest {
         target.damageCooldownTime = 0;
     }
 
-    private static void farStrikeDoesTripleDamage(Stage stage) {
+    private static void farStrikeHitsHarder(Stage stage) {
         stage.hold(talented(BodyType.SWORD, SpiritKind.SANDALS, UPSET));
         var target = stage.spawn(EntityTypes.IRON_GOLEM, 0, 0);
         lookAt(stage, target, 2);
@@ -216,7 +233,8 @@ final class WeaponTalentTest {
         lookAt(stage, target, 5);
         stage.helper.assertTrue(stage.player.isWithinEntityInteractionRange(target, 0), "can't reach it");
         stage.player.attack(target);
-        stage.helper.assertTrue(Math.abs(lost(target) - 4 * usual) < 0.1F, "lost " + lost(target) + " instead of " + 4 * usual);
+        float expected = usual + usual * (1 + TalentNumbers.FAR_STRIKE_BONUS);
+        stage.helper.assertTrue(Math.abs(lost(target) - expected) < 0.1F, "lost " + lost(target) + " instead of " + expected);
         stage.helper.assertTrue(stage.player.getZ() > target.getZ(), "not behind the target");
         lookAt(stage, target, 5);
         stage.helper.assertFalse(stage.player.isWithinEntityInteractionRange(target, 0), "reaches that far again after a second");

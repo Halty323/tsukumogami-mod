@@ -3,6 +3,9 @@ package io.github.halty323.tsukumogami.core;
 /**
  * All numbers of the talents. Levels are 1 to 5: up to 3 from {@link PowerLevel} and up to 2 from spirit lenses.
  * Chances and percentages are parts of 1. A {@link Style} may multiply most of them.
+ *
+ * <p>With a happy spirit (3) in diamond gear, a sword does about twice the damage of a netherite one, and a pickaxe that melts or
+ * copies ores brings home about twice as much, when all of them have the same enchantments.
  */
 public final class TalentNumbers {
     // Lantern
@@ -27,9 +30,9 @@ public final class TalentNumbers {
     public static final float SLOWEST = 0.6F;
     // Sandals
     public static final int FLYING_TOOL_COOLDOWN_SECONDS = 3;
-    public static final int FAR_STRIKE_COOLDOWN_SECONDS = 5;
+    public static final int FAR_STRIKE_COOLDOWN_SECONDS = 3;
     /** Besides the usual damage. */
-    public static final float FAR_STRIKE_BONUS = 2;
+    public static final float FAR_STRIKE_BONUS = 3;
     public static final int RESCUED_HEARTS = 3;
     public static final int RESCUE_BLOCKS = 16;
 
@@ -56,7 +59,7 @@ public final class TalentNumbers {
 
     /** Per second. */
     public static float soulFireDamage(int level) {
-        return at(level, 4, 6, 8, 10, 12);
+        return at(level, 7, 10, 13, 16, 20);
     }
 
     public static int soulFireJumps(int level) {
@@ -77,7 +80,7 @@ public final class TalentNumbers {
 
     /** Of the damage of the third hit. */
     public static float sweepDamage(int level) {
-        return at(level, 0.8F, 1.1F, 1.4F, 1.7F, 2);
+        return at(level, 1.2F, 1.6F, 2.1F, 2.5F, 3);
     }
 
     /** Per piece. */
@@ -98,7 +101,7 @@ public final class TalentNumbers {
 
     /** Besides the usual damage. */
     public static float parryBonus(int level) {
-        return at(level, 1, 1.4F, 1.8F, 2.2F, 2.6F);
+        return at(level, 1.5F, 2.2F, 3, 3.7F, 4.5F);
     }
 
     /** Seconds until the next hit can be swallowed. */
@@ -109,12 +112,12 @@ public final class TalentNumbers {
     // Mirror
 
     public static float copyChance(int level) {
-        return at(level, 0.3F, 0.45F, 0.6F, 0.75F, 0.9F);
+        return at(level, 0.4F, 0.6F, 0.8F, 0.9F, 1);
     }
 
     /** Of the damage of the first hit. */
     public static float echoDamage(int level) {
-        return at(level, 0.5F, 0.65F, 0.8F, 0.9F, 1);
+        return at(level, 0.8F, 1, 1.2F, 1.35F, 1.5F);
     }
 
     /** Per piece. */

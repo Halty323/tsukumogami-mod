@@ -20,12 +20,14 @@ final class SoulFire {
     /** Per second. */
     private final float damage;
     private final int jumps;
-    private int ticksLeft = TalentNumbers.SOUL_FIRE_SECONDS * SECOND;
+    private int ticksLeft;
 
-    private SoulFire(LivingEntity target, float damage, int jumps) {
+    /** @param untilItHurts so that somebody who hits all the time doesn't put it off forever */
+    private SoulFire(LivingEntity target, float damage, int jumps, int untilItHurts) {
         this.target = target;
         this.damage = damage;
         this.jumps = jumps;
+        this.ticksLeft = (TalentNumbers.SOUL_FIRE_SECONDS - 1) * SECOND + untilItHurts;
     }
 
     static void light(ServerPlayer player, LivingEntity target, float damage, int jumps) {
@@ -35,8 +37,12 @@ final class SoulFire {
             fires.remove(before.get());
             before.get().jump(player);
         }
-        fires.add(new SoulFire(target, damage, jumps));
+        fires.add(new SoulFire(target, damage, jumps, before.map(SoulFire::untilItHurts).orElse(SECOND)));
         player.level().playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1, 1.2F);
+    }
+
+    private int untilItHurts() {
+        return ticksLeft % SECOND == 0 ? SECOND : ticksLeft % SECOND;
     }
 
     static void tick(ServerPlayer player, List<SoulFire> fires) {
@@ -68,7 +74,7 @@ final class SoulFire {
                 .filter(one -> one != target && target.hasLineOfSight(one) && fires.stream().noneMatch(fire -> fire.target == one))
                 .limit(jumps).toList();
         for (var one : next) {
-            fires.add(new SoulFire(one, damage, jumps));
+            fires.add(new SoulFire(one, damage, jumps, SECOND));
             drawLine(player, start, one.getBoundingBox().getCenter());
         }
     }

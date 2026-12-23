@@ -1,13 +1,14 @@
 package io.github.halty323.tsukumogami.test;
 
-import static io.github.halty323.tsukumogami.test.Stage.UPSET;
 import static io.github.halty323.tsukumogami.test.Stage.HAPPY;
+import static io.github.halty323.tsukumogami.test.Stage.UPSET;
 import static io.github.halty323.tsukumogami.test.Stage.talented;
 
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.TalentNumbers;
 import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModComponents;
@@ -129,7 +130,7 @@ final class PowerContextTest {
         var target = stage.spawn(EntityTypes.RAVAGER, 0, 0);
         stage.strike(target, 10);
         stage.live(5 * Stage.SECOND);
-        stage.assertLost(target, 15, "a hit that happens twice");
+        stage.assertLost(target, 10 + 10 * TalentNumbers.echoDamage(1), "a hit that happens twice");
 
         @SuppressWarnings("removal")
         var friend = stage.helper.makeMockServerPlayerInLevel();
@@ -159,6 +160,8 @@ final class PowerContextTest {
             sword.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.LIGHTNING_COIL)));
             stage.hold(sword);
             var target = stage.spawn(EntityTypes.RAVAGER, 0, 0);
+            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1_000); // A fire jumps when somebody dies.
+            target.setHealth(target.getMaxHealth());
             var beside = stage.spawn(EntityTypes.RAVAGER, 3, 0);
             stage.live(Stage.SECOND);
             stage.hit(target);
