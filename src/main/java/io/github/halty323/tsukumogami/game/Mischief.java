@@ -12,11 +12,9 @@ import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
-import java.util.Arrays;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /** The daily life of a player's spirits. */
@@ -122,8 +120,7 @@ public final class Mischief {
 
     private static Actor actor(ServerPlayer player, ItemStack stack) {
         var body = ((SpiritBody) stack.getItem()).body();
-        boolean worn = body.isArmor() && Arrays.stream(EquipmentSlot.values())
-                .anyMatch(slot -> slot.isArmor() && player.getItemBySlot(slot) == stack);
+        boolean worn = body.isArmor() && SpiritItems.isWorn(player, stack);
         return new Actor(SpiritItems.spiritOf(stack).orElseThrow(), body, worn);
     }
 }

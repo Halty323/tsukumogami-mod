@@ -3,13 +3,18 @@ package io.github.halty323.tsukumogami.compat;
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.GearParts;
+import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.Installed;
+import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.LookFile;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritPotato;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -21,7 +26,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Makes items that look the same in every run, because all random choices come from the seed in the words:
- * {@code <seed> <body> [main,second,binding] <spirit|none> [mood] [uncanny|scared|asleep]}, or {@code minecraft:<item> [count]}.
+ * {@code <seed> <body> [main,second,binding] <spirit|none> [mood] [<rarity>] [+<upgrade>,<upgrade>...] [uncanny|scared|asleep]},
+ * or {@code minecraft:<item> [count]}.
  */
 final class SceneItem {
     private static final int FOREVER = 1_000_000_000;
@@ -52,6 +58,13 @@ final class SceneItem {
         if (!spirit.equals("none")) {
             SpiritItems.setSpirit(stack, SpiritFactory.create(SpiritKind.valueOf(spirit.toUpperCase(Locale.ROOT)), 0, rng)
                     .withFace(LookFile.book().randomFace(rng)).withMood(mood(words, next + 1)).withWishesKnown(3));
+        }
+        for (var rarity : Rarity.values()) {
+            if (words.contains(rarity.name().toLowerCase(Locale.ROOT))) stack.set(ModComponents.GROWTH.get(), new Growth(rarity, 0));
+        }
+        for (var word : words) {
+            if (word.startsWith("+")) stack.set(ModComponents.UPGRADES.get(), new Installed(Arrays.stream(word.substring(1).split(","))
+                    .map(upgrade -> Upgrade.valueOf(upgrade.toUpperCase(Locale.ROOT))).toList()));
         }
         return expressed(stack, words);
     }

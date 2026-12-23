@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "tsukumogami:wooden_gear",
+    "S": "tsukumogami:coil_spring"
+  },
+  "pattern": [
+    " I ",
+    "IGI",
+    "SIS"
+  ],
+  "result": {
+    "id": "tsukumogami:clockwork_saw"
+  }
+}

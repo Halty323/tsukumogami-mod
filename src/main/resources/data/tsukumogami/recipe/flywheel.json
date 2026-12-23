@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "tsukumogami:wooden_gear",
+    "S": "tsukumogami:coil_spring",
+    "B": "minecraft:iron_block"
+  },
+  "pattern": [
+    "GSG",
+    "SBS",
+    "GSG"
+  ],
+  "result": {
+    "id": "tsukumogami:flywheel"
+  }
+}

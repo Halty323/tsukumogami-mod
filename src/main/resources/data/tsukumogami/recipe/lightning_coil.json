@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lightning_rod",
+    "G": "tsukumogami:wooden_gear",
+    "S": "tsukumogami:coil_spring",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "CLC",
+    "CGC",
+    "SRS"
+  ],
+  "result": {
+    "id": "tsukumogami:lightning_coil"
+  }
+}

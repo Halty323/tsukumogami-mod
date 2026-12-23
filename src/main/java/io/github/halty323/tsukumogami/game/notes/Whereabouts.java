@@ -1,0 +1,38 @@
+package io.github.halty323.tsukumogami.game.notes;
+
+import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.shrine.SeatBlockEntity;
+import io.github.halty323.tsukumogami.game.shrine.SmallShrineBlockEntity;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Where the gear of a spirit is, as far as the player can see. Works on both sides.
+ *
+ * @param shrine the small shrine it's on, or null when it's somewhere else
+ * @param inUse  whether the player holds or wears it
+ */
+public record Whereabouts(ItemStack gear, @Nullable BlockPos shrine, boolean inUse) {
+    private static final int BLOCKS = 16;
+
+    public static Optional<Whereabouts> find(Player player, UUID spirit) {
+        for (var slot : EquipmentSlot.values()) {
+            var stack = player.getItemBySlot(slot);
+            if (isBodyOf(stack, spirit)) return Optional.of(new Whereabouts(stack, null, true));
+        }
+        for (var stack : player.getInventory()) {
+            if (isBodyOf(stack, spirit)) return Optional.of(new Whereabouts(stack, null, false));
+        }
+        return SeatBlockEntity.near(player, BLOCKS).filter(seat -> isBodyOf(seat.item(), spirit)).findFirst()
+                .map(seat -> new Whereabouts(seat.item(), seat instanceof SmallShrineBlockEntity ? seat.getBlockPos() : null, false));
+    }
+
+    private static boolean isBodyOf(ItemStack stack, UUID spirit) {
+        return SpiritItems.spiritOf(stack).filter(found -> found.id().equals(spirit)).isPresent();
+    }
+}

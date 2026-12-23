@@ -2,10 +2,12 @@ package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.core.Spirit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /** Finds and changes the spirits inside item stacks. */
@@ -31,6 +33,11 @@ public final class SpiritItems {
 
     public static boolean isAsleep(ItemStack stack) {
         return stack.has(ModComponents.ASLEEP.get());
+    }
+
+    /** Whether the player wears exactly this stack as armor. */
+    public static boolean isWorn(ServerPlayer player, ItemStack stack) {
+        return Arrays.stream(EquipmentSlot.values()).anyMatch(slot -> slot.isArmor() && player.getItemBySlot(slot) == stack);
     }
 
     /** Every stack with a spirit in the hotbar, inventory, armor slots and offhand. */

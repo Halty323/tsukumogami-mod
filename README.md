@@ -6,31 +6,33 @@ Milestone 1, "Living spirits", has an old lantern and an old broom. Their spirit
 
 Milestone 2, "Tools and armor", lets you build tools and armor from parts, learn what a spirit wishes for, and move it into your gear.
 
+Milestone 3, "Rarities, rituals and upgrades", lets your gear grow from Common to Legendary through four rituals. A machine that its spirit shows you in a dream builds clockwork upgrades into it.
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.5.2.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.6.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world with commands allowed, and run `/tsukumogami give lantern` and `/tsukumogami give broom`. They are also in the creative inventory under "Tools & Utilities". You can't find or craft them yet.
 5. For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
 
 ## Works with
 
-These were checked together with version 0.5.2 on Minecraft 26.4.1. The checks ran without a graphics card, so they say little about speed.
+These were checked together with version 0.6.0 on Minecraft 26.4.1. The checks ran without a graphics card, so they say little about speed.
 
 | Mod or shader pack | Version | Result | Checked |
 | --- | --- | --- | --- |
-| Sodium | 0.9.4 | Works | 2026-12-22 |
-| Lithium | 0.27.1 | Works, also on a server | 2026-12-22 |
-| Iris | 1.12.5 | Works. Without a shader pack, Iris itself makes the sky too bright under water | 2026-12-22 |
-| Complementary Reimagined | r5.10.1 | Works | 2026-12-22 |
-| BSL | 10.1.10 | Works | 2026-12-22 |
-| Solas | 3.10 | Works | 2026-12-22 |
-| Sodium Extra | 0.9.10 | Works | 2026-12-22 |
-| FerriteCore | 9.0.0 | Works, also on a server | 2026-12-22 |
-| Entity Culling | 1.12.3 | Works from version 0.5.2 on. Before, it hid the monsters that a lantern shows through walls | 2026-12-22 |
-| ImmediatelyFast | 1.18.0 | Doesn't start on Minecraft 26.4.1, because it only allows 26.4. Works when that limit is lifted | 2026-12-22 |
-| Distant Horizons | 3.4.1 | The same as ImmediatelyFast | 2026-12-22 |
+| Sodium | 0.9.4 | Works | 2026-12-23 |
+| Lithium | 0.27.1 | Works, also on a server | 2026-12-23 |
+| Iris | 1.12.5 | Works. Without a shader pack, Iris itself makes the sky too bright under water | 2026-12-23 |
+| Complementary Reimagined | r5.10.1 | Works | 2026-12-23 |
+| BSL | 10.1.10 | Works | 2026-12-23 |
+| Solas | 3.10 | Works | 2026-12-23 |
+| Sodium Extra | 0.9.10 | Works | 2026-12-23 |
+| FerriteCore | 9.0.0 | Works, also on a server | 2026-12-23 |
+| Entity Culling | 1.12.3 | Works. Before version 0.5.2, it hid the monsters that a lantern shows through walls | 2026-12-23 |
+| ImmediatelyFast | 1.18.0 | Doesn't start on Minecraft 26.4.1, because it only allows 26.4. Works when that limit is lifted | 2026-12-23 |
+| Distant Horizons | 3.4.1 | The same as ImmediatelyFast | 2026-12-23 |
 
 All of these mods together work too. Krypton Reno and ModernFix have no version for Minecraft 26.4 yet. With shader packs, use version 0.5.1 or newer, because older versions don't show the glow around ores.
 
@@ -80,6 +82,69 @@ A furious tool sometimes refuses to work for three seconds. It stops at once whe
 
 The metal it hates counts as one wish less when it's nearby. A new body of the loved metal gives +10 mood, and one of the hated metal -15. The same goes for swapping the main part on the bench. A spirit in a potato can try again. From the fourth offering on, food gives +5 mood once per Minecraft day.
 
+## Grow your gear
+
+Handmade gear with a spirit grows while you use it. The rarity belongs to the item, so it stays when the spirit moves out.
+
+| Rarity | Room for upgrades | Until its next ritual | Its spirit has to be | Next ritual |
+| --- | --- | --- | --- | --- |
+| Common | 1 | 15 minutes of use | calm | Thanks |
+| Uncommon | 2 | 30 minutes | calm | Waterfall |
+| Rare | 3 | 60 minutes | happy | The place it remembers |
+| Epic | 4 | 90 minutes | happy | The hundred tales |
+| Legendary | 5 | | | |
+
+Tools count the time while they break blocks or hit something, and armor while you walk around in it. The tooltip shows how far it is.
+
+1. When the gear is ready, its spirit tells you. Put it on a small shrine and use paper on it. You draw a fortune, and the ritual flies into your old notebook. The notebook comes with your first fortune or dream. Three sheets of paper and a string make a new one.
+2. Open the notebook with N. It says exactly what to do, with the numbers for your gear.
+3. Hold the ritual. If it fails, you lose nothing and can try again.
+
+| Ritual | What to do |
+| --- | --- |
+| Thanks | Put tofu right beside the small shrine with the gear, and lay the three materials it's made of on the tofu, in the right order. The materials are used up. Four seeds and a bucket of water make four tofu. |
+| Waterfall | Hold or wear the gear under falling water for 20 seconds, at the right time of day. The water has to fall 4 to 8 blocks. A bucket on a cliff is enough. |
+| The place it remembers | Put the gear on a small shrine where something happened to you both, such as the place where you died. Stay beside it for 15 seconds. The notebook shows the way. Friends can come along. |
+| The hundred tales | At night, light 7 to 13 candles around the small shrine and put them out one by one with an empty hand. Each one gets a tale. The last one is up to you. Friends can put out candles too. |
+
+## Upgrade your gear
+
+1. Put the gear on a small shrine within 4 blocks of your bed and sleep. You dream of the machine that can upgrade it. Every spirit has its own.
+2. Craft an upgrading core: planks, wooden gear, planks in the first and third row, and coil spring, iron ingot, coil spring in the middle. A plank between four sticks makes two wooden gears, and three copper ingots make two coil springs.
+3. Lay the gear on the core. You see where each block goes. Hold "use" on the core with an empty hand to build with the blocks you carry.
+4. When the clockwork turns, use an upgrade on the core. It takes four seconds.
+5. To take the last upgrade out again, sneak and use the core with an empty hand. You get it back.
+
+The same upgrade again makes it stronger. Upgrades rest while no spirit is awake in the gear.
+
+| Upgrade | For | Level 1 / 2 / 3 |
+| --- | --- | --- |
+| Spring Hammer | pickaxe | Breaks 3 / 9 / 18 blocks at once |
+| Clockwork Saw | axe | Fells trees of up to 16 / 48 / 128 logs |
+| Drill | shovel | Digs 2 / 4 / 7 blocks further |
+| Lightning Coil | sword | Hits jump to 1 / 2 / 3 more monsters with 30 / 40 / 50% of the damage |
+| Clockwork Eye | helmet | Zoom, 3 / 3 / 8 times nearer. Level 2 sees in the dark, level 3 shows health |
+| Steam Heart | chestplate | Blasts attackers away, ready again after 10 / 7 / 4 seconds |
+| Pistons | leggings | Sneak and jump 3 / 5 / 7 blocks high |
+| Wind-up Dash | boots | Dash 4 / 6 / 8 blocks, ready again after 3 seconds |
+| Spirit Lens | all | Makes the spirit's power 1 / 2 levels stronger |
+| Oil Can | all | 25 / 45 / 60% less wear |
+| Extending Arm | tools | Reaches 1 / 2 / 3 blocks further |
+| Flywheel | tools | Up to 15 / 30 / 45% faster while you work without a pause |
+| Gyroscope | armor | Takes away 10 / 20 / 30% of every knockback |
+| Tea Server | armor | Brings tea after a fight, which heals 2 hearts, every 120 / 90 / 60 seconds |
+
+Sneak to break only one block with a spring hammer, saw or drill. The recipes appear in the recipe book.
+
+## Keys
+
+You can change them under Controls, in the group "Tsukumogami".
+
+| Key | What it does |
+| --- | --- |
+| N | Opens the old notebook |
+| V | Zooms with the clockwork eye |
+| B | Dashes with the wind-up dash |
 
 ## Commands
 
@@ -90,6 +155,10 @@ All of them need operator rights, or a world with commands allowed.
 | `/tsukumogami give <lantern\|broom>` | Gives you the item. Its spirit wakes up when you carry it. |
 | `/tsukumogami give <gear> <main part> <second part> <binding> [lantern\|broom]` | Gives you gear made of these materials, with a spirit if you name one. |
 | `/tsukumogami inspect` | Shows your spirits' personality, exact mood and memories, and the minutes until the next mischief. |
+| `/tsukumogami grow <minutes>` | Adds minutes of use to the gear in your hand. |
+| `/tsukumogami mood <-100 to 100>` | Sets the mood of its spirit. |
+| `/tsukumogami rarity <common\|uncommon\|rare\|epic\|legendary>` | Sets its rarity. |
+| `/tsukumogami dream` | Shows you the dream of its upgrading machine now. |
 | `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter\|stare>` | Makes it happen now. A conversation and a stare need two spirits. |
 
 Nothing happens while you are in danger or have a container open, and that includes `trigger`.
@@ -98,7 +167,7 @@ Nothing happens while you are in danger or have a container open, and that inclu
 
 The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or server folder. The file appears once you've opened a world. In multiplayer, the server's settings count. You can turn each kind of mischief off and set the minutes between pranks. New prank times apply after the next prank.
 
-`powers` turns off what spirits do for the player, such as glowing ores.
+`powers` turns off what spirits do for the player, such as glowing ores. `upgrades` turns off single upgrades. They stay in the gear, but do nothing.
 
 `terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off.
 
@@ -111,8 +180,14 @@ Everything marked `PLACEHOLDER` is waiting for human-made art and writing. All p
 | Pictures of the items and faces | `assets/tsukumogami/textures/spirit`, see [Draw the spirits](#draw-the-spirits) |
 | Spirit lines | `data/tsukumogami/spirit_lines/lantern.json` and `broom.json` |
 | Conversations | `data/tsukumogami/spirit_lines/conversations.json` |
+| Fortunes, three for each ritual | `data/tsukumogami/fortunes` |
+| Pictures of upgrades, gears and springs, the notebook | `assets/tsukumogami/textures/item` |
+| Pictures of the upgrading core and tofu | `assets/tsukumogami/textures/block` |
+| Notebook page, tea cup, flying light | `assets/tsukumogami/textures/gui` |
 | Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.3` in `assets/tsukumogami/lang/en_us.json` |
 | Spirit names | `SpiritFactory.java`, in `src/main/java/io/github/halty323/tsukumogami/core` |
+
+The pictures of milestone 3 are drawn by `tools/textures/draw_growth.py` and `draw_upgrades.py`. Paint over them, and don't run the scripts again.
 
 A spirit line looks like this:
 
@@ -120,7 +195,15 @@ A spirit line looks like this:
 { "use": "cryptic", "text": "PLACEHOLDER {place}", "needs": "player_death", "temperament": "vain" }
 ```
 
-- `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up), `part` (when a part of its gear was swapped), `woken` (when its worn-out gear is repaired) `grudge` (when it refuses to work), `wish` (after an offering), `moved` (in its new body) or `potato` (when it lands in one).
+- `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up), `part` (when a part of its gear was swapped), `woken` (when its worn-out gear is repaired) `grudge` (when it refuses to work), `wish` (after an offering), `moved` (in its new body) or `potato` (when it lands in one). These came with milestone 3:
+  - `ready`: when its gear can grow. The game then says plainly what to do, so the line doesn't have to.
+  - `grew`: after a ritual.
+  - `remember`: three times at the place it remembers. Only lines whose `needs` fits what happened there are said, or lines without `needs`.
+  - `tale`: one for each candle of the hundred tales. The longest evening has 13, so keep at least 13 for each spirit without any conditions.
+  - `dream`: during the dream of its machine.
+  - `upgraded`: after the first, second and third upgrade in its gear.
+  - `too_many_gears`: after the fourth and fifth.
+  - `tea`: when it brings tea.
 - `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out`, `neglected`, `part_swapped` (for the metal it hates) or `moved`, and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
 - `temperament` (`vain`, `patient`, `grumpy`, `playful`) and `quirk` (`afraid_of_the_dark`, `loves_chickens`, `counts_everything`, `hates_rain`) are optional. They keep a line for spirits with that personality.
 - `wish` is optional and only for `wish` lines: `hot`, `cold`, `water`, `plants`, `books`, `copper`, `iron` or `gold`.
@@ -171,6 +254,25 @@ Worn eyes are copied from the `eyes` sheets. After changing those, run `python3 
 
 Items in existing worlds keep their look when you add styles. If you remove a style, items that had it show the first one in the list.
 
+## Change the machines
+
+What the upgrading machines look like is in `src/main/resources/tsukumogami/machine_looks.json`. Every spirit picks one theme and one shape, and then one block for each part.
+
+- A theme lists the blocks to choose from for each part. Write them like in a command, for example `minecraft:lantern[hanging=true]`. `minecraft:air` leaves the place empty.
+- A shape shows each layer from above, starting with the one on the ground. The first row is the back of the machine. `C` is the core, `.` is empty, and the letters are the parts: `P` pillar, `W` wall, `B` beam, `R` roof, `L` light, `H` hanging light, `O` ornament, `T` topping. Left and right have to be the same.
+
+When you add a theme, a shape or a block, only the spirits that now prefer it get another machine. All others keep theirs. When you remove one, the spirits that had it take another. Then their finished machines have to be rebuilt, but no gear or upgrade is lost. `./gradlew build` tells you if something is wrong with the file.
+
+## Add an upgrade
+
+1. Add it to `core/Upgrade.java`, with the gear it fits and its number for each level. The game then makes the item, its place in the creative inventory and its switch in the settings by itself.
+2. Draw `textures/item/<name>.png`, and copy the two small files of another upgrade: `items/<name>.json` and `models/item/<name>.json`. All three are in `assets/tsukumogami`.
+3. Write its name `item.tsukumogami.<name>` and its two lines `tsukumogami.upgrade.<name>.1` and `.2` in `lang/en_us.json`. `%1$s`, `%2$s` and `%3$s` become the numbers of its levels.
+4. Copy the recipe of another upgrade in `data/tsukumogami/recipe`, and the file with the same name in `data/tsukumogami/advancement/recipes`. That one shows the recipe in the recipe book.
+5. Let it do something in `game/upgrade/ToolUpgrades.java` or `ArmorUpgrades.java`. `UpgradeItems.activeAmount(stack, Upgrade.YOURS)` gives its number, or 0 while it rests or is switched off.
+
+`./gradlew build` and `./gradlew runGameTestServer` tell you if a file is missing.
+
 ## Work on the code
 
 Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time takes a few minutes, because it downloads and prepares Minecraft. Then start the `Client` run configuration.
@@ -189,7 +291,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 
 ### Check it with other mods
 
-This builds a test scene in the real game, takes the same 23 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
+This builds a test scene in the real game, takes the same 31 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
 
 1. Set `COMPAT_HOME` to an empty folder, and install the NeoForge client into its `client` folder: `java -jar neoforge-26.4.1.5-beta-installer.jar --installClient $COMPAT_HOME/client`. The installer wants a `launcher_profiles.json` there with `{"profiles":{}}`.
 2. Run `python3 tools/compat/fetch.py`, then `curl --parallel --create-dirs -K /tmp/fetch.cfg`. This downloads the rest of the game.
@@ -197,5 +299,7 @@ This builds a test scene in the real game, takes the same 23 pictures with any s
 4. Run `./gradlew build compatJar` and `python3 tools/compat/scene.py > pictures.scene`.
 5. Take the reference pictures with `python3 tools/compat/run.py reference pictures.scene`, then the others, for example with `python3 tools/compat/run.py sodium pictures.scene --mods sodium.jar`.
 6. `python3 tools/compat/compare.py reference sodium` shows how much each picture differs. Dropped items and particles always differ a little.
+
+Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, and `hold v` keeps it down until `release v`. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
 
 `scene.py speed` compares the frame times of our gear with Minecraft's iron gear. `scene.py world` builds a world to walk through on a computer with a graphics card.

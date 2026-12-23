@@ -5,7 +5,7 @@ public final class Mood {
     /** Carrying a spirit makes it happier only up to this mood. */
     static final int CARRYING_LIMIT = 60;
     static final int NEGLECT_COST = 20;
-    static final long TICKS_PER_DAY = 24_000;
+    public static final long TICKS_PER_DAY = 24_000;
     static final long NEGLECT_AFTER_TICKS = 3 * TICKS_PER_DAY;
 
     private static final int WEARING_OUT_COST = 15;

@@ -5,7 +5,9 @@ import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
+import io.github.halty323.tsukumogami.game.growth.GrowthItems;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -21,6 +23,8 @@ public final class Tsukumogami {
         ModItems.ITEMS.register(modBus);
         GearItems.register(modBus);
         Shrines.register(modBus);
+        GrowthItems.register(modBus);
+        UpgradeItems.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);

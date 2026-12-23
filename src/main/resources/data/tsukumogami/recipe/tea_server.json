@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "B": "minecraft:bowl",
+    "S": "tsukumogami:coil_spring",
+    "G": "tsukumogami:wooden_gear",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "WBW",
+    "SGS",
+    "P P"
+  ],
+  "result": {
+    "id": "tsukumogami:tea_server"
+  }
+}

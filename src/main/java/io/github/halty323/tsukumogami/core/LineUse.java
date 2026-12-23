@@ -13,5 +13,21 @@ public enum LineUse {
     /** After it moved to another body. */
     MOVED,
     /** After it landed in a potato. */
-    POTATO
+    POTATO,
+    /** When its body can grow, if the player holds a ritual. */
+    READY,
+    /** After a ritual. */
+    GREW,
+    /** Back at a place where something happened. It's only told about that one memory. */
+    REMEMBER,
+    /** By candlelight, one for each candle. */
+    TALE,
+    /** After it has shown its owner a machine in a dream. */
+    DREAM,
+    /** After an upgrade was built into its body. */
+    UPGRADED,
+    /** The same, when there are already many of them. */
+    TOO_MANY_GEARS,
+    /** While its tea server brings a cup of tea. */
+    TEA
 }

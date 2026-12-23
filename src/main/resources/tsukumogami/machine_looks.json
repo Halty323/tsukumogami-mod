@@ -1,0 +1,100 @@
+{
+  "themes": {
+    "bamboo_and_paper": {
+      "pillar": ["minecraft:bamboo_block", "minecraft:stripped_bamboo_block", "minecraft:bamboo_fence"],
+      "wall": ["minecraft:white_wool", "minecraft:bamboo_mosaic"],
+      "beam": ["minecraft:bamboo_block[axis=x]", "minecraft:stripped_bamboo_block[axis=x]", "minecraft:bamboo_planks"],
+      "roof": ["minecraft:bamboo_slab", "minecraft:bamboo_mosaic_slab"],
+      "light": ["minecraft:lantern", "minecraft:white_candle[lit=true]"],
+      "hanging_light": ["minecraft:lantern[hanging=true]", "minecraft:iron_chain"],
+      "ornament": ["minecraft:loom", "minecraft:scaffolding", "minecraft:hay_block", "minecraft:air"],
+      "topping": ["minecraft:white_carpet", "minecraft:bamboo_pressure_plate", "minecraft:white_candle[lit=true]", "minecraft:air"]
+    },
+    "copper": {
+      "pillar": ["minecraft:cut_copper", "minecraft:copper_grate", "minecraft:copper_bars"],
+      "wall": ["minecraft:cut_copper", "minecraft:chiseled_copper", "minecraft:bricks"],
+      "beam": ["minecraft:cut_copper", "minecraft:bricks", "minecraft:polished_granite"],
+      "roof": ["minecraft:cut_copper_slab", "minecraft:brick_slab"],
+      "light": ["minecraft:copper_lantern", "minecraft:lantern"],
+      "hanging_light": ["minecraft:copper_lantern[hanging=true]", "minecraft:copper_chain"],
+      "ornament": ["minecraft:copper_grate", "minecraft:stonecutter", "minecraft:polished_granite", "minecraft:air"],
+      "topping": ["minecraft:copper_trapdoor", "minecraft:copper_torch", "minecraft:orange_candle[lit=true]", "minecraft:air"]
+    },
+    "dark_oak_and_lanterns": {
+      "pillar": ["minecraft:dark_oak_log", "minecraft:stripped_dark_oak_log", "minecraft:dark_oak_fence"],
+      "wall": ["minecraft:dark_oak_planks", "minecraft:chiseled_bookshelf"],
+      "beam": ["minecraft:dark_oak_log[axis=x]", "minecraft:stripped_dark_oak_log[axis=x]", "minecraft:dark_oak_planks"],
+      "roof": ["minecraft:dark_oak_slab", "minecraft:cobbled_deepslate_slab"],
+      "light": ["minecraft:lantern", "minecraft:jack_o_lantern"],
+      "hanging_light": ["minecraft:lantern[hanging=true]", "minecraft:iron_chain"],
+      "ornament": ["minecraft:lantern", "minecraft:barrel[facing=up]", "minecraft:jack_o_lantern", "minecraft:air"],
+      "topping": ["minecraft:lantern", "minecraft:dark_oak_pressure_plate", "minecraft:black_candle[lit=true]", "minecraft:air"]
+    },
+    "stone_and_moss": {
+      "pillar": ["minecraft:stone_bricks", "minecraft:mossy_cobblestone", "minecraft:cobblestone_wall"],
+      "wall": ["minecraft:mossy_cobblestone", "minecraft:stone_bricks"],
+      "beam": ["minecraft:stone_bricks", "minecraft:polished_andesite", "minecraft:mossy_cobblestone"],
+      "roof": ["minecraft:stone_brick_slab", "minecraft:mossy_cobblestone_slab"],
+      "light": ["minecraft:lantern", "minecraft:torch"],
+      "hanging_light": ["minecraft:lantern[hanging=true]", "minecraft:iron_chain"],
+      "ornament": ["minecraft:stonecutter", "minecraft:mossy_cobblestone_wall", "minecraft:polished_andesite", "minecraft:air"],
+      "topping": ["minecraft:moss_carpet", "minecraft:stone_pressure_plate", "minecraft:green_candle[lit=true]", "minecraft:air"]
+    },
+    "red_wool_and_gold": {
+      "pillar": ["minecraft:red_wool", "minecraft:red_terracotta"],
+      "wall": ["minecraft:red_wool", "minecraft:white_wool", "minecraft:yellow_terracotta"],
+      "beam": ["minecraft:red_wool", "minecraft:red_terracotta", "minecraft:black_wool"],
+      "roof": ["minecraft:red_wool_slab", "minecraft:black_wool_slab", "minecraft:yellow_wool_slab"],
+      "light": ["minecraft:lantern", "minecraft:yellow_candle[lit=true]"],
+      "hanging_light": ["minecraft:lantern[hanging=true]", "minecraft:iron_chain"],
+      "ornament": ["minecraft:note_block", "minecraft:hay_block", "minecraft:light_weighted_pressure_plate", "minecraft:air"],
+      "topping": ["minecraft:light_weighted_pressure_plate", "minecraft:yellow_carpet", "minecraft:red_carpet", "minecraft:air"]
+    },
+    "spruce_and_barrels": {
+      "pillar": ["minecraft:spruce_log", "minecraft:stripped_spruce_log", "minecraft:spruce_fence"],
+      "wall": ["minecraft:barrel[facing=north]", "minecraft:spruce_planks"],
+      "beam": ["minecraft:spruce_log[axis=x]", "minecraft:stripped_spruce_log[axis=x]", "minecraft:spruce_planks"],
+      "roof": ["minecraft:spruce_slab", "minecraft:cobblestone_slab"],
+      "light": ["minecraft:lantern", "minecraft:torch"],
+      "hanging_light": ["minecraft:lantern[hanging=true]", "minecraft:iron_chain"],
+      "ornament": ["minecraft:barrel[facing=up]", "minecraft:composter", "minecraft:crafting_table", "minecraft:air"],
+      "topping": ["minecraft:spruce_pressure_plate", "minecraft:spruce_trapdoor", "minecraft:brown_carpet", "minecraft:air"]
+    }
+  },
+  "shapes": {
+    "gate": [
+      [".....", "OP.PO", "..C..", ".....", "....."],
+      [".....", ".P.P.", ".....", ".....", "....."],
+      [".....", "HPBPH", ".....", ".....", "....."],
+      [".....", "RRRRR", ".....", ".....", "....."]
+    ],
+    "wayside_shrine": [
+      [".....", "OPWPO", "..C..", ".....", "....."],
+      [".....", ".P.P.", ".H.H.", ".....", "....."],
+      [".....", ".BBB.", ".RRR.", ".....", "....."],
+      [".....", ".TLT.", ".....", ".....", "....."]
+    ],
+    "pagoda": [
+      [".....", "OPWPO", "..C..", ".....", "....."],
+      [".....", "BBBBB", ".....", ".....", "....."],
+      [".....", "LPWPL", ".....", ".....", "....."],
+      [".....", ".RRR.", ".....", ".....", "....."]
+    ],
+    "wings": [
+      [".....", "PWWWP", "P.C.P", "P...P", "....."],
+      [".....", "P.L.P", "P...P", "T...T", "....."],
+      [".....", "R...R", ".....", ".....", "....."]
+    ],
+    "steps": [
+      ["P...P", "WWWWW", "O.C.O", ".....", "....."],
+      ["BBBBB", ".T.T.", ".....", ".....", "....."],
+      ["L...L", ".....", ".....", ".....", "....."]
+    ],
+    "four_posts": [
+      ["P.W.P", ".....", "O.C.O", ".....", "P...P"],
+      ["P.T.P", ".....", ".....", ".....", "P...P"],
+      ["P...P", ".....", ".....", ".....", "L...L"],
+      ["L...L", ".....", ".....", ".....", "....."]
+    ]
+  }
+}

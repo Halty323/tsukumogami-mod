@@ -70,6 +70,22 @@ final class TransferShrineTest {
         }));
     }
 
+    /** What is on the two small shrines after a perfect transfer. */
+    record Moved(ItemStack from, ItemStack to) {}
+
+    static Moved transfer(GameTestHelper helper, ServerPlayer player, ItemStack from, ItemStack to) {
+        var place = new Place(helper, player, helper.absolutePos(new BlockPos(0, 10, 0)));
+        place.clear();
+        try {
+            place.build(from, to);
+            place.tune(SpiritItems.spiritOf(from).orElseThrow(), Wishes.COUNT);
+            place.run();
+            return new Moved(place.left().item().copy(), place.right().item().copy());
+        } finally {
+            place.clear();
+        }
+    }
+
     private static void potatoIsNoFood(GameTestHelper helper) {
         var potato = new ItemStack(ModItems.POTATO.get());
         helper.assertFalse(potato.has(DataComponents.FOOD) || potato.has(DataComponents.CONSUMABLE), "can be eaten");

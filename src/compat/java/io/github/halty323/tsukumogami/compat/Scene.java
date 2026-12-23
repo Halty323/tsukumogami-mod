@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -55,7 +56,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import org.slf4j.Logger;
 
-/** Runs the scene file named by {@code -Dtsukumogami.scene=<file>} in a new flat world, one line after the other. */
+/**
+ * Runs the scene file named by {@code -Dtsukumogami.scene=<file>}, one line after the other, in a new flat world. When there's
+ * already a world called "compat", it opens that one.
+ */
 @Mod(value = "tsukumogami_compat", dist = Dist.CLIENT)
 @EventBusSubscriber(modid = "tsukumogami_compat", value = Dist.CLIENT)
 public final class Scene {
@@ -64,12 +68,18 @@ public final class Scene {
 
     private static final ArrayDeque<String> STEPS = new ArrayDeque<>();
     private static boolean started;
+    private static boolean opened;
+    private static boolean following;
+    private static int linesRead;
     private static int waiting;
     /** With a slow shader pack, ten ticks can pass between two frames. */
     private static final int FRAMES_PER_WAIT = 6;
     private static int framesToWait;
 
     private static final Map<BlockPos, Boolean> GIZMOS = new HashMap<>();
+
+    private static String film;
+    private static int framesOfFilm;
 
     private static String timing;
     private static long timingUntil;
@@ -84,15 +94,19 @@ public final class Scene {
         if (!started) {
             if (!(minecraft.gui.screen() instanceof TitleScreen)) return;
             started = true;
-            for (var line : Files.readAllLines(Path.of(file))) {
-                if (!line.isBlank() && !line.startsWith("#")) STEPS.add(line.strip());
-            }
+            readOn(Path.of(file));
             LOG.info("SCENE backend {}", RenderSystem.getBackendDescription());
             // join <address>, only as the first step. The steps that need the server's own code don't work then.
             if (STEPS.getFirst().startsWith("join ")) join(minecraft, STEPS.remove().substring("join ".length()));
+            else if (minecraft.getLevelSource().levelExists(WORLD)) minecraft.createWorldOpenFlows().openWorld(WORLD, () -> {});
             else createWorld(minecraft);
             waiting = 40;
             return;
+        }
+        if (!opened && minecraft.gui.screen() instanceof BackupConfirmScreen) {
+            // Flat worlds count as experimental. This is the button for "I know what I'm doing!".
+            xdotool("key", "Tab", "Tab", "Return");
+            opened = true;
         }
         if (minecraft.player == null || timing != null) return;
         minecraft.gui.toastManager().clear();
@@ -100,12 +114,25 @@ public final class Scene {
             var box = Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(0xFF00FF00, 2, 0x8000FF00));
             if (onTop) box.setAlwaysOnTop();
         });
+        if (framesOfFilm > 0) {
+            grab(minecraft, "%s-%03d".formatted(film, --framesOfFilm));
+            if (framesOfFilm > 0) return;
+        }
         if (waiting > 0) {
             waiting--;
             if (waiting == 0 && framesToWait > 0) waiting = 1;
             return;
         }
+        if (following && STEPS.isEmpty()) readOn(Path.of(file));
         while (waiting == 0 && timing == null && !STEPS.isEmpty()) run(minecraft, STEPS.remove());
+    }
+
+    private static void readOn(Path file) throws IOException {
+        var lines = Files.readAllLines(file);
+        for (var line : lines.subList(linesRead, lines.size())) {
+            if (!line.isBlank() && !line.startsWith("#")) STEPS.add(line.strip());
+        }
+        linesRead = lines.size();
     }
 
     private static void join(Minecraft minecraft, String address) {
@@ -156,13 +183,7 @@ public final class Scene {
                 minecraft.player.closeContainer();
                 waiting = 5;
             }
-            case "mouse" -> {
-                try {
-                    new ProcessBuilder("xdotool", "mousemove", words.get(1), words.get(2)).start();
-                } catch (IOException e) {
-                    LOG.warn("SCENE failed to move the mouse", e);
-                }
-            }
+            case "mouse" -> xdotool("mousemove", words.get(1), words.get(2));
             case "hud" -> minecraft.gui.hud.toggle();
             case "camera" -> minecraft.options.setCameraType(switch (rest) {
                 case "back" -> CameraType.THIRD_PERSON_BACK;
@@ -171,9 +192,19 @@ public final class Scene {
             });
             case "shot" -> {
                 LOG.info("SCENE time {}", minecraft.level.getGameTime());
-                Screenshot.grab(minecraft.gameDirectory, rest + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {});
+                grab(minecraft, rest);
                 waiting = 2;
             }
+            // film <name> <ticks>: one picture for each tick, numbered backwards. Slow the game down with "server tick rate 5".
+            case "film" -> {
+                film = words.get(1);
+                framesOfFilm = Integer.parseInt(words.get(2));
+                waiting = 1;
+            }
+            // A key on the keyboard, such as "press n"
+            case "press" -> xdotool("key", rest);
+            case "hold" -> xdotool("keydown", rest);
+            case "release" -> xdotool("keyup", rest);
             // frames <name> <seconds>
             case "frames" -> {
                 timing = words.get(1);
@@ -181,9 +212,25 @@ public final class Scene {
                 lastFrame = 0;
                 FRAMES.clear();
             }
+            // Goes on with the lines that are added to the scene file while the game runs, to play by hand.
+            case "follow" -> following = true;
             case "orescan" -> LOG.info("SCENE frames ore scan: median {} ms", scanTime(minecraft));
             case "quit" -> minecraft.stop();
             default -> throw new IllegalArgumentException(line);
+        }
+    }
+
+    private static void grab(Minecraft minecraft, String name) {
+        Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {});
+    }
+
+    private static void xdotool(String... arguments) {
+        var command = new ArrayList<>(List.of("xdotool"));
+        command.addAll(List.of(arguments));
+        try {
+            new ProcessBuilder(command).start();
+        } catch (IOException e) {
+            LOG.error("SCENE failed", e);
         }
     }
 

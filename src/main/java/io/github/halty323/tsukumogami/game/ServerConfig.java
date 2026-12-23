@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.game;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.Timing;
 import io.github.halty323.tsukumogami.core.Timings;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import java.util.EnumMap;
 import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -26,6 +27,7 @@ public final class ServerConfig {
     private static final long TICKS_PER_MINUTE = 1_200;
     private static final Map<MischiefKind, ModConfigSpec.BooleanValue> ENABLED = new EnumMap<>(MischiefKind.class);
     private static final Map<Power, ModConfigSpec.BooleanValue> POWERS = new EnumMap<>(Power.class);
+    private static final Map<Upgrade, ModConfigSpec.BooleanValue> UPGRADES = new EnumMap<>(Upgrade.class);
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
@@ -53,6 +55,11 @@ public final class ServerConfig {
             POWERS.put(power, builder.comment(power.comment).define(Codecs.lowerCase(power), true));
         }
         builder.pop();
+        builder.comment("Which upgrades work. One that is switched off stays in the gear, but does nothing").push("upgrades");
+        for (var upgrade : Upgrade.values()) {
+            UPGRADES.put(upgrade, builder.define(Codecs.lowerCase(upgrade), true));
+        }
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -68,6 +75,18 @@ public final class ServerConfig {
 
     public static ModConfigSpec.BooleanValue switchFor(Power power) {
         return POWERS.get(power);
+    }
+
+    public static boolean isEnabled(Upgrade upgrade) {
+        return UPGRADES.get(upgrade).get();
+    }
+
+    public static ModConfigSpec.BooleanValue switchFor(Upgrade upgrade) {
+        return UPGRADES.get(upgrade);
+    }
+
+    public static ModConfigSpec.BooleanValue terrorSwitch() {
+        return TERROR;
     }
 
     static boolean isTerrorEnabled() {

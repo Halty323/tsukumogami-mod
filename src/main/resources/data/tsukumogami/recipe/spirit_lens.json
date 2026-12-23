@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "G": "tsukumogami:wooden_gear",
+    "S": "tsukumogami:coil_spring",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "AGA",
+    "SDS",
+    "AGA"
+  ],
+  "result": {
+    "id": "tsukumogami:spirit_lens"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "tsukumogami:coil_spring",
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:furnace",
+    "G": "tsukumogami:wooden_gear"
+  },
+  "pattern": [
+    "ISI",
+    "CFC",
+    "IGI"
+  ],
+  "result": {
+    "id": "tsukumogami:steam_heart"
+  }
+}

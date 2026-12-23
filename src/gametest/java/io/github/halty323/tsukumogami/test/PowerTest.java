@@ -141,9 +141,11 @@ final class PowerTest {
         return EventHooks.onProjectileImpact(projectile, new EntityHitResult(player));
     }
 
+    private static final int ARROWS = 10_000;
+
     private static int swept(GameTestHelper helper, ServerPlayer player) {
         int swept = 0;
-        for (int i = 0; i < 1_000; i++) if (isSwept(player, arrow(helper))) swept++;
+        for (int i = 0; i < ARROWS; i++) if (isSwept(player, arrow(helper))) swept++;
         return swept;
     }
 
@@ -152,8 +154,9 @@ final class PowerTest {
         wearSuit(player, SpiritKind.LANTERN);
         helper.assertValueEqual(swept(helper, player), 0, "swept by lanterns");
         wearSuit(player, SpiritKind.BROOM);
-        int swept = swept(helper, player);
-        helper.assertTrue(swept >= 230 && swept <= 330, "swept " + swept + " of 1000");
+        // Four calm brooms sweep 28%. With so many arrows, chance alone never gets near these limits.
+        double swept = (double) swept(helper, player) / ARROWS;
+        helper.assertTrue(swept > 0.25 && swept < 0.31, "swept " + swept);
     }
 
     private static void aSweptArrowDoesNotComeBack(GameTestHelper helper, ServerPlayer player) {

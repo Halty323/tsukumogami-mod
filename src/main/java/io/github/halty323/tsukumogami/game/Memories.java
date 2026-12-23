@@ -2,7 +2,9 @@ package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
+import io.github.halty323.tsukumogami.core.Place;
 import java.util.HashMap;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -57,7 +59,11 @@ public final class Memories {
 
     /** Something that happens here and now. */
     public static Memory memoryOf(MemoryType type, Level level, BlockPos pos) {
-        return new Memory(type, biomeName(level, pos), level.getGameTime());
+        return new Memory(type, biomeName(level, pos), level.getGameTime(), Optional.of(placeOf(level, pos)));
+    }
+
+    public static Place placeOf(Level level, BlockPos pos) {
+        return new Place(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
     }
 
     private static String biomeName(Level level, BlockPos pos) {

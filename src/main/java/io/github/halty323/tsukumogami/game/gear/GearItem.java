@@ -2,12 +2,17 @@ package io.github.halty323.tsukumogami.game.gear;
 
 import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.PartSlot;
-import io.github.halty323.tsukumogami.game.Codecs;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
+import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
+import io.github.halty323.tsukumogami.game.upgrade.Sockets;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeTooltip;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
@@ -18,6 +23,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +37,8 @@ import org.jspecify.annotations.Nullable;
 
 /** A tool or a piece of armor that is built from parts. A spirit can move in. */
 public final class GearItem extends Item implements SpiritBody {
+    private static final RandomGenerator RNG = RandomGenerator.getDefault();
+
     private final BodyType type;
 
     GearItem(BodyType type, Properties properties) {
@@ -46,7 +55,7 @@ public final class GearItem extends Item implements SpiritBody {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         if (!stack.has(ModComponents.GEAR_PARTS.get())) {
-            GearItems.setParts(stack, GearItems.partsOf(stack), RandomGenerator.getDefault());
+            GearItems.setParts(stack, GearItems.partsOf(stack), RNG);
         }
         if (owner instanceof ServerPlayer player) GearRepair.tick(stack, player);
     }
@@ -55,6 +64,18 @@ public final class GearItem extends Item implements SpiritBody {
     @Override
     public void setDamage(ItemStack stack, int damage) {
         super.setDamage(stack, Math.min(damage, stack.getMaxDamage() - 1));
+    }
+
+    /** An oil can saves some of the wear. */
+    @Override
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T owner, Consumer<ItemStack> onBroken) {
+        int savedPercent = UpgradeItems.activeAmount(stack, Upgrade.OIL_CAN);
+        if (savedPercent == 0) return amount;
+        int wear = 0;
+        for (int i = 0; i < Math.min(amount, stack.getMaxDamage()); i++) {
+            if (RNG.nextInt(100) >= savedPercent) wear++;
+        }
+        return wear;
     }
 
     /** Two pieces would become one, and the second spirit would be gone. */
@@ -84,22 +105,46 @@ public final class GearItem extends Item implements SpiritBody {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("tsukumogami.gear_name",
-                GearItems.materialName(GearItems.partsOf(stack).main()), super.getName(stack));
+        return GrowthTooltip.inItsColor(stack, Component.translatable("tsukumogami.gear_name",
+                GearItems.materialName(GearItems.partsOf(stack).main()), super.getName(stack)));
     }
 
+    /** Names from an anvil get the colour too. */
+    @Override
+    public Component getHighlightTip(ItemStack stack, Component displayName) {
+        return GrowthTooltip.inItsColor(stack, displayName);
+    }
+
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        return Sockets.picture(stack);
+    }
+
+    /** With a spirit, all of it at once would be taller than the screen. */
     @Override
     @SuppressWarnings("deprecation") // Minecraft's own items still use it for tooltips.
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
-        SpiritTooltip.add(stack, lines);
-        if (SpiritItems.isAsleep(stack)) {
-            lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
+        boolean hasSpirit = SpiritItems.spiritOf(stack).isPresent();
+        if (!hasSpirit || !flag.hasShiftDown()) {
+            GrowthTooltip.add(stack, lines);
+            UpgradeTooltip.add(stack, lines);
+            SpiritTooltip.addSpirit(stack, lines);
+            if (SpiritItems.isAsleep(stack)) {
+                lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
+            }
         }
-        var parts = GearItems.partsOf(stack);
+        if (!hasSpirit || flag.hasShiftDown()) {
+            SpiritTooltip.addWishes(stack, lines);
+            addPartsAndStats(stack, lines);
+        } else {
+            lines.accept(Component.translatable("tsukumogami.tooltip.shift").withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    private void addPartsAndStats(ItemStack stack, Consumer<Component> lines) {
         for (var slot : PartSlot.values()) {
-            lines.accept(Component.translatable("tsukumogami.part." + (type.isTool() ? "tool." : "armor.") + Codecs.lowerCase(slot),
-                    GearItems.materialName(parts.get(slot))).withStyle(ChatFormatting.DARK_GRAY));
+            lines.accept(GearItems.partName(stack, slot).withStyle(ChatFormatting.DARK_GRAY));
         }
         var stats = GearItems.statsOf(stack);
         lines.accept(Component.translatable("tsukumogami.stat.durability", stats.durability()).withStyle(ChatFormatting.GRAY));

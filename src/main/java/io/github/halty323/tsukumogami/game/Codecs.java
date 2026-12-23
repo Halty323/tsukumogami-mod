@@ -10,21 +10,32 @@ import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Expression;
 import io.github.halty323.tsukumogami.core.GearParts;
+import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
+import io.github.halty323.tsukumogami.core.MachinePart;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
+import io.github.halty323.tsukumogami.core.Notes;
+import io.github.halty323.tsukumogami.core.Page;
+import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.core.Place;
 import io.github.halty323.tsukumogami.core.Quirk;
+import io.github.halty323.tsukumogami.core.Rarity;
+import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.Role;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Temperament;
+import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.UUIDUtil;
 
@@ -34,12 +45,21 @@ public final class Codecs {
 
     public static final Codec<BodyType> BODY_TYPE = enumCodec(BodyType.class);
 
-    private static final Codec<Memory> MEMORY = RecordCodecBuilder.create(i -> i.group(
+    private static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.fieldOf("dimension").forGetter(Place::dimension),
+            Codec.INT.fieldOf("x").forGetter(Place::x),
+            Codec.INT.fieldOf("y").forGetter(Place::y),
+            Codec.INT.fieldOf("z").forGetter(Place::z)
+    ).apply(i, Place::new));
+
+    static final Codec<Memory> MEMORY = RecordCodecBuilder.create(i -> i.group(
             enumCodec(MemoryType.class).fieldOf("type").forGetter(Memory::type),
             Codec.STRING.fieldOf("detail").forGetter(Memory::detail),
-            Codec.LONG.fieldOf("game_time").forGetter(Memory::gameTime)
+            Codec.LONG.fieldOf("game_time").forGetter(Memory::gameTime),
+            PLACE.optionalFieldOf("place").forGetter(Memory::place)
     ).apply(i, Memory::new));
 
+    public static final Codec<MachinePart> MACHINE_PART = enumCodec(MachinePart.class);
     static final Codec<LookLayer> LOOK_LAYER = enumCodec(LookLayer.class);
 
     static final Codec<Look> LOOK = Codec.unboundedMap(LOOK_LAYER, RecordCodecBuilder.<Look.Part>create(i -> i.group(
@@ -52,6 +72,29 @@ public final class Codecs {
             Codec.STRING.fieldOf("second").forGetter(GearParts::second),
             Codec.STRING.fieldOf("binding").forGetter(GearParts::binding)
     ).apply(i, GearParts::new));
+
+    private static final Map<String, MapCodec<? extends Ritual>> RITUALS = Map.of(
+            "thanks", enumCodec(PartSlot.class).listOf(3, 3).fieldOf("order").xmap(Ritual.Thanks::new, Ritual.Thanks::order),
+            "waterfall", RecordCodecBuilder.<Ritual.Waterfall>mapCodec(i -> i.group(
+                    enumCodec(Ritual.TimeOfDay.class).fieldOf("time").forGetter(Ritual.Waterfall::time),
+                    Codec.INT.fieldOf("height").forGetter(Ritual.Waterfall::height)
+            ).apply(i, Ritual.Waterfall::new)),
+            "remembered", RecordCodecBuilder.<Ritual.Remembered>mapCodec(i -> i.group(
+                    PLACE.fieldOf("place").forGetter(Ritual.Remembered::place),
+                    MEMORY.optionalFieldOf("memory").forGetter(Ritual.Remembered::memory)
+            ).apply(i, Ritual.Remembered::new)),
+            "tales", Codec.INT.fieldOf("candles").xmap(Ritual.Tales::new, Ritual.Tales::candles));
+
+    public static final Codec<Ritual> RITUAL = Codec.STRING.validate(kind -> RITUALS.containsKey(kind)
+            ? DataResult.success(kind) : DataResult.error(() -> "Unknown ritual: " + kind)).dispatch("kind", Codecs::name, RITUALS::get);
+
+    static final Codec<Growth> GROWTH = RecordCodecBuilder.create(i -> i.group(
+            enumCodec(Rarity.class).fieldOf("rarity").forGetter(Growth::rarity),
+            Codec.INT.optionalFieldOf("used_ticks", 0).forGetter(Growth::usedTicks),
+            RITUAL.optionalFieldOf("ritual").forGetter(Growth::ritual)
+    ).apply(i, Growth::new));
+
+    static final Codec<Installed> INSTALLED = enumCodec(Upgrade.class).listOf().xmap(Installed::new, Installed::sockets);
 
     static final Codec<Expression> EXPRESSION = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
             enumCodec(Expression.Type.class).fieldOf("type").forGetter(Expression::type),
@@ -81,6 +124,16 @@ public final class Codecs {
             Codec.LONG.fieldOf("conversation_in").forGetter(MischiefState::conversationIn),
             Codec.LONG.fieldOf("chatter_in").forGetter(MischiefState::chatterIn)
     ).apply(i, MischiefState::new));
+
+    private static final Codec<Page> PAGE = RecordCodecBuilder.create(i -> i.group(
+            UUIDUtil.STRING_CODEC.fieldOf("spirit").forGetter(Page::spirit),
+            Codec.STRING.fieldOf("name").forGetter(Page::spiritName),
+            BODY_TYPE.fieldOf("body").forGetter(Page::body),
+            RITUAL.optionalFieldOf("ritual").forGetter(Page::ritual),
+            Codec.BOOL.optionalFieldOf("machine", false).forGetter(Page::machineKnown)
+    ).apply(i, Page::new));
+
+    static final MapCodec<Notes> NOTES = PAGE.listOf().fieldOf("pages").xmap(Notes::new, Notes::pages);
 
     private static final Codec<Wishes.Wish> WISH = Codec.STRING.comapFlatMap(name ->
             Stream.<Wishes.Wish[]>of(Wishes.Warmth.values(), Wishes.Company.values(), Wishes.Metal.values())
@@ -134,6 +187,16 @@ public final class Codecs {
 
     public static String name(Wishes.Wish wish) {
         return lowerCase((Enum<?>) wish);
+    }
+
+    /** The kind of a ritual in one word. */
+    public static String name(Ritual ritual) {
+        return switch (ritual) {
+            case Ritual.Thanks r -> "thanks";
+            case Ritual.Waterfall r -> "waterfall";
+            case Ritual.Remembered r -> "remembered";
+            case Ritual.Tales r -> "tales";
+        };
     }
 
     public static String lowerCase(Enum<?> value) {

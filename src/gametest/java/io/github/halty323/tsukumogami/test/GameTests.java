@@ -34,6 +34,13 @@ final class GameTests {
         ArgumentTest.addTo(TESTS);
         ShrineTest.addTo(TESTS);
         TransferShrineTest.addTo(TESTS);
+        GrowthGameTest.addTo(TESTS);
+        RitualGameTest.addTo(TESTS);
+        NotesTest.addTo(TESTS);
+        UpgradingMachineTest.addTo(TESTS);
+        ToolUpgradeTest.addTo(TESTS);
+        InstallingTest.addTo(TESTS);
+        ArmorUpgradeTest.addTo(TESTS);
     }
 
     private GameTests() {}

@@ -1,0 +1,32 @@
+package io.github.halty323.tsukumogami.game.net;
+
+import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.upgrade.ArmorUpgrades;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** Everything this mod sends between the server and its players. */
+@EventBusSubscriber(modid = Tsukumogami.ID)
+public final class ModPayloads {
+    private static final String VERSION = "1";
+
+    private ModPayloads() {}
+
+    /** Does nothing for players whose game doesn't know this mod. */
+    public static void send(ServerPlayer player, CustomPacketPayload payload) {
+        if (player.connection.hasChannel(payload)) PacketDistributor.sendToPlayer(player, payload);
+    }
+
+    @SubscribeEvent
+    static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar(VERSION)
+                .playToClient(FortuneDrawn.TYPE, FortuneDrawn.CODEC)
+                .playToClient(Dreamt.TYPE, Dreamt.CODEC)
+                .playToClient(TeaServed.TYPE, TeaServed.CODEC)
+                .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()));
+    }
+}

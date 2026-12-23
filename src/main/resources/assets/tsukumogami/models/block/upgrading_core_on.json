@@ -1,0 +1,7 @@
+{
+  "parent": "tsukumogami:block/upgrading_core",
+  "textures": {
+    "side": "tsukumogami:block/upgrading_core_side_on",
+    "top": "tsukumogami:block/upgrading_core_top_on"
+  }
+}
