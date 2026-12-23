@@ -18,6 +18,7 @@ a.add_argument('--config', default='', help='settings files of other mods, by pa
 a.add_argument('--shader'); a.add_argument('--minutes', type=float, default=8)
 a.add_argument('--profile', action='store_true', help='records a Java flight recording next to the log')
 a.add_argument('--size', default='1280x720')
+a.add_argument('--world', help='folder of a world to open a copy of, instead of a new one')
 a.add_argument('--chat', action='store_true', help='shows the chat in the pictures')
 a.add_argument('--gui', type=int, default=2, help='size of the interface, like "GUI Scale" in the settings')
 a.add_argument('--threads', default='2', help='processor threads for the software renderer')
@@ -39,6 +40,7 @@ for mod in filter(None, a.mods.split(',')): shutil.copy(home / 'mods' / mod, run
 (run / 'config/fml.toml').write_text('[dependencyOverrides]\n' + ''.join(
     f'{mod} = ["-minecraft"]\n' for mod in filter(None, a.any_minecraft.split(','))))
 for file in filter(None, a.config.split(',')): shutil.copy(file, run / 'config')
+if a.world: shutil.copytree(a.world, run / 'saves/compat')
 if a.shader:
     (run / 'shaderpacks').mkdir()
     shutil.copy(home / 'shaders' / a.shader, run / 'shaderpacks')
