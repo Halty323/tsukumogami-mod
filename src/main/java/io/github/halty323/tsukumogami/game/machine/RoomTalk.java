@@ -42,6 +42,7 @@ final class RoomTalk {
     void carried(Move move, int items) {
         flights++;
         count(items);
+        place.talk().carried(items);
         int chest = switch (move) {
             case Move.Carry carry -> carry.from();
             case Move.Swap swap -> swap.a();

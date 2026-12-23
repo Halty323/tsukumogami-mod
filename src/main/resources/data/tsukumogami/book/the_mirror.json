@@ -1,0 +1,120 @@
+{
+  "stand_in": true,
+  "order": 11,
+  "title": "The mirror",
+  "icon": "tsukumogami:old_mirror",
+  "unlocked_by": "tsukumogami:yorishiro",
+  "hint": "Give a spirit a seat and a rope around the room.",
+  "pages": [
+    {
+      "type": "text",
+      "title": "Copies",
+      "text": "A mirror on a yorishiro makes another one of what it sees.\n1. Put one of the thing into a chest and hang an ema with \"Copy\" on it.\n2. Hang an ema with \"Offer to the mirror\" on a chest with things that it may take.\nIt wants twice what the thing is worth, and at most half of that from one kind of item. The ema shows the price and what's still missing. Another copy on the same day costs a quarter more.\nIt can't copy anything with a spirit, with something inside, or from the craftsman's bench.",
+      "remarks": [
+        {
+          "text": "Two of everything. As if ONE of your swords wasn't sad enough.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Don't hold me up to it. One of me is all this world can take.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "What it really wants",
+      "text": "For dear things, the mirror also wants creatures that die inside the rope. How they die doesn't matter, and it remembers them.\nWorth as much as a gold ingot: 1 kind.\nAs much as a diamond: 3 different kinds.\nAs much as a netherite ingot: 5 different kinds.\nAs much as an elytra: 7 different kinds, from at least 2 dimensions.\nPets, villagers and creatures with a name never count.",
+      "remarks": [
+        {
+          "text": "It never says \"please\". I respect that.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I don't look at it for long. It looks back a little too well.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "What can go wrong",
+      "text": "Cheap copies are just copies.\nSome that are worth as much as gold grow legs and run. Catch them, or wait. They can't leave the rope, and when they're tired, they walk into a chest.\nCopies worth a diamond or more are cursed.\nA single thing, such as a sword, comes out at once and works. But its name is written backwards, and something in it repeats what your spirits say.\nThings that stack wait behind the glass.",
+      "remarks": [
+        {
+          "text": "An emerald with legs. I've seen everything now. I'd like to stop.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "If I ever repeat myself a little too late, shut me and walk away. Promise.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Winning it back",
+      "text": "A curse goes away for good when you beat your own reflection.\nUse the cursed thing on the mirror, or an empty hand if something waits behind the glass. You need a rope of at least 5 by 5 blocks, 3 high.\nThe dearer the thing, the harder the fight. It has your armor and your weapon, and it's 2, 4 or 7 times as healthy as you.\nIf you lose, nobody dies: you wake up outside with one heart, nothing is lost, and you can try again. Friends may help, but each makes it stronger.",
+      "remarks": [
+        {
+          "text": "Finally somebody who's as bad at this as you are.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Come back out as you. Exactly as you. I'll check.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "If you see more than one of you",
+      "text": "Your reflection fights like you: it hits, blocks and dodges. If its thing is worth a netherite ingot, it also calls the spirit that you hold.\nFor the dearest things, the lights go out halfway through, and then there are three of it. Two of them are only glass. Hit one, and it breaks for a moment.\nLook at their hands. A mirror always gets that wrong.\nStanding on a pillar or behind a wall doesn't help.",
+      "remarks": [
+        {
+          "text": "Do NOT ask it which one is real. It lies. So would you.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Left is right in there. I've had to read that way. Horrible.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

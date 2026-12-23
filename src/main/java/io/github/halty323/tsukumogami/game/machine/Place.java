@@ -75,6 +75,9 @@ public final class Place {
      */
     public record Hung(EmaBlockEntity plaque, Hanging where, int storage) {}
 
+    /** Two that work here together. */
+    record Pair(YorishiroBlockEntity one, YorishiroBlockEntity other) {}
+
     static final int NOTHING = -2;
 
     private final ServerLevel level;
@@ -83,6 +86,7 @@ public final class Place {
     private final Map<Key, Integer> ids = new HashMap<>();
     private final Cranes cranes;
     private final MachinePranks pranks;
+    private final WorkTalk talk;
     private final Stores stores;
     private final MirrorWork mirror;
     private final List<Work> works;
@@ -103,6 +107,7 @@ public final class Place {
         homes = remembered(stand.homes());
         cranes = new Cranes(level, this);
         pranks = new MachinePranks(level, this);
+        talk = new WorkTalk(this);
         stores = new Stores(level, this);
         var garden = new Garden(level, this);
         mirror = new MirrorWork(level, this);
@@ -149,6 +154,7 @@ public final class Place {
         if (isInDuel()) return;
         cranes.tick(level.getGameTime());
         pranks.tick(level.getGameTime());
+        talk.tick(level.getGameTime());
         for (var work : works) work.tick(level.getGameTime());
     }
 
@@ -180,6 +186,10 @@ public final class Place {
 
     MachinePranks pranks() {
         return pranks;
+    }
+
+    public WorkTalk talk() {
+        return talk;
     }
 
     MirrorWork mirrorWork() {
@@ -254,14 +264,22 @@ public final class Place {
     }
 
     boolean hasFriendsOrRivals() {
+        return pair(BondStage::isFriendly).isPresent() || rivals().isPresent();
+    }
+
+    Optional<Pair> rivals() {
+        return pair(stage -> stage == BondStage.RIVALS);
+    }
+
+    /** The first two here who get along like that. */
+    Optional<Pair> pair(Predicate<BondStage> how) {
         var workers = workers();
         for (int i = 0; i < workers.size(); i++) {
             for (int j = i + 1; j < workers.size(); j++) {
-                var stage = stageOf(workers.get(i), workers.get(j));
-                if (stage.isFriendly() || stage == BondStage.RIVALS) return true;
+                if (how.test(stageOf(workers.get(i), workers.get(j)))) return Optional.of(new Pair(workers.get(i), workers.get(j)));
             }
         }
-        return false;
+        return Optional.empty();
     }
 
     /** How well two of them get along. Spirits of two players don't know each other. */

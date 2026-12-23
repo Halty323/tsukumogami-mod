@@ -64,6 +64,11 @@ env = dict(os.environ, LP_NUM_THREADS=a.threads, SDL_VIDEODRIVER='x11', SDL_VIDE
 log = open(run / 'console.log', 'w')
 game = subprocess.Popen(['xvfb-run', '-a', '-s', f'-screen 0 {a.size}x24', *command], cwd=run, env=env, stdout=log,
                         stderr=subprocess.STDOUT, start_new_session=True)
+def stop(*_):
+    """Whoever stops this script wants the game to stop, too. It would keep the processor busy for hours."""
+    os.killpg(game.pid, signal.SIGTERM); game.wait()
+    raise SystemExit(1)
+signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGINT, stop)
 end = time.time() + a.minutes * 60
 while (code := game.poll()) is None:
     time.sleep(1)

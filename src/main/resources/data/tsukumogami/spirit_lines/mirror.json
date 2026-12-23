@@ -147,6 +147,19 @@
     { "use": "duel_won", "text": "It's yours now, right way round and all. Don't drop it.", "stand_in": true },
     { "use": "duel_lost", "text": "Seven years of bad luck, and I didn't even break.", "stand_in": true },
     { "use": "duel_lost", "text": "It says thank you for the visit. Come again.", "stand_in": true },
-    { "use": "duel_lost", "text": "It learned a lot from you today. Mostly how you fall over.", "stand_in": true }
+    { "use": "duel_lost", "text": "It learned a lot from you today. Mostly how you fall over.", "stand_in": true },
+    { "use": "at_work", "text": "Another one, please. Different this time. I get bored of the same face.", "stand_in": true },
+    { "use": "at_work", "text": "It isn't stealing. The original is still there. Mostly.", "stand_in": true },
+    { "use": "at_work", "text": "Do come closer. No reason. I'm just missing somebody in this picture.", "stand_in": true },
+    { "use": "at_work", "text": "I make things twice. I've never been told to stop at twice.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} looks into me and never fixes anything. How refreshing.", "stand_in": true },
+    { "use": "with_friend", "text": "I showed {name} their good side. All of them. It took a while.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} asked what I see at night. I said: you, still here. It's true, too.", "stand_in": true },
+    { "use": "with_rival", "text": "{score}. I'd show you what winning looks like, {name}, but you'd have to be me.", "stand_in": true },
+    { "use": "with_rival", "text": "{score}, {name}. Read it in me and it's the other way around. That's as close as you'll get.", "stand_in": true },
+    { "use": "with_rival", "text": "Let the room reflect on this: {score}. I know I will, {name}.", "stand_in": true },
+    { "use": "rematch", "text": "That was a distorted picture of my abilities. Again, {name}.", "stand_in": true },
+    { "use": "rematch", "text": "I let {name} win so I could watch. I've watched. Again.", "stand_in": true },
+    { "use": "rematch", "text": "{name} is ahead? From my side, it's the other way around. Once more.", "stand_in": true }
   ]
 }

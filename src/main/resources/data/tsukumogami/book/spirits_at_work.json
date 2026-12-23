@@ -79,7 +79,7 @@
     {
       "type": "text",
       "title": "Telling it what to do",
-      "text": "An ema is a wooden plaque with a sentence on it. Hang it up and choose the words: what to do, with which things, and when.\nOn the yorishiro: for the whole room.\nOn a chest: for this chest.\nOn a machine: for the side where it hangs. In a furnace, the top is for what you smelt, the sides are for fuel, and the bottom lets the results out.\nOnly a broom sorts and sweeps up. Every spirit brings things and takes them away.\nWhen two plaques want the same thing, the one higher up in the menu of the yorishiro wins.",
+      "text": "An ema is a wooden plaque with a sentence on it. Hang it up and choose the words: what to do, with which things, and when.\nOn the yorishiro: for the whole room.\nOn a chest: for this chest.\nOn a machine: for the side where it hangs. In a furnace, the top is for what you smelt, the sides are for fuel, and the bottom lets the results out.\nWhat a spirit can do depends on its kind. The next pages say who does what. All of them bring things and take them away.\nWhen two plaques want the same thing, the one higher up in the menu of the yorishiro wins.",
       "remarks": [
         {
           "text": "It does what you wrote, not what you meant. Ask me how I know.",
@@ -112,6 +112,94 @@
         },
         {
           "text": "Number four. Everybody needs a chest that nobody asks about.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Paper people",
+      "text": "Every spirit can fold paper people, too. They work in front of the plaque, and up to 5 by 5 blocks around it if you say so.\n\"Break here\": a cobblestone generator, a tree, a wall you don't like.\n\"Place here\": with blocks from the chests.\n\"Use here\": buckets, bone meal, shears, seeds, or an empty hand on a button.\nThere are at least 2 of them, and more when the spirit is happy. Each does one thing per second. They leave your machines alone.",
+      "remarks": [
+        {
+          "text": "They're this thin and they do more than you. Think about that.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I folded one once. It asked for a day off. I was so proud.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Lantern and umbrella",
+      "text": "Lantern: \"Lure here\" brings monsters out of its smoke, but only kinds that you've met: they have killed you, or you them. \"Bite\" sends a paper fox after them. It never touches pets, villagers or anything with a name.\nUmbrella: \"Let it rain\" makes plants grow 3 to 6 times as fast, keeps the soil wet, and helps young animals grow up. \"Harvest\" takes what's ripe and plants it again.",
+      "remarks": [
+        {
+          "text": "An indoor rain. I'm paper. PAPER. Do you think before you do things?",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "The fox is nice. It sat down next to me once. We didn't talk. It was good.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Lute and sandals",
+      "text": "Lute: \"Keep the beat\" makes furnaces, brewing stands, the tatara and the pounder run 1.5 to 3 times as fast. \"Raise\" feeds animals until there are as many as you want.\nSandals: they're a pair. Seat them on one yorishiro, then use the second sandal on another one, as far away as you like, even in the Nether. \"Send to the other sandal\" sends things there. They wait until somebody comes by.",
+      "remarks": [
+        {
+          "text": "One sandal here, one sandal there. And they STILL argue.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I once waited sixty years for one letter. Now it's one sandal. Progress.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Working together",
+      "text": "Up to 3 spirits share a place, each on its own yorishiro inside the same rope.\nLantern + broom: a mob farm that sorts its own loot.\nLantern + mirror: what dies there pays for the copies.\nUmbrella + sandals: a greenhouse that fills the chests of a base far away.\nTwo friends fold 2 more cranes. So do two rivals, but they count out loud who has carried more.",
+      "remarks": [
+        {
+          "text": "Three of them in one room. Good luck. Bring something for your ears.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I like the noise. A quiet house is only a box.",
           "friendship": [
             "companion",
             "friend",

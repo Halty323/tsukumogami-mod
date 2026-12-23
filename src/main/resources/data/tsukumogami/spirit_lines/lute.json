@@ -147,6 +147,19 @@
     { "use": "duel_won", "text": "It lost its voice. You kept yours. Applause!", "stand_in": true },
     { "use": "duel_lost", "text": "It took a bow. On YOUR stage.", "stand_in": true },
     { "use": "duel_lost", "text": "That was the sad ending. We rehearse, and we go again.", "stand_in": true },
-    { "use": "duel_lost", "text": "I'll leave this verse out when I sing about you.", "stand_in": true }
+    { "use": "duel_lost", "text": "I'll leave this verse out when I sing about you.", "stand_in": true },
+    { "use": "at_work", "text": "And one, and two, and work, and four.", "stand_in": true },
+    { "use": "at_work", "text": "A furnace has no ear for music. But it does have a wonderful bass.", "stand_in": true },
+    { "use": "at_work", "text": "They're all moving to MY beat. Don't tell them. They'd get shy.", "stand_in": true },
+    { "use": "at_work", "text": "This is a residency. I'm the house musician. It's a very small house.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} came in on the third beat. Perfectly. I nearly lost a string.", "stand_in": true },
+    { "use": "with_friend", "text": "I've written {name} a song. It's short. It just goes: stay.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} taps along when I play. Off beat. I've moved the beat.", "stand_in": true },
+    { "use": "with_rival", "text": "{score}! All together now! {score}! You don't have to join in, {name}!", "stand_in": true },
+    { "use": "with_rival", "text": "Tonight's programme, {name}: {score}, in a major key. MY key.", "stand_in": true },
+    { "use": "with_rival", "text": "Drum roll, please. {score}! Oh, {name}. That was a very sad trombone.", "stand_in": true },
+    { "use": "rematch", "text": "That was the rehearsal. NOW comes the concert, {name}.", "stand_in": true },
+    { "use": "rematch", "text": "The second movement is always faster. From the top, {name}!", "stand_in": true },
+    { "use": "rematch", "text": "A loss! In B flat! Again, {name}, before I start liking it.", "stand_in": true }
   ]
 }

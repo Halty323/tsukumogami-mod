@@ -147,6 +147,19 @@
     { "use": "duel_won", "text": "It broke like a puddle. Poor thing. Horrible thing. Poor thing.", "stand_in": true },
     { "use": "duel_lost", "text": "You're outside. Outside is good. Let's stay outside.", "stand_in": true },
     { "use": "duel_lost", "text": "It let you live. I'll never know why, and I'd like to keep it that way.", "stand_in": true },
-    { "use": "duel_lost", "text": "One heart. We can work with one heart.", "stand_in": true }
+    { "use": "duel_lost", "text": "One heart. We can work with one heart.", "stand_in": true },
+    { "use": "at_work", "text": "I'm standing on one leg in a room with a roof. Living the dream.", "stand_in": true },
+    { "use": "at_work", "text": "Grow, little ones! Open up! That's how I do it! Whoosh!", "stand_in": true },
+    { "use": "at_work", "text": "Somebody has to stand here and look important. Look how important!", "stand_in": true },
+    { "use": "at_work", "text": "Whenever nobody's looking, I turn around once. For fun. Boing.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} and I share a puddle now. It's a very good puddle.", "stand_in": true },
+    { "use": "with_friend", "text": "I saved {name} the dry spot. Then {name} saved ME the wet one!", "stand_in": true },
+    { "use": "with_friend", "text": "{name} remembered me! I was right here, but still!", "stand_in": true },
+    { "use": "with_rival", "text": "{score}! {score}! I'd dance, but then it'd be even MORE unfair, {name}!", "stand_in": true },
+    { "use": "with_rival", "text": "Attention, everybody! {score}! And I did it on ONE LEG, {name}!", "stand_in": true },
+    { "use": "with_rival", "text": "{score}. Chin up, {name}. That's how you catch the rain.", "stand_in": true },
+    { "use": "rematch", "text": "Best of three! Best of THREE, {name}! Best of nine!", "stand_in": true },
+    { "use": "rematch", "text": "My foot slipped! I've only got the one! Again, {name}!", "stand_in": true },
+    { "use": "rematch", "text": "I'm not crying, {name}. That's rain. INDOOR rain. Once more!", "stand_in": true }
   ]
 }

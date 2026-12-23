@@ -147,6 +147,19 @@
     { "use": "duel_won", "text": "Beat yourself in a race and you still win. That's how we see it.", "stand_in": true },
     { "use": "duel_lost", "text": "We've stood outside of worse places. Name one? Later.", "stand_in": true },
     { "use": "duel_lost", "text": "Left says run. Right says run again.", "stand_in": true },
-    { "use": "duel_lost", "text": "That's what happens when you stop moving.", "stand_in": true }
+    { "use": "duel_lost", "text": "That's what happens when you stop moving.", "stand_in": true },
+    { "use": "at_work", "text": "We're standing still! For WORK! Left calls it a career!", "stand_in": true },
+    { "use": "at_work", "text": "One of us is here, and one of us is there. We've never missed me so much!", "stand_in": true },
+    { "use": "at_work", "text": "Did it arrive? It arrived! Did it arrive? Send another one!", "stand_in": true },
+    { "use": "at_work", "text": "All that way and not one blister. That's what we call logistics. Left taught me the word.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} never asks who's Left and who's Right! {name} just says 'you two'!", "stand_in": true },
+    { "use": "with_friend", "text": "We walked around {name} three times. That's a hug. That's how we do it.", "stand_in": true },
+    { "use": "with_friend", "text": "When we go out again, {name} is coming. Left has packed a chicken.", "stand_in": true },
+    { "use": "with_rival", "text": "{score}! {score}! Left, run a lap! Right, run a lap! {name}, stay where you are!", "stand_in": true },
+    { "use": "with_rival", "text": "{score}, {name}! We won by a foot! We won by TWO!", "stand_in": true },
+    { "use": "with_rival", "text": "Who's counting? WE'RE counting! {score}, {name}!", "stand_in": true },
+    { "use": "rematch", "text": "We went easy on {name}! Left went easy! Right had a stone in him! AGAIN!", "stand_in": true },
+    { "use": "rematch", "text": "Double or nothing, {name}! We're already double!", "stand_in": true },
+    { "use": "rematch", "text": "New race! New rules! First rule: {name} hops!", "stand_in": true }
   ]
 }

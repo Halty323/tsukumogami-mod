@@ -61,6 +61,14 @@ public enum LineUse {
     READS_ALOUD,
     /** On a stand, after a prank with its cranes or with the chests. */
     TRICK,
+    /** On a stand, now and then, while it works. */
+    AT_WORK,
+    /** On a stand, about a friend that works in the same place and is called {@code {name}}. */
+    WITH_FRIEND,
+    /** On a stand, ahead of a rival in the same place. {@code {score}} is something like "120 to 90", and {@code {name}} is the rival. */
+    WITH_RIVAL,
+    /** What the rival says to that. {@code {name}} is the one ahead. */
+    REMATCH,
     /** While the player fights their own reflection. It can't tell which one is which. */
     TWO_OF_YOU,
     /** After the player has beaten their reflection. */

@@ -60,6 +60,7 @@ final class PaperPeopleTest {
         tests.put("paper.full_chests_let_things_fall", MachineStage.with(PaperPeopleTest::fullChestsLetThingsFall));
         tests.put("paper.three_spirits_share_a_place", MachineStage.with(PaperPeopleTest::threeSpiritsShareAPlace));
         tests.put("paper.rivals_are_not_slower", MachineStage.with(PaperPeopleTest::rivalsAreNotSlower));
+        tests.put("paper.they_talk_at_work", MachineStage.with(PaperPeopleTest::theyTalkAtWork));
         tests.put("paper.ores_from_paper_people_count_as_placed", MachineStage.with(PaperPeopleTest::oresCountAsPlaced));
     }
 
@@ -265,6 +266,35 @@ final class PaperPeopleTest {
                 stage.set(0, 0, 0, Blocks.AIR);
                 stage.set(2, 0, 0, Blocks.AIR);
             }
+        } finally {
+            stage.player.setData(ModAttachments.BONDS, before);
+        }
+    }
+
+    private static void theyTalkAtWork(MachineStage stage) {
+        var one = spiritGear(BodyType.AXE, SpiritKind.BROOM, 2);
+        var other = spiritGear(BodyType.AXE, SpiritKind.UMBRELLA, 3);
+        var before = stage.player.getData(ModAttachments.BONDS);
+        var answers = stage.player.getData(ModAttachments.SPEECH);
+        answers.clear();
+        var ids = List.of(SpiritItems.spiritOf(one).orElseThrow().id(), SpiritItems.spiritOf(other).orElseThrow().id());
+        stage.player.setPos(Vec3.atCenterOf(stage.at(1, 0, 3)));
+        try {
+            stage.player.setData(ModAttachments.BONDS, before.with(new Bond(ids.getFirst(), ids.getLast(), 400, true)));
+            var stand = seat(stage, 0, 0, 0, one);
+            stand.hangRope(BoundingBox.fromCorners(stage.at(-4, -1, -4), stage.at(4, 4, 4)));
+            seat(stage, 2, 0, 0, other);
+            var talk = place(stand).talk();
+
+            if (!talk.talk() || !answers.isEmpty()) stage.helper.fail("nobody talks at work, or a rival is proud of nothing");
+            for (int i = 0; i < 9; i++) talk.carried(21);
+            if (!talk.talk()) stage.helper.fail("no rival counts");
+            stage.equal(answers.size(), 1, "rivals who want a rematch");
+            if (!talk.talk()) stage.helper.fail("they never talk again");
+            stage.equal(answers.size(), 1, "rivals who want a rematch, after the counting has started again");
+
+            stage.player.setPos(Vec3.atCenterOf(stage.at(1, 0, 60)));
+            if (talk.talk()) stage.helper.fail("they talk while nobody is there");
         } finally {
             stage.player.setData(ModAttachments.BONDS, before);
         }

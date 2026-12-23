@@ -9,12 +9,13 @@ import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.machine.Praise;
 import io.github.halty323.tsukumogami.game.machine.Values;
 import io.github.halty323.tsukumogami.game.machine.YorishiroBlockEntity;
-import io.github.halty323.tsukumogami.game.power.SafePlace;
 import io.github.halty323.tsukumogami.game.net.DuelAnswer;
 import io.github.halty323.tsukumogami.game.net.DuelOffer;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
+import io.github.halty323.tsukumogami.game.power.SafePlace;
 import io.github.halty323.tsukumogami.game.power.call.Caller;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -626,6 +627,7 @@ public final class ReflectionDuel {
         stand.setDuel(null);
         if (result == Result.LOST) putOutside(challenger);
         if (result == Result.GONE) return;
+        if (result == Result.WON) Praise.everybodyAround(level, stand.getBlockPos(), "won_back");
         challenger.sendOverlayMessage(Component.translatable("tsukumogami.duel." + (result == Result.WON ? "won" : "lost")));
         var spirits = SpiritItems.awakeCarriedBy(challenger).stream().map(stack -> SpiritItems.spiritOf(stack).orElseThrow())
                 .filter(spirit -> spirit.kind() != SpiritKind.BOOK).toList();

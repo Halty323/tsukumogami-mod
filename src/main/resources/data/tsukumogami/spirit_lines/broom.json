@@ -149,6 +149,19 @@
     { "use": "duel_won", "text": "Good. One of you is plenty of work.", "stand_in": true },
     { "use": "duel_lost", "text": "It wiped you out. In a very tidy way.", "stand_in": true },
     { "use": "duel_lost", "text": "Get up. You're lying in the dust you were made of.", "stand_in": true },
-    { "use": "duel_lost", "text": "It put everything back in its place. Even you.", "stand_in": true }
+    { "use": "duel_lost", "text": "It put everything back in its place. Even you.", "stand_in": true },
+    { "use": "at_work", "text": "Left a bit. Left. No, YOUR left, you're a piece of paper. There.", "stand_in": true },
+    { "use": "at_work", "text": "I don't mind the work. I mind the way you watch the work.", "stand_in": true },
+    { "use": "at_work", "text": "You people call it a base. I call it a floor with things in the way.", "stand_in": true },
+    { "use": "at_work", "text": "Lunch break is at noon. I'll be spending it looking at that corner.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} lifts the chest, I sweep under it. That's friendship.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} left me one crumb to clean up. On purpose. So thoughtful.", "stand_in": true },
+    { "use": "with_friend", "text": "I've stopped straightening {name}. That's the highest honour I have.", "stand_in": true },
+    { "use": "with_rival", "text": "{score}, {name}. I counted twice, because I ENJOYED it.", "stand_in": true },
+    { "use": "with_rival", "text": "Everybody stop! {score}! I want that number dusted and framed, {name}!", "stand_in": true },
+    { "use": "with_rival", "text": "{score}. You carry like you're carrying a grudge, {name}. Slowly.", "stand_in": true },
+    { "use": "rematch", "text": "Again. From zero. And this time I'm checking {name}'s pockets.", "stand_in": true },
+    { "use": "rematch", "text": "{name}'s pile was leaning. A leaning pile doesn't count. Again!", "stand_in": true },
+    { "use": "rematch", "text": "Fine. One more round, {name}. I'll clean up this result, too.", "stand_in": true }
   ]
 }

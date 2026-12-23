@@ -152,6 +152,19 @@
     { "use": "duel_won", "text": "My flame is still shaking. Don't tell the others.", "stand_in": true },
     { "use": "duel_lost", "text": "It bowed. Why did it BOW?", "stand_in": true },
     { "use": "duel_lost", "text": "You're alive. You're a bit dim, but you're alive.", "stand_in": true },
-    { "use": "duel_lost", "text": "It climbed back in. It left the light on for you, though.", "stand_in": true }
+    { "use": "duel_lost", "text": "It climbed back in. It left the light on for you, though.", "stand_in": true },
+    { "use": "at_work", "text": "I'm very busy. This is what busy looks like. Glowing.", "stand_in": true },
+    { "use": "at_work", "text": "It's quiet here. Too quiet. No, wait. It's just quiet. That's nice, actually.", "stand_in": true },
+    { "use": "at_work", "text": "You go and have adventures. I'll stay where the walls are.", "stand_in": true },
+    { "use": "at_work", "text": "If something comes out of the smoke, that was the plan. If something comes out of the wall, run.", "stand_in": true },
+    { "use": "with_friend", "text": "{name} hums a little when nobody listens. I listen.", "stand_in": true },
+    { "use": "with_friend", "text": "I burn a bit lower when {name} is tired. Nobody has noticed. Good.", "stand_in": true },
+    { "use": "with_friend", "text": "It's never quite dark next to {name}. And that's not because of me.", "stand_in": true },
+    { "use": "with_rival", "text": "{score}! Did everybody see that? I can hold a light on it, {name}!", "stand_in": true },
+    { "use": "with_rival", "text": "{score}, {name}. Even the moths are laughing. They came for the light and stayed for this.", "stand_in": true },
+    { "use": "with_rival", "text": "It's {score}. I'd call it close, {name}, but I can see quite far.", "stand_in": true },
+    { "use": "rematch", "text": "That was in the dark. It doesn't count in the dark. Again, {name}!", "stand_in": true },
+    { "use": "rematch", "text": "I was dazzled. By myself. It happens. Once more, {name}.", "stand_in": true },
+    { "use": "rematch", "text": "{name} had the wind behind them. There's no wind in here? THAT'S WHAT'S SO SUSPICIOUS.", "stand_in": true }
   ]
 }
