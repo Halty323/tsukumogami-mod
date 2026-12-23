@@ -15,14 +15,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** Finds the gear with a power that works right now. */
-final class SpiritPower {
+public final class SpiritPower {
     private static final List<EquipmentSlot> ARMOR =
             List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 
     private SpiritPower() {}
 
     /** @return 1 to 3, up to 2 more with spirit lenses, or 0 without a spirit of this kind or while it sleeps */
-    static int level(ItemStack stack, SpiritKind kind) {
+    public static int level(ItemStack stack, SpiritKind kind) {
         if (SpiritItems.isAsleep(stack)) return 0;
         return SpiritItems.spiritOf(stack).filter(spirit -> spirit.kind() == kind)
                 .map(spirit -> PowerLevel.of(MoodLevel.of(spirit.mood())) + UpgradeItems.activeAmount(stack, Upgrade.SPIRIT_LENS)).orElse(0);

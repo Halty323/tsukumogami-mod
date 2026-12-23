@@ -26,14 +26,7 @@ public final class SpiritItem extends Item implements SpiritBody {
 
     @Override
     public BodyType body() {
-        return switch (kind) {
-            case LANTERN -> BodyType.LANTERN;
-            case BROOM -> BodyType.BROOM;
-            case UMBRELLA -> BodyType.UMBRELLA;
-            case MIRROR -> BodyType.MIRROR;
-            case LUTE -> BodyType.LUTE;
-            case SANDALS -> BodyType.SANDALS;
-        };
+        return BodyType.of(kind);
     }
 
     @Override

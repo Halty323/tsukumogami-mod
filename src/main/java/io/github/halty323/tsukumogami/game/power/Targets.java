@@ -44,7 +44,7 @@ public final class Targets {
     }
 
     /** Whether a talent may do more than the player's own hit. Pets, villagers and most players only get that. */
-    static boolean isFairGame(ServerPlayer player, LivingEntity target) {
+    public static boolean isFairGame(ServerPlayer player, LivingEntity target) {
         if (target instanceof Player other) return player.canHarmPlayer(other);
         return !(target instanceof AbstractVillager) && !(target instanceof OwnableEntity pet && pet.getOwnerReference() != null)
                 && !Charmed.isCharmed(target);

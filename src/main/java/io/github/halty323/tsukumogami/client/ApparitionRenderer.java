@@ -20,10 +20,12 @@ final class ApparitionRenderer extends EntityRenderer<Apparition, ApparitionRend
     private static final float DEGREES_PER_TICK = 50;
     /** The head of a tool is in the corner of its picture. */
     private static final float DIAGONAL = 45;
+    private static final float UNDER_THE_RIDER = 0.55F;
 
     static final class State extends ThrownItemRenderState {
         Apparition.Pose pose = Apparition.Pose.FLOATING;
         float yaw;
+        float pitch;
         float lift;
     }
 
@@ -51,13 +53,14 @@ final class ApparitionRenderer extends EntityRenderer<Apparition, ApparitionRend
         models.updateForNonLiving(state.item, apparition.item(), ItemDisplayContext.FIXED, apparition);
         state.pose = apparition.shownPose();
         state.yaw = apparition.getYRot(partialTicks);
+        state.pitch = apparition.getXRot(partialTicks);
         state.lift = Mth.sin(state.ageInTicks * Mth.PI / 20) * 0.08F;
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.translate(0, state.boundingBoxHeight / 2, 0);
+        pose.translate(0, state.pose == Apparition.Pose.RIDDEN ? UNDER_THE_RIDER : state.boundingBoxHeight / 2, 0);
         switch (state.pose) {
             case FLOATING -> {
                 pose.translate(0, state.lift, 0);
@@ -71,7 +74,7 @@ final class ApparitionRenderer extends EntityRenderer<Apparition, ApparitionRend
             }
             case RIDDEN -> {
                 pose.rotateDegrees(Axis.YP, 90 - state.yaw);
-                pose.rotateDegrees(Axis.ZP, DIAGONAL);
+                pose.rotateDegrees(Axis.ZP, DIAGONAL - state.pitch);
                 pose.scale(1.8F, 1.8F, 1.8F);
             }
         }

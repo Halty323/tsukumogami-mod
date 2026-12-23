@@ -5,6 +5,18 @@ public enum BodyType {
     LANTERN, BROOM, PICKAXE, AXE, SHOVEL, SWORD, HELMET, CHESTPLATE, LEGGINGS, BOOTS, POTATO,
     UMBRELLA, MIRROR, LUTE, SANDALS;
 
+    /** The old object that spirits of this kind wake up in. */
+    public static BodyType of(SpiritKind kind) {
+        return switch (kind) {
+            case LANTERN -> LANTERN;
+            case BROOM -> BROOM;
+            case UMBRELLA -> UMBRELLA;
+            case MIRROR -> MIRROR;
+            case LUTE -> LUTE;
+            case SANDALS -> SANDALS;
+        };
+    }
+
     public boolean isTool() {
         return switch (this) {
             case PICKAXE, AXE, SHOVEL, SWORD -> true;

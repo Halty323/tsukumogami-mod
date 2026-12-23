@@ -12,6 +12,9 @@ import io.github.halty323.tsukumogami.game.power.Charmed;
 import io.github.halty323.tsukumogami.game.power.HeldBack;
 import io.github.halty323.tsukumogami.game.power.PlacedOres;
 import io.github.halty323.tsukumogami.game.power.PowerState;
+import io.github.halty323.tsukumogami.game.power.call.Dance;
+import io.github.halty323.tsukumogami.game.power.call.Journey;
+import io.github.halty323.tsukumogami.game.power.call.RunningCall;
 import io.github.halty323.tsukumogami.game.upgrade.Clockwork;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -80,6 +83,22 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.POWER_TIMES.codec()))
                     .build());
+
+    /** What called spirits do right now. Not saved. */
+    public static final Supplier<AttachmentType<List<RunningCall>>> RUNNING_CALLS = ATTACHMENTS.register("running_calls",
+            () -> AttachmentType.<List<RunningCall>>builder(() -> new ArrayList<>()).build());
+
+    /** Where the player's sandals can go. */
+    public static final Supplier<AttachmentType<Journey>> JOURNEY = ATTACHMENTS.register("journey",
+            () -> AttachmentType.builder(() -> Journey.NONE).serialize(Journey.CODEC).copyOnDeath().build());
+
+    /** Game time. Until then, the first fall after a flight does nothing. */
+    public static final Supplier<AttachmentType<Long>> LANDS_SOFTLY_UNTIL = ATTACHMENTS.register("lands_softly_until",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until")).build());
+
+    /** On a monster that has to dance. Not saved. */
+    public static final Supplier<AttachmentType<Dance.Steps>> DANCES = ATTACHMENTS.register("dances",
+            () -> AttachmentType.builder(() -> Dance.Steps.NONE).build());
 
     /** Blocks and hits since a spirit that counts everything was last pleased. */
     public static final Supplier<AttachmentType<Integer>> COUNTED = ATTACHMENTS.register("counted",

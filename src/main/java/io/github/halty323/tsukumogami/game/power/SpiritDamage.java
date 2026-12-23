@@ -26,7 +26,7 @@ public final class SpiritDamage {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Tsukumogami.id(name));
     }
 
-    static boolean is(DamageSource source) {
+    public static boolean is(DamageSource source) {
         return source.is(BLOW) || source.is(SOUL_FIRE);
     }
 

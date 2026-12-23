@@ -42,6 +42,7 @@ public final class TsukumogamiClient {
         BLOCK_RENDERERS.registerRenderer(UpgradeItems.UPGRADING_CORE_ENTITY, CoreRenderer::new);
         BLOCK_RENDERERS.registerRenderer(GrowthItems.TOFU_ENTITY, TofuRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);
     }
 

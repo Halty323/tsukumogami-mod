@@ -1,6 +1,13 @@
 package io.github.halty323.tsukumogami.game.power;
 
+import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.game.LookFile;
+import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ModEntities;
+import io.github.halty323.tsukumogami.game.ModItems;
+import io.github.halty323.tsukumogami.game.SpiritItems;
+import java.util.Random;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,7 +36,7 @@ public class Apparition extends Entity {
 
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(Apparition.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(Apparition.class, EntityDataSerializers.INT);
-    /** Whoever moves it does so every tick. When nobody does, it's a leftover. */
+    /** When nobody has needed it for this long, it's a leftover. */
     private static final int LEFTOVER_TICKS = 100;
 
     private static final int STEPS = 2;
@@ -80,10 +87,24 @@ public class Apparition extends Entity {
         if (!level().isClientSide() && ++ticksAlone > LEFTOVER_TICKS) discard();
     }
 
-    @Override
-    public void setPos(double x, double y, double z) {
-        super.setPos(x, y, z);
+    /** Whoever brought it here still needs it. */
+    public final void stay() {
         ticksAlone = 0;
+    }
+
+    /** Also stays. */
+    public final void moveTo(Vec3 place) {
+        setPos(place);
+        stay();
+    }
+
+    /** What a spirit looks like without its gear: the old object that spirits of its kind come from, with its own face. */
+    public static ItemStack itemOf(Spirit spirit) {
+        var item = new ItemStack(ModItems.of(spirit.kind()).get());
+        SpiritItems.setSpirit(item, spirit);
+        // The same one looks the same every time.
+        item.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(BodyType.of(spirit.kind()), new Random(spirit.id().hashCode())));
+        return item;
     }
 
     @Override

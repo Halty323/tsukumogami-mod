@@ -32,7 +32,7 @@ public final class ModItems {
         return ITEMS.registerItem(name, properties -> new SpiritItem(kind, properties.stacksTo(1)));
     }
 
-    static DeferredItem<SpiritItem> of(SpiritKind kind) {
+    public static DeferredItem<SpiritItem> of(SpiritKind kind) {
         return switch (kind) {
             case LANTERN -> OLD_LANTERN;
             case BROOM -> OLD_BROOM;

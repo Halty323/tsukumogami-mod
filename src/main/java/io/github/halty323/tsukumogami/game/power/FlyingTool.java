@@ -54,7 +54,7 @@ final class FlyingTool {
             player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 0.8F);
             return false;
         } else {
-            picture.setPos(picture.position().add(player.getEyePosition().subtract(picture.position()).normalize().scale(SPEED_BACK)));
+            picture.moveTo(picture.position().add(player.getEyePosition().subtract(picture.position()).normalize().scale(SPEED_BACK)));
         }
         return true;
     }
@@ -67,13 +67,13 @@ final class FlyingTool {
             var hit = player.level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             if (hit.getType() == HitResult.Type.MISS) break;
             if (!breakBlock(hit.getBlockPos())) {
-                picture.setPos(hit.getLocation());
+                picture.moveTo(hit.getLocation());
                 returning = true;
                 return;
             }
             worked = true;
         }
-        picture.setPos(end);
+        picture.moveTo(end);
         idle = worked ? 0 : idle + SPEED;
         if (blocksLeft == 0 || idle >= BLOCKS_WITHOUT_WORK || !player.level().isLoaded(BlockPos.containing(end))) returning = true;
     }
