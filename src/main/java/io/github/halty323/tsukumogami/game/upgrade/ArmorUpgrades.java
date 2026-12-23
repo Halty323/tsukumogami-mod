@@ -62,18 +62,17 @@ public final class ArmorUpgrades {
         return UpgradeItems.activeAmount(player.getItemBySlot(slot), upgrade);
     }
 
-    /** Whether the wind-up dash is there and wound up. The player's game and the server both ask this. It would only slow down a gliding player. */
-    public static boolean canDash(Player player) {
-        return amount(player, EquipmentSlot.FEET, Upgrade.WIND_UP_DASH) > 0
-                && !player.getCooldowns().isOnCooldown(player.getItemBySlot(EquipmentSlot.FEET))
-                && !player.isPassenger() && !player.isFallFlying() && !player.isSpectator();
-    }
-
-    /** The player's game says that a dash has begun. */
-    public static void dash(ServerPlayer player) {
-        if (!canDash(player)) return;
-        player.getCooldowns().addCooldown(player.getItemBySlot(EquipmentSlot.FEET), DASH_COOLDOWN);
-        puff(player, SoundEvents.CROSSBOW_SHOOT, 1.4F, 8, 0.02);
+    /**
+     * Unwinds the wind-up dash, if it's there and wound up. The player's game asks this before it moves them, and the server when it
+     * hears about it. A gliding player would only become slower.
+     */
+    public static boolean startDash(Player player) {
+        var boots = player.getItemBySlot(EquipmentSlot.FEET);
+        if (UpgradeItems.activeLevel(boots, Upgrade.WIND_UP_DASH) == 0 || player.getCooldowns().isOnCooldown(boots)
+                || player.isPassenger() || player.isFallFlying() || player.isSpectator()) return false;
+        player.getCooldowns().addCooldown(boots, DASH_COOLDOWN);
+        if (player instanceof ServerPlayer serverPlayer) puff(serverPlayer, SoundEvents.CROSSBOW_SHOOT, 1.4F, 8, 0.02);
+        return true;
     }
 
     /** Both sides notice when a player leaves the ground. */

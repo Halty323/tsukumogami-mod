@@ -183,6 +183,8 @@ public final class Scene {
             }
             // A key on the keyboard, such as "press n"
             case "press" -> xdotool("key", rest);
+            case "hold" -> xdotool("keydown", rest);
+            case "release" -> xdotool("keyup", rest);
             // frames <name> <seconds>
             case "frames" -> {
                 timing = words.get(1);

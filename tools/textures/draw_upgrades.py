@@ -187,6 +187,23 @@ PICTURES = {
         ...krrrrrrRRk...
         ...kkkkkkkkkk...""",
 }
+TEA_CUP = """
+    ................
+    ................
+    ................
+    ................
+    ..kkkkkkkkkkkk..
+    .kSSssssssssSSk.
+    .kStttttttttTSk.
+    .kSSTTTTTTTTSSk.
+    .kssSSSSSSSSSIk.
+    .ksssGssssGsSIk.
+    ..kssGGssGGSIk..
+    ..ksssGGGGsSIk..
+    ...kssssssSIk...
+    ...kSSSSSSIIk...
+    ....kkkkkkkk....
+    ................"""
 
 
 def save(image, path):
@@ -239,16 +256,16 @@ def coil_spring():
     save(image, "item/coil_spring.png")
 
 
-def from_text(name):
-    rows = PICTURES[name].split()
+def from_text(text, path):
+    rows = text.split()
     if len(rows) != SIZE or any(len(row) != SIZE for row in rows):
-        raise ValueError(f"{name} isn't {SIZE} by {SIZE}: {[len(row) for row in rows]}")
+        raise ValueError(f"{path} isn't {SIZE} by {SIZE}: {[len(row) for row in rows]}")
     image = new()
     for y, row in enumerate(rows):
         for x, char in enumerate(row):
             if char != ".":
                 image.putpixel((x, y), shade(COLORS[char], 0))
-    save(image, f"item/{name}.png")
+    save(image, path)
 
 
 def clockwork_saw():
@@ -375,8 +392,9 @@ def core(lit):
 if __name__ == "__main__":
     wooden_gear()
     coil_spring()
-    for picture in PICTURES:
-        from_text(picture)
+    for name, picture in PICTURES.items():
+        from_text(picture, f"item/{name}.png")
+    from_text(TEA_CUP, "gui/tea_cup.png")
     clockwork_saw()
     flywheel()
     gyroscope()

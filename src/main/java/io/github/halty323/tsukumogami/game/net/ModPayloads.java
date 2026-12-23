@@ -27,6 +27,6 @@ public final class ModPayloads {
                 .playToClient(FortuneDrawn.TYPE, FortuneDrawn.CODEC)
                 .playToClient(Dreamt.TYPE, Dreamt.CODEC)
                 .playToClient(TeaServed.TYPE, TeaServed.CODEC)
-                .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.dash((ServerPlayer) context.player()));
+                .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()));
     }
 }

@@ -270,5 +270,8 @@
   "tsukumogami.upgrade.taken_out": "%s is out again.",
   "tsukumogami.sockets": "Upgrades: %s of %s",
   "tsukumogami.sockets.list": "Upgrades: %s of %s (%s)",
-  "tsukumogami.sockets.resting": "They rest until a spirit is awake in it"
+  "tsukumogami.sockets.resting": "They rest until a spirit is awake in it",
+  "key.tsukumogami.clockwork_eye": "Zoom (Clockwork Eye)",
+  "key.tsukumogami.wind_up_dash": "Dash (Wind-up Dash)",
+  "tsukumogami.health": "%s / %s"
 }

@@ -92,8 +92,7 @@ final class ArmorUpgradeTest {
     }
 
     private static boolean dashes(Scene scene) {
-        boolean allowed = ArmorUpgrades.canDash(scene.player());
-        ArmorUpgrades.dash(scene.player());
+        boolean allowed = ArmorUpgrades.startDash(scene.player());
         boolean winding = scene.player().getCooldowns().isOnCooldown(scene.player().getItemBySlot(EquipmentSlot.FEET));
         scene.helper().assertTrue(!allowed || winding, "a dash without a cooldown");
         return allowed;
