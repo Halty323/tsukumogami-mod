@@ -32,6 +32,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
@@ -64,7 +65,9 @@ final class RitualGameTest {
         add(tests, "remembered_place_ignores_height", Scene::rememberedPlaceIgnoresHeight);
         add(tests, "wrong_place_does_not_count", Scene::wrongPlaceDoesNotCount);
         add(tests, "leaving_the_remembered_place_starts_over", Scene::leavingThePlaceStartsOver);
+        add(tests, "friends_may_come_closer_to_the_shrine", Scene::friendsMayComeCloser);
         add(tests, "last_candle_makes_it_legendary", Scene::lastCandleMakesItLegendary);
+        add(tests, "friends_share_an_evening_of_tales", Scene::friendsShareAnEvening);
         add(tests, "leaving_the_last_candle_costs_nothing", Scene::leavingTheLastCandleCostsNothing);
         add(tests, "each_candle_tells_one_tale", Scene::eachCandleTellsOneTale);
         add(tests, "too_few_candles_stay_lit", Scene::tooFewCandlesStayLit);
@@ -344,6 +347,34 @@ final class RitualGameTest {
             check(shrine.item(), Rarity.EPIC, "after the second try");
         }
 
+        /** Runs a test with a second player, who stands right beside the shrine. */
+        void withFriend(Consumer<ServerPlayer> test) {
+            @SuppressWarnings("removal")
+            var friend = helper.makeMockServerPlayerInLevel();
+            try {
+                friend.setGameMode(GameType.SURVIVAL);
+                friend.getInventory().clearContent();
+                friend.setPos(Vec3.atBottomCenterOf(center.north()));
+                test.accept(friend);
+            } finally {
+                helper.getLevel().getServer().getPlayerList().remove(friend);
+            }
+        }
+
+        void friendsMayComeCloser() {
+            var shrine = shrine(ready(BodyType.AXE, Rarity.RARE, remembered(center)));
+            listen(shrine, LISTENING / 2);
+            withFriend(friend -> {
+                listen(shrine, LISTENING / 4);
+                // The friend goes on listening when the first one leaves.
+                stand(center.south(40));
+                listen(shrine, LISTENING - LISTENING / 2 - LISTENING / 4 - 1);
+                check(shrine.item(), Rarity.RARE, "too early");
+                listen(shrine, 1);
+                check(shrine.item(), Rarity.EPIC, "after 15 seconds");
+            });
+        }
+
         // Tales
 
         private static final int CANDLES = 7;
@@ -384,6 +415,21 @@ final class RitualGameTest {
             check(shrine.item(), Rarity.LEGENDARY, "after the last tale");
             helper.assertFalse(isLit(CANDLES), "another candle still burns");
             helper.assertTrue(shrine.item().has(ModComponents.EXPRESSION.get()), "it doesn't stare");
+        }
+
+        void friendsShareAnEvening() {
+            var shrine = evening(CANDLES);
+            withFriend(friend -> {
+                for (int i = 0; i < CANDLES; i++) {
+                    // The first one leaves early, and the friend stays until the end.
+                    if (i == CANDLES - 2) stand(center.south(40));
+                    shrine.tick();
+                    if (i < CANDLES - 2 && i % 2 == 0) tell(i);
+                    else ShrineTest.use(friend, candle(i), ItemStack.EMPTY);
+                    helper.assertFalse(isLit(i), "candle " + i + " still burns");
+                }
+                check(shrine.item(), Rarity.LEGENDARY, "after the last tale");
+            });
         }
 
         void leavingTheLastCandleCostsNothing() {

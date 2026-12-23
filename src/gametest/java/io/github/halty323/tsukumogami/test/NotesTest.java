@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.test;
 
 import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 import static io.github.halty323.tsukumogami.test.RitualGameTest.growth;
+import static io.github.halty323.tsukumogami.test.RitualGameTest.ready;
 import static io.github.halty323.tsukumogami.test.RitualGameTest.used;
 
 import io.github.halty323.tsukumogami.core.BodyType;
@@ -48,6 +49,7 @@ final class NotesTest {
         tests.put("paper_draws_a_fortune", withPlayer(NotesTest::paperDrawsAFortune));
         tests.put("paper_is_not_used_when_not_ready", withPlayer(NotesTest::paperIsNotUsedWhenNotReady));
         tests.put("second_fortune_shows_the_same_ritual", withPlayer(NotesTest::secondFortuneShowsTheSameRitual));
+        tests.put("lost_dimension_makes_it_remember_another_place", withPlayer(NotesTest::lostDimension));
         tests.put("pages_survive_death", withPlayer(NotesTest::pagesSurviveDeath));
         tests.put("other_players_get_no_page", withPlayer(NotesTest::otherPlayersGetNoPage));
         tests.put("first_light_brings_a_notebook", withPlayer(NotesTest::firstLightBringsANotebook));
@@ -117,6 +119,16 @@ final class NotesTest {
         helper.assertValueEqual(draw(player, shrine), 2, "paper left the second time");
         helper.assertValueEqual(growth(shrine.item()).ritual(), first, "ritual");
         helper.assertValueEqual(notes(player).pages().size(), 1, "pages");
+    }
+
+    /** Such as after a mod with its own dimension was removed. */
+    private static void lostDimension(GameTestHelper helper, ServerPlayer player) {
+        var lost = new Ritual.Remembered(new Place("gone:somewhere", 1, 2, 3), Optional.empty());
+        var shrine = shrine(helper, ready(BodyType.BOOTS, Rarity.RARE, lost));
+        helper.assertValueEqual(draw(player, shrine), 1, "paper left");
+        var place = ((Ritual.Remembered) growth(shrine.item()).ritual().orElseThrow()).place();
+        helper.assertValueEqual(place, Memories.placeOf(helper.getLevel(), shrine.getBlockPos()), "place");
+        helper.assertValueEqual(notes(player).pages().getFirst().ritual(), growth(shrine.item()).ritual(), "ritual in the notebook");
     }
 
     private static void pagesSurviveDeath(GameTestHelper helper, ServerPlayer player) {

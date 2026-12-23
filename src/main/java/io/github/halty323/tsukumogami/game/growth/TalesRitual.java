@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCandleBlock;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -80,10 +79,8 @@ public final class TalesRitual {
         var level = player.level();
         int tales = Rituals.readyFor(shrine.item(), Ritual.Tales.class).orElseThrow().candles();
         var spirit = SpiritItems.spiritOf(shrine.item()).orElseThrow();
-        if (!state.isHeldBy(player)) {
-            state.stop(level);
-            state.start(player, spirit.id());
-        }
+        if (!state.isRunning()) state.start(player, spirit.id());
+        state.goOnWith(player);
         if (state.told.contains(candle)) {
             player.sendOverlayMessage(Component.translatable("tsukumogami.ritual.tales.told"));
             return;
@@ -125,12 +122,14 @@ public final class TalesRitual {
         if (Terror.stareAfterTheLastTale(player, item, Rituals.RNG)) shrine.setItem(item);
     }
 
-    /** Ends the evening when the player leaves or the sun comes up. That costs nothing. */
+    /** Ends the evening when everybody leaves or the sun comes up. That costs nothing. */
     static void tick(ServerLevel level, SmallShrineBlockEntity shrine, ShrineRitual state) {
+        var player = state.whoStays(level, shrine.getBlockPos(), LEAVING_DISTANCE);
+        if (player != null && Rituals.isNow(Ritual.TimeOfDay.NIGHT, level)) {
+            state.goOnWith(player);
+            return;
+        }
         var holder = state.holder(level);
-        boolean stays = holder != null && holder.isAlive() && holder.level() == level
-                && holder.distanceToSqr(Vec3.atCenterOf(shrine.getBlockPos())) < LEAVING_DISTANCE * LEAVING_DISTANCE;
-        if (stays && Rituals.isNow(Ritual.TimeOfDay.NIGHT, level)) return;
         if (holder != null && !state.told.isEmpty()) {
             holder.sendOverlayMessage(Component.translatable("tsukumogami.ritual.tales.over"));
         }

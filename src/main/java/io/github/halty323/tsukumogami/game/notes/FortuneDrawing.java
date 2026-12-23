@@ -35,9 +35,10 @@ public final class FortuneDrawing {
         var spirit = SpiritItems.spiritOf(gear).orElseThrow();
         var growth = GrowthTracker.growthOf(gear);
         var server = player.level().getServer();
-        var ritual = growth.ritual().orElseGet(() -> Ritual.of(spirit, growth.rarity(),
+        var known = growth.ritual().filter(ritual -> isPossible(server, ritual));
+        var ritual = known.orElseGet(() -> Ritual.of(spirit, growth.rarity(),
                 Memories.placeOf(player.level(), shrine.getBlockPos()), dimension -> exists(server, dimension)));
-        if (growth.ritual().isEmpty()) {
+        if (known.isEmpty()) {
             var asking = gear.copy();
             asking.set(ModComponents.GROWTH.get(), growth.withRitual(ritual));
             shrine.setItem(asking);
@@ -46,6 +47,11 @@ public final class FortuneDrawing {
         if (Notebook.learnRitual(player, spirit, ((GearItem) gear.getItem()).body(), ritual)) paper.consume(1, player);
         player.level().playSound(null, shrine.getBlockPos(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 0.8F);
         ModPayloads.send(player, new FortuneDrawn(spirit.id(), Fortunes.of(spirit, ritual), Rituals.lightColor(spirit)));
+    }
+
+    /** A dimension can disappear, for example together with the mod that it's from. */
+    private static boolean isPossible(MinecraftServer server, Ritual ritual) {
+        return !(ritual instanceof Ritual.Remembered remembered) || exists(server, remembered.place().dimension());
     }
 
     private static boolean exists(MinecraftServer server, String dimension) {

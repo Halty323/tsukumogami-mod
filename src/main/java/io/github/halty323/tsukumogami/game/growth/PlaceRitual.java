@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.phys.Vec3;
 
 /** Goes back with an item to where something happened, and listens to what its spirit remembers. */
 public final class PlaceRitual {
@@ -27,18 +26,17 @@ public final class PlaceRitual {
         var pos = shrine.getBlockPos();
         var ritual = Rituals.readyFor(shrine.item(), Ritual.Remembered.class).orElseThrow();
         if (!ritual.place().isWithin(NEAR_ENOUGH, Memories.placeOf(level, pos))) return;
-        var center = Vec3.atCenterOf(pos);
-        var listener = level.getNearestPlayer(center.x, center.y, center.z, LISTENING_DISTANCE, false);
-        if (!(listener instanceof ServerPlayer player) || !player.isAlive()) {
-            if (state.isRunning()) state.stop(level);
+        var player = state.whoStays(level, pos, LISTENING_DISTANCE);
+        if (player == null) {
+            state.stop(level);
             return;
         }
         var spirit = SpiritItems.spiritOf(shrine.item()).orElseThrow();
-        if (!state.isHeldBy(player)) {
-            state.stop(level);
+        if (!state.isRunning()) {
             state.start(player, spirit.id());
             level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.6F, 0.7F);
         }
+        state.goOnWith(player);
         state.ticks++;
         if (state.ticks % (SECONDS * 20 / 3) == 20) tell(player, spirit, ritual);
         if (state.ticks % 4 == 0) Rituals.sparkle(level, pos, spirit, 2);
