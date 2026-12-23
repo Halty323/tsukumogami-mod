@@ -1,0 +1,7 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#c:crops/wheat",
+  "result": {
+    "id": "tsukumogami:wheat_flour"
+  }
+}

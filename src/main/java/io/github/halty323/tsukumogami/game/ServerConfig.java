@@ -1,11 +1,15 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.BookMachines;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Timing;
 import io.github.halty323.tsukumogami.core.Timings;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.server.dedicated.Settings;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -52,6 +56,9 @@ public final class ServerConfig {
     private static final Map<Power, ModConfigSpec.BooleanValue> POWERS = new EnumMap<>(Power.class);
     private static final ModConfigSpec.DoubleValue STRENGTH;
     private static final Map<Upgrade, ModConfigSpec.BooleanValue> UPGRADES = new EnumMap<>(Upgrade.class);
+    private static final Map<String, ModConfigSpec.BooleanValue> MACHINES = new HashMap<>();
+    private static final Map<String, ModConfigSpec.DoubleValue> MACHINE_SPEEDS = new HashMap<>();
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> PREFERRED_MODS;
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
@@ -86,6 +93,16 @@ public final class ServerConfig {
             UPGRADES.put(upgrade, builder.define(Codecs.lowerCase(upgrade), true));
         }
         builder.pop();
+        builder.comment("The machines from the living book. One that is switched off keeps what is in it").push("machines");
+        for (var machine : List.of(BookMachines.TATARA, BookMachines.POUNDER)) {
+            builder.push(machine);
+            MACHINES.put(machine, builder.define("enabled", true));
+            MACHINE_SPEEDS.put(machine, builder.comment("2 is twice as fast").defineInRange("speed", 1, 0.25, 4));
+            builder.pop();
+        }
+        PREFERRED_MODS = builder.comment("Whose dust comes out of the pounder, when more than one mod has it. The first one here that has it wins")
+                .defineListAllowEmpty("preferred_mods", List.of(), () -> Tsukumogami.ID, mod -> mod instanceof String);
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -118,6 +135,22 @@ public final class ServerConfig {
 
     public static ModConfigSpec.BooleanValue switchFor(Upgrade upgrade) {
         return UPGRADES.get(upgrade);
+    }
+
+    public static boolean isMachineEnabled(String machine) {
+        return MACHINES.get(machine).get();
+    }
+
+    public static ModConfigSpec.BooleanValue switchForMachine(String machine) {
+        return MACHINES.get(machine);
+    }
+
+    public static float machineSpeed(String machine) {
+        return MACHINE_SPEEDS.get(machine).get().floatValue();
+    }
+
+    public static ModConfigSpec.ConfigValue<List<? extends String>> preferredMods() {
+        return PREFERRED_MODS;
     }
 
     public static ModConfigSpec.BooleanValue terrorSwitch() {

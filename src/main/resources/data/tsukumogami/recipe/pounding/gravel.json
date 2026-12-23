@@ -1,0 +1,13 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#c:gravels",
+  "result": {
+    "id": "minecraft:sand"
+  },
+  "extra": {
+    "item": {
+      "id": "minecraft:flint"
+    },
+    "chance": 0.25
+  }
+}

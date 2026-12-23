@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#tsukumogami:quartz_blocks",
+  "result": {
+    "id": "minecraft:quartz",
+    "count": 4
+  }
+}

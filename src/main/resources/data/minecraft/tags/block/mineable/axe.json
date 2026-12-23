@@ -3,6 +3,9 @@
     "tsukumogami:craftsmans_bench",
     "tsukumogami:small_shrine",
     "tsukumogami:transfer_shrine",
-    "tsukumogami:upgrading_core"
+    "tsukumogami:upgrading_core",
+    "tsukumogami:bellows",
+    "tsukumogami:pounder_beam",
+    "tsukumogami:pounder_trough"
   ]
 }

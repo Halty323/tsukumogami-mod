@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "minecraft:nether_gold_ore",
+  "result": {
+    "id": "minecraft:gold_nugget",
+    "count": 8
+  }
+}

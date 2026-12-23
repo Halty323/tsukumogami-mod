@@ -16,11 +16,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Builds machines from the blocks that a player carries. */
-final class MachineBuilder {
+public final class MachineBuilder {
     private MachineBuilder() {}
 
     /** @return whether a block was placed. It's the first one that is missing, that the player has, and that holds there. */
-    static boolean placeNext(ServerPlayer player, Map<BlockPos, BlockState> machine) {
+    public static boolean placeNext(ServerPlayer player, Map<BlockPos, BlockState> machine) {
         for (var block : machine.entrySet()) {
             var there = player.level().getBlockState(block.getKey());
             if (Machines.fits(there, block.getValue()) || !there.canBeReplaced()

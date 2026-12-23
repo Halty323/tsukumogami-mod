@@ -1,0 +1,7 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#tsukumogami:pounded_to_gravel",
+  "result": {
+    "id": "minecraft:gravel"
+  }
+}

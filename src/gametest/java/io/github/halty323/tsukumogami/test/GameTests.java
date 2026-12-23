@@ -55,6 +55,9 @@ final class GameTests {
         WritingTest.addTo(TESTS);
         BondsTest.addTo(TESTS);
         DuetGameTest.addTo(TESTS);
+        BookMachineTest.addTo(TESTS);
+        TataraTest.addTo(TESTS);
+        PounderTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

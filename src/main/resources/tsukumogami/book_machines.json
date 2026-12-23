@@ -1,0 +1,52 @@
+{
+  "tatara": {
+    "core": "tsukumogami:tatara",
+    "blocks": {
+      "M": "minecraft:mud_bricks",
+      "W": "minecraft:mud_brick_wall",
+      "S": "minecraft:mud_brick_slab",
+      "B": "tsukumogami:bellows[facing=east]"
+    },
+    "layers": [
+      [
+        ".MMMMM.",
+        "BMMMMMB",
+        ".MMCMM."
+      ],
+      [
+        ".MMMMM.",
+        ".M...M.",
+        ".MMMMM."
+      ],
+      [
+        ".WSSSW.",
+        ".S...S.",
+        ".WSSSW."
+      ]
+    ]
+  },
+  "pounder": {
+    "core": "tsukumogami:mortar",
+    "blocks": {
+      "P": "minecraft:oak_fence",
+      "L": "tsukumogami:pounder_beam[axis=z]",
+      "T": "tsukumogami:pounder_trough"
+    },
+    "layers": [
+      [
+        "...",
+        "...",
+        "P.P",
+        "...",
+        ".C."
+      ],
+      [
+        ".T.",
+        ".L.",
+        "PLP",
+        ".L.",
+        "..."
+      ]
+    ]
+  }
+}
