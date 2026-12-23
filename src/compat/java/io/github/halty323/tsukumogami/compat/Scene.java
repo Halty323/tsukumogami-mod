@@ -96,7 +96,7 @@ public final class Scene {
             started = true;
             readOn(Path.of(file));
             LOG.info("SCENE backend {}", RenderSystem.getBackendDescription());
-            // join <address>, only as the first step. The steps that need the server's own code don't work then.
+            // join <address>. The steps that need the server's own code don't work then.
             if (STEPS.getFirst().startsWith("join ")) join(minecraft, STEPS.remove().substring("join ".length()));
             else if (minecraft.getLevelSource().levelExists(WORLD)) minecraft.createWorldOpenFlows().openWorld(WORLD, () -> {});
             else createWorld(minecraft);
@@ -152,6 +152,11 @@ public final class Scene {
         var words = Arrays.asList(line.split("\\s+"));
         var rest = line.substring(words.getFirst().length()).strip();
         switch (words.getFirst()) {
+            case "join" -> {
+                minecraft.disconnect(new TitleScreen(), false);
+                join(minecraft, rest);
+                waiting = 40;
+            }
             case "wait" -> {
                 waiting = Integer.parseInt(rest);
                 framesToWait = FRAMES_PER_WAIT;
@@ -184,7 +189,8 @@ public final class Scene {
                 waiting = 5;
             }
             case "mouse" -> xdotool("mousemove", words.get(1), words.get(2));
-            case "click" -> xdotool("click", "1");
+            // click [right]
+            case "click" -> xdotool("click", rest.equals("right") ? "3" : "1");
             case "hud" -> minecraft.gui.hud.toggle();
             case "camera" -> minecraft.options.setCameraType(switch (rest) {
                 case "back" -> CameraType.THIRD_PERSON_BACK;

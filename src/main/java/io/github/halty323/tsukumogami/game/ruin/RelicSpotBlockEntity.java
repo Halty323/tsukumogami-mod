@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.game.Memories;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.Speech;
+import io.github.halty323.tsukumogami.game.SpiritItem;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /** One relic whose spirit is already there, and has been for a long time. */
 public final class RelicSpotBlockEntity extends BlockEntity {
@@ -49,6 +51,8 @@ public final class RelicSpotBlockEntity extends BlockEntity {
     private ItemStack sleeping = ItemStack.EMPTY;
     private RelicHabits habits = new RelicHabits();
     private final Sweeping sweeping = new Sweeping();
+    /** Where it looks on this computer, in degrees. Not a number until it has turned. */
+    private float gaze = Float.NaN;
 
     RelicSpotBlockEntity(BlockPos pos, BlockState state) {
         super(RuinBlocks.RELIC_SPOT_ENTITY.get(), pos, state);
@@ -58,11 +62,12 @@ public final class RelicSpotBlockEntity extends BlockEntity {
         return relic;
     }
 
-    /** The same with closed eyes, for drawing. */
+    /** The same with closed eyes and no flame, for drawing. It wants to look like any old thing. */
     public ItemStack sleepingRelic() {
         if (sleeping.isEmpty() && !relic.isEmpty()) {
             sleeping = relic.copy();
             sleeping.set(ModComponents.ASLEEP.get(), Unit.INSTANCE);
+            sleeping.set(ModComponents.WENT_OUT.get(), Unit.INSTANCE);
         }
         return sleeping;
     }
@@ -77,16 +82,30 @@ public final class RelicSpotBlockEntity extends BlockEntity {
         return sweeping;
     }
 
+    /** Which way it faces for the player at this computer. */
+    public float gaze() {
+        return Float.isNaN(gaze) ? getBlockState().getValue(RelicSpot.FACING).toYRot() : gaze;
+    }
+
     static void serverTick(Level level, BlockPos pos, BlockState state, RelicSpotBlockEntity spot) {
         if (spot.relic.isEmpty()) spot.wake(level);
         if (level.getGameTime() % RelicHabits.TICKS_BETWEEN == 0) spot.habits.live((ServerLevel) level, pos, state, spot);
     }
 
     static void clientTick(Level level, BlockPos pos, BlockState state, RelicSpotBlockEntity spot) {
-        if (!(spot.relic.is(ModItems.OLD_BROOM.get()))) return;
         var viewer = level.players().stream().filter(Player::isLocalPlayer).findFirst();
-        boolean strokes = viewer.isPresent() && spot.sweeping.tick(level.isDarkOutside(), Watching.sees(viewer.get(), pos));
+        if (viewer.isEmpty() || !(spot.relic.getItem() instanceof SpiritItem item)) return;
+        boolean isSeen = Watching.sees(viewer.get(), pos);
+        if (item.kind() != SpiritKind.SANDALS && !isSeen) spot.turnTo(viewer.get());
+        if (item.kind() != SpiritKind.BROOM) return;
+        boolean strokes = spot.sweeping.tick(level.isDarkOutside(), isSeen);
         if (strokes) level.playLocalSound(pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.6F, 0.7F + 0.2F * RNG.nextFloat(), false);
+    }
+
+    /** Nobody ever sees it turn. But whenever they look, it faces them. */
+    private void turnTo(Player player) {
+        var way = player.position().subtract(Vec3.atBottomCenterOf(worldPosition));
+        gaze = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
     }
 
     private void wake(Level level) {

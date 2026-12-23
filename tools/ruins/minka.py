@@ -259,7 +259,7 @@ class House(Blocks):
         if kind == "S":
             return self.paper_door(self._outside(x, z, axis))
         if kind == "T":
-            return "cobweb" if y == last - 1 and self.chance(0.6) else "air"
+            return "cobweb" if y == last - 1 and self.chance(0.6) and not self.warm else "air"
         if kind == "G":
             return "spruce_fence" if y == 1 else "air"
         return "air"
@@ -366,6 +366,9 @@ class House(Blocks):
         if y is None or self.name(x, y - 1, z) not in FLOORS:
             return
         kind = self.rng.random()
+        # Nothing hides a relic.
+        if self._is_beside_relic(x, z) and not 0.32 <= kind < 0.58:
+            return
         if kind < 0.15:
             self.put(x, y, z, f"hay_block[axis={self.rng.choice('xz')}]")
             if self.chance(0.6):
@@ -379,6 +382,9 @@ class House(Blocks):
             self.put(x, y, z, self.rng.choice(("short_grass", "fern", "short_grass", "bush")))
         elif kind < 0.88:
             self.put(x, y, z, f"leaf_litter[facing=north,segment_amount={self.rng.randint(2, 4)}]")
+
+    def _is_beside_relic(self, x, z):
+        return any(name.endswith("relic_marker") and max(abs(x - at[0]), abs(z - at[2])) <= 1 for at, (name, _) in self.blocks.items())
 
     def vines(self, chance=0.5):
         """They hang from the eaves and climb the walls."""

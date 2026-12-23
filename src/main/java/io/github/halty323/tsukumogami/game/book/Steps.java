@@ -97,6 +97,8 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
         if (!event.getAdvancement().id().getNamespace().equals(Tsukumogami.ID)) return;
         var player = event.getEntity();
         updateProgress(player);
+        // Before the first morning, there's no book in which it could be written.
+        if (!player.hasData(ModAttachments.BOOK)) return;
         BookLoader.index().openedBy(event.getAdvancement().id().toString()).stream().findFirst()
                 .ifPresent(chapter -> ModPayloads.send(player, new ChaptersLearned(chapter.id())));
     }

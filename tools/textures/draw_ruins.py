@@ -37,7 +37,7 @@ def torn_page():
     for y, x0, x1 in ((6, 5, 10), (8, 5, 9), (10, 5, 10), (12, 5, 7)):
         for x in range(x0, x1 + 1):
             if (x, y) not in ((8, 6), (7, 10)):
-                image.putpixel((x, y), (*shade(INK, 34), 255))
+                image.putpixel((x, y), (*shade(INK, 74), 255))
     # A corner is folded over
     for x, y in ((12, 14), (12, 13), (11, 14)):
         image.putpixel((x, y), (0, 0, 0, 0))

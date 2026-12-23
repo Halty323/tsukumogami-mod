@@ -25,11 +25,12 @@ import org.jspecify.annotations.Nullable;
 
 /** Shows the relic that waits in a ruin. It keeps its eyes shut, unless it thinks that nobody looks. */
 final class RelicSpotRenderer implements BlockEntityRenderer<RelicSpotBlockEntity, RelicSpotRenderer.State> {
-    /** Old things are drawn from corner to corner, and stand on their lower end. */
-    private static final float DIAGONAL = 45;
+    /** Brooms are drawn from corner to corner. */
+    private static final float DIAGONAL = -45;
     /** Flat things lie a bit above the floor, so they don't flicker. */
     private static final float ON_FLOOR = 0.04F;
     private static final float SWEEPS_ASIDE = 0.35F;
+    private static final float LIES_ACROSS = 65;
     private static final BlockState CANDLE = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true);
 
     static final class State extends BlockEntityRenderState {
@@ -65,7 +66,7 @@ final class RelicSpotRenderer implements BlockEntityRenderer<RelicSpotBlockEntit
         if (!(spot.relic().getItem() instanceof SpiritItem relic)) return;
         var block = spot.getBlockState();
         state.kind = relic.kind();
-        state.yaw = 180 - block.getValue(RelicSpot.FACING).toYRot();
+        state.yaw = 180 - spot.gaze();
         state.up = spot.sweeping().up(partialTicks);
         state.stroke = spot.sweeping().stroke(partialTicks);
         long time = spot.getLevel() == null ? 0 : spot.getLevel().getGameTime();
@@ -83,10 +84,10 @@ final class RelicSpotRenderer implements BlockEntityRenderer<RelicSpotBlockEntit
         switch (state.kind) {
             case BROOM -> placeBroom(state, pose);
             case SANDALS -> layDown(pose, 0.75F);
-            case LUTE -> lean(pose, 0.95F, DIAGONAL, 14);
-            case UMBRELLA -> lean(pose, 0.95F, DIAGONAL, 6);
-            case MIRROR -> lean(pose, 0.8F, 0, 12);
-            case LANTERN, BOOK -> lean(pose, 0.8F, 0, 0);
+            case LUTE -> stand(pose, 0.9F, 14);
+            case UMBRELLA -> stand(pose, 0.95F, 5);
+            case MIRROR -> stand(pose, 0.8F, 12);
+            case LANTERN, BOOK -> stand(pose, 0.8F, 0);
         }
         state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         if (state.kind == SpiritKind.MIRROR) burn(state, pose, collector);
@@ -97,6 +98,7 @@ final class RelicSpotRenderer implements BlockEntityRenderer<RelicSpotBlockEntit
         float up = state.up * state.up * (3 - 2 * state.up);
         pose.translate(state.stroke * SWEEPS_ASIDE * up, ON_FLOOR, 0);
         pose.rotateDegrees(Axis.ZP, -state.stroke * 16 * up);
+        pose.rotateDegrees(Axis.YP, LIES_ACROSS * (1 - up));
         pose.rotateDegrees(Axis.XP, 90 * (1 - up));
         pose.translate(0, 0.62F * up, 0);
         pose.rotateDegrees(Axis.ZP, DIAGONAL);
@@ -108,11 +110,10 @@ final class RelicSpotRenderer implements BlockEntityRenderer<RelicSpotBlockEntit
         pose.scale(size, size, size);
     }
 
-    /** @param turn how far the picture is turned, so that its handle points up */
-    private static void lean(PoseStack pose, float size, float turn, float back) {
+    /** @param back how far it leans back */
+    private static void stand(PoseStack pose, float size, float back) {
         pose.rotateDegrees(Axis.XP, back);
-        pose.translate(0, size * (turn == 0 ? 0.5F : 0.62F), 0);
-        pose.rotateDegrees(Axis.ZP, turn);
+        pose.translate(0, size / 2, 0);
         pose.scale(size, size, size);
     }
 

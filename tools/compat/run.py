@@ -62,7 +62,7 @@ command = ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', '-Xmx3G', f'-Dtsukumog
 env = dict(os.environ, LP_NUM_THREADS=a.threads, SDL_VIDEODRIVER='x11', SDL_VIDEO_FORCE_EGL='1', LIBGL_ALWAYS_SOFTWARE='1',
            VK_DRIVER_FILES='/usr/share/vulkan/icd.d/lvp_icd.json')
 log = open(run / 'console.log', 'w')
-game = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1280x720x24', *command], cwd=run, env=env, stdout=log,
+game = subprocess.Popen(['xvfb-run', '-a', '-s', f'-screen 0 {a.size}x24', *command], cwd=run, env=env, stdout=log,
                         stderr=subprocess.STDOUT, start_new_session=True)
 end = time.time() + a.minutes * 60
 while (code := game.poll()) is None:
