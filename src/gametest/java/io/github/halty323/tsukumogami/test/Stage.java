@@ -28,6 +28,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -66,6 +67,7 @@ class Stage {
         return withPlayer((helper, player) -> {
             var stage = new Stage(helper, player);
             long gameTime = helper.getLevel().getGameTime();
+            stage.load();
             stage.clear();
             // Players can't be hurt while they are still loading, and for 3 seconds after that.
             player.connection.markClientLoaded();
@@ -78,6 +80,13 @@ class Stage {
                 stage.clear();
             }
         });
+    }
+
+    /** The stage can reach into the next chunk. Nobody finds a monster there before that chunk is ready. */
+    private void load() {
+        var level = helper.getLevel();
+        ChunkPos.rangeClosed(ChunkPos.containing(center), 1).forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
+        while (level.getChunkSource().pollTask()) {}
     }
 
     void clear() {

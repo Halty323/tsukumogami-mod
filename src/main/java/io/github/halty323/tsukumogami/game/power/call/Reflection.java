@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Looks like the player and fights with their weapon. Nobody can hurt it, and there is nothing to take from it. */
-final class Reflection extends Mannequin {
+public class Reflection extends Mannequin {
     private static final int SEES_BLOCKS = 14;
     private static final double REACH = 2.5;
     private static final double STAYS_NEAR = 3;
@@ -42,7 +42,7 @@ final class Reflection extends Mannequin {
     private int ticksUntilHit;
     private int stuck;
 
-    Reflection(ServerPlayer player) {
+    public Reflection(ServerPlayer player) {
         super(player.level());
         this.player = player;
         applyImplicitComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
@@ -82,7 +82,10 @@ final class Reflection extends Mannequin {
         if (target != null && distanceTo(target) - target.getBbWidth() / 2 <= REACH && hasLineOfSight(target)) {
             zza = 0;
             lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
-            if (ticksUntilHit == 0) hit(target);
+            if (ticksUntilHit == 0) {
+                ticksUntilHit = Mth.ceil(player.getCurrentItemAttackStrengthDelay());
+                hit(target, ServerConfig.strength());
+            }
         } else if (target != null) {
             walkTo(target.position());
         } else if (distanceTo(player) > STAYS_NEAR) {
@@ -103,13 +106,13 @@ final class Reflection extends Mannequin {
         return Targets.near(player, player.position(), SEES_BLOCKS, Integer.MAX_VALUE).stream().filter(player::hasLineOfSight).findFirst().orElse(null);
     }
 
-    private void hit(LivingEntity enemy) {
-        ticksUntilHit = Mth.ceil(player.getCurrentItemAttackStrengthDelay());
+    /** @param times the player's own damage */
+    public final void hit(LivingEntity enemy, float times) {
         swing(InteractionHand.MAIN_HAND, getMainHandItem().getAttackAnimation(), false);
         var source = player.damageSources().playerAttack(player);
         float damage = EnchantmentHelper.modifyDamage(player.level(), player.getMainHandItem(), enemy, source,
                 (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        SpiritDamage.hurt(player, enemy, SpiritDamage.BLOW, damage * ServerConfig.strength());
+        SpiritDamage.hurt(player, enemy, SpiritDamage.BLOW, damage * times);
         player.level().playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1, 1.3F);
     }
 

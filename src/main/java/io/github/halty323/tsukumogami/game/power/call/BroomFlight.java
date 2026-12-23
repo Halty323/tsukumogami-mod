@@ -14,6 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,10 +22,10 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 
 /** A broom carries the player through the air, and lands by itself. */
 @EventBusSubscriber(modid = Tsukumogami.ID)
-final class BroomFlight extends RunningCall {
+public final class BroomFlight extends RunningCall {
     private static final int SECOND = 20;
     /** From the highest mountain, that takes a while. After that, the player falls softly. */
-    private static final int LONGEST_LANDING = 40 * SECOND;
+    public static final int LONGEST_LANDING = 40 * SECOND;
     private static final int SOFT_TICKS = 60 * SECOND;
     private static final int HOME_RADIUS = 5;
 
@@ -34,29 +35,34 @@ final class BroomFlight extends RunningCall {
     private BlockPos lastGround;
 
     BroomFlight(ServerPlayer player, Caller caller) {
-        super(player, caller, caller.amount() * SECOND + LONGEST_LANDING, false);
+        this(player, caller, caller.amount() * SECOND);
+    }
+
+    /** @param ticks until it lands */
+    public BroomFlight(ServerPlayer player, Caller caller, int ticks) {
+        super(player, caller, ticks + LONGEST_LANDING, false);
         lastGround = player.blockPosition();
         player.stopRiding();
-        broom = new BroomRide(level(), player, Apparition.itemOf(withoutWisp(caller.spirit())));
+        broom = new BroomRide(level(), player, ridden(caller.spirit()));
         level().addFreshEntity(broom);
         player.startRiding(broom, true, true);
         level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1, 0.6F);
     }
 
-    /** It would burn right in the rider's face. */
-    private static Spirit withoutWisp(Spirit spirit) {
+    /** Without its wisp, which would burn right in the rider's face. */
+    public static ItemStack ridden(Spirit spirit) {
         var parts = new HashMap<>(spirit.face().parts());
         parts.remove(LookLayer.WISP);
-        return spirit.withFace(new Look(parts));
+        return Apparition.itemOf(spirit.withFace(new Look(parts)));
     }
 
     /** Standing up, because somebody who crawls through a hole can't fly there. */
-    static boolean hasRoom(ServerPlayer player) {
+    public static boolean hasRoom(ServerPlayer player) {
         return player.level().noCollision(player, ModEntities.BROOM_RIDE.get().getDimensions().makeBoundingBox(player.position()));
     }
 
     @Override
-    boolean act() {
+    protected boolean act() {
         if (player.getVehicle() != broom) return false;
         broom.stay();
         level().sendParticles(ParticleTypes.CLOUD, broom.getX(), broom.getY() + 0.4, broom.getZ(), 1, 0.1, 0.1, 0.1, 0.01);
@@ -80,7 +86,7 @@ final class BroomFlight extends RunningCall {
     }
 
     @Override
-    void end() {
+    public void end() {
         super.end();
         if (player.getVehicle() == broom) player.stopRiding();
         broom.discard();

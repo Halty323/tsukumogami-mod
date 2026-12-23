@@ -24,7 +24,8 @@ public final class ServerConfig {
         MIRROR("Mirrors copy ores, repeat hits and throw back damage"),
         LUTE("Lutes give more experience, charm monsters and make them sleepy"),
         SANDALS("Sandals let tools fly ahead, strike from afar and rescue the player from death"),
-        CALLS("Players can call their spirits with a key");
+        CALLS("Players can call their spirits with a key"),
+        DUETS("Two spirits that are friends do a duet when the player holds that key");
 
         private final String comment;
 

@@ -24,14 +24,14 @@ final class MirrorFight extends RunningCall {
     }
 
     @Override
-    boolean act() {
+    protected boolean act() {
         if (reflection.isRemoved()) return false;
         reflection.fight();
         return true;
     }
 
     @Override
-    void end() {
+    public void end() {
         super.end();
         if (!reflection.isRemoved()) shine();
         reflection.discard();

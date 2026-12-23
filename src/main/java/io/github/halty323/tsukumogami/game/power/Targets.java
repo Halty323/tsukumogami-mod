@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.power;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.ModAttachments;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
@@ -22,7 +23,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Targets {
     /** Too strong to change sides or to stand still. */
     private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Tsukumogami.id("bosses"));
-    private static final int MOST = 40;
+    /** Nothing handles more monsters at once. */
+    public static final int MOST = 40;
 
     private Targets() {}
 
@@ -31,7 +33,8 @@ public final class Targets {
      * those that fight for a player.
      */
     public static boolean isHostile(LivingEntity target, ServerPlayer player) {
-        if (!(target instanceof Enemy) || target.hasCustomName() || Charmed.isCharmed(target)) return false;
+        if (!(target instanceof Enemy) || target.hasCustomName() || Charmed.isCharmed(target)
+                || target.hasData(ModAttachments.IS_REFLECTION)) return false;
         if (target instanceof NeutralMob neutral) return neutral.isAngryAt(player, player.level());
         return !(target instanceof AbstractPiglin piglin) || piglin.getTarget() != null;
     }
@@ -47,7 +50,7 @@ public final class Targets {
     public static boolean isFairGame(ServerPlayer player, LivingEntity target) {
         if (target instanceof Player other) return player.canHarmPlayer(other);
         return !(target instanceof AbstractVillager) && !(target instanceof OwnableEntity pet && pet.getOwnerReference() != null)
-                && !Charmed.isCharmed(target);
+                && !Charmed.isCharmed(target) && !target.hasData(ModAttachments.IS_REFLECTION);
     }
 
     public static boolean isBoss(Entity target) {

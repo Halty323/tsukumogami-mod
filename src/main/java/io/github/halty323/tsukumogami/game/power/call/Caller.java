@@ -30,6 +30,11 @@ public record Caller(EquipmentSlot slot, Spirit spirit, int level, Call call) {
         return SLOTS.stream().flatMap(slot -> of(player, slot).stream()).findFirst();
     }
 
+    /** Everybody who could come. */
+    public static List<Caller> all(Player player) {
+        return SLOTS.stream().flatMap(slot -> of(slot, player.getItemBySlot(slot)).stream()).toList();
+    }
+
     /** A friend of the same kind helps. */
     private static Optional<Caller> of(Player player, EquipmentSlot slot) {
         return of(slot, player.getItemBySlot(slot)).map(caller -> BondKeeper.bestFriend(player, caller.spirit(), caller.spirit().kind()::equals).isEmpty()

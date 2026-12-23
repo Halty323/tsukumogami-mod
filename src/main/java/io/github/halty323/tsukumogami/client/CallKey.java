@@ -27,8 +27,34 @@ final class CallKey {
         event.register(KEY);
     }
 
+    /** How long to hold the key for a duet. */
+    static final int HOLD_TICKS = 20;
+    /** Since the key was pressed, or -1. */
+    private static int held = -1;
+
+    /** From 0 to 1. */
+    static float held(float partialTick) {
+        return held < 0 ? 0 : Math.min(1, (held + partialTick) / HOLD_TICKS);
+    }
+
+    /** While a duet is possible, it's not clear before the key is let go what the player wants. */
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
-        while (KEY.consumeClick()) if (Minecraft.getInstance().player != null) ClientPacketDistributor.sendToServer(new CallSpirit());
+        boolean isPressed = false;
+        while (KEY.consumeClick()) isPressed = true;
+        if (Minecraft.getInstance().player == null) {
+            held = -1;
+        } else if (held >= 0) {
+            if (!KEY.isDown()) call(false);
+            else if (++held >= HOLD_TICKS) call(true);
+        } else if (isPressed) {
+            if (CallHud.isDuetReady()) held = 0;
+            else call(false);
+        }
+    }
+
+    private static void call(boolean isDuet) {
+        held = -1;
+        ClientPacketDistributor.sendToServer(new CallSpirit(isDuet));
     }
 }

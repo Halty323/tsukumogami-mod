@@ -54,7 +54,7 @@ public final class Calls {
         if (resting > 0 && !atOnce && !isFree) {
             return tell(player, "resting", Speech.nameOf(caller.spirit()), Mth.positiveCeilDiv((int) resting, SECOND));
         }
-        end(player, running -> running.caller.call() == caller.call());
+        end(player, running -> running.isBy(caller));
         if (!start(player, caller)) return false;
         if (!isFree) {
             Speech.sayLine(player, caller.spirit(), LineUse.CALL, RNG);
@@ -91,12 +91,12 @@ public final class Calls {
         return true;
     }
 
-    static boolean tell(ServerPlayer player, String key, Object... parts) {
+    public static boolean tell(ServerPlayer player, String key, Object... parts) {
         player.sendOverlayMessage(Component.translatable("tsukumogami.call." + key, parts));
         return false;
     }
 
-    private static void end(ServerPlayer player, Predicate<RunningCall> which) {
+    public static void end(ServerPlayer player, Predicate<RunningCall> which) {
         player.getData(ModAttachments.RUNNING_CALLS).removeIf(running -> {
             if (!which.test(running)) return false;
             running.end();

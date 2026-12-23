@@ -97,6 +97,14 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<BondKeeper.Company>> COMPANY = ATTACHMENTS.register("company",
             () -> AttachmentType.builder(() -> new BondKeeper.Company()).build());
 
+    /** On a monster that is only the reflection of another one. Saved, so that no leftover ever comes to life. */
+    public static final Supplier<AttachmentType<Boolean>> IS_REFLECTION = ATTACHMENTS.register("is_reflection",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("is_reflection")).build());
+
+    /** On a projectile that hit a dome of mirrors: how many times its damage it does now. Not saved. */
+    public static final Supplier<AttachmentType<Float>> THROWN_BACK = ATTACHMENTS.register("thrown_back",
+            () -> AttachmentType.builder(() -> 1F).build());
+
     /** Which duets the player has seen, for the book. */
     public static final Supplier<AttachmentType<List<Duet>>> DUETS_SEEN = ATTACHMENTS.register("duets_seen",
             () -> AttachmentType.<List<Duet>>builder(() -> List.of())

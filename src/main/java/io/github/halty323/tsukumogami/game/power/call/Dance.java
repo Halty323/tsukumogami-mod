@@ -8,15 +8,14 @@ import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.power.Targets;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.level.block.state.properties.Half;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
@@ -44,7 +43,6 @@ public final class Dance extends RunningCall {
     private static final int[] MELODY = {9, 10, 14, 16, 17, 16, 14, 10, 9, 5, 9, 10, 16, 14, 10, 9};
 
     private final List<LivingEntity> dancers;
-    private int note;
 
     Dance(ServerPlayer player, Caller caller) {
         super(player, caller, caller.amount() * SECOND, true);
@@ -57,6 +55,16 @@ public final class Dance extends RunningCall {
         }
     }
 
+    /** Keeps a monster from fighting without making it weaker. */
+    public static void distract(LivingEntity monster, int ticks) {
+        monster.setData(ModAttachments.DANCES, new Steps(monster.level().getGameTime() + ticks, 0));
+    }
+
+    public static void letGo(LivingEntity monster) {
+        monster.removeData(ModAttachments.DANCES);
+        monster.removeEffect(ModEffects.DANCING);
+    }
+
     static boolean isNeeded(ServerPlayer player) {
         return !guests(player).isEmpty();
     }
@@ -67,16 +75,20 @@ public final class Dance extends RunningCall {
     }
 
     @Override
-    boolean act() {
-        if (ticksLeft % TICKS_BETWEEN_NOTES == 0) {
-            float pitch = (float) Math.pow(2, (MELODY[note++ % MELODY.length] - 12) / 12.0);
-            level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BANJO.value(), SoundSource.PLAYERS, 1.5F, pitch);
-        }
-        for (var dancer : dancers) if (dancer.isAlive()) dance(dancer);
+    protected boolean act() {
+        play(player, ticksLeft);
+        for (var dancer : dancers) if (dancer.isAlive()) step(dancer, ticksLeft);
         return true;
     }
 
-    private void dance(LivingEntity dancer) {
+    /** One note of the melody now and then. */
+    public static void play(ServerPlayer player, int ticksLeft) {
+        if (ticksLeft % TICKS_BETWEEN_NOTES != 0) return;
+        float pitch = (float) Math.pow(2, (MELODY[MELODY.length - 1 - ticksLeft / TICKS_BETWEEN_NOTES % MELODY.length] - 12) / 12.0);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BANJO.value(), SoundSource.PLAYERS, 1.5F, pitch);
+    }
+
+    public static void step(LivingEntity dancer, int ticksLeft) {
         boolean isBoss = Targets.isBoss(dancer);
         if (!isBoss) {
             if (dancer instanceof Mob mob) {
@@ -92,17 +104,14 @@ public final class Dance extends RunningCall {
             }
         }
         if ((ticksLeft + dancer.getId()) % TICKS_BETWEEN_NOTES == 0) {
-            level().sendParticles(ParticleTypes.NOTE, dancer.getX(), dancer.getY(1) + 0.4, dancer.getZ(), 1, 0.3, 0.1, 0.3, 1);
+            ((ServerLevel) dancer.level()).sendParticles(ParticleTypes.NOTE, dancer.getX(), dancer.getY(1) + 0.4, dancer.getZ(), 1, 0.3, 0.1, 0.3, 1);
         }
     }
 
     @Override
-    void end() {
+    public void end() {
         super.end();
-        for (var dancer : dancers) {
-            dancer.removeData(ModAttachments.DANCES);
-            dancer.removeEffect(ModEffects.DANCING);
-        }
+        dancers.forEach(Dance::letGo);
     }
 
     public static boolean isDancing(LivingEntity entity) {

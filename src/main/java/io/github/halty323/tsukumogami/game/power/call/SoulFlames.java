@@ -50,12 +50,12 @@ final class SoulFlames extends RunningCall {
     }
 
     @Override
-    boolean act() {
+    protected boolean act() {
         if (flamesLeft > 0 && ticksLeft % TICKS_BETWEEN_FLAMES == 0) {
             var targets = targets(player);
             if (!targets.isEmpty()) {
                 // Each one gets a flame before the first one gets its second.
-                flying.add(new Flame(spirit(), targets.get((caller.amount() - flamesLeft) % targets.size())));
+                flying.add(new Flame(spirit(), targets.get((caller().amount() - flamesLeft) % targets.size())));
                 flamesLeft--;
                 level().playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.2F, 1.5F);
             }
