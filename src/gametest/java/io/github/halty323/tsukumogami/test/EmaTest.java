@@ -5,10 +5,12 @@ import static io.github.halty323.tsukumogami.test.PlaceTest.workplace;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.machine.Action;
 import io.github.halty323.tsukumogami.core.machine.Carrying;
 import io.github.halty323.tsukumogami.core.machine.Condition;
+import io.github.halty323.tsukumogami.core.machine.PaperWork;
 import io.github.halty323.tsukumogami.core.machine.Problem;
 import io.github.halty323.tsukumogami.core.machine.Sentence;
 import io.github.halty323.tsukumogami.core.machine.Target;
@@ -58,6 +60,7 @@ final class EmaTest {
         tests.put("ema.plaque_copies_its_sentence", MachineStage.with(EmaTest::plaqueCopiesItsSentence));
         tests.put("ema.hangs_in_front_when_the_lid_has_no_room", MachineStage.with(EmaTest::hangsInFrontWhenTheLidHasNoRoom));
         tests.put("ema.says_what_is_wrong", MachineStage.with(EmaTest::saysWhatIsWrong));
+        tests.put("ema.too_many_say_it", MachineStage.with(EmaTest::tooManySayIt));
         tests.put("ema.every_item_has_a_group", EmaTest::everyItemHasAGroup);
     }
 
@@ -131,6 +134,8 @@ final class EmaTest {
                 "{action:{id:'bring'},target:{id:'everything'},conditions:[{id:'fewer',fields:[0]}]}",
                 "{action:{id:'bring'},target:{id:'everything'},conditions:[{id:'fewer',fields:[10000]}]}",
                 "{action:{id:'bring'},target:{id:'these',fields:[['a','b','c','d','e','f','g','h','i','j']]},conditions:[{id:'always'}]}",
+                "{action:{id:'bring'},target:{id:'these',fields:[['Not Valid']]},conditions:[{id:'always'}]}",
+                "{action:{id:'bring'},target:{id:'group',fields:['Not Valid']},conditions:[{id:'always'}]}",
                 "{action:{id:'bring'},target:{id:'everything'},conditions:[{id:'day'},{id:'rain'},{id:'always'},{id:'night'}]}")) {
             stage.helper.assertTrue(Sentences.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(bad)).isError(), "accepted: " + bad);
         }
@@ -262,6 +267,36 @@ final class EmaTest {
         ShrineTest.use(stage.player, stage.center, ItemStack.EMPTY);
         stage.helper.assertTrue(stand.item().isEmpty(), "the spirit still sits there");
         problem(stage, takes, Problem.NO_SPIRIT);
+    }
+
+    /** One place looks after 32 plaques and 3 spirits. Whoever is left out says so. */
+    private static void tooManySayIt(MachineStage stage) {
+        var stand = workplace(stage, SpiritKind.LANTERN);
+        for (int i = 0; i < 32; i++) {
+            stage.set(i % 8 - 4, 0, i / 8 * 2 - 3, Blocks.STONE);
+            hang(stage, i % 8 - 4, 0, i / 8 * 2 - 3, Direction.UP, say(PaperPeopleTest.paper(PaperWork.Task.BREAK, 1), new Target.All("every_block")));
+        }
+        place(stand);
+        stage.set(4, 0, 4, Blocks.CHEST);
+        var last = hang(stage, 4, 0, 4, Direction.UP, say(Carrying.LEAVE, EVERYTHING));
+        problem(stage, last, Problem.ONE_TOO_MANY);
+        var menu = (YorishiroMenu) stand.createMenu(1, stage.player.getInventory(), stage.player);
+        // An empty stand keeps nobody from working.
+        for (int i = 0; i < 3; i++) PlaceTest.stand(stage, i - 1, 3, 0);
+        for (int i = 0; i < 3; i++) {
+            var other = PlaceTest.stand(stage, i - 1, 4, 4);
+            place(stand);
+            stage.equal(says(menu).contains("spirits_too_many"), false, "one too many, but there are only " + (i + 1));
+            other.setItem(BenchTest.spiritGear(BodyType.PICKAXE, SpiritKind.BROOM, 10 + i));
+        }
+        place(stand);
+        stage.equal(says(menu).contains("spirits_too_many"), true, "four spirits, but nobody says that it's one too many");
+        menu.removed(stage.player);
+    }
+
+    private static String says(YorishiroMenu menu) {
+        for (int i = 0; i < 20; i++) menu.broadcastChanges();
+        return menu.contents().toString();
     }
 
     private static void problem(MachineStage stage, EmaBlockEntity plaque, Problem expected) {

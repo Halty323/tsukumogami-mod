@@ -247,6 +247,8 @@ On a **yorishiro**, a spirit works while you do something else. Work makes it as
 
 Up to 3 spirits share a place, each on its own yorishiro inside the same rope. They still play pranks there, but only funny ones, and they never touch your things.
 
+Everything in a place happens in the name of the player who seated the first spirit. On land that a mod or the spawn protection keeps this player from using, spirits don't open chests, and paper people don't touch blocks.
+
 ### Copies and the reflection
 
 A copy costs twice what the thing is worth, paid with other things, and at most half of it with one kind of thing. Dear things also want creatures that die inside the rope.

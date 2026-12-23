@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
@@ -57,6 +58,8 @@ public final class Place {
     static final int MOST_PLAQUES = 32;
     static final int MOST_SPIRITS = 3;
     private static final int TICKS_BETWEEN_LOOKS = 20;
+    /** Land can change hands, but not every second. */
+    private static final int TICKS_BETWEEN_QUESTIONS = 600;
     /** How far the work of a single plaque reaches. */
     private static final int NEAR_A_PLAQUE = 8;
     /** A chest is only touched when these blocks around it are loaded, because its other half or a plaque may be there. */
@@ -90,6 +93,11 @@ public final class Place {
     private final Stores stores;
     private final MirrorWork mirror;
     private final List<Work> works;
+    private final Hands hands;
+    /** Whether the owner may open what stands there. */
+    private final Map<BlockPos, Boolean> mayOpen = new HashMap<>();
+    private @Nullable UUID askedFor;
+    private int ticksUntilQuestions;
     private Homes homes;
     private int nextId;
     private int ticksUntilLook;
@@ -97,14 +105,18 @@ public final class Place {
     private Map<Integer, Storage> byId = Map.of();
     private List<YorishiroBlockEntity> stands = List.of();
     private List<Hung> plaques = List.of();
+    /** Those that nobody reads, because there are too many. */
+    private List<EmaBlockEntity> unread = List.of();
     private List<BlockPos> machines = List.of();
     private boolean hasTooMany;
+    private boolean hasTooManySpirits;
 
     Place(ServerLevel level, YorishiroBlockEntity stand, BoundingBox box) {
         this.level = level;
         this.stand = stand;
         this.box = box;
         homes = remembered(stand.homes());
+        hands = new Hands(level);
         cranes = new Cranes(level, this);
         pranks = new MachinePranks(level, this);
         talk = new WorkTalk(this);
@@ -149,6 +161,7 @@ public final class Place {
     }
 
     void tick() {
+        ticksUntilQuestions--;
         if (--ticksUntilLook <= 0) lookAgain();
         // Everybody holds their breath.
         if (isInDuel()) return;
@@ -208,7 +221,7 @@ public final class Place {
         return Optional.ofNullable(byId.get(id));
     }
 
-    /** The one with the rope comes first. */
+    /** The one with the rope comes first. Spirits sit only on the first three, all others are empty. */
     public List<YorishiroBlockEntity> stands() {
         return stands;
     }
@@ -221,6 +234,11 @@ public final class Place {
     /** Whether there are more containers than one place can look after. */
     public boolean hasTooMany() {
         return hasTooMany;
+    }
+
+    /** Whether somebody sits here who is one too many, and only watches. */
+    public boolean hasTooManySpirits() {
+        return hasTooManySpirits;
     }
 
     /** Those that sit here and are awake. */
@@ -311,13 +329,19 @@ public final class Place {
             }
         }
         found.sort(Comparator.comparingDouble(entity -> entity.getBlockPos().distSqr(stand.getBlockPos())));
-        stands = found.stream().filter(one -> one instanceof YorishiroBlockEntity && box.isInside(one.getBlockPos()))
-                .map(YorishiroBlockEntity.class::cast).limit(MOST_SPIRITS).toList();
+        var allStands = found.stream().filter(one -> one instanceof YorishiroBlockEntity && box.isInside(one.getBlockPos()))
+                .map(YorishiroBlockEntity.class::cast).toList();
+        var spirits = allStands.stream().filter(one -> !one.item().isEmpty()).limit(MOST_SPIRITS).toList();
+        stands = allStands.stream().filter(one -> one.item().isEmpty() || spirits.contains(one)).toList();
+        hasTooManySpirits = stands.size() < allStands.size();
+        askAgainForOthers();
         machines = found.stream().filter(one -> one.getBlockState().is(Rows.KEEPS_THE_BEAT) && box.isInside(one.getBlockPos())).map(BlockEntity::getBlockPos).toList();
         // A plaque in front of the last chest hangs outside of the rope.
         var written = found.stream().filter(one -> one instanceof EmaBlockEntity plaque && box.isInside(plaque.hangsOn()) && plaque.sentence().isPresent())
                 .map(EmaBlockEntity.class::cast).toList();
-        var inOrder = inOrder(written);
+        var all = inOrder(written);
+        var inOrder = all.stream().limit(MOST_PLAQUES).toList();
+        unread = all.stream().skip(MOST_PLAQUES).toList();
         containers = containersIn(found.stream().filter(one -> box.isInside(one.getBlockPos())).toList(), inOrder);
         var known = new HashMap<Integer, Storage>();
         for (var container : containers) known.put(container.id(), container);
@@ -333,7 +357,7 @@ public final class Place {
             if (!order.contains(plaque.getBlockPos())) order.add(plaque.getBlockPos());
         }
         stand.arrange(order);
-        return written.stream().sorted(Comparator.comparingInt(plaque -> order.indexOf(plaque.getBlockPos()))).limit(MOST_PLAQUES).toList();
+        return written.stream().sorted(Comparator.comparingInt(plaque -> order.indexOf(plaque.getBlockPos()))).toList();
     }
 
     private int storageOf(EmaBlockEntity plaque) {
@@ -396,6 +420,11 @@ public final class Place {
         return true;
     }
 
+    /** Whether it isn't loaded right now. That can have changed since the last look. */
+    boolean isFar(Storage storage) {
+        return storage.isFar() || !isReachable(storage.pos());
+    }
+
     private @Nullable BlockPos otherHalf(BlockPos pos, BlockState state) {
         if (!(state.getBlock() instanceof ChestBlock) || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE) return null;
         var other = ChestBlock.getConnectedBlockPos(pos, state);
@@ -410,16 +439,29 @@ public final class Place {
         return !box.isInside(other) && other.compareTo(pos) < 0 && Places.of(level).overlaps(new BoundingBox(other), stand.getBlockPos());
     }
 
-    /** Never a chest whose treasure nobody has seen yet, and never a locked one. */
+    /** Never a chest whose treasure nobody has seen yet, never a locked one, and never one on the land of somebody else. */
     private boolean mayTouch(BlockPos pos) {
         var entity = level.getBlockEntity(pos);
-        return !(entity instanceof RandomizableContainer treasure && treasure.getLootTable() != null)
-                && !(entity instanceof BaseContainerBlockEntity container && container.isLocked());
+        if (entity instanceof RandomizableContainer treasure && treasure.getLootTable() != null) return false;
+        if (entity instanceof BaseContainerBlockEntity container && container.isLocked()) return false;
+        var known = mayOpen.get(pos);
+        if (known != null) return known;
+        boolean mayOpenIt = hands.mayOpen(askedFor, pos);
+        mayOpen.put(pos.immutable(), mayOpenIt);
+        return mayOpenIt;
+    }
+
+    private void askAgainForOthers() {
+        var owner = owner();
+        if (ticksUntilQuestions > 0 && Objects.equals(owner, askedFor)) return;
+        ticksUntilQuestions = TICKS_BETWEEN_QUESTIONS;
+        askedFor = owner;
+        mayOpen.clear();
     }
 
     /** Whether it's still there, and may be touched. Things can change between two looks. */
     boolean isStillThere(Storage storage) {
-        if (storage.isFar() || !isReachable(storage.pos()) || !mayTouch(storage.pos())) return false;
+        if (isFar(storage) || !mayTouch(storage.pos())) return false;
         var state = level.getBlockState(storage.pos());
         if (storage.isMachine() == state.is(SORTED)) return false;
         var other = storage.isMachine() ? null : otherHalf(storage.pos(), state);
@@ -510,7 +552,8 @@ public final class Place {
 
     /** Why this plaque doesn't do what it says. */
     Optional<Problem> problem(EmaBlockEntity plaque) {
-        if (ticksUntilLook <= 0 || plaques.stream().noneMatch(hung -> hung.plaque() == plaque)) lookAgain();
+        if (ticksUntilLook <= 0 || plaques.stream().noneMatch(hung -> hung.plaque() == plaque) && !unread.contains(plaque)) lookAgain();
+        if (unread.contains(plaque)) return Optional.of(Problem.ONE_TOO_MANY);
         for (int i = 0; i < plaques.size(); i++) {
             var hung = plaques.get(i);
             if (hung.plaque() != plaque) continue;

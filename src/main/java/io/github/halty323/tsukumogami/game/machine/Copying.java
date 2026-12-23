@@ -6,17 +6,20 @@ import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.machine.copy.CopyMark;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.references.ItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.entity.PotDecorations;
 
 /** What a mirror can copy at all, and what it takes for it. */
 public final class Copying {
@@ -53,7 +56,12 @@ public final class Copying {
         var arrows = stack.get(DataComponents.CHARGED_PROJECTILES);
         return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().findAny().isPresent()
                 || bundle != null && !bundle.isEmpty() || bees != null && !bees.bees().isEmpty() || arrows != null && !arrows.isEmpty()
-                || FULL_OF_SOMETHING.stream().anyMatch(stack::has);
+                || isMadeOfSherds(stack.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY)) || FULL_OF_SOMETHING.stream().anyMatch(stack::has);
+    }
+
+    /** Whoever breaks a pot gets all of them back. */
+    private static boolean isMadeOfSherds(PotDecorations pot) {
+        return Stream.of(pot.front(), pot.back(), pot.left(), pot.right()).flatMap(Optional::stream).anyMatch(side -> !side.item().is(ItemIds.BRICK));
     }
 
     /** Whether there's only data on it that the mirror knows: Minecraft's own. Gear with parts, upgrades or a past isn't ordinary either. */

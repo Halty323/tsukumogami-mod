@@ -159,12 +159,12 @@ public final class Cranes {
             }
         }
         for (var storage : place.containers()) {
-            if (!storage.isFar() && level.getBlockState(storage.pos()).getValueOrElse(BlockStateProperties.OPEN, false)) openAt.put(storage.id(), now);
+            if (!place.isFar(storage) && level.getBlockState(storage.pos()).getValueOrElse(BlockStateProperties.OPEN, false)) openAt.put(storage.id(), now);
         }
     }
 
     private boolean isOpenedBy(ServerPlayer player, Storage storage) {
-        if (storage.isFar() || !storage.pos().closerToCenterThan(player.position(), OPEN_DISTANCE)) return false;
+        if (!storage.pos().closerToCenterThan(player.position(), OPEN_DISTANCE) || place.isFar(storage)) return false;
         for (var half : storage.halves()) {
             var entity = level.getBlockEntity(half);
             if (player.containerMenu instanceof BookMachineMenu<?> machine && machine.machine() == entity) return true;

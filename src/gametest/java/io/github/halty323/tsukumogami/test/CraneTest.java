@@ -16,6 +16,7 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.machine.Carrying;
 import io.github.halty323.tsukumogami.core.machine.Condition;
+import io.github.halty323.tsukumogami.core.machine.Problem;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.machine.Ema;
 import io.github.halty323.tsukumogami.game.machine.EmaBlockEntity;
@@ -23,9 +24,13 @@ import io.github.halty323.tsukumogami.game.machine.MachineItems;
 import io.github.halty323.tsukumogami.game.machine.YorishiroBlockEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -53,7 +58,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -71,6 +79,7 @@ final class CraneTest {
         tests.put("crane.taken_item_makes_the_crane_shrug", MachineStage.with(CraneTest::takenItemMakesTheCraneShrug));
         tests.put("crane.open_chest_is_left_alone", MachineStage.with(CraneTest::openChestIsLeftAlone));
         tests.put("crane.unloaded_half_keeps_its_homes", CraneTest::unloadedHalfKeepsItsHomes);
+        tests.put("crane.protected_chests_are_left_alone", MachineStage.with(CraneTest::protectedChestsAreLeftAlone));
         tests.put("crane.restart_in_the_middle_loses_nothing", MachineStage.with(CraneTest::restartInTheMiddleLosesNothing));
         tests.put("crane.broken_chest_in_the_middle_loses_nothing", MachineStage.with(CraneTest::brokenChestInTheMiddleLosesNothing));
         tests.put("crane.sided_containers_are_respected", MachineStage.with(CraneTest::sidedContainersAreRespected));
@@ -160,6 +169,33 @@ final class CraneTest {
         stage.player.closeContainer();
     }
 
+    /** A chest on the land of somebody else. Other mods protect it against clicks, and cranes ask the same way. */
+    private static void protectedChestsAreLeftAlone(MachineStage stage) {
+        var stand = workplace(stage, SpiritKind.LANTERN);
+        var theirs = chest(stage, 3, 0, 0);
+        var ours = chest(stage, -3, 0, 0);
+        theirs.setItem(4, new ItemStack(Items.DIAMOND, 5));
+        hang(stage, -3, 0, 0, Direction.UP, say(Carrying.BRING, these(Items.DIAMOND)));
+        var hung = hang(stage, 3, 0, 0, Direction.UP, say(Carrying.TAKE, these(Items.DIAMOND)));
+        var asked = new HashSet<UUID>();
+        Consumer<PlayerInteractEvent.RightClickBlock> landlord = event -> {
+            if (!event.getPos().equals(stage.at(3, 0, 0))) return;
+            asked.add(event.getEntity().getUUID());
+            event.setCanceled(true);
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.RightClickBlock.class, landlord);
+        try {
+            work(stage, stand, 200);
+            stage.equal(count(theirs, Items.DIAMOND), 5, "diamonds of somebody else");
+            stage.equal(asked, Set.of(stage.player.getUUID()), "in whose name they ask");
+            stage.equal(hung.problem(), Optional.of(Problem.OFF_LIMITS), "what the plaque says");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(landlord);
+        }
+        work(stage, stand, 1_200);
+        stage.equal(count(ours, Items.DIAMOND), 5, "diamonds when it's allowed again");
+    }
+
     /** Far away from all other tests, where nothing else keeps the world loaded. */
     private static void unloadedHalfKeepsItsHomes(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -186,11 +222,23 @@ final class CraneTest {
         near.setItem(0, new ItemStack(Items.DIRT, 5));
         near.setItem(1, new ItemStack(Items.STONE, 64));
         ((Container) level.getBlockEntity(far)).setItem(9, new ItemStack(Items.DIRT, 50));
-        tick(stand, 400);
+        // They look around every 20 ticks. They just did, so the chest is gone before they do it again.
+        tick(stand, 401);
         helper.assertValueEqual(count((Container) level.getBlockEntity(far), Items.DIRT), 55, "dirt far away");
+        Runnable homesAreSaved = () -> helper.assertTrue(String.valueOf(stand.saveWithFullMetadata(level.registryAccess()).get("homes"))
+                .contains(String.valueOf(far.getX())), "the chest far away has no home anymore");
+        homesAreSaved.run();
         helper.startSequence().thenWaitUntil(() -> {
             helper.assertTrue(level.getChunkSource().getChunkNow(far.getX() >> 4, far.getZ() >> 4) == null, "still loaded");
         }).thenExecute(() -> {
+            // Nobody has looked around since then. The cranes think at once when the clock runs backwards.
+            var data = (ServerLevelData) level.getLevelData();
+            long now = data.getGameTime();
+            data.setGameTime(now - 1_000);
+            tick(stand, 1);
+            data.setGameTime(now);
+            helper.assertTrue(level.getChunkSource().getChunkNow(far.getX() >> 4, far.getZ() >> 4) == null, "it loads the world again at once");
+            homesAreSaved.run();
             // As if the player had come home from a long journey: the world is loaded again, but only half of the room.
             var saved = stand.saveWithFullMetadata(level.registryAccess());
             var again = (YorishiroBlockEntity) BlockEntity.loadStatic(middle, stand.getBlockState(), saved, level.registryAccess());

@@ -23,6 +23,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -67,8 +68,10 @@ public final class Values extends SimpleJsonResourceReloadListener<Map<ExtraCode
         return known(level).of(id(stack.getItem())).orElse(0) + levels(stack) * PER_ENCHANTMENT_LEVEL;
     }
 
-    /** A worn tool pays only for what is left of it. */
-    static double offered(ServerLevel level, ItemStack stack) {
+    /** A worn tool pays only for what is left of it, and a bottle of water only for the bottle. */
+    public static double offered(ServerLevel level, ItemStack stack) {
+        var potion = stack.get(DataComponents.POTION_CONTENTS);
+        if (potion != null && !potion.hasEffects()) return of(level, new ItemStack(stack.is(Items.TIPPED_ARROW) ? Items.ARROW : Items.GLASS_BOTTLE));
         double part = stack.isDamageableItem() ? 1 - stack.getDamageValue() / (double) stack.getMaxDamage() : 1;
         return of(level, stack) * part;
     }

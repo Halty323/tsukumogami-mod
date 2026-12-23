@@ -29,7 +29,9 @@ public enum Problem {
     /** Sandals only send something when the second one sits somewhere else. */
     NO_OTHER_SANDAL,
     /** The settings of this world say that spirits don't do this here. */
-    SWITCHED_OFF;
+    SWITCHED_OFF,
+    /** Too many others hang here already. */
+    ONE_TOO_MANY;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

@@ -105,6 +105,7 @@ public final class YorishiroMenu extends AbstractContainerMenu {
             return Status.bad("full", BuiltInRegistries.ITEM.getValue(Identifier.parse(tooMuch.get())).getDefaultInstance().getItemName());
         }
         if (place.hasTooMany()) return Status.bad("too_many", containers);
+        if (place.hasTooManySpirits()) return Status.bad("spirits_too_many", Place.MOST_SPIRITS);
         var what = place.cranes().isWorking() ? "working" : "tidy";
         return new Status(Component.translatable("tsukumogami.place." + what, containers, place.cranes().count()), true);
     }

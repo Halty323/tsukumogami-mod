@@ -58,7 +58,7 @@ final class Shelves {
     Room room(List<Plaque> plaques, Predicate<Storage> isBlocked) {
         var chests = new ArrayList<ChestView>();
         for (var storage : place.containers()) {
-            if (storage.isFar()) {
+            if (place.isFar(storage)) {
                 chests.add(new ChestView(storage.id(), storage.isMachine(), List.of(), true, ChestView.Door.OPEN));
                 continue;
             }

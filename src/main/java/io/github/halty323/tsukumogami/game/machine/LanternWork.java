@@ -45,6 +45,7 @@ import org.jspecify.annotations.Nullable;
 final class LanternWork implements Work {
     private static final int[] TICKS_PER_MONSTER = {160, 160, 120, 80, 40};
     static final int MOST_ALIVE = 16;
+    private static final int STILL_CLOSE = 32;
     private static final double PLAYER_NEAR = 64;
     /** Nobody appears right in front of a player. */
     private static final double TOO_CLOSE = 3;
@@ -89,7 +90,7 @@ final class LanternWork implements Work {
         var tasks = place.tasks(SpiritWork.LURE::equals);
         var stand = Vec3.atCenterOf(place.stand().getBlockPos());
         if (tasks.isEmpty() || level.getDifficulty() == Difficulty.PEACEFUL || !level.hasNearbyAlivePlayer(stand.x, stand.y, stand.z, PLAYER_NEAR)
-                || monsters(place.box(), monster -> true).size() >= MOST_ALIVE) return;
+                || isCrowded()) return;
         for (int i = 0; i < tasks.size(); i++) {
             var task = tasks.get(Math.floorMod(nextTask++, tasks.size()));
             var area = place.areaOf(task);
@@ -97,6 +98,13 @@ final class LanternWork implements Work {
             var kinds = kinds(task.target());
             if (!kinds.isEmpty() && appear(kinds.get(level.getRandom().nextInt(kinds.size())), area)) return;
         }
+    }
+
+    /** Also counts those that it has called and that have walked away. If it didn't, more and more of them would come. */
+    private boolean isCrowded() {
+        var box = place.box();
+        return monsters(box.inflatedBy(STILL_CLOSE), monster -> box.isInside(monster.blockPosition())
+                || monster.hasData(ModAttachments.IS_LURED) && Places.of(level).standAround(monster.blockPosition()).isEmpty()).size() >= MOST_ALIVE;
     }
 
     private List<EntityType<?>> kinds(Target target) {

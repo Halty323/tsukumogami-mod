@@ -145,6 +145,13 @@ final class LanternUmbrellaTest {
         stage.equal(mobs(stage).size(), 1, "monsters after 2 more seconds");
         work(stage, stand, 1_200);
         stage.equal(mobs(stage).size(), 16, "monsters after a minute");
+        // Those that have walked out of the rope still count.
+        mobs(stage).forEach(monster -> monster.setPos(monster.position().add(0, 12, 0)));
+        work(stage, stand, 400);
+        stage.equal(mobs(stage).size(), 0, "monsters while 16 stand outside");
+        stage.helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(stage.center).inflate(20)).forEach(Mob::discard);
+        work(stage, stand, 100);
+        stage.helper.assertFalse(mobs(stage).isEmpty(), "nobody comes anymore");
         // Nobody comes while nobody is there.
         mobs(stage).forEach(Mob::discard);
         stage.player.setPos(stage.player.position().add(100, 0, 0));

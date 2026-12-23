@@ -99,6 +99,14 @@ final class Hands {
         return level.isLoaded(pos) && level.mayInteract(player(owner, pos, Direction.DOWN, ItemStack.EMPTY), pos);
     }
 
+    /** Whether the owner could open a chest or a machine. Mods that protect land refuse the click. */
+    boolean mayOpen(@Nullable UUID owner, BlockPos pos) {
+        if (!mayTouch(owner, pos)) return false;
+        var click = CommonHooks.onRightClickBlock(player(owner, pos, Direction.DOWN, ItemStack.EMPTY), InteractionHand.MAIN_HAND, pos,
+                new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false));
+        return !click.isCanceled() && !click.getUseBlock().isFalse();
+    }
+
     /** @return what comes out of it */
     Result breakBlock(@Nullable UUID owner, BlockPos pos, Direction looks) {
         if (!mayTouch(owner, pos)) return Result.NOTHING;

@@ -16,6 +16,7 @@ import java.util.Optional;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 
 /** Saves and sends what stands on plaques. A sentence with a part that nobody knows is refused, and so are numbers that make no sense. */
 public final class Sentences {
@@ -45,6 +46,7 @@ public final class Sentences {
             var filled = new ArrayList<Field>();
             for (int i = 0; i < wanted.size(); i++) {
                 var field = fields.get(i);
+                if (!isNamed(field)) return DataResult.error(() -> "Nothing can have that name: " + field);
                 if (wanted.get(i).getClass() != field.getClass()) return DataResult.error(() -> "Wrong kind of field for " + id);
                 filled.add(switch (field) {
                     case Field.Number number -> number;
@@ -54,6 +56,15 @@ public final class Sentences {
             }
             return DataResult.success(known.get().with(filled));
         }
+    }
+
+    /** Every word on a plaque is the name of something, or could be. */
+    private static boolean isNamed(Field field) {
+        return switch (field) {
+            case Field.Number _ -> true;
+            case Field.Choice choice -> Identifier.tryParse(choice.chosen()) != null;
+            case Field.Items items -> items.ids().stream().allMatch(id -> Identifier.tryParse(id) != null);
+        };
     }
 
     private record WrittenSentence(Written action, Written target, List<Written> conditions) {

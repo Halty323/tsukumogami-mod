@@ -25,6 +25,7 @@ import io.github.halty323.tsukumogami.game.machine.YorishiroBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.Direction;
@@ -40,9 +41,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.entity.PotDecorations;
 
 /** The mirror: what things are worth, what it takes, and what comes out. */
 final class MirrorTest {
@@ -52,6 +57,7 @@ final class MirrorTest {
         tests.put("mirror.every_minecraft_item_has_a_value", MirrorTest::everyMinecraftItemHasAValue);
         tests.put("mirror.no_recipe_earns_anything", MirrorTest::noRecipeEarnsAnything);
         tests.put("mirror.spirits_and_full_boxes_refuse", MachineStage.with(MirrorTest::spiritsAndFullBoxesRefuse));
+        tests.put("mirror.water_is_worth_no_more_than_its_bottle", MirrorTest::waterIsWorthNoMoreThanItsBottle);
         tests.put("mirror.pets_never_count", MachineStage.with(MirrorTest::petsNeverCount));
         tests.put("mirror.price_is_taken_only_with_the_copy", MachineStage.with(MirrorTest::priceIsTakenOnlyWithTheCopy));
         tests.put("mirror.takes_only_what_it_needs", MachineStage.with(MirrorTest::takesOnlyWhatItNeeds));
@@ -103,6 +109,10 @@ final class MirrorTest {
         refuses(stage, BenchTest.spiritGear(BodyType.PICKAXE, SpiritKind.LANTERN, 3), true);
         for (var item : List.of(Items.EXPERIENCE_BOTTLE, Items.COMMAND_BLOCK, Items.SPAWNER, Items.COW_SPAWN_EGG, Items.DRAGON_EGG)) refuses(stage, new ItemStack(item), true);
         for (var item : List.of(Items.BUNDLE, Items.BEEHIVE, Items.CROSSBOW, Items.ELYTRA, Items.ENCHANTED_GOLDEN_APPLE)) refuses(stage, new ItemStack(item), false);
+        // Whoever breaks a pot gets back what it's made of.
+        refuses(stage, new ItemStack(Items.DECORATED_POT), false);
+        refuses(stage, pot(Items.BRICK), false);
+        refuses(stage, pot(Items.ANGLER_POTTERY_SHERD), true);
         // What it refuses never comes out, no matter how much it got.
         var stand = workplace(stage, SpiritKind.MIRROR);
         mood(stand, 100);
@@ -111,6 +121,26 @@ final class MirrorTest {
         stand.remember(stand.memory().with(rich()));
         work(stage, stand, 200);
         stage.equal(count(chest(stage, 3, 0, 0), Items.SHULKER_BOX), 1, "boxes");
+    }
+
+    private static ItemStack pot(Item side) {
+        var pot = new ItemStack(Items.DECORATED_POT);
+        var brick = Optional.of(new ItemStackTemplate(Items.BRICK));
+        pot.set(DataComponents.POT_DECORATIONS, new PotDecorations(brick, Optional.of(new ItemStackTemplate(side)), brick, brick));
+        return pot;
+    }
+
+    /** Everybody can fill as many bottles as they like. */
+    private static void waterIsWorthNoMoreThanItsBottle(GameTestHelper helper) {
+        var level = helper.getLevel();
+        double bottle = Values.of(level, new ItemStack(Items.GLASS_BOTTLE));
+        for (var item : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
+            for (var water : List.of(Potions.WATER, Potions.AWKWARD)) {
+                helper.assertValueEqual(Values.offered(level, PotionContents.createItemStack(item, water)), bottle, Component.literal(Values.id(item)));
+            }
+            helper.assertTrue(Values.offered(level, PotionContents.createItemStack(item, Potions.HEALING)) > 10 * bottle, "healing is worth nothing");
+        }
+        helper.succeed();
     }
 
     private static void refuses(MachineStage stage, ItemStack stack, boolean isRefused) {

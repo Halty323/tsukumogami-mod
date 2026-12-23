@@ -63,7 +63,7 @@ final class Stores {
     }
 
     private boolean isReady(Storage storage) {
-        return !storage.isFar() && !place.cranes().isBusy(storage) && place.isStillThere(storage);
+        return place.isStillThere(storage) && !place.cranes().isBusy(storage);
     }
 
     private List<Storage> chests() {
@@ -76,12 +76,13 @@ final class Stores {
     int count(Predicate<Item> wanted) {
         int count = 0;
         for (var storage : place.containers()) {
-            if (!storage.isMachine() && !storage.isFar()) count += count(storage, wanted);
+            if (!storage.isMachine()) count += count(storage, wanted);
         }
         return count;
     }
 
     int count(Storage storage, Predicate<Item> wanted) {
+        if (place.isFar(storage)) return 0;
         int count = 0;
         var slots = storage.slots(level);
         for (int slot = 0; slot < slots.size(); slot++) {
@@ -131,7 +132,7 @@ final class Stores {
     List<ItemStack> see(Optional<Storage> only, Predicate<ItemResource> wanted) {
         var seen = new ArrayList<ItemStack>();
         for (var storage : only.map(List::of).orElse(place.containers())) {
-            if (storage.isFar() || only.isEmpty() && storage.isMachine()) continue;
+            if (place.isFar(storage) || only.isEmpty() && storage.isMachine()) continue;
             var slots = storage.slots(level);
             for (int slot = 0; slot < slots.size(); slot++) {
                 var item = slots.getResource(slot);
