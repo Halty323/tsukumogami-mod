@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "S": "#minecraft:wooden_slabs",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "SGS",
+    " L ",
+    "SSS"
+  ],
+  "result": {
+    "id": "tsukumogami:yorishiro"
+  }
+}

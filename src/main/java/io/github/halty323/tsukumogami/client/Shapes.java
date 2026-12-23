@@ -96,6 +96,16 @@ final class Shapes {
         vertex(pose, buffer, corner.add(up, new Vector3f()), uv.u0, uv.v0, color, light, normal);
     }
 
+    /** A picture with any four corners: lower left, lower right, upper right, upper left. */
+    static void face(PoseStack.Pose pose, VertexConsumer buffer, Vector3f lowLeft, Vector3f lowRight, Vector3f highRight, Vector3f highLeft,
+                     Uv uv, int color, int lightLeft, int lightRight) {
+        var normal = pose.transformNormal(lowRight.sub(lowLeft, new Vector3f()).cross(highLeft.sub(lowLeft, new Vector3f())).normalize(), new Vector3f());
+        vertex(pose, buffer, lowLeft, uv.u0, uv.v1, color, lightLeft, normal);
+        vertex(pose, buffer, lowRight, uv.u1, uv.v1, color, lightRight, normal);
+        vertex(pose, buffer, highRight, uv.u1, uv.v0, color, lightRight, normal);
+        vertex(pose, buffer, highLeft, uv.u0, uv.v0, color, lightLeft, normal);
+    }
+
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, float u, float v, int color, int light, Vector3f normal) {
         var place = pose.pose().transformPosition(at, new Vector3f());
         buffer.addVertex(place.x(), place.y(), place.z(), color, u, v, OverlayTexture.NO_OVERLAY, light, normal.x(), normal.y(), normal.z());

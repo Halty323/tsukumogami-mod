@@ -123,7 +123,7 @@ public final class Codecs {
             RITUAL.optionalFieldOf("ritual").forGetter(Growth::ritual)
     ).apply(i, Growth::new));
 
-    static final MapCodec<Bonds> BONDS = RecordCodecBuilder.<Bond>create(i -> i.group(
+    public static final MapCodec<Bonds> BONDS = RecordCodecBuilder.<Bond>create(i -> i.group(
             UUIDUtil.STRING_CODEC.fieldOf("first").forGetter(Bond::first),
             UUIDUtil.STRING_CODEC.fieldOf("second").forGetter(Bond::second),
             Codec.INT.fieldOf("minutes").forGetter(Bond::minutes),

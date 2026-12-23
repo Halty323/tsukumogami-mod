@@ -49,6 +49,7 @@ public final class TsukumogamiClient {
         BLOCK_RENDERERS.registerRenderer(RuinBlocks.RELIC_SPOT_ENTITY, RelicSpotRenderer::new);
         BLOCK_RENDERERS.registerRenderer(MachineItems.TATARA_ENTITY, TataraRenderer::new);
         BLOCK_RENDERERS.registerRenderer(MachineItems.MORTAR_ENTITY, PounderRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(MachineItems.YORISHIRO_ENTITY, RopeRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);

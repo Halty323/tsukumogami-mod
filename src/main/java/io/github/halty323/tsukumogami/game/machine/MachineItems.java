@@ -55,6 +55,14 @@ public final class MachineItems {
     public static final DeferredBlock<PounderBeam> POUNDER_BEAM = block("pounder_beam", PounderBeam::new, MachineItems::beam);
     public static final DeferredBlock<Trough> POUNDER_TROUGH = block("pounder_trough", Trough::new, MachineItems::beam);
 
+    /** Free-form machines: a spirit on a stand, and a rope around the room. */
+    public static final DeferredBlock<Yorishiro> YORISHIRO = block("yorishiro", Yorishiro::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3).sound(BlockSoundSets.WOOD).noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredItem<Shimenawa> SHIMENAWA = ITEMS.registerItem("shimenawa", Shimenawa::new, properties -> properties.stacksTo(1));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<YorishiroBlockEntity>> YORISHIRO_ENTITY =
+            BLOCK_ENTITIES.register("yorishiro", () -> new BlockEntityType<>(YorishiroBlockEntity::new, YORISHIRO.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TataraBlockEntity>> TATARA_ENTITY =
             BLOCK_ENTITIES.register("tatara", () -> new BlockEntityType<>(TataraBlockEntity::new, TATARA.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MortarBlockEntity>> MORTAR_ENTITY =
@@ -124,6 +132,8 @@ public final class MachineItems {
             event.accept(MORTAR);
             event.accept(POUNDER_BEAM);
             event.accept(POUNDER_TROUGH);
+            event.accept(YORISHIRO);
+            event.accept(SHIMENAWA);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(IRON_DUST);
