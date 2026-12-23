@@ -56,6 +56,7 @@ final class InstallingTest {
         add(tests, "installing_goes_on_after_a_restart", InstallingTest::installingGoesOnAfterARestart);
         add(tests, "gear_stays_while_the_machine_works", InstallingTest::gearStaysWhileTheMachineWorks);
         add(tests, "taken_out_upgrade_comes_back", InstallingTest::takenOutUpgradeComesBack);
+        add(tests, "taken_out_upgrade_finds_the_last_free_slot", InstallingTest::takenOutUpgradeInAFullInventory);
         add(tests, "sneaking_with_a_full_off_hand_takes_out_too", InstallingTest::sneakingWithAFullOffHand);
         add(tests, "sneaking_without_upgrades_takes_the_gear", InstallingTest::sneakingWithoutUpgrades);
         add(tests, "core_respects_protection_while_sneaking", InstallingTest::coreRespectsProtection);
@@ -305,16 +306,30 @@ final class InstallingTest {
         sneakAndUse(scene, ItemStack.EMPTY);
         helper.assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER, Upgrade.OIL_CAN), "sockets after the first");
         helper.assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 1, "hammers");
-        // The one that came out is in the hand now.
-        sneakAndUse(scene, player.getMainHandItem());
-        sneakAndUse(scene, player.getMainHandItem());
+        // With the hammer in the hand, the next click would put it in again.
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "in the hand: " + player.getMainHandItem());
+        sneakAndUse(scene, item(Upgrade.FLYWHEEL));
+        helper.assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets after the second, with another upgrade in the hand");
+        sneakAndUse(scene, ItemStack.EMPTY);
         helper.assertValueEqual(sockets(core), List.of(), "sockets at the end");
         helper.assertFalse(core.item().has(ModComponents.UPGRADES.get()), "an empty list stays on the gear");
         helper.assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 2, "hammers at the end");
         helper.assertValueEqual(carried(scene, Upgrade.OIL_CAN), 1, "oil cans at the end");
-        sneakAndUse(scene, player.getMainHandItem());
+        sneakAndUse(scene, item(Upgrade.FLYWHEEL));
         helper.assertTrue(core.item().getItem() instanceof GearItem, "the gear is gone");
-        helper.assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 2, "hammers after one more try");
+        scene.wait(20);
+        scene.use(ItemStack.EMPTY);
+        helper.assertTrue(player.getMainHandItem().getItem() instanceof GearItem, "in the hand at the end: " + player.getMainHandItem());
+    }
+
+    private static void takenOutUpgradeInAFullInventory(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        install(scene, core, Upgrade.SPRING_HAMMER);
+        var inventory = scene.player().getInventory();
+        for (int slot = 0; slot < inventory.getNonEquipmentItems().size(); slot++) inventory.setItem(slot, new ItemStack(Items.STONE_PICKAXE));
+        sneakAndUse(scene, ItemStack.EMPTY);
+        scene.helper().assertTrue(scene.player().getMainHandItem().is(UpgradeItems.of(Upgrade.SPRING_HAMMER)),
+                "in the hand: " + scene.player().getMainHandItem());
     }
 
     private static void sneakingWithAFullOffHand(Scene scene) {

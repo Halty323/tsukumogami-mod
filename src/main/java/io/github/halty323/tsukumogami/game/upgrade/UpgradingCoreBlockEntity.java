@@ -228,7 +228,21 @@ public final class UpgradingCoreBlockEntity extends SeatBlockEntity {
         saveAndSend();
         level.playSound(null, worldPosition, SoundEvents.CRAFTER_FAIL, SoundSource.BLOCKS, 0.6F, 1.2F);
         player.sendOverlayMessage(text("taken_out", removed.getHoverName()));
-        player.getInventory().placeItemBackInInventory(removed, Prediction.SERVER_ONLY);
+        giveBack(player, removed);
+    }
+
+    /** Leaves the hand empty if there's another free slot. Otherwise the next click would put the upgrade in again. */
+    private static void giveBack(ServerPlayer player, ItemStack stack) {
+        var inventory = player.getInventory();
+        var items = inventory.getNonEquipmentItems();
+        boolean joinsOthers = inventory.getSlotWithRemainingSpace(stack) >= 0;
+        for (int slot = 0; !joinsOthers && slot < items.size(); slot++) {
+            if (items.get(slot).isEmpty() && slot != inventory.getSelectedSlot()) {
+                inventory.setItem(slot, stack);
+                return;
+            }
+        }
+        inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 
     /** Holding the key uses the core again and again. Most things happen only the first time. */
