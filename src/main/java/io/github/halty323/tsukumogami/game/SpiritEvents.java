@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.notes.Fortunes;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,7 +36,19 @@ final class SpiritEvents {
         long now = player.level().getGameTime();
         for (var stack : SpiritItems.carriedBy(player)) {
             SpiritItems.update(stack, spirit -> spirit.withLastCarried(now));
+            Mischief.giveName(player, stack);
         }
+        nameTheOthers(player);
+    }
+
+    /** Pages about spirits that are somewhere else. They get the real name as soon as somebody carries the spirit. */
+    private static void nameTheOthers(ServerPlayer player) {
+        var notes = player.getData(ModAttachments.NOTES);
+        var named = notes;
+        for (var page : notes.pages()) {
+            if (SpiritNames.isMissing(page.spiritName())) named = named.rename(page.spirit(), "?");
+        }
+        if (!named.equals(notes)) player.setData(ModAttachments.NOTES, named);
     }
 
     @SubscribeEvent

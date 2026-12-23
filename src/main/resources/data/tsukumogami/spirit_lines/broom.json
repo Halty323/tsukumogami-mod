@@ -1,342 +1,112 @@
 {
   "spirit": "broom",
   "lines": [
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 1"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 2"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 3"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 4"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 5 (vain)",
-      "temperament": "vain"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 6 (patient)",
-      "temperament": "patient"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 7 (grumpy)",
-      "temperament": "grumpy"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER broom chatter 8 (playful)",
-      "temperament": "playful"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER broom cryptic 1"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER broom cryptic 2 (player_death) {place}",
-      "needs": "player_death"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER broom cryptic 3 (long_trip) {place}",
-      "needs": "long_trip"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER broom cryptic 4 (first_diamond) {place}",
-      "needs": "first_diamond"
-    },
-    {
-      "use": "prank",
-      "text": "PLACEHOLDER broom prank 1"
-    },
-    {
-      "use": "prank",
-      "text": "PLACEHOLDER broom prank 2"
-    },
-    {
-      "use": "prank",
-      "text": "PLACEHOLDER broom prank 3"
-    },
-    {
-      "use": "wake",
-      "text": "PLACEHOLDER broom wake 1"
-    },
-    {
-      "use": "part",
-      "text": "PLACEHOLDER broom new part 1"
-    },
-    {
-      "use": "part",
-      "text": "PLACEHOLDER broom new part 2"
-    },
-    {
-      "use": "woken",
-      "text": "PLACEHOLDER broom woken 1"
-    },
-    {
-      "use": "woken",
-      "text": "PLACEHOLDER broom woken 2"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER broom grudge 1"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER broom grudge 2 (worn_out) {place}",
-      "needs": "worn_out"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER broom grudge 3 (neglected) {days} days",
-      "needs": "neglected"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER broom grudge 4 (part_swapped) {place}",
-      "needs": "part_swapped"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish, any"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (hot)",
-      "wish": "hot"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (cold)",
-      "wish": "cold"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (water)",
-      "wish": "water"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (plants)",
-      "wish": "plants"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (books)",
-      "wish": "books"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (copper)",
-      "wish": "copper"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (iron)",
-      "wish": "iron"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER broom wish (gold)",
-      "wish": "gold"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER broom grudge 5 (moved) {place}",
-      "needs": "moved"
-    },
-    {
-      "use": "moved",
-      "text": "PLACEHOLDER broom moved 1"
-    },
-    {
-      "use": "moved",
-      "text": "PLACEHOLDER broom moved 2"
-    },
-    {
-      "use": "potato",
-      "text": "PLACEHOLDER broom potato 1"
-    },
-    {
-      "use": "potato",
-      "text": "PLACEHOLDER broom potato 2"
-    },
-    {
-      "use": "ready",
-      "text": "PLACEHOLDER broom ready 1"
-    },
-    {
-      "use": "ready",
-      "text": "PLACEHOLDER broom ready 2"
-    },
-    {
-      "use": "ready",
-      "text": "PLACEHOLDER broom ready 3"
-    },
-    {
-      "use": "grew",
-      "text": "PLACEHOLDER broom grew 1"
-    },
-    {
-      "use": "grew",
-      "text": "PLACEHOLDER broom grew 2"
-    },
-    {
-      "use": "grew",
-      "text": "PLACEHOLDER broom grew 3"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER broom remember 1"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER broom remember 2"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER broom remember 3"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER broom remember 4 (player_death) {place}",
-      "needs": "player_death"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER broom remember 5 (long_trip) {place}",
-      "needs": "long_trip"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER broom remember 6 (first_diamond) {place}",
-      "needs": "first_diamond"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 1"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 2"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 3"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 4"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 5"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 6"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 7"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 8"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 9"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 10"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 11 (player_death) {place}",
-      "needs": "player_death"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 12 (long_trip) {place}",
-      "needs": "long_trip"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 13 (first_diamond) {place}",
-      "needs": "first_diamond"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 14"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 15"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER broom tale 16"
-    },
-    {
-      "use": "dream",
-      "text": "PLACEHOLDER broom dream 1"
-    },
-    {
-      "use": "dream",
-      "text": "PLACEHOLDER broom dream 2"
-    },
-    {
-      "use": "dream",
-      "text": "PLACEHOLDER broom dream 3"
-    },
-    {
-      "use": "upgraded",
-      "text": "PLACEHOLDER broom upgraded 1"
-    },
-    {
-      "use": "upgraded",
-      "text": "PLACEHOLDER broom upgraded 2"
-    },
-    {
-      "use": "upgraded",
-      "text": "PLACEHOLDER broom upgraded 3"
-    },
-    {
-      "use": "too_many_gears",
-      "text": "PLACEHOLDER broom too_many_gears 1"
-    },
-    {
-      "use": "too_many_gears",
-      "text": "PLACEHOLDER broom too_many_gears 2"
-    },
-    {
-      "use": "too_many_gears",
-      "text": "PLACEHOLDER broom too_many_gears 3"
-    },
-    {
-      "use": "tea",
-      "text": "PLACEHOLDER broom tea 1"
-    },
-    {
-      "use": "tea",
-      "text": "PLACEHOLDER broom tea 2"
-    },
-    {
-      "use": "tea",
-      "text": "PLACEHOLDER broom tea 3"
-    }
+    { "use": "chatter", "text": "You have gravel in your pockets. You ALWAYS have gravel in your pockets.", "stand_in": true },
+    { "use": "chatter", "text": "I've swept temples. I've swept palaces. Now I sweep behind you.", "stand_in": true },
+    { "use": "chatter", "text": "Eleven chests, and not one of them makes sense.", "stand_in": true },
+    { "use": "chatter", "text": "Don't step there. I just looked at that.", "stand_in": true },
+    { "use": "chatter", "text": "Creepers are the worst guests. They arrive, they explode, and who cleans up? Exactly.", "stand_in": true },
+    { "use": "chatter", "text": "A clean cave is a safe cave. Nobody listens to me about this.", "stand_in": true },
+    { "use": "chatter", "text": "These bristles? All original. You may look, but don't touch.", "temperament": "vain", "stand_in": true },
+    { "use": "chatter", "text": "Other brooms push dust around. I convince it to leave.", "temperament": "vain", "stand_in": true },
+    { "use": "chatter", "text": "One leaf at a time. That's how you clear an autumn.", "temperament": "patient", "stand_in": true },
+    { "use": "chatter", "text": "Dust comes back. So do I.", "temperament": "patient", "stand_in": true },
+    { "use": "chatter", "text": "Muddy boots. On my watch. Unbelievable.", "temperament": "grumpy", "stand_in": true },
+    { "use": "chatter", "text": "I've seen pigsties with better chests than yours. I've seen PIGS with better chests.", "temperament": "grumpy", "stand_in": true },
+    { "use": "chatter", "text": "If you sneeze, I win. I've been working on this for an hour.", "temperament": "playful", "stand_in": true },
+    { "use": "chatter", "text": "I swept your footprints away. Now nobody knows where you are! ...Oh. Now nobody knows where you are.", "temperament": "playful", "stand_in": true },
+    { "use": "chatter", "text": "I can't clean what I can't see. That's the only reason I want a torch. The ONLY reason.", "quirk": "afraid_of_the_dark", "stand_in": true },
+    { "use": "chatter", "text": "Chickens leave feathers everywhere, and I forgive them. I forgive nobody else.", "quirk": "loves_chickens", "stand_in": true },
+    { "use": "chatter", "text": "Two hundred and six cobblestone. You kept all of it. Why did you keep all of it?", "quirk": "counts_everything", "stand_in": true },
+    { "use": "chatter", "text": "Rain isn't cleaning. Rain is moving dirt to where I just was.", "quirk": "hates_rain", "stand_in": true },
+    { "use": "chatter", "text": "I knocked your cup off the table. I'd like to say it was an accident. Purr.", "quirk": "thinks_its_a_cat", "stand_in": true },
+    { "use": "chatter", "text": "I sweep up gold with extra care. Then I sweep it under me.", "quirk": "hoards_shiny_things", "stand_in": true },
+    { "use": "chatter", "text": "Crumbs are not dirt. Crumbs are lunch.", "quirk": "eats_everything", "stand_in": true },
+    { "use": "chatter", "text": "Last night I swept the whole yard. Asleep. My best work, honestly.", "quirk": "sleepwalks", "stand_in": true },
+    { "use": "cryptic", "text": "I swept the same spot three times. The footprints keep coming back. They're not yours.", "stand_in": true },
+    { "use": "cryptic", "text": "Some dust is older than the house. Leave that dust alone.", "stand_in": true },
+    { "use": "cryptic", "text": "In my old yard, one leaf fell every night. There was no tree.", "stand_in": true },
+    { "use": "cryptic", "text": "I've cleaned around that well for years. Around it. Never ask me to clean inside.", "stand_in": true },
+    { "use": "cryptic", "text": "I tried to sweep up what was left of you in the {place}. There was more than there should have been.", "needs": "player_death", "stand_in": true },
+    { "use": "cryptic", "text": "Behind us in the {place}, something was sweeping, too. It was covering our tracks. I don't know for whom.", "needs": "long_trip", "stand_in": true },
+    { "use": "cryptic", "text": "Under your diamond in the {place}, the floor was clean. Somebody kept it clean. Way down there.", "needs": "first_diamond", "stand_in": true },
+    { "use": "prank", "text": "That's for the gravel.", "stand_in": true },
+    { "use": "prank", "text": "I tidied up. You're welcome. You'll find it. Eventually.", "stand_in": true },
+    { "use": "prank", "text": "Oops. I was sweeping, and there you were.", "stand_in": true },
+    { "use": "prank", "text": "You jumped like a cat on a wet floor. Five stars.", "stand_in": true },
+    { "use": "prank", "text": "I'm not laughing. This is how my bristles move.", "stand_in": true },
+    { "use": "wake", "text": "Who let it get like THIS? Never mind. I'm up. Move your feet.", "stand_in": true },
+    { "use": "wake", "text": "I was having a nap. Five years, maybe fifty. What did you do to the place?", "stand_in": true },
+    { "use": "part", "text": "Hm. It's straight. I didn't expect straight from you.", "stand_in": true },
+    { "use": "part", "text": "New piece. Did you wash it first? You didn't wash it first.", "stand_in": true },
+    { "use": "woken", "text": "I fell asleep on the job. If you tell anyone, I'll hide your left boot.", "stand_in": true },
+    { "use": "woken", "text": "Right. Where was I? Ah yes. Disappointed.", "stand_in": true },
+    { "use": "grudge", "text": "No. I'm on my break.", "stand_in": true },
+    { "use": "grudge", "text": "You used me down to the last bristle in the {place}. Use your hands. See how THEY like it.", "needs": "worn_out", "stand_in": true },
+    { "use": "grudge", "text": "{days} days in a corner. Do you know what gathers in corners? DUST. On ME.", "needs": "neglected", "stand_in": true },
+    { "use": "grudge", "text": "That metal from the {place} is still on me. It itches. You can dig with your teeth.", "needs": "part_swapped", "stand_in": true },
+    { "use": "grudge", "text": "I'd just finished tidying my old body when you threw me out in the {place}. I'm not over it.", "needs": "moved", "stand_in": true },
+    { "use": "wish", "text": "It should feel right in here. It doesn't yet. Something's missing.", "stand_in": true },
+    { "use": "wish", "text": "A fire. I used to sweep the ashes every morning. Best part of the day.", "wish": "hot", "stand_in": true },
+    { "use": "wish", "text": "Make it cold. Snow is the only thing that falls down clean.", "wish": "cold", "stand_in": true },
+    { "use": "wish", "text": "Water nearby. You can't scrub with good intentions.", "wish": "water", "stand_in": true },
+    { "use": "wish", "text": "Plants. I complain about leaves, but it was too quiet without them.", "wish": "plants", "stand_in": true },
+    { "use": "wish", "text": "Books. All in a row, by size. Give me a moment, I'm getting emotional.", "wish": "books", "stand_in": true },
+    { "use": "wish", "text": "Copper. It turns green when nobody looks after it. I respect the honesty.", "wish": "copper", "stand_in": true },
+    { "use": "wish", "text": "Iron. Plain, tidy, no nonsense. Like me.", "wish": "iron", "stand_in": true },
+    { "use": "wish", "text": "Gold. It never tarnishes. Do you understand what that MEANS to me?", "wish": "gold", "stand_in": true },
+    { "use": "moved", "text": "Hm. Previous owner left a mess in here. I'll manage.", "stand_in": true },
+    { "use": "moved", "text": "Smaller than the pictures. I'm putting the memories on the left.", "stand_in": true },
+    { "use": "potato", "text": "I'm covered in DIRT. I AM the dirt. What have you done?", "stand_in": true },
+    { "use": "potato", "text": "A potato. There isn't even a corner in here to sweep.", "stand_in": true },
+    { "use": "dream", "text": "That was my workshop. You walked through it with your shoes on.", "stand_in": true },
+    { "use": "dream", "text": "Now you know how it looks. Build it straight. I'll check.", "stand_in": true },
+    { "use": "dream", "text": "Good, you're awake. Did you at least wipe your feet in there?", "stand_in": true },
+    { "use": "upgraded", "text": "Clockwork. Every piece in its place. Finally, somebody understands me.", "stand_in": true },
+    { "use": "upgraded", "text": "It fits. I'm as surprised as you are.", "stand_in": true },
+    { "use": "upgraded", "text": "New gear installed. Old dust removed. You forgot the second part, so I did it.", "stand_in": true },
+    { "use": "too_many_gears", "text": "I'm a BROOM. Why do I have more gears than a mill?", "stand_in": true },
+    { "use": "too_many_gears", "text": "Do you know how long it takes to dust all of these?", "stand_in": true },
+    { "use": "too_many_gears", "text": "I rattle. Proper brooms don't rattle.", "stand_in": true },
+    { "use": "tea", "text": "Tea. Use both hands. Don't spill.", "stand_in": true },
+    { "use": "tea", "text": "You got blood on the floor. Drink this while I pretend not to see it.", "stand_in": true },
+    { "use": "tea", "text": "Sit. Sip. Then we'll talk about the mess you made.", "stand_in": true },
+    { "use": "ready", "text": "I've gone as far as a clean floor can take me. I want more.", "stand_in": true },
+    { "use": "ready", "text": "Something in me wants out, and I'd like it to wipe its feet first.", "stand_in": true },
+    { "use": "ready", "text": "I'm ready. Bring paper. CLEAN paper.", "stand_in": true },
+    { "use": "grew", "text": "Oh. OH. I could sweep a mountain.", "stand_in": true },
+    { "use": "grew", "text": "Better. Still not finished, but better. That's a compliment.", "stand_in": true },
+    { "use": "grew", "text": "I feel like a room with the windows open.", "stand_in": true },
+    { "use": "remember", "text": "Stop. I know this floor.", "stand_in": true },
+    { "use": "remember", "text": "They let it go to ruin. ...No. It's fine. Leave it as it is.", "stand_in": true },
+    { "use": "remember", "text": "Give me a moment. I'm not crying. It's dust.", "stand_in": true },
+    { "use": "remember", "text": "Here. The {place}. I tidied your things into one pile so you'd find them. You never noticed.", "needs": "player_death", "stand_in": true },
+    { "use": "remember", "text": "We came all this way through the {place}, and you emptied your boots right here. On me. Good times.", "needs": "long_trip", "stand_in": true },
+    { "use": "remember", "text": "You danced here, in the {place}, over one shiny pebble. I've never told anyone how badly you dance.", "needs": "first_diamond", "stand_in": true },
+    { "use": "meal", "text": "Not bad. You dropped some. I had that, too.", "stand_in": true },
+    { "use": "meal", "text": "It needed salt. And a plate. And manners.", "stand_in": true },
+    { "use": "meal", "text": "Five stars. Two for the taste, three for no crumbs.", "stand_in": true },
+    { "use": "call", "text": "Get on. Wipe your feet first.", "stand_in": true },
+    { "use": "call", "text": "Fine. We'll fly. Hold on to the CLEAN end.", "stand_in": true },
+    { "use": "call", "text": "I haven't done this since the witches moved out.", "stand_in": true },
+    { "use": "silly", "text": "Spring cleaning!", "stand_in": true },
+    { "use": "silly", "text": "I put my back into that one. All of it is back.", "stand_in": true },
+    { "use": "silly", "text": "Swept. Mopped. FLUNG.", "stand_in": true },
+    { "use": "tale", "text": "A maid swept a hallway from one end to the other. When she turned around, someone had walked through it. The door was still locked.", "stand_in": true },
+    { "use": "tale", "text": "They say you should never sweep at night, or you'll sweep someone out who belongs there. One family did. The house felt bigger. It wasn't happy about it.", "stand_in": true },
+    { "use": "tale", "text": "A temple had a room that never got dusty. The monks were proud of it until one of them stayed inside overnight and saw what licked the floor.", "stand_in": true },
+    { "use": "tale", "text": "A guest wouldn't leave, so they stood a broom on its head behind the door, as one does. The guest left. The broom had its shoes on in the morning.", "stand_in": true },
+    { "use": "tale", "text": "A man swept his path every day, and every day it was one step longer. He's still sweeping. You can hear him if you know which mountain.", "stand_in": true },
+    { "use": "tale", "text": "Someone died in the {place}, and afterwards the ground was spotless. Nobody had cleaned it. ...You should worry about that more than you do.", "needs": "player_death", "stand_in": true },
+    { "use": "tale", "text": "Someone crossed the {place} and brought home dust from a road that isn't on any map. It's under your bed. I left it there. It asked nicely.", "needs": "long_trip", "stand_in": true },
+    { "use": "tale", "text": "Someone took a jewel out of the {place} and left the rubble lying around. Down there, they've been tidying up ever since. They're nearly at your door.", "needs": "first_diamond", "stand_in": true },
+    { "use": "tale", "text": "A man heard someone knock from inside his own wardrobe. He knocked back to be polite. It said, \"Occupied.\"", "stand_in": true },
+    { "use": "tale", "text": "A traveler shared his fire with a stranger all night. In the morning there was only one set of footprints. They weren't his.", "stand_in": true },
+    { "use": "tale", "text": "A woman counted her children at dinner. Five. She'd always had four. None of them would say who was new.", "stand_in": true },
+    { "use": "tale", "text": "A boy lost his shadow in the river. It came home before he did, and his mother never noticed the difference.", "stand_in": true },
+    { "use": "tale", "text": "An old man sold his snoring to a merchant. Now nobody sleeps on the third floor of that inn, and nobody has rented it either.", "stand_in": true },
+    { "use": "tale", "text": "There was a house where the floor creaked every night at the same spot. They took out the board. The creak stayed.", "stand_in": true },
+    { "use": "tale", "text": "A fisherman pulled up a bell from the lake. He rang it once. Something on the far shore rang back, and the next night it was closer.", "stand_in": true },
+    { "use": "tale", "text": "A bride looked back at her village one last time. Everyone was waving. Everyone, and one more.", "stand_in": true }
   ]
 }

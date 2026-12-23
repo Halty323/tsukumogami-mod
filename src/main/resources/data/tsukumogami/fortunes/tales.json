@@ -1,8 +1,9 @@
 {
   "ritual": "tales",
+  "stand_in": true,
   "texts": [
-    "PLACEHOLDER fortune about tales 1",
-    "PLACEHOLDER fortune about tales 2",
-    "PLACEHOLDER fortune about tales 3"
+    "Many small flames, a story for each. Think well before the last.",
+    "When every tale is told, it is the dark's turn. Bring candles.",
+    "A hundred stories make a door. You won't need that many."
   ]
 }

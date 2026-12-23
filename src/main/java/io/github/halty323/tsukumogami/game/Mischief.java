@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
+import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
@@ -31,6 +32,7 @@ public final class Mischief {
         var carried = SpiritItems.carriedBy(player);
         long now = player.level().getGameTime();
         for (var stack : carried) {
+            giveName(player, stack);
             RenameItself.restoreIfOver(stack, now);
             RefuseSwing.endIfOver(stack, now);
             spendTime(stack, now);
@@ -47,7 +49,7 @@ public final class Mischief {
             if (!(stack.getItem() instanceof SpiritItem item)) continue;
             giveLook(stack, item.body());
             if (SpiritItems.spiritOf(stack).isPresent() || stack.has(ModComponents.EMPTIED.get())) continue;
-            var spirit = SpiritFactory.create(item.kind(), player.level().getGameTime(), RNG)
+            var spirit = SpiritFactory.create(item.kind(), SpiritNamesFile.names(), player.level().getGameTime(), RNG)
                     .withFace(LookFile.book().randomFace(RNG));
             SpiritItems.setSpirit(stack, spirit);
             Speech.sayLine(player, spirit, LineUse.WAKE, RNG);
@@ -61,6 +63,18 @@ public final class Mischief {
         }
         if (SpiritItems.spiritOf(stack).filter(spirit -> spirit.face().equals(Look.EMPTY)).isPresent()) {
             SpiritItems.update(stack, spirit -> spirit.withFace(LookFile.book().randomFace(RNG)));
+        }
+    }
+
+    /** Up to version 0.6.0, spirits had no real names. Notebooks know the new one too. */
+    static void giveName(ServerPlayer player, ItemStack stack) {
+        var spirit = SpiritItems.spiritOf(stack).orElseThrow();
+        if (!SpiritNames.hasNoName(spirit)) return;
+        var name = SpiritNamesFile.names().nameFor(spirit.kind(), spirit.id());
+        SpiritItems.setSpirit(stack, spirit.withName(name));
+        for (var reader : player.level().getServer().getPlayerList().getPlayers()) {
+            var notes = reader.getData(ModAttachments.NOTES);
+            if (notes.page(spirit.id()).isPresent()) reader.setData(ModAttachments.NOTES, notes.rename(spirit.id(), name));
         }
     }
 

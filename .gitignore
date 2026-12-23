@@ -6,3 +6,4 @@ out/
 .idea/
 *.iml
 .superpowers/
+__pycache__/

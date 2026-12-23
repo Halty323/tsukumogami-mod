@@ -29,5 +29,11 @@ public enum LineUse {
     /** The same, when there are already many of them. */
     TOO_MANY_GEARS,
     /** While its tea server brings a cup of tea. */
-    TEA
+    TEA,
+    /** After the player ate something, by a spirit that {@link Quirk#EATS_EVERYTHING}. */
+    MEAL,
+    /** When the player calls it and it comes. */
+    CALL,
+    /** After a playful spirit's rare big moment. */
+    SILLY
 }

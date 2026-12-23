@@ -115,6 +115,81 @@
           "colors": ["#8c6432", "#78a046", "#6e5a3c"]
         }
       }
+    },
+    "umbrella": {
+      "layers": {
+        "body": {
+          "styles": ["closed", "wide", "torn"],
+          "colors": ["#c83c3c", "#6e5aaa", "#3c6e96", "#ebdcb4", "#508c64", "#e19646", "#5a6478"]
+        },
+        "pattern": {
+          "styles": ["rings", "ribs"],
+          "colors": ["#f0f0eb", "#e6b43c", "#3c323c", "#ebb4be", "#96c8e6"],
+          "one_picture_per_body": true
+        },
+        "frame": {
+          "styles": ["sandal", "bare"],
+          "colors": ["#e6be96", "#c89664", "#aa7846", "#f0d2b4"],
+          "one_picture_per_body": true
+        }
+      },
+      "move_face": { "eyes": [0, 0], "mouth": [0, -1] }
+    },
+    "mirror": {
+      "layers": {
+        "body": {
+          "styles": ["round", "flower", "handled"],
+          "colors": ["#c8965a", "#aa6e3c", "#8c9696", "#6e8c78", "#d2b450", "#78505a"]
+        },
+        "pattern": {
+          "styles": ["clear", "misty"],
+          "colors": ["#c8e1eb", "#e1e6eb", "#b4d2d7", "#d2c8e1", "#c8dcc8"],
+          "one_picture_per_body": true
+        },
+        "frame": {
+          "styles": ["ring", "knobs"],
+          "colors": ["#785032", "#e6b43c", "#46373c", "#50786e", "#c8282d"],
+          "one_picture_per_body": true
+        }
+      }
+    },
+    "lute": {
+      "layers": {
+        "body": {
+          "styles": ["pear", "moon", "slim"],
+          "colors": ["#c88246", "#a0502d", "#e1af69", "#783c32", "#d79b78", "#5f4646"]
+        },
+        "pattern": {
+          "styles": ["moons", "band"],
+          "colors": ["#3c323c", "#c8282d", "#28468c", "#e6b43c", "#28785a"],
+          "one_picture_per_body": true
+        },
+        "frame": {
+          "styles": ["bent", "pegs"],
+          "colors": ["#46373c", "#785032", "#2d2832", "#8c322d"],
+          "one_picture_per_body": true
+        }
+      },
+      "move_face": { "eyes": [0, 1], "mouth": [0, 1] }
+    },
+    "sandals": {
+      "layers": {
+        "body": {
+          "styles": ["round", "square", "pointed"],
+          "colors": ["#e1c878", "#c8a05a", "#b48246", "#d7be96", "#a08c64"]
+        },
+        "pattern": {
+          "styles": ["weave", "edging"],
+          "colors": ["#b48c46", "#8c6432", "#c8b464", "#786e5a"],
+          "one_picture_per_body": true
+        },
+        "frame": {
+          "styles": ["thongs", "tied"],
+          "colors": ["#c8282d", "#28468c", "#3c323c", "#964696", "#28785a", "#f0f0eb"],
+          "one_picture_per_body": true
+        }
+      },
+      "move_face": { "eyes": [0, 2], "mouth": [0, 1] }
     }
   },
   "face": {

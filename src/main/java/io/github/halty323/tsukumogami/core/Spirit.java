@@ -24,6 +24,10 @@ public record Spirit(UUID id, SpiritKind kind, String name, Temperament temperam
         memories = List.copyOf(memories);
     }
 
+    public Spirit withName(String newName) {
+        return new Spirit(id, kind, newName, temperament, quirk, mood, lastCarried, memories, face, wishesKnown, lastOffering);
+    }
+
     public Spirit withMood(int newMood) {
         return new Spirit(id, kind, name, temperament, quirk, newMood, lastCarried, memories, face, wishesKnown, lastOffering);
     }

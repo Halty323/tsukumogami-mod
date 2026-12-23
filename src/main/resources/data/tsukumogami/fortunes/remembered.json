@@ -1,8 +1,9 @@
 {
   "ritual": "remembered",
+  "stand_in": true,
   "texts": [
-    "PLACEHOLDER fortune about remembered 1",
-    "PLACEHOLDER fortune about remembered 2",
-    "PLACEHOLDER fortune about remembered 3"
+    "Great luck, but not here. Go back and ask the place.",
+    "Your footprint still waits for you. Return, then be quiet.",
+    "Lost: nothing. Forgotten: one place. It hasn't forgotten you."
   ]
 }

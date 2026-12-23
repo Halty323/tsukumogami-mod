@@ -9,16 +9,21 @@ import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
+import io.github.halty323.tsukumogami.core.Notes;
+import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.LineLoader;
 import io.github.halty323.tsukumogami.game.LookFile;
 import io.github.halty323.tsukumogami.game.Mischief;
+import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ModItems;
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.SpiritNamesFile;
+import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -43,11 +48,13 @@ final class SpiritItemTest {
         tests.put("items_from_older_versions_get_a_look", withPlayer(SpiritItemTest::olderItemsGetALook));
         tests.put("a_save_from_version_0_4_0_still_loads", SpiritItemTest::aSaveFromVersion040StillLoads);
         tests.put("every_spirit_has_lines", SpiritItemTest::everySpiritHasLines);
+        tests.put("a_spirit_from_0_6_0_keeps_everything_but_its_placeholder_name", withPlayer(SpiritItemTest::spiritFrom060KeepsEverything));
+        tests.put("a_notebook_page_gets_the_new_name_too", withPlayer(SpiritItemTest::notebookPageGetsTheNewName));
     }
 
     static ItemStack lantern() {
         var stack = new ItemStack(ModItems.OLD_LANTERN.get());
-        SpiritItems.setSpirit(stack, SpiritFactory.create(SpiritKind.LANTERN, 0, new Random(7)));
+        SpiritItems.setSpirit(stack, SpiritFactory.create(SpiritKind.LANTERN, SpiritNamesFile.names(), 0, new Random(7)));
         return stack;
     }
 
@@ -147,7 +154,7 @@ final class SpiritItemTest {
     private static void everySpiritHasLines(GameTestHelper helper) {
         for (var kind : SpiritKind.values()) {
             var book = LineLoader.book(kind);
-            var stranger = SpiritFactory.create(kind, 0, new Random(1));
+            var stranger = SpiritFactory.create(kind, SpiritNamesFile.names(), 0, new Random(1));
             for (var use : LineUse.values()) {
                 helper.assertTrue(book.pick(use, stranger, new Random(1)).isPresent(),
                         "a new " + kind + " has nothing to say for " + use);
@@ -157,5 +164,43 @@ final class SpiritItemTest {
             helper.assertFalse(book.conversations().isEmpty(), "no conversations");
         }
         helper.succeed();
+    }
+
+    /** Written by version 0.6.0 itself. */
+    static ItemStack savedIn06(GameTestHelper helper, String name) {
+        return GrowthGameTest.saved(helper, "saved_in_0.6.0", name);
+    }
+
+    private static void spiritFrom060KeepsEverything(GameTestHelper helper, ServerPlayer player) {
+        for (var name : List.of("pickaxe", "boots")) {
+            var stack = savedIn06(helper, name);
+            var before = SpiritItems.spiritOf(stack).orElseThrow();
+            helper.assertValueEqual(before.name(), "PLACEHOLDER 119", "saved name of the " + name);
+            var growth = GrowthTracker.growthOf(stack);
+            helper.assertValueEqual(growth.rarity(), Rarity.RARE, "rarity of the " + name);
+            var upgrades = stack.get(ModComponents.UPGRADES.get());
+            helper.assertFalse(upgrades.sockets().isEmpty(), "no upgrades");
+            player.getInventory().setItem(0, stack);
+            Mischief.tick(player);
+
+            var after = SpiritItems.spiritOf(stack).orElseThrow();
+            helper.assertTrue(SpiritNamesFile.names().names().get(before.kind()).contains(after.name()), "still called " + after.name());
+            helper.assertValueEqual(after, before.withName(after.name()).withLastCarried(after.lastCarried()).withMood(after.mood()),
+                    "everything else about the spirit");
+            helper.assertValueEqual(GrowthTracker.growthOf(stack), growth, "growth");
+            helper.assertValueEqual(stack.get(ModComponents.UPGRADES.get()), upgrades, "upgrades");
+            Mischief.tick(player);
+            helper.assertValueEqual(SpiritItems.spiritOf(stack).orElseThrow().name(), after.name(), "name on the next tick");
+        }
+    }
+
+    private static void notebookPageGetsTheNewName(GameTestHelper helper, ServerPlayer player) {
+        var stack = savedIn06(helper, "pickaxe");
+        var spirit = SpiritItems.spiritOf(stack).orElseThrow();
+        player.setData(ModAttachments.NOTES, Notes.EMPTY.learnMachine(spirit, BodyType.PICKAXE));
+        player.getInventory().setItem(0, stack);
+        Mischief.tick(player);
+        helper.assertValueEqual(player.getData(ModAttachments.NOTES).page(spirit.id()).orElseThrow().spiritName(),
+                SpiritItems.spiritOf(stack).orElseThrow().name(), "name in the notebook");
     }
 }

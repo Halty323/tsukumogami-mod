@@ -7,6 +7,7 @@ import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
+import io.github.halty323.tsukumogami.game.SpiritNamesFile;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.LookFile;
@@ -41,7 +42,7 @@ final class SceneItem {
         var rng = new Random(Long.parseLong(words.getFirst()));
         var name = words.get(1);
         if (name.equals("potato")) {
-            return expressed(SpiritPotato.with(SpiritFactory.create(SpiritKind.LANTERN, 0, rng)
+            return expressed(SpiritPotato.with(SpiritFactory.create(SpiritKind.LANTERN, SpiritNamesFile.names(), 0, rng)
                     .withFace(LookFile.book().randomFace(rng)).withMood(mood(words, 3)), rng), words);
         }
         var type = BodyType.valueOf(name.toUpperCase(Locale.ROOT));
@@ -56,7 +57,7 @@ final class SceneItem {
         }
         var spirit = words.get(next);
         if (!spirit.equals("none")) {
-            SpiritItems.setSpirit(stack, SpiritFactory.create(SpiritKind.valueOf(spirit.toUpperCase(Locale.ROOT)), 0, rng)
+            SpiritItems.setSpirit(stack, SpiritFactory.create(SpiritKind.valueOf(spirit.toUpperCase(Locale.ROOT)), SpiritNamesFile.names(), 0, rng)
                     .withFace(LookFile.book().randomFace(rng)).withMood(mood(words, next + 1)).withWishesKnown(3));
         }
         for (var rarity : Rarity.values()) {

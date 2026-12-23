@@ -1,8 +1,9 @@
 {
   "ritual": "thanks",
+  "stand_in": true,
   "texts": [
-    "PLACEHOLDER fortune about thanks 1",
-    "PLACEHOLDER fortune about thanks 2",
-    "PLACEHOLDER fortune about thanks 3"
+    "What served you is tired. Give it a soft, white pillow and say thank you.",
+    "Good luck in small things. Lay old work to rest beside the shrine.",
+    "Even a broken needle once held a robe together. Bury it gently."
   ]
 }

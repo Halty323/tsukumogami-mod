@@ -109,7 +109,7 @@ final class ModCommands {
             names[slot.ordinal()] = name;
         }
         var stack = GearItems.create(type, new GearParts(names[0], names[1], names[2]), RNG);
-        spirit.ifPresent(kind -> SpiritItems.setSpirit(stack, SpiritFactory.create(kind, player.level().getGameTime(), RNG)
+        spirit.ifPresent(kind -> SpiritItems.setSpirit(stack, SpiritFactory.create(kind, SpiritNamesFile.names(), player.level().getGameTime(), RNG)
                 .withFace(LookFile.book().randomFace(RNG))));
         give(player, stack);
         return 1;

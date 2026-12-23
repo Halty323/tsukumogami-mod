@@ -1,0 +1,11 @@
+{
+  "stand_in": true,
+  "names": {
+    "lantern": ["Akari", "Hotaru", "Hinode", "Tsuki", "Kagaribi", "Hoshi", "Tomoshi", "Yoi", "Asahi", "Hibana", "Kagero", "Rosoku", "Homura", "Akane", "Chochin", "Kiyomi", "Yugure", "Hikaru", "Mikazuki", "Ran"],
+    "broom": ["Gobo", "Kogarashi", "Momiji", "Ochiba", "Kusa", "Sugi", "Hagi", "Suna", "Warabi", "Tsukushi", "Chiri", "Kaki", "Hoki", "Tanpopo", "Wara", "Susuki", "Kinoko", "Sasa", "Yomogi", "Botan"],
+    "umbrella": ["Shigure", "Tsuyu", "Ame", "Arare", "Shizuku", "Kaeru", "Niji", "Kasumi", "Yudachi", "Tanishi", "Ajisai", "Pocha", "Karakasa", "Amagumo", "Hasu", "Samidare", "Pichan", "Kirisame", "Moya", "Tsubame"],
+    "mirror": ["Kagami", "Minamo", "Tsurara", "Sumi", "Kage", "Shiro", "Utsushi", "Kiri", "Yuki", "Rin", "Kohaku", "Oboro", "Manako", "Hisui", "Sakasa", "Tsukuyo", "Garasu", "Nagi", "Suisho", "Aoi"],
+    "lute": ["Suzumushi", "Uguisu", "Hibari", "Koto", "Shirabe", "Semi", "Fue", "Hibiki", "Matsukaze", "Kanade", "Chidori", "Naru", "Biwa", "Otowa", "Kaminari", "Utako", "Shamisuke", "Hoichi", "Neiro", "Yamabiko"],
+    "sandals": ["Tabi", "Michi", "Teku and Teku", "Uma and Shika", "Migi and Hidari", "Ishi", "Tombo", "Hako", "Sanpo", "Kamome", "Koro", "Pata and Pata", "Zori", "Tabibito", "Ashi", "Hayate", "Koishi", "Wataru", "Don and Dan"]
+  }
+}

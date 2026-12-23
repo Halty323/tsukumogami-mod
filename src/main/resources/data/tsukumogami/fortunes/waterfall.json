@@ -1,8 +1,9 @@
 {
   "ritual": "waterfall",
+  "stand_in": true,
   "texts": [
-    "PLACEHOLDER fortune about waterfall 1",
-    "PLACEHOLDER fortune about waterfall 2",
-    "PLACEHOLDER fortune about waterfall 3"
+    "The river falls and is not hurt. Stand where it lands.",
+    "Dust can't climb a waterfall. Neither can regret. Mind the hour.",
+    "What is heavy goes down. What is clean stays. Seek loud water."
   ]
 }

@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.core;
 
+import static io.github.halty323.tsukumogami.core.Spirits.NAMES;
 import static io.github.halty323.tsukumogami.core.Spirits.spirit;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,16 +33,25 @@ class SpiritTest {
     }
 
     @Test void sameSeedGivesSameSpirit() {
-        assertEquals(SpiritFactory.create(SpiritKind.LANTERN, 0, new Random(7)),
-                SpiritFactory.create(SpiritKind.LANTERN, 0, new Random(7)));
+        assertEquals(SpiritFactory.create(SpiritKind.LANTERN, Spirits.NAMES, 0, new Random(7)),
+                SpiritFactory.create(SpiritKind.LANTERN, Spirits.NAMES, 0, new Random(7)));
     }
 
     @Test void newSpiritStartsNeutralAndCarriedNow() {
-        Spirit s = SpiritFactory.create(SpiritKind.BROOM, 500, new Random(7));
+        Spirit s = SpiritFactory.create(SpiritKind.BROOM, Spirits.NAMES, 500, new Random(7));
         assertEquals(SpiritKind.BROOM, s.kind());
         assertEquals(0, s.mood());
         assertEquals(500, s.lastCarried());
-        assertTrue(s.name().startsWith("PLACEHOLDER"));
+        assertEquals("Dusty", s.name());
+    }
+
+    @Test void aSpiritFromOlderVersionsAlwaysGetsTheSameName() {
+        var old = spirit().withName("PLACEHOLDER 119");
+        assertTrue(SpiritNames.hasNoName(old));
+        var name = NAMES.nameFor(old.kind(), old.id());
+        assertTrue(NAMES.names().get(SpiritKind.LANTERN).contains(name));
+        assertEquals(name, NAMES.nameFor(old.kind(), new UUID(1, 2)));
+        assertFalse(SpiritNames.hasNoName(old.withName(name)));
     }
 
     @Test void changesKeepTheFace() {
