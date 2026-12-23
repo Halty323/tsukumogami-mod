@@ -1,0 +1,7 @@
+{
+  "values": [
+    "minecraft:magma_block", "#minecraft:campfires", "#minecraft:fire", "minecraft:cactus", "minecraft:sweet_berry_bush",
+    "minecraft:wither_rose", "minecraft:powder_snow", "minecraft:cobweb", "minecraft:pointed_dripstone",
+    "minecraft:nether_portal", "minecraft:end_portal", "minecraft:end_gateway"
+  ]
+}

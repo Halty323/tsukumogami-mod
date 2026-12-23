@@ -2,9 +2,11 @@ package io.github.halty323.tsukumogami.game.shrine;
 
 import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.book.NotebookItem;
 import io.github.halty323.tsukumogami.game.notes.FortuneDrawing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -37,6 +39,11 @@ public final class SmallShrine extends BaseEntityBlock {
     protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof SmallShrineBlockEntity shrine)) return InteractionResult.PASS;
+        if (held.getItem() instanceof NotebookItem) {
+            if (SpiritItems.spiritOf(held).isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            if (player instanceof ServerPlayer serverPlayer) serverPlayer.sendOverlayMessage(Component.translatable("tsukumogami.book.stays"));
+            return InteractionResult.FAIL;
+        }
         if (held.getItem() instanceof SpiritBody) {
             if (!shrine.item().isEmpty()) return InteractionResult.FAIL;
             if (!level.isClientSide()) shrine.setItem(held.split(1));

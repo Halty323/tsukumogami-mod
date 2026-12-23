@@ -21,11 +21,11 @@ class LineBookTest {
     }
 
     private static Line plain(LineUse use, String text) {
-        return new Line(use, text, empty(), empty(), empty(), empty());
+        return new Line(use, text, empty(), empty(), empty(), empty(), List.of());
     }
 
     private static final Line DEATH_LINE = new Line(CRYPTIC, "I still hear you falling at {place}.",
-            empty(), empty(), of(MemoryType.PLAYER_DEATH), empty());
+            empty(), empty(), of(MemoryType.PLAYER_DEATH), empty(), List.of());
 
     @Test void fillsPlaceFromNewestMatchingMemory() {
         var s = spirit()
@@ -44,12 +44,12 @@ class LineBookTest {
     }
 
     @Test void neverPicksAnotherTemperamentsLine() {
-        var line = new Line(CHATTER, "Admire me.", of(Temperament.VAIN), empty(), empty(), empty());
+        var line = new Line(CHATTER, "Admire me.", of(Temperament.VAIN), empty(), empty(), empty(), List.of());
         assertEquals(empty(), book(line).pick(CHATTER, spirit(), rng));
     }
 
     @Test void neverPicksAnotherQuirksLine() {
-        var line = new Line(CHATTER, "Chickens!", empty(), of(Quirk.LOVES_CHICKENS), empty(), empty());
+        var line = new Line(CHATTER, "Chickens!", empty(), of(Quirk.LOVES_CHICKENS), empty(), empty(), List.of());
         assertEquals(empty(), book(line).pick(CHATTER, spirit(), rng));
     }
 
@@ -59,14 +59,14 @@ class LineBookTest {
     }
 
     @Test void fillsTheDaysOfNeglect() {
-        var line = new Line(GRUDGE, "{days} days!", empty(), empty(), of(MemoryType.NEGLECTED), empty());
+        var line = new Line(GRUDGE, "{days} days!", empty(), empty(), of(MemoryType.NEGLECTED), empty(), List.of());
         var s = spirit().remember(new Memory(MemoryType.NEGLECTED, "4", 9));
         assertEquals(of("4 days!"), book(line).pick(GRUDGE, s, rng));
     }
 
     @Test void complainsAboutTheNewestGrudge() {
-        var worn = new Line(GRUDGE, "worn", empty(), empty(), of(MemoryType.WORN_OUT), empty());
-        var left = new Line(GRUDGE, "left", empty(), empty(), of(MemoryType.NEGLECTED), empty());
+        var worn = new Line(GRUDGE, "worn", empty(), empty(), of(MemoryType.WORN_OUT), empty(), List.of());
+        var left = new Line(GRUDGE, "left", empty(), empty(), of(MemoryType.NEGLECTED), empty(), List.of());
         var book = book(plain(GRUDGE, "nothing special"), worn, left);
         var s = spirit().remember(new Memory(MemoryType.NEGLECTED, "4", 1));
         assertEquals(of("nothing special"), book.grudge(spirit(), rng));
@@ -81,7 +81,7 @@ class LineBookTest {
 
     private static Conversation between(BodyType... bodies) {
         var roles = Arrays.stream(bodies).map(body -> new Role(empty(), of(body))).toList();
-        return new Conversation(roles, List.of(new Said(0, "a"), new Said(1, "b")));
+        return new Conversation(roles, List.of(new Said(0, "a"), new Said(1, "b")), List.of());
     }
 
     @Test void onlyConversationsThatCanBeCastArePicked() {
@@ -116,16 +116,26 @@ class LineBookTest {
     }
 
     @Test void aConversationNeedsARoleForEveryLine() {
-        assertThrows(IllegalArgumentException.class, () -> new Conversation(List.of(Role.ANYONE), List.of(new Said(1, "?"))));
+        assertThrows(IllegalArgumentException.class, () -> new Conversation(List.of(Role.ANYONE), List.of(new Said(1, "?")), List.of()));
     }
 
     @Test void wishesAreSaidInTheRightWords() {
-        var any = new Line(LineUse.WISH, "guess", empty(), empty(), empty(), empty());
-        var hot = new Line(LineUse.WISH, "burn", empty(), empty(), empty(), of(Wishes.Warmth.HOT));
+        var any = new Line(LineUse.WISH, "guess", empty(), empty(), empty(), empty(), List.of());
+        var hot = new Line(LineUse.WISH, "burn", empty(), empty(), empty(), of(Wishes.Warmth.HOT), List.of());
         var spirit = Spirits.spirit(SpiritKind.LANTERN);
         for (int i = 0; i < 20; i++) {
             assertEquals(of("burn"), book(any, hot).wish(spirit, Wishes.Warmth.HOT, new Random(i)));
             assertEquals(of("guess"), book(any, hot).wish(spirit, Wishes.Warmth.COLD, new Random(i)));
         }
+    }
+
+    @Test void someWordsAreOnlyForStrangers() {
+        var rude = new Line(CHATTER, "You there.", empty(), empty(), empty(), empty(), List.of(Friendship.STRANGER, Friendship.TOLERATED));
+        var teasing = new Conversation(List.of(Role.ANYONE), List.of(new Said(0, "Ask its name!")), List.of(Friendship.STRANGER));
+        var book = new LineBook(List.of(rude, plain(CHATTER, "Rain.")), List.of(teasing));
+        assertEquals(List.of("You there.", "Rain."), book.at(Friendship.TOLERATED).all(CHATTER, spirit()));
+        assertEquals(List.of("Rain."), book.at(Friendship.COMPANION).all(CHATTER, spirit()));
+        assertEquals(1, book.at(Friendship.STRANGER).conversations().size());
+        assertEquals(0, book.at(Friendship.TOLERATED).conversations().size());
     }
 }

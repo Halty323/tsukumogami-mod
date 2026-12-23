@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
+import io.github.halty323.tsukumogami.game.SpiritNamesFile;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -56,7 +57,7 @@ final class BenchTest {
     /** An iron pickaxe, or an iron piece of armor, with a calm spirit. */
     static ItemStack spiritGear(BodyType type, SpiritKind kind, int seed) {
         var stack = gear(type, "iron", type.isTool() ? "wood" : "wool", "string");
-        SpiritItems.setSpirit(stack, SpiritFactory.create(kind, 0, new Random(seed)));
+        SpiritItems.setSpirit(stack, SpiritFactory.create(kind, SpiritNamesFile.names(), 0, new Random(seed)));
         return stack;
     }
 

@@ -32,6 +32,12 @@ public record Notes(List<Page> pages) {
                 ? new Page(page.spirit(), page.spiritName(), page.body(), Optional.empty(), page.machineKnown()) : page).toList());
     }
 
+    /** After the spirit got another name. */
+    public Notes rename(UUID spirit, String name) {
+        return new Notes(pages.stream().map(page -> page.spirit().equals(spirit)
+                ? new Page(page.spirit(), name, page.body(), page.ritual(), page.machineKnown()) : page).toList());
+    }
+
     private Notes onTop(Page newest) {
         var all = new ArrayList<Page>();
         all.add(newest);

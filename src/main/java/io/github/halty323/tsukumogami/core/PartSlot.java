@@ -20,7 +20,7 @@ public enum PartSlot {
             case CHESTPLATE -> 8;
             case LEGGINGS -> 7;
             case BOOTS -> 4;
-            case LANTERN, BROOM, POTATO -> throw new IllegalArgumentException(type + " has no parts");
+            case LANTERN, BROOM, POTATO, UMBRELLA, MIRROR, LUTE, SANDALS, BOOK -> throw new IllegalArgumentException(type + " has no parts");
         };
     }
 }

@@ -1,0 +1,195 @@
+{
+  "stand_in": true,
+  "order": 1,
+  "title": "First steps",
+  "icon": "tsukumogami:notebook",
+  "pages": [
+    {
+      "type": "live",
+      "about": "compass",
+      "remarks": [
+        {
+          "text": "You could also simply follow your nose. No. Not that nose.",
+          "friendship": [
+            "stranger"
+          ]
+        },
+        {
+          "text": "Off you go. I'll be in the bag. As always.",
+          "friendship": [
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Take a coat. It smells of rain over there.",
+          "friendship": [
+            "companion"
+          ]
+        },
+        {
+          "text": "I'd come with you. Oh. I AM coming with you. Good.",
+          "friendship": [
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "Go. Go AWAY. ...With me. Obviously.",
+          "mood": [
+            "furious",
+            "upset"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Old things with a spirit",
+      "text": "Some old things have a spirit. Two of them wait on every abandoned farm.\n1. Follow the direction on the first page.\n2. Look for an old lantern, broom, umbrella, mirror, lute or pair of sandals. Use it, and it's yours.\n3. Carry it with you. Its spirit talks, remembers and jokes.\n4. Come back to this book. There will be new chapters.",
+      "remarks": [
+        {
+          "text": "They'll like you at once. They have no standards.",
+          "friendship": [
+            "stranger"
+          ]
+        },
+        {
+          "text": "Choose the one that's quietest. There isn't one.",
+          "friendship": [
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I remember being found. It isn't so bad.",
+          "friendship": [
+            "companion"
+          ]
+        },
+        {
+          "text": "Whichever you pick, I was here first.",
+          "friendship": [
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "This book",
+      "text": "{key.tsukumogami.notebook} opens this book, wherever it is in your things. The ribbons lead to the chapters. Arrow keys and the mouse wheel turn pages.\nA chapter that nobody can read yet says what opens it.\nIf you lose the book, it's back after the next night. All pages are saved with you, not with the paper.",
+      "remarks": [
+        {
+          "text": "\"This book.\" I have a NAME.",
+          "friendship": [
+            "stranger"
+          ]
+        },
+        {
+          "text": "If you lose me on purpose, I'm back even sooner.",
+          "friendship": [
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I'd find you. I have your address on page one.",
+          "friendship": [
+            "companion"
+          ]
+        },
+        {
+          "text": "You won't lose me. I've checked your pockets for holes.",
+          "friendship": [
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:notebook"
+      ],
+      "text": "Until the living book is back, this makes a silent notebook with the same pages.",
+      "remarks": [
+        {
+          "text": "Paper and string. That's not a book, that's a parcel.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "It's polite, at least. It never interrupts.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Living with spirits",
+      "text": "Spirits play tricks on you, about once or twice an hour for all of them together. A trick never breaks or takes anything, and never happens while you're in danger.\nSometimes they say strange things. That's normal.\nThey don't like to be left alone. After three days in a chest, a spirit is offended.",
+      "remarks": [
+        {
+          "text": "I don't play tricks. I have METHODS.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "If it's too much, tell me. I'll tell them. In capital letters.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "I didn't do it. Whatever it was.",
+          "mood": [
+            "happy",
+            "devoted"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "The way ahead",
+      "text": "1. Find a spirit.\n2. Build gear on a craftsman's bench.\n3. Ask the spirit for its wishes on a small shrine.\n4. Move it into the gear with a transfer shrine. Now it has a power.\n5. Use the gear, and it grows from Common to Legendary, one ritual at a time.\n6. Sleep beside it, and it shows you the machine that builds upgrades into it.",
+      "remarks": [
+        {
+          "text": "Six steps. You have ten fingers. It's possible.",
+          "friendship": [
+            "stranger"
+          ]
+        },
+        {
+          "text": "You're doing them in order. I'm almost disappointed.",
+          "friendship": [
+            "tolerated"
+          ]
+        },
+        {
+          "text": "One after the other. I'm not going anywhere.",
+          "friendship": [
+            "companion"
+          ]
+        },
+        {
+          "text": "I wrote this page for you before I knew you. I'd write it more kindly now. But not shorter.",
+          "friendship": [
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

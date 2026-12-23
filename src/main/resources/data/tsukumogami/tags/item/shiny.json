@@ -1,0 +1,6 @@
+{
+  "values": [
+    "#c:gems", "#c:ingots/gold", "#c:nuggets/gold", "#c:raw_materials/gold", "#c:storage_blocks/gold", "#c:storage_blocks/raw_gold",
+    "minecraft:gold_ore", "minecraft:deepslate_gold_ore", "minecraft:nether_gold_ore", "minecraft:golden_apple", "minecraft:golden_carrot"
+  ]
+}

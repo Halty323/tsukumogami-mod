@@ -1,0 +1,143 @@
+{
+  "stand_in": true,
+  "order": 6,
+  "title": "Growing and rituals",
+  "icon": "tsukumogami:tofu",
+  "unlocked_by": "tsukumogami:moved",
+  "hint": "Move a spirit into gear with a transfer shrine.",
+  "pages": [
+    {
+      "type": "text",
+      "title": "Growing your gear",
+      "text": "Gear with a spirit grows while you use it. It has five rarities: Common, Uncommon, Rare, Epic and Legendary. Each one has room for one more upgrade.\n1. Use the gear while its spirit is awake.\n2. When it's ready, put it on a small shrine and use paper on it. You draw a fortune.\n3. The fortune names the ritual that the spirit asks for. This book then says exactly what to do.\nA ritual that fails costs nothing.",
+      "remarks": [
+        {
+          "text": "Everything here is growing. Except the player's handwriting.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I was thin once, too. Look at me now. Eleven chapters.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "about": "rituals",
+      "remarks": [
+        {
+          "text": "They all want something. I only want dry air.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Do them one at a time. They'll wait. They complain, but they'll wait.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:tofu"
+      ],
+      "text": "Thanks. For Uncommon gear.\nPut tofu right beside the small shrine with the gear, and lay the three materials it's made of on the tofu, in the order that this book tells you.",
+      "remarks": [
+        {
+          "text": "Soft tofu, for tired needles and tired tools. Nobody asks about tired books.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Say \"thank you\" out loud while you do it. It isn't necessary. It's nice.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Waterfall",
+      "text": "For Rare gear.\nHold or wear the gear under falling water for 20 seconds, at the right time of day. The water has to fall as far as your page says. A bucket on a cliff is enough.",
+      "remarks": [
+        {
+          "text": "I'll wait over there. In the bag. In a box. In another country.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Leave me on the bank, please. Under a leaf. Thank you.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "The place it remembers",
+      "text": "For Epic gear.\nTake the gear back to a place where something happened to you both, put it on a small shrine there, and stay beside it for 15 seconds.\nYour page shows the way, and friends can come along.",
+      "remarks": [
+        {
+          "text": "I remember EVERY place. Nobody takes me anywhere.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Go slowly. It's not about the shrine.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "The hundred tales",
+      "text": "For Legendary gear.\nAt night, light the candles that your page asks for around the small shrine, 7 to 13 of them. Put them out one by one with an empty hand. The spirit tells a tale for each.\nYou can stop before the last one without losing anything.",
+      "remarks": [
+        {
+          "text": "Candles. Beside BOOKS. Whose idea was that?",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I know how the last one ends. I'm not going to tell you.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

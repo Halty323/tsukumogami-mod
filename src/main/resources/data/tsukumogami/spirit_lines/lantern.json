@@ -1,342 +1,112 @@
 {
   "spirit": "lantern",
   "lines": [
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 1"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 2"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 3"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 4"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 5 (vain)",
-      "temperament": "vain"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 6 (patient)",
-      "temperament": "patient"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 7 (grumpy)",
-      "temperament": "grumpy"
-    },
-    {
-      "use": "chatter",
-      "text": "PLACEHOLDER lantern chatter 8 (playful)",
-      "temperament": "playful"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER lantern cryptic 1"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER lantern cryptic 2 (player_death) {place}",
-      "needs": "player_death"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER lantern cryptic 3 (long_trip) {place}",
-      "needs": "long_trip"
-    },
-    {
-      "use": "cryptic",
-      "text": "PLACEHOLDER lantern cryptic 4 (first_diamond) {place}",
-      "needs": "first_diamond"
-    },
-    {
-      "use": "prank",
-      "text": "PLACEHOLDER lantern prank 1"
-    },
-    {
-      "use": "prank",
-      "text": "PLACEHOLDER lantern prank 2"
-    },
-    {
-      "use": "prank",
-      "text": "PLACEHOLDER lantern prank 3"
-    },
-    {
-      "use": "wake",
-      "text": "PLACEHOLDER lantern wake 1"
-    },
-    {
-      "use": "part",
-      "text": "PLACEHOLDER lantern new part 1"
-    },
-    {
-      "use": "part",
-      "text": "PLACEHOLDER lantern new part 2"
-    },
-    {
-      "use": "woken",
-      "text": "PLACEHOLDER lantern woken 1"
-    },
-    {
-      "use": "woken",
-      "text": "PLACEHOLDER lantern woken 2"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER lantern grudge 1"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER lantern grudge 2 (worn_out) {place}",
-      "needs": "worn_out"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER lantern grudge 3 (neglected) {days} days",
-      "needs": "neglected"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER lantern grudge 4 (part_swapped) {place}",
-      "needs": "part_swapped"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish, any"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (hot)",
-      "wish": "hot"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (cold)",
-      "wish": "cold"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (water)",
-      "wish": "water"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (plants)",
-      "wish": "plants"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (books)",
-      "wish": "books"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (copper)",
-      "wish": "copper"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (iron)",
-      "wish": "iron"
-    },
-    {
-      "use": "wish",
-      "text": "PLACEHOLDER lantern wish (gold)",
-      "wish": "gold"
-    },
-    {
-      "use": "grudge",
-      "text": "PLACEHOLDER lantern grudge 5 (moved) {place}",
-      "needs": "moved"
-    },
-    {
-      "use": "moved",
-      "text": "PLACEHOLDER lantern moved 1"
-    },
-    {
-      "use": "moved",
-      "text": "PLACEHOLDER lantern moved 2"
-    },
-    {
-      "use": "potato",
-      "text": "PLACEHOLDER lantern potato 1"
-    },
-    {
-      "use": "potato",
-      "text": "PLACEHOLDER lantern potato 2"
-    },
-    {
-      "use": "ready",
-      "text": "PLACEHOLDER lantern ready 1"
-    },
-    {
-      "use": "ready",
-      "text": "PLACEHOLDER lantern ready 2"
-    },
-    {
-      "use": "ready",
-      "text": "PLACEHOLDER lantern ready 3"
-    },
-    {
-      "use": "grew",
-      "text": "PLACEHOLDER lantern grew 1"
-    },
-    {
-      "use": "grew",
-      "text": "PLACEHOLDER lantern grew 2"
-    },
-    {
-      "use": "grew",
-      "text": "PLACEHOLDER lantern grew 3"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER lantern remember 1"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER lantern remember 2"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER lantern remember 3"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER lantern remember 4 (player_death) {place}",
-      "needs": "player_death"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER lantern remember 5 (long_trip) {place}",
-      "needs": "long_trip"
-    },
-    {
-      "use": "remember",
-      "text": "PLACEHOLDER lantern remember 6 (first_diamond) {place}",
-      "needs": "first_diamond"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 1"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 2"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 3"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 4"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 5"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 6"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 7"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 8"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 9"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 10"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 11 (player_death) {place}",
-      "needs": "player_death"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 12 (long_trip) {place}",
-      "needs": "long_trip"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 13 (first_diamond) {place}",
-      "needs": "first_diamond"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 14"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 15"
-    },
-    {
-      "use": "tale",
-      "text": "PLACEHOLDER lantern tale 16"
-    },
-    {
-      "use": "dream",
-      "text": "PLACEHOLDER lantern dream 1"
-    },
-    {
-      "use": "dream",
-      "text": "PLACEHOLDER lantern dream 2"
-    },
-    {
-      "use": "dream",
-      "text": "PLACEHOLDER lantern dream 3"
-    },
-    {
-      "use": "upgraded",
-      "text": "PLACEHOLDER lantern upgraded 1"
-    },
-    {
-      "use": "upgraded",
-      "text": "PLACEHOLDER lantern upgraded 2"
-    },
-    {
-      "use": "upgraded",
-      "text": "PLACEHOLDER lantern upgraded 3"
-    },
-    {
-      "use": "too_many_gears",
-      "text": "PLACEHOLDER lantern too_many_gears 1"
-    },
-    {
-      "use": "too_many_gears",
-      "text": "PLACEHOLDER lantern too_many_gears 2"
-    },
-    {
-      "use": "too_many_gears",
-      "text": "PLACEHOLDER lantern too_many_gears 3"
-    },
-    {
-      "use": "tea",
-      "text": "PLACEHOLDER lantern tea 1"
-    },
-    {
-      "use": "tea",
-      "text": "PLACEHOLDER lantern tea 2"
-    },
-    {
-      "use": "tea",
-      "text": "PLACEHOLDER lantern tea 3"
-    }
+    { "use": "chatter", "text": "I don't flicker. I hesitate. There's a difference.", "stand_in": true },
+    { "use": "chatter", "text": "A moth proposed to me last night. I let it down gently.", "stand_in": true },
+    { "use": "chatter", "text": "You walk into the dark first and think about light second. Every time.", "stand_in": true },
+    { "use": "chatter", "text": "I once lit a whole wedding. Now I light the back of your head.", "stand_in": true },
+    { "use": "chatter", "text": "Do you hear that? No? Good. Me neither. Keep walking.", "stand_in": true },
+    { "use": "chatter", "text": "Torches. You trust sticks that are ON FIRE, but I'm the strange one.", "stand_in": true },
+    { "use": "chatter", "text": "Hold me a little higher. No, higher. There. Now everybody can see what matters.", "temperament": "vain", "stand_in": true },
+    { "use": "chatter", "text": "The moon is just a lantern with better connections.", "temperament": "vain", "stand_in": true },
+    { "use": "chatter", "text": "I waited forty years on one hook. You can wait for one furnace.", "temperament": "patient", "stand_in": true },
+    { "use": "chatter", "text": "Slowly. The dark isn't going anywhere either.", "temperament": "patient", "stand_in": true },
+    { "use": "chatter", "text": "Oh, wonderful. Another cave. I was hoping for a cave.", "temperament": "grumpy", "stand_in": true },
+    { "use": "chatter", "text": "You could have slept through the night like a normal person. But no.", "temperament": "grumpy", "stand_in": true },
+    { "use": "chatter", "text": "Let's play a game. I go out, and you guess what's behind you.", "temperament": "playful", "stand_in": true },
+    { "use": "chatter", "text": "I spy with my little flame something beginning with D. It's the dark. It's always the dark.", "temperament": "playful", "stand_in": true },
+    { "use": "chatter", "text": "I'm a lantern who's afraid of the dark. Yes. I know. Say nothing.", "quirk": "afraid_of_the_dark", "stand_in": true },
+    { "use": "chatter", "text": "Was that a chicken? Can we follow it? It looked like it was going somewhere.", "quirk": "loves_chickens", "stand_in": true },
+    { "use": "chatter", "text": "Four thousand and eleven steps since breakfast. You drag the left foot.", "quirk": "counts_everything", "stand_in": true },
+    { "use": "chatter", "text": "If one more drop hits my paper, I'm writing a letter to the sky.", "quirk": "hates_rain", "stand_in": true },
+    { "use": "chatter", "text": "Meow. I mean, flicker. I mean... meow.", "quirk": "thinks_its_a_cat", "stand_in": true },
+    { "use": "chatter", "text": "If it glitters, it goes under my paper. Don't tell the others.", "quirk": "hoards_shiny_things", "stand_in": true },
+    { "use": "chatter", "text": "I ate a moth once. Dusty. I'd do it again.", "quirk": "eats_everything", "stand_in": true },
+    { "use": "chatter", "text": "I woke up in your boots. I don't have legs. Explain that.", "quirk": "sleepwalks", "stand_in": true },
+    { "use": "cryptic", "text": "There's one more shadow here than there are things to cast it.", "stand_in": true },
+    { "use": "cryptic", "text": "Don't look into wells while I'm lit. Then they can see you, too.", "stand_in": true },
+    { "use": "cryptic", "text": "I've been out before. It isn't dark there. That's the worst part.", "stand_in": true },
+    { "use": "cryptic", "text": "Someone is holding up a light on the other side. They've been waiting for you to wave back.", "stand_in": true },
+    { "use": "cryptic", "text": "I stayed lit when you died in the {place}. Something came to look at you. It was disappointed that you got up again.", "needs": "player_death", "stand_in": true },
+    { "use": "cryptic", "text": "We didn't walk through the {place} alone. I didn't want to say it until we were home.", "needs": "long_trip", "stand_in": true },
+    { "use": "cryptic", "text": "You were so happy about that stone in the {place}. You never asked why it was the only one still there.", "needs": "first_diamond", "stand_in": true },
+    { "use": "prank", "text": "Hihi. Your FACE.", "stand_in": true },
+    { "use": "prank", "text": "That was the wind. The wind says you scream beautifully.", "stand_in": true },
+    { "use": "prank", "text": "I'd say sorry, but I'm still laughing.", "stand_in": true },
+    { "use": "prank", "text": "Lights out! Kidding. Lights on. Kidding.", "stand_in": true },
+    { "use": "prank", "text": "You should see it from up here. Honestly, art.", "stand_in": true },
+    { "use": "wake", "text": "Huh? Who lit me? ...Oh. You'll have to do.", "stand_in": true },
+    { "use": "wake", "text": "I'm awake! What year is it? No, don't tell me. I'd only be upset.", "stand_in": true },
+    { "use": "part", "text": "New parts! Do I look taller? Say I look taller.", "stand_in": true },
+    { "use": "part", "text": "That tickles. Put it back. No, wait. Leave it.", "stand_in": true },
+    { "use": "woken", "text": "I had the most awful dream. You were hitting things with me. ...Oh.", "stand_in": true },
+    { "use": "woken", "text": "Good morning! Let's never do that again.", "stand_in": true },
+    { "use": "grudge", "text": "I'm on strike. Three seconds. Think about what you've done.", "stand_in": true },
+    { "use": "grudge", "text": "You wore me out in the {place} until there was nothing left. Carry your own light for a moment.", "needs": "worn_out", "stand_in": true },
+    { "use": "grudge", "text": "{days} days in the dark. ME. In the DARK. Hit it yourself.", "needs": "neglected", "stand_in": true },
+    { "use": "grudge", "text": "You put that awful metal on me in the {place}. I can still taste it. No.", "needs": "part_swapped", "stand_in": true },
+    { "use": "grudge", "text": "I had a home before the {place}. You moved me like furniture. Now furniture is what you get.", "needs": "moved", "stand_in": true },
+    { "use": "wish", "text": "There's something I'd like near me. You'll know it when you see it.", "stand_in": true },
+    { "use": "wish", "text": "Somewhere warm, please. I remember embers, and a kettle that never shut up.", "wish": "hot", "stand_in": true },
+    { "use": "wish", "text": "I'd like it cold. On snow, everyone can see how bright I am.", "wish": "cold", "stand_in": true },
+    { "use": "wish", "text": "Put me near water. I like to see myself twice.", "wish": "water", "stand_in": true },
+    { "use": "wish", "text": "Something green, please. Fireflies used to live in it. We were close.", "wish": "plants", "stand_in": true },
+    { "use": "wish", "text": "Books! People stay up so late with books. I felt needed.", "wish": "books", "stand_in": true },
+    { "use": "wish", "text": "Copper. It glows back when I look at it. Nobody else does.", "wish": "copper", "stand_in": true },
+    { "use": "wish", "text": "Iron. My old hook was iron. It held me through four earthquakes.", "wish": "iron", "stand_in": true },
+    { "use": "wish", "text": "Gold, obviously. I have standards, and they're shiny.", "wish": "gold", "stand_in": true },
+    { "use": "moved", "text": "New body, same flame. Give me a minute to find the arms.", "stand_in": true },
+    { "use": "moved", "text": "Oh, it's roomy in here. Echo! ...Echo!", "stand_in": true },
+    { "use": "potato", "text": "I was a light in the darkness. Now I'm a side dish.", "stand_in": true },
+    { "use": "potato", "text": "Nobody say anything. NOBODY say anything.", "stand_in": true },
+    { "use": "dream", "text": "Did you see it? That was mine. Build it exactly like that, but with more admiration.", "stand_in": true },
+    { "use": "dream", "text": "I don't usually show people that. Don't make it weird.", "stand_in": true },
+    { "use": "dream", "text": "You drool when you dream. The machine still looked good, though.", "stand_in": true },
+    { "use": "upgraded", "text": "It ticks! I tick! Do I tick on purpose?", "stand_in": true },
+    { "use": "upgraded", "text": "Ooh. Cold hands. But what an entrance.", "stand_in": true },
+    { "use": "upgraded", "text": "Something in here is spinning, and for once it's not my head.", "stand_in": true },
+    { "use": "too_many_gears", "text": "I used to be a flame and some paper. Now I need OIL.", "stand_in": true },
+    { "use": "too_many_gears", "text": "I sound like a clock shop falling down the stairs.", "stand_in": true },
+    { "use": "too_many_gears", "text": "One more gear and I start telling the time.", "stand_in": true },
+    { "use": "tea", "text": "Tea! You looked like you were about to go out.", "stand_in": true },
+    { "use": "tea", "text": "Drink. You're pale, and I'd know. I'm lighting you.", "stand_in": true },
+    { "use": "tea", "text": "Careful, it's hot. So am I. Different reasons.", "stand_in": true },
+    { "use": "ready", "text": "I feel bigger than I am. Is that normal? Somebody ask a shrine.", "stand_in": true },
+    { "use": "ready", "text": "There's more light in me than there's room for. Do something nice about it.", "stand_in": true },
+    { "use": "ready", "text": "I'm ready for something. Bring paper and a serious face.", "stand_in": true },
+    { "use": "grew", "text": "Look at me! No, really, look at me. I'm more.", "stand_in": true },
+    { "use": "grew", "text": "So that's what the ceiling was hiding.", "stand_in": true },
+    { "use": "grew", "text": "I've never been this bright. Don't tell the moon.", "stand_in": true },
+    { "use": "remember", "text": "Wait. I know this place. Let me shine on it for a while.", "stand_in": true },
+    { "use": "remember", "text": "It's smaller than I remember. Or I was.", "stand_in": true },
+    { "use": "remember", "text": "Hush. It's still here, all of it.", "stand_in": true },
+    { "use": "remember", "text": "This is where you fell, in the {place}. I counted to a hundred. You came back at ninety-eight.", "needs": "player_death", "stand_in": true },
+    { "use": "remember", "text": "The {place}. You were so tired, and you still held me up. I never said thank you. I still won't.", "needs": "long_trip", "stand_in": true },
+    { "use": "remember", "text": "Your first diamond, here in the {place}. I made it sparkle, you know. That was me.", "needs": "first_diamond", "stand_in": true },
+    { "use": "meal", "text": "Mm. Tastes like something the sun forgot.", "stand_in": true },
+    { "use": "meal", "text": "Warm. A bit burnt. Exactly how I like it.", "stand_in": true },
+    { "use": "meal", "text": "You chew like a landslide. Good, though.", "stand_in": true },
+    { "use": "call", "text": "You called? Stand back. This one's bright.", "stand_in": true },
+    { "use": "call", "text": "All right, little ones. Go and say hello.", "stand_in": true },
+    { "use": "call", "text": "Finally. I've been holding that in all day.", "stand_in": true },
+    { "use": "silly", "text": "HA! Did you see that? DID YOU?", "stand_in": true },
+    { "use": "silly", "text": "Oops. That was the big one.", "stand_in": true },
+    { "use": "silly", "text": "I sneezed. That's what happens when I sneeze.", "stand_in": true },
+    { "use": "tale", "text": "A lantern hung at a crossroads for a hundred years. One night it turned around to see who had been reading over its shoulder.", "stand_in": true },
+    { "use": "tale", "text": "A village lit a lantern for everyone who came home from the sea. One morning, one was burning that nobody had lit.", "stand_in": true },
+    { "use": "tale", "text": "A child asked its lantern what the dark was made of. \"Of us,\" said the dark, before the lantern could answer.", "stand_in": true },
+    { "use": "tale", "text": "A guard blew out his light to save oil. Someone in the room said, \"Thank you.\"", "stand_in": true },
+    { "use": "tale", "text": "A lantern maker painted an eye on his finest work. It closed when he turned his back. He knew, because it told him.", "stand_in": true },
+    { "use": "tale", "text": "Someone died in the {place} and got up again. Every light nearby had seen it, and none of them ever burned quite straight after that. ...That was you, by the way.", "needs": "player_death", "stand_in": true },
+    { "use": "tale", "text": "Someone walked so far through the {place} that their own footsteps fell behind. They still arrive now and then, late at night.", "needs": "long_trip", "stand_in": true },
+    { "use": "tale", "text": "Someone dug a bright stone out of the {place}. The hole was still there the next day. So was the hand that wanted it back.", "needs": "first_diamond", "stand_in": true },
+    { "use": "tale", "text": "A man heard someone knock from inside his own wardrobe. He knocked back to be polite. It said, \"Occupied.\"", "stand_in": true },
+    { "use": "tale", "text": "A traveler shared his fire with a stranger all night. In the morning there was only one set of footprints. They weren't his.", "stand_in": true },
+    { "use": "tale", "text": "A woman counted her children at dinner. Five. She'd always had four. None of them would say who was new.", "stand_in": true },
+    { "use": "tale", "text": "A boy lost his shadow in the river. It came home before he did, and his mother never noticed the difference.", "stand_in": true },
+    { "use": "tale", "text": "An old man sold his snoring to a merchant. Now nobody sleeps on the third floor of that inn, and nobody has rented it either.", "stand_in": true },
+    { "use": "tale", "text": "There was a house where the floor creaked every night at the same spot. They took out the board. The creak stayed.", "stand_in": true },
+    { "use": "tale", "text": "A fisherman pulled up a bell from the lake. He rang it once. Something on the far shore rang back, and the next night it was closer.", "stand_in": true },
+    { "use": "tale", "text": "A bride looked back at her village one last time. Everyone was waving. Everyone, and one more.", "stand_in": true }
   ]
 }

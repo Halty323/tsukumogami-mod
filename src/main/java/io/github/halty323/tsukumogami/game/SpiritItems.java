@@ -40,13 +40,19 @@ public final class SpiritItems {
         return Arrays.stream(EquipmentSlot.values()).anyMatch(slot -> slot.isArmor() && player.getItemBySlot(slot) == stack);
     }
 
+    /** A living book keeps quiet among strangers. */
+    private static boolean talksTo(ServerPlayer player, ItemStack stack) {
+        var copy = stack.get(ModComponents.BOOK_COPY.get());
+        return copy == null || copy.belongsTo(player);
+    }
+
     /** Every stack with a spirit in the hotbar, inventory, armor slots and offhand. */
     public static List<ItemStack> carriedBy(ServerPlayer player) {
         var inventory = player.getInventory();
         var carried = new ArrayList<ItemStack>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             var stack = inventory.getItem(slot);
-            if (spiritOf(stack).isPresent()) carried.add(stack);
+            if (spiritOf(stack).isPresent() && talksTo(player, stack)) carried.add(stack);
         }
         return carried;
     }

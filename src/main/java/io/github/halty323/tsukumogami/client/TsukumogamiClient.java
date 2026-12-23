@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.client;
 
 import com.mojang.serialization.MapCodec;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
@@ -30,6 +31,9 @@ public final class TsukumogamiClient {
     private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_RENDERERS =
             DependentDeferredRegister.createBlockEntityRenderers(Tsukumogami.ID);
 
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
+            DependentDeferredRegister.createEntityRenderers(Tsukumogami.ID);
+
     static {
         SPRITE_SOURCES.register("spirit_sheets", () -> SpiritSheets.CODEC);
         ITEM_MODELS.register("spirit", () -> SpiritModel.Unbaked.CODEC);
@@ -37,6 +41,8 @@ public final class TsukumogamiClient {
                 context -> new SeatRenderer<>(context, SeatRenderer.State::new, SeatRenderer.ON_SHRINE));
         BLOCK_RENDERERS.registerRenderer(UpgradeItems.UPGRADING_CORE_ENTITY, CoreRenderer::new);
         BLOCK_RENDERERS.registerRenderer(GrowthItems.TOFU_ENTITY, TofuRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);
     }
 
@@ -45,6 +51,7 @@ public final class TsukumogamiClient {
         ITEM_MODELS.register(modBus);
         SCREENS.register(modBus);
         BLOCK_RENDERERS.register(modBus);
+        ENTITY_RENDERERS.register(modBus);
         modBus.addListener(FMLClientSetupEvent.class, event -> {
             if (ModList.get().isLoaded(EntityCullingSupport.ID)) event.enqueueWork(EntityCullingSupport::register);
         });

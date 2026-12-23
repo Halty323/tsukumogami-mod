@@ -1,0 +1,118 @@
+{
+  "stand_in": true,
+  "order": 2,
+  "title": "Your spirits",
+  "icon": "tsukumogami:old_lantern",
+  "unlocked_by": "tsukumogami:spirit",
+  "hint": "Pick up an old thing with a spirit. The first page of this book knows where to look.",
+  "pages": [
+    {
+      "type": "live",
+      "about": "spirits",
+      "remarks": [
+        {
+          "text": "Everybody blinked. I had to draw them from memory.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "A good family. A loud one, but good.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "They all look guilty. They ARE.",
+          "mood": [
+            "furious",
+            "upset"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Mood",
+      "text": "A spirit is furious, upset, calm, happy or devoted. The better its mood, the stronger its power.\nBetter: carrying it, food on a small shrine, repairing its body, the metal it loves.\nWorse: three days alone, wearing its body out, moving, the metal it hates.\nA furious tool sometimes refuses to work for three seconds. Never while you're in danger.",
+      "remarks": [
+        {
+          "text": "My own mood? Look at my eye. That mood.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I'm in an excellent mood. This is what it looks like.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "Mine is \"wet\". In case somebody wonders.",
+          "mood": [
+            "furious",
+            "upset"
+          ]
+        },
+        {
+          "text": "Mine is rather good today. Don't ruin it by mentioning it.",
+          "mood": [
+            "happy",
+            "devoted"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Temperament",
+      "text": "It changes how the power of a spirit works.\nGrumpy: up to twice as strong when you're hurt.\nVain: stronger with each kill or ore, until you get hurt.\nPatient: four times as strong after ten seconds of rest.\nPlayful: one time in eight, four times as strong.\nPowers that work all the time are always 30% stronger with a patient or playful spirit.",
+      "remarks": [
+        {
+          "text": "Grumpy is the best one. That's not an opinion.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I'm grumpy AND patient. With you, mostly patient.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Habits",
+      "text": "Each spirit has an odd habit that also helps you:\nAfraid of the dark: you work 40% faster in dark places.\nLoves chickens: you fall slowly, and chickens follow you.\nCounts everything: every 100th block or hit pays.\nHates rain: 50% more damage in the rain.\nThinks it's a cat: creepers and phantoms flee.\nHoards shiny things: luck, and gems fly to you.\nEats everything: meals fill you up more.\nSleepwalks: 15% faster at night, and you wake up well fed.",
+      "remarks": [
+        {
+          "text": "I hate rain too. It gives YOU nothing. Good.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I hate rain. If it helped you, I'd stand in it. Briefly.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

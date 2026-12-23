@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class NotesTest {
     private static final Ritual RITUAL = new Ritual.Tales(9);
-    private final Spirit lantern = SpiritFactory.create(SpiritKind.LANTERN, 0, new Random(1));
-    private final Spirit broom = SpiritFactory.create(SpiritKind.BROOM, 0, new Random(2));
+    private final Spirit lantern = SpiritFactory.create(SpiritKind.LANTERN, Spirits.NAMES, 0, new Random(1));
+    private final Spirit broom = SpiritFactory.create(SpiritKind.BROOM, Spirits.NAMES, 0, new Random(2));
 
     @Test
     void eachSpiritHasOnePageAndTheNewestComesFirst() {

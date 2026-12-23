@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 public final class RenameItself implements Prank {
     private static final int DURATION_TICKS = 12_000;
     /** The names are in the language file: tsukumogami.prank_name.1 and so on. */
-    private static final int NAMES = 3;
+    private static final int NAMES = 10;
 
     @Override
     public boolean canRun(ServerPlayer player, ItemStack spiritItem) {

@@ -5,7 +5,6 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.Rarity;
-import io.github.halty323.tsukumogami.game.LineLoader;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -94,11 +93,19 @@ public final class Dreams {
     }
 
     private static Optional<ItemStack> nearestUnknown(ServerPlayer player, BlockPos bed) {
-        return around(bed)
-                .flatMap(pos -> player.level().getBlockEntity(pos) instanceof SmallShrineBlockEntity shrine ? Stream.of(shrine) : Stream.empty())
+        return shrinesBeside(player.level(), bed)
                 .filter(shrine -> wantsToShow(player, shrine.item()))
                 .min(Comparator.comparingDouble(shrine -> shrine.getBlockPos().distSqr(bed)))
                 .map(SmallShrineBlockEntity::item);
+    }
+
+    private static Stream<SmallShrineBlockEntity> shrinesBeside(Level level, BlockPos bed) {
+        return around(bed).flatMap(pos -> level.getBlockEntity(pos) instanceof SmallShrineBlockEntity shrine ? Stream.of(shrine) : Stream.empty());
+    }
+
+    /** What lies on the small shrines that are near enough for a dream. */
+    public static Stream<ItemStack> gearBeside(Level level, BlockPos bed) {
+        return shrinesBeside(level, bed).map(SmallShrineBlockEntity::item);
     }
 
     /** Whether somebody could dream of what's on this shrine. */
@@ -117,7 +124,7 @@ public final class Dreams {
         Notebook.learnMachine(player, spirit, ((GearItem) gear.getItem()).body());
         ModPayloads.send(player, new Dreamt(spirit.id(), Rituals.lightColor(spirit)));
         player.sendSystemMessage(Component.translatable("tsukumogami.dream.shown", gear.getHoverName()).withStyle(ChatFormatting.GRAY));
-        LineLoader.book(spirit.kind()).pick(LineUse.DREAM, spirit, RNG)
+        Speech.linesFor(player, spirit.kind()).pick(LineUse.DREAM, spirit, RNG)
                 .ifPresent(text -> Speech.sayLater(player, spirit, text, SPEAKS_AFTER_TICKS));
     }
 

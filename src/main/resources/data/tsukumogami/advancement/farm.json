@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:book",
+  "display": {
+    "icon": {
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.farm.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.farm.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "farm"
+      }
+    }
+  }
+}

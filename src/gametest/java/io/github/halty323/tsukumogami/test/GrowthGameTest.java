@@ -139,7 +139,11 @@ final class GrowthGameTest {
     }
 
     static ItemStack savedIn05(GameTestHelper helper, String name) {
-        try (var in = GrowthGameTest.class.getResourceAsStream("/saved_in_0.5.2/" + name + ".snbt")) {
+        return saved(helper, "saved_in_0.5.2", name);
+    }
+
+    static ItemStack saved(GameTestHelper helper, String version, String name) {
+        try (var in = GrowthGameTest.class.getResourceAsStream("/" + version + "/" + name + ".snbt")) {
             var ops = RegistryOps.create(NbtOps.INSTANCE, helper.getLevel().registryAccess());
             var tag = TagParser.parseCompoundFully(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             return ItemStack.CODEC.parse(ops, tag).getOrThrow();

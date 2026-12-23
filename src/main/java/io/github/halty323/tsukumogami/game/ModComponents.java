@@ -8,8 +8,10 @@ import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Installed;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.game.book.BookCopy;
 import io.github.halty323.tsukumogami.game.prank.PrankName;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
@@ -57,6 +59,10 @@ public final class ModComponents {
 
     public static final Supplier<DataComponentType<PrankName>> PRANK_NAME = COMPONENTS.registerComponentType(
             "prank_name", builder -> builder.persistent(PrankName.CODEC));
+
+    /** Only on a notebook with a living book in it. */
+    public static final Supplier<DataComponentType<BookCopy>> BOOK_COPY = COMPONENTS.registerComponentType(
+            "book_copy", builder -> builder.persistent(BookCopy.CODEC));
 
     static {
         // The name in version 0.3.0. Minecraft can't load an item that has a component it doesn't know.

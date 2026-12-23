@@ -6,23 +6,29 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.GearParts;
-import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.Growth;
+import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.PartSlot;
+import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritFactory;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Temperament;
+import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.gear.CraftsmansBenchMenu;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -45,8 +51,8 @@ final class ModCommands {
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var give = Commands.literal("give");
-        for (var kind : SpiritKind.values()) {
-            give.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> give(c.getSource(), kind)));
+        for (var kind : SpiritKind.relics()) {
+            give.then(withPersonality(Commands.literal(Codecs.lowerCase(kind)), (c, personality) -> give(c, kind, personality)));
         }
         for (var type : CraftsmansBenchMenu.TYPES) give.then(giveGear(type));
         var trigger = Commands.literal("trigger");
@@ -62,6 +68,10 @@ final class ModCommands {
         }
         var mood = Commands.literal("mood").then(Commands.argument("mood", IntegerArgument.integer(Spirit.MIN_MOOD, Spirit.MAX_MOOD))
                 .executes(c -> mood(c.getSource(), IntegerArgument.getInteger(c, "mood"))));
+        var friendship = Commands.literal("friendship");
+        for (var stage : Friendship.values()) {
+            friendship.then(Commands.literal(Codecs.lowerCase(stage)).executes(c -> friendship(c.getSource(), stage)));
+        }
         dispatcher.register(Commands.literal("tsukumogami")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(give)
@@ -69,21 +79,57 @@ final class ModCommands {
                 .then(grow)
                 .then(rarity)
                 .then(mood)
+                .then(friendship)
+                .then(Commands.literal("call").executes(c -> call(c.getSource())))
                 .then(Commands.literal("dream").executes(c -> dream(c.getSource())))
                 .then(trigger));
     }
 
-    private static int give(CommandSourceStack source, SpiritKind kind) throws CommandSyntaxException {
-        var player = source.getPlayerOrException();
-        give(player, new ItemStack(ModItems.of(kind).get()));
+    /** What to do for the player once it's clear how the spirit should be. */
+    private interface Giver {
+        int give(CommandContext<CommandSourceStack> context, UnaryOperator<Spirit> personality) throws CommandSyntaxException;
+    }
+
+    /** {@code … [temperament] [quirk]}. What nobody asks for is up to chance. */
+    private static LiteralArgumentBuilder<CommandSourceStack> withPersonality(LiteralArgumentBuilder<CommandSourceStack> spirit, Giver giver) {
+        spirit.executes(c -> giver.give(c, UnaryOperator.identity()));
+        for (var temperament : Temperament.values()) {
+            var next = Commands.literal(Codecs.lowerCase(temperament))
+                    .executes(c -> giver.give(c, one -> one.withPersonality(temperament, one.quirk())));
+            for (var quirk : Quirk.values()) {
+                next.then(Commands.literal(Codecs.lowerCase(quirk)).executes(c -> giver.give(c, one -> one.withPersonality(temperament, quirk))));
+            }
+            spirit.then(next);
+        }
+        return spirit;
+    }
+
+    private static Spirit newSpirit(CommandContext<CommandSourceStack> context, SpiritKind kind) {
+        return SpiritFactory.create(kind, SpiritNamesFile.names(), context.getSource().getLevel().getGameTime(), RNG)
+                .withFace(LookFile.book().randomFace(RNG));
+    }
+
+    private static int give(CommandContext<CommandSourceStack> context, SpiritKind kind, UnaryOperator<Spirit> personality)
+            throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var stack = new ItemStack(ModItems.of(kind).get());
+        SpiritItems.setSpirit(stack, personality.apply(newSpirit(context, kind)));
+        give(player, stack);
         return 1;
     }
 
-    /** {@code give <gear> <main> <second> <binding> [spirit]} */
+    /** As if the player had pressed the key, but without waiting for the spirit. */
+    private static int call(CommandSourceStack source) throws CommandSyntaxException {
+        Calls.call(source.getPlayerOrException(), true);
+        return 1;
+    }
+
+    /** {@code give <gear> <main> <second> <binding> [spirit] [temperament] [quirk]} */
     private static LiteralArgumentBuilder<CommandSourceStack> giveGear(BodyType type) {
         var binding = material(type, PartSlot.BINDING).executes(c -> giveGear(c, type, Optional.empty()));
-        for (var kind : SpiritKind.values()) {
-            binding.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> giveGear(c, type, Optional.of(kind))));
+        for (var kind : SpiritKind.relics()) {
+            binding.then(withPersonality(Commands.literal(Codecs.lowerCase(kind)), (c, personality) -> giveGear(c, type,
+                    Optional.of(personality.apply(newSpirit(c, kind))))));
         }
         return Commands.literal(Codecs.lowerCase(type))
                 .then(material(type, PartSlot.MAIN).then(material(type, PartSlot.SECOND).then(binding)));
@@ -95,7 +141,7 @@ final class ModCommands {
                         .filter(entry -> entry.getValue().fits(slot, type)).map(Map.Entry::getKey), builder)));
     }
 
-    private static int giveGear(CommandContext<CommandSourceStack> context, BodyType type, Optional<SpiritKind> spirit)
+    private static int giveGear(CommandContext<CommandSourceStack> context, BodyType type, Optional<Spirit> spirit)
             throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         var names = new String[PartSlot.values().length];
@@ -109,8 +155,7 @@ final class ModCommands {
             names[slot.ordinal()] = name;
         }
         var stack = GearItems.create(type, new GearParts(names[0], names[1], names[2]), RNG);
-        spirit.ifPresent(kind -> SpiritItems.setSpirit(stack, SpiritFactory.create(kind, player.level().getGameTime(), RNG)
-                .withFace(LookFile.book().randomFace(RNG))));
+        spirit.ifPresent(one -> SpiritItems.setSpirit(stack, one));
         give(player, stack);
         return 1;
     }
@@ -139,6 +184,14 @@ final class ModCommands {
         var stack = source.getPlayerOrException().getMainHandItem();
         if (SpiritItems.spiritOf(stack).isEmpty()) return holdsNothingFitting(source);
         SpiritItems.update(stack, spirit -> spirit.withMood(mood));
+        return 1;
+    }
+
+    /** Between the player and their living book, whatever they have done. */
+    private static int friendship(CommandSourceStack source, Friendship stage) throws CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        LivingBook.arrive(player);
+        LivingBook.showScene(player, LivingBook.carriedBy(player).orElseThrow(), stage);
         return 1;
     }
 

@@ -2,7 +2,6 @@ package io.github.halty323.tsukumogami.game.shrine;
 
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.Wishes;
-import io.github.halty323.tsukumogami.game.LineLoader;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
@@ -14,10 +13,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.util.Prediction;
 
 /** Food for the spirit on a small shrine. */
 final class Offerings {
@@ -62,7 +61,7 @@ final class Offerings {
             return;
         }
         var wish = Wishes.of(after.id()).inOrder().get(known - 1);
-        LineLoader.book(after.kind()).wish(after, wish, RNG).ifPresent(text -> Speech.say(player, after, text));
+        Speech.linesFor(player, after.kind()).wish(after, wish, RNG).ifPresent(text -> Speech.say(player, after, text));
         player.sendSystemMessage(SpiritTooltip.wish(after, known).withStyle(ChatFormatting.GRAY));
         if (known == Wishes.COUNT) player.sendSystemMessage(SpiritTooltip.hatedMetal(after));
     }

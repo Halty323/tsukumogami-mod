@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:spirit",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:small_shrine"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.wish.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.wish.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "wish"
+      }
+    }
+  }
+}

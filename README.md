@@ -119,7 +119,7 @@ The same upgrade again makes it stronger. Upgrades rest while no spirit is awake
 
 | Upgrade | For | Level 1 / 2 / 3 |
 | --- | --- | --- |
-| Spring Hammer | pickaxe | Breaks 3 / 9 / 18 blocks at once |
+| Spring Hammer | pickaxe | Breaks 3×3 blocks, 4×4 in Rare and Epic gear, 5×5 in Legendary gear, and 1 / 2 / 3 deep. One blow never wears the pickaxe out by more than 9 blocks |
 | Clockwork Saw | axe | Fells trees of up to 16 / 48 / 128 logs |
 | Drill | shovel | Digs 2 / 4 / 7 blocks further |
 | Lightning Coil | sword | Hits jump to 1 / 2 / 3 more monsters with 30 / 40 / 50% of the damage |
@@ -171,28 +171,28 @@ The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or s
 
 `terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off.
 
-## Replace the placeholders
+## Replace the stand-ins
 
-Everything marked `PLACEHOLDER` is waiting for human-made art and writing. All paths start in `src/main/resources`.
+Every picture and every line in this list was generated and only fills the gap until the human-made art and writing for the release. Files with stand-in lines say `"stand_in": true` at the top. The mod ignores that entry, so take it out when a file is finished, and search for it to see what is left. All paths start in `src/main/resources`.
 
 | What | Where |
 | --- | --- |
 | Pictures of the items and faces | `assets/tsukumogami/textures/spirit`, see [Draw the spirits](#draw-the-spirits) |
-| Spirit lines | `data/tsukumogami/spirit_lines/lantern.json` and `broom.json` |
+| Spirit lines | `data/tsukumogami/spirit_lines`, one file for each kind of spirit |
 | Conversations | `data/tsukumogami/spirit_lines/conversations.json` |
 | Fortunes, three for each ritual | `data/tsukumogami/fortunes` |
 | Pictures of upgrades, gears and springs, the notebook | `assets/tsukumogami/textures/item` |
 | Pictures of the upgrading core and tofu | `assets/tsukumogami/textures/block` |
 | Notebook page, tea cup, flying light | `assets/tsukumogami/textures/gui` |
-| Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.3` in `assets/tsukumogami/lang/en_us.json` |
-| Spirit names | `SpiritFactory.java`, in `src/main/java/io/github/halty323/tsukumogami/core` |
+| Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.10` in `assets/tsukumogami/lang/en_us.json`. This file can't hold a `stand_in` entry |
+| Spirit names | `tsukumogami/spirit_names.json`, a list for each kind of spirit |
 
-The pictures of milestone 3 are drawn by `tools/textures/draw_growth.py` and `draw_upgrades.py`. Paint over them, and don't run the scripts again.
+The scripts in `tools/textures` drew the pictures of milestones 3 and 4. Paint over the pictures, and don't run the scripts again.
 
 A spirit line looks like this:
 
 ```json
-{ "use": "cryptic", "text": "PLACEHOLDER {place}", "needs": "player_death", "temperament": "vain" }
+{ "use": "cryptic", "text": "You still smell of {place}.", "needs": "player_death", "temperament": "vain" }
 ```
 
 - `use` is when it's said: `chatter`, `cryptic`, `prank` (just after a prank) or `wake` (when the spirit first wakes up), `part` (when a part of its gear was swapped), `woken` (when its worn-out gear is repaired) `grudge` (when it refuses to work), `wish` (after an offering), `moved` (in its new body) or `potato` (when it lands in one). These came with milestone 3:
@@ -204,8 +204,13 @@ A spirit line looks like this:
   - `upgraded`: after the first, second and third upgrade in its gear.
   - `too_many_gears`: after the fourth and fifth.
   - `tea`: when it brings tea.
+
+  These came with milestone 4:
+  - `meal`: after you ate something, from a spirit that eats everything.
+  - `call`: when you call it.
+  - `silly`: when a playful spirit does something four times as well as usual.
 - `needs` is optional. The line is only said if the spirit remembers a `player_death`, `long_trip`, `first_diamond`, `worn_out`, `neglected`, `part_swapped` (for the metal it hates) or `moved`, and `{place}` becomes the biome where it happened. For `neglected`, use `{days}` instead: the number of days it was left alone.
-- `temperament` (`vain`, `patient`, `grumpy`, `playful`) and `quirk` (`afraid_of_the_dark`, `loves_chickens`, `counts_everything`, `hates_rain`) are optional. They keep a line for spirits with that personality.
+- `temperament` (`vain`, `patient`, `grumpy`, `playful`) and `quirk` (`afraid_of_the_dark`, `loves_chickens`, `counts_everything`, `hates_rain`, `thinks_its_a_cat`, `hoards_shiny_things`, `eats_everything`, `sleepwalks`) are optional. They keep a line for spirits with that personality.
 - `wish` is optional and only for `wish` lines: `hot`, `cold`, `water`, `plants`, `books`, `copper`, `iron` or `gold`.
 
 A conversation has roles and lines. Each line starts with the number of the role that says it, counted from 0:
@@ -213,11 +218,11 @@ A conversation has roles and lines. Each line starts with the number of the role
 ```json
 {
   "roles": [{ "body": "helmet" }, { "body": "boots" }, { "spirit": "broom" }],
-  "lines": [[0, "PLACEHOLDER"], [1, "PLACEHOLDER"], [2, "PLACEHOLDER"]]
+  "lines": [[0, "I see everything from up here."], [1, "I step in everything from down here."], [2, "And who cleans it up?"]]
 }
 ```
 
-A role can ask for a `body` (`lantern`, `broom`, `pickaxe`, `helmet` and so on), a `spirit` (`lantern` or `broom`), both, or nothing. When a player wears three or more pieces with spirits, conversations with three or more roles come first.
+A role can ask for a `body` (`lantern`, `broom`, `pickaxe`, `helmet` and so on), a `spirit` (`lantern`, `broom`, `umbrella`, `mirror`, `lute` or `sandals`), both, or nothing. When a player wears three or more pieces with spirits, conversations with three or more roles come first.
 
 You can add as many lines as you like. Keep at least one line per `use` without any conditions, so every spirit always has something to say. The in-game tests check this.
 
@@ -280,7 +285,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 | Command | What it does |
 | --- | --- |
 | `./gradlew build` | Runs the quick rule tests and puts the mod in `build/libs` |
-| `./gradlew runGameTestServer` | Runs the tests that need a running game |
+| `./gradlew runGameTestServer` | Runs the tests that need a running game. Add `-Pgametests='hammer.*'` to run only those with such names |
 | `./gradlew runClient` | Starts Minecraft with the mod |
 
 - `core` holds the rules, such as mood, timing and choosing lines. It doesn't use any Minecraft code.

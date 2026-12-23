@@ -15,6 +15,16 @@ public record LineBook(List<Line> lines, List<Conversation> conversations) {
         conversations = List.copyOf(conversations);
     }
 
+    /** What can be said while the player and their book are at this stage. */
+    public LineBook at(Friendship stage) {
+        return new LineBook(lines.stream().filter(line -> fits(line.friendship(), stage)).toList(),
+                conversations.stream().filter(conversation -> fits(conversation.friendship(), stage)).toList());
+    }
+
+    private static boolean fits(List<Friendship> wanted, Friendship stage) {
+        return wanted.isEmpty() || wanted.contains(stage);
+    }
+
     public Optional<String> pick(LineUse use, Spirit spirit, RandomGenerator rng) {
         return pickOne(all(use, spirit), rng);
     }

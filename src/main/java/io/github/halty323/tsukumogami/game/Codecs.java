@@ -4,24 +4,32 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.BookPage;
+import io.github.halty323.tsukumogami.core.BookProgress;
+import io.github.halty323.tsukumogami.core.Call;
 import io.github.halty323.tsukumogami.core.Conversation;
-import io.github.halty323.tsukumogami.core.Line;
-import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Expression;
+import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.GearParts;
 import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Installed;
+import io.github.halty323.tsukumogami.core.Line;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import io.github.halty323.tsukumogami.core.MachinePart;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.MemoryType;
 import io.github.halty323.tsukumogami.core.MischiefState;
+import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.Notes;
+import io.github.halty323.tsukumogami.core.OwnBook;
 import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.PartSlot;
 import io.github.halty323.tsukumogami.core.Place;
+import io.github.halty323.tsukumogami.core.PowerTimes;
 import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Ritual;
@@ -29,6 +37,9 @@ import io.github.halty323.tsukumogami.core.Role;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.core.Step;
+import io.github.halty323.tsukumogami.core.Sunrises;
+import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
@@ -36,6 +47,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.UUIDUtil;
 
@@ -44,6 +56,10 @@ public final class Codecs {
     public static final Codec<SpiritKind> KIND = enumCodec(SpiritKind.class);
 
     public static final Codec<BodyType> BODY_TYPE = enumCodec(BodyType.class);
+    public static final Codec<Friendship> FRIENDSHIP = enumCodec(Friendship.class);
+    public static final Codec<MoodLevel> MOOD = enumCodec(MoodLevel.class);
+    public static final Codec<BookPage.Subject> SUBJECT = enumCodec(BookPage.Subject.class);
+    public static final Codec<Step> STEP = enumCodec(Step.class);
 
     private static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("dimension").forGetter(Place::dimension),
@@ -94,6 +110,11 @@ public final class Codecs {
             RITUAL.optionalFieldOf("ritual").forGetter(Growth::ritual)
     ).apply(i, Growth::new));
 
+    static final MapCodec<PowerTimes> POWER_TIMES = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.unboundedMap(enumCodec(Talent.class), Codec.LONG).optionalFieldOf("talents", Map.of()).forGetter(PowerTimes::talents),
+            Codec.unboundedMap(enumCodec(Call.class), Codec.LONG).optionalFieldOf("calls", Map.of()).forGetter(PowerTimes::calls)
+    ).apply(i, PowerTimes::new));
+
     static final Codec<Installed> INSTALLED = enumCodec(Upgrade.class).listOf().xmap(Installed::new, Installed::sockets);
 
     static final Codec<Expression> EXPRESSION = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
@@ -117,6 +138,32 @@ public final class Codecs {
             Codec.INT.optionalFieldOf("wishes_known", 0).forGetter(Spirit::wishesKnown),
             Codec.LONG.optionalFieldOf("last_offering", Spirit.NEVER).forGetter(Spirit::lastOffering)
     ).apply(i, Spirit::new));
+
+    static final MapCodec<OwnBook> OWN_BOOK = RecordCodecBuilder.mapCodec(i -> i.group(
+            SPIRIT.fieldOf("spirit").forGetter(OwnBook::spirit),
+            Codec.INT.fieldOf("copy").forGetter(OwnBook::copy),
+            FRIENDSHIP.optionalFieldOf("shown").forGetter(OwnBook::shown)
+    ).apply(i, OwnBook::new));
+
+    private static final Codec<Set<String>> NAMES = Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf);
+
+    static final MapCodec<BookProgress> BOOK_PROGRESS = RecordCodecBuilder.mapCodec(i -> i.group(
+            NAMES.optionalFieldOf("done", Set.of()).forGetter(BookProgress::done),
+            NAMES.optionalFieldOf("read", Set.of()).forGetter(BookProgress::read)
+    ).apply(i, BookProgress::new));
+
+    static final MapCodec<Album> ALBUM = RecordCodecBuilder.mapCodec(i -> i.group(
+            RecordCodecBuilder.<Album.Portrait>create(portrait -> portrait.group(
+                    SPIRIT.fieldOf("spirit").forGetter(Album.Portrait::spirit),
+                    BODY_TYPE.fieldOf("body").forGetter(Album.Portrait::body)
+            ).apply(portrait, Album.Portrait::new)).listOf().fieldOf("portraits").forGetter(Album::portraits),
+            UUIDUtil.STRING_CODEC.optionalFieldOf("moustache").forGetter(Album::moustache)
+    ).apply(i, Album::new));
+
+    static final MapCodec<Sunrises> SUNRISES = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.LONG.fieldOf("day").forGetter(Sunrises::day),
+            Codec.INT.fieldOf("seen").forGetter(Sunrises::seen)
+    ).apply(i, Sunrises::new));
 
     static final MapCodec<MischiefState> MISCHIEF = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.LONG.fieldOf("prank_in").forGetter(MischiefState::prankIn),
@@ -146,7 +193,8 @@ public final class Codecs {
             enumCodec(Temperament.class).optionalFieldOf("temperament").forGetter(Line::temperament),
             enumCodec(Quirk.class).optionalFieldOf("quirk").forGetter(Line::quirk),
             enumCodec(MemoryType.class).optionalFieldOf("needs").forGetter(Line::needs),
-            WISH.optionalFieldOf("wish").forGetter(Line::wish)
+            WISH.optionalFieldOf("wish").forGetter(Line::wish),
+            FRIENDSHIP.listOf().optionalFieldOf("friendship", List.of()).forGetter(Line::friendship)
     ).apply(i, Line::new));
 
     private static final Codec<Role> ROLE = RecordCodecBuilder.create(i -> i.group(
@@ -161,13 +209,14 @@ public final class Codecs {
 
     static final Codec<Conversation> CONVERSATION = RecordCodecBuilder.<RawConversation>create(i -> i.group(
             ROLE.listOf(2, 10).fieldOf("roles").forGetter(RawConversation::roles),
-            SAID.listOf(1, 20).fieldOf("lines").forGetter(RawConversation::lines)
-    ).apply(i, RawConversation::new)).comapFlatMap(RawConversation::check, c -> new RawConversation(c.roles(), c.lines()));
+            SAID.listOf(1, 20).fieldOf("lines").forGetter(RawConversation::lines),
+            FRIENDSHIP.listOf().optionalFieldOf("friendship", List.of()).forGetter(RawConversation::friendship)
+    ).apply(i, RawConversation::new)).comapFlatMap(RawConversation::check, c -> new RawConversation(c.roles(), c.lines(), c.friendship()));
 
-    private record RawConversation(List<Role> roles, List<Said> lines) {
+    private record RawConversation(List<Role> roles, List<Said> lines, List<Friendship> friendship) {
         DataResult<Conversation> check() {
             try {
-                return DataResult.success(new Conversation(roles, lines));
+                return DataResult.success(new Conversation(roles, lines, friendship));
             } catch (IllegalArgumentException e) {
                 return DataResult.error(e::getMessage);
             }

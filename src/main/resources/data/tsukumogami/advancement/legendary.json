@@ -1,0 +1,23 @@
+{
+  "parent": "tsukumogami:uncommon",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.legendary.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.legendary.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "legendary"
+      }
+    }
+  }
+}

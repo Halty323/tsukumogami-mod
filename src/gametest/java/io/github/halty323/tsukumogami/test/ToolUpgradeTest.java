@@ -4,7 +4,9 @@ import static io.github.halty323.tsukumogami.test.BenchTest.spiritGear;
 import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Growth;
 import io.github.halty323.tsukumogami.core.Installed;
+import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.ModComponents;
@@ -32,23 +34,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -58,7 +53,10 @@ final class ToolUpgradeTest {
     private ToolUpgradeTest() {}
 
     static void addTo(Map<String, Consumer<GameTestHelper>> tests) {
-        add(tests, "hammer_breaks_more_with_each_level", Scene::hammerBreaksMoreWithEachLevel);
+        add(tests, "hammer_grows_with_rarity", Scene::hammerGrowsWithRarity);
+        add(tests, "hammers_dig_deeper", Scene::hammersDigDeeper);
+        add(tests, "hammer_leaves_the_floor", Scene::hammerLeavesTheFloor);
+        add(tests, "big_hammer_reaches_where_you_look", Scene::bigHammerReachesWhereYouLook);
         add(tests, "hammer_digs_down_too", Scene::hammerDigsDownToo);
         add(tests, "hammer_respects_protection", Scene::hammerRespectsProtection);
         add(tests, "hammer_leaves_harder_blocks", Scene::hammerLeavesHarderBlocks);
@@ -82,7 +80,7 @@ final class ToolUpgradeTest {
 
     private static void add(Map<String, Consumer<GameTestHelper>> tests, String name, Consumer<Scene> test) {
         tests.put(name, withPlayer((helper, player) -> {
-            var scene = new Scene(helper, player, helper.absolutePos(new BlockPos(0, 30, 0)));
+            var scene = new Scene(helper, player);
             scene.clear();
             try {
                 test.accept(scene);
@@ -98,79 +96,38 @@ final class ToolUpgradeTest {
         return gear;
     }
 
-    /** The player stands north of {@code center}, high up in the air, and looks at it. */
-    private record Scene(GameTestHelper helper, ServerPlayer player, BlockPos center) {
-        private static final int SIZE = 7;
-        private static final int HEIGHT = 24;
-
-        void clear() {
-            for (var pos : BlockPos.betweenClosed(center.offset(-SIZE, -4, -SIZE), center.offset(SIZE, HEIGHT, SIZE))) {
-                helper.getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
-            }
-            helper.getLevel().getEntitiesOfClass(Entity.class, new AABB(center).inflate(16), entity -> !(entity instanceof Player))
-                    .forEach(Entity::discard);
-            player.setShiftKeyDown(false);
-            lookFrom(new Vec3(0, 0, -2.5));
-        }
-
-        /** Looks at the middle of the center block. */
-        void lookFrom(Vec3 offset) {
-            player.setPos(Vec3.atCenterOf(center).add(offset).subtract(0, player.getEyeHeight(), 0));
-            player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(center));
-        }
-
-        void set(int x, int y, int z, Block block) {
-            helper.getLevel().setBlock(center.offset(x, y, z), block.defaultBlockState(), 2 | 16);
-        }
-
-        Block get(int x, int y, int z) {
-            return helper.getLevel().getBlockState(center.offset(x, y, z)).getBlock();
-        }
-
-        static Set<BlockPos> box(int x, int y, int z, int toX, int toY, int toZ) {
-            var box = new HashSet<BlockPos>();
-            BlockPos.betweenClosed(x, y, z, toX, toY, toZ).forEach(pos -> box.add(pos.immutable()));
-            return box;
-        }
-
-        void fill(Set<BlockPos> box, Block block) {
-            box.forEach(pos -> set(pos.getX(), pos.getY(), pos.getZ(), block));
-        }
-
-        /** Which blocks of the box are gone. */
-        Set<BlockPos> gone(Set<BlockPos> box) {
-            var gone = new HashSet<>(box);
-            gone.removeIf(pos -> get(pos.getX(), pos.getY(), pos.getZ()) != Blocks.AIR);
-            return gone;
-        }
-
-        void hold(ItemStack stack) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        }
-
-        void breakCenter() {
-            player.gameMode.destroyBlock(center);
-        }
-
-        /** Breaks the center block in the front of a wall, and returns what else is gone. */
-        Set<BlockPos> breakWall(Block block) {
-            var wall = box(-3, -3, 0, 3, 3, 3);
-            fill(wall, block);
-            breakCenter();
-            return gone(wall);
+    private static final class Scene extends Stage {
+        Scene(GameTestHelper helper, ServerPlayer player) {
+            super(helper, player);
         }
 
         // Spring hammer
 
-        void hammerBreaksMoreWithEachLevel() {
+        static ItemStack hammer(int level, Rarity rarity) {
+            var pickaxe = upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, level);
+            pickaxe.set(ModComponents.GROWTH.get(), new Growth(rarity, 0));
+            return pickaxe;
+        }
+
+        void hammerGrowsWithRarity() {
             hold(spiritGear(BodyType.PICKAXE, SpiritKind.LANTERN, 1));
             helper.assertValueEqual(breakWall(Blocks.STONE), box(0, 0, 0, 0, 0, 0), "broken without a hammer");
-            var expected = List.of(box(0, -1, 0, 0, 1, 0), box(-1, -1, 0, 1, 1, 0), box(-1, -1, 0, 1, 1, 1));
+            // Where a square of 4 lies has its own test.
+            var expected = Map.of(Rarity.COMMON, box(-1, -1, 0, 1, 1, 0), Rarity.UNCOMMON, box(-1, -1, 0, 1, 1, 0),
+                    Rarity.LEGENDARY, box(-2, -2, 0, 2, 2, 0));
+            expected.forEach((rarity, square) -> {
+                hold(hammer(1, rarity));
+                helper.assertValueEqual(breakWall(Blocks.STONE), square, "broken by a " + rarity + " hammer");
+            });
+        }
+
+        void hammersDigDeeper() {
             for (int level = 1; level <= 3; level++) {
-                hold(upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, level));
-                helper.assertValueEqual(breakWall(Blocks.STONE), expected.get(level - 1), "broken with level " + level);
-                helper.assertValueEqual(expected.get(level - 1).size(), Upgrade.SPRING_HAMMER.amount(level), "number of blocks");
+                hold(hammer(level, Rarity.UNCOMMON));
+                helper.assertValueEqual(breakWall(Blocks.STONE), box(-1, -1, 0, 1, 1, level - 1), "broken with level " + level);
+                helper.assertValueEqual(Upgrade.SPRING_HAMMER.amount(level), level, "depth");
             }
+            hold(hammer(2, Rarity.UNCOMMON));
             lookFrom(new Vec3(2.5, 0, 0));
             var side = box(-3, -3, -3, 0, 3, 3);
             fill(side, Blocks.STONE);
@@ -179,19 +136,43 @@ final class ToolUpgradeTest {
         }
 
         void hammerDigsDownToo() {
+            var expected = Map.of(Rarity.UNCOMMON, box(-1, 0, -1, 1, 0, 1), Rarity.LEGENDARY, box(-2, 0, -2, 2, 0, 2));
             lookFrom(new Vec3(0, 2.5, -0.5));
             var ground = box(-3, -3, -3, 3, 0, 3);
-            var expected = List.of(box(0, 0, -1, 0, 0, 1), box(-1, 0, -1, 1, 0, 1), box(-1, -1, -1, 1, 0, 1));
-            for (int level = 1; level <= 3; level++) {
-                hold(upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, level));
+            expected.forEach((rarity, square) -> {
+                hold(hammer(1, rarity));
                 fill(ground, Blocks.STONE);
                 breakCenter();
-                helper.assertValueEqual(gone(ground), expected.get(level - 1), "broken with level " + level);
+                helper.assertValueEqual(gone(ground), square, "broken by a " + rarity + " hammer");
+            });
+        }
+
+        /** Somebody who mines at the height of their eyes or feet shouldn't fall into a hole. */
+        void hammerLeavesTheFloor() {
+            var all = box(-3, -4, 0, 3, 5, 0);
+            for (int height = 0; height <= 1; height++) {
+                hold(hammer(1, Rarity.LEGENDARY));
+                player.setPos(Vec3.atBottomCenterOf(center).add(0, -height, -2.5));
+                player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(center));
+                fill(all, Blocks.STONE);
+                breakCenter();
+                helper.assertValueEqual(gone(all), box(-2, -height, 0, 2, 4 - height, 0), "broken " + height + " blocks above the floor");
             }
         }
 
+        void bigHammerReachesWhereYouLook() {
+            var expected = Map.of(new Vec3(0.3, 0.3, 0), box(-1, -1, 0, 2, 2, 0), new Vec3(-0.3, -0.3, 0), box(-2, -2, 0, 1, 1, 0));
+            expected.forEach((point, square) -> {
+                player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(center).add(point).add(0, 0, -0.5));
+                for (var rarity : List.of(Rarity.RARE, Rarity.EPIC)) {
+                    hold(hammer(1, rarity));
+                    helper.assertValueEqual(breakWall(Blocks.STONE), square, "broken by a " + rarity + " hammer that looks at " + point);
+                }
+            });
+        }
+
         void hammerRespectsProtection() {
-            hold(upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, 2));
+            hold(upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, 1));
             Consumer<BreakBlockEvent> claim = event -> {
                 if (event.getPos().equals(center.above())) event.setCanceled(true);
             };
@@ -220,7 +201,8 @@ final class ToolUpgradeTest {
             hold(upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, 2));
             var wall = box(-1, -1, 0, 1, 1, 0);
             fill(wall, Blocks.STONE);
-            var staying = Map.of(new BlockPos(0, 1, 0), Blocks.OBSIDIAN, new BlockPos(1, 0, 0), Blocks.IRON_ORE,
+            set(1, 0, 0, Blocks.IRON_ORE); // Harder than stone, but nobody wants to leave it behind.
+            var staying = Map.of(new BlockPos(0, 1, 0), Blocks.OBSIDIAN,
                     new BlockPos(-1, -1, 0), Blocks.BEDROCK, new BlockPos(0, -1, 0), Blocks.DIRT);
             staying.forEach((pos, block) -> set(pos.getX(), pos.getY(), pos.getZ(), block));
             breakCenter();
@@ -237,8 +219,10 @@ final class ToolUpgradeTest {
         void hammerWearsOutLikeMining() {
             var pickaxe = upgraded(BodyType.PICKAXE, Upgrade.SPRING_HAMMER, 2);
             hold(pickaxe);
-            breakWall(Blocks.STONE);
-            helper.assertValueEqual(pickaxe.getDamageValue(), 9, "wear");
+            for (int blow = 1; blow <= 3; blow++) {
+                helper.assertValueEqual(breakWall(Blocks.STONE).size(), 18, "blocks broken");
+                helper.assertValueEqual(pickaxe.getDamageValue(), 9 * blow, "wear after blow " + blow);
+            }
             pickaxe.setDamageValue(pickaxe.getMaxDamage() - 4);
             helper.assertValueEqual(breakWall(Blocks.STONE).size(), 4, "blocks broken with 3 points left");
         }
@@ -248,7 +232,7 @@ final class ToolUpgradeTest {
             pickaxe.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.SPRING_HAMMER, Upgrade.SPRING_HAMMER)));
             hold(pickaxe);
             breakWall(Blocks.STONE);
-            helper.assertValueEqual(player.getInventory().countItem(Items.COBBLESTONE), 9, "collected");
+            helper.assertValueEqual(player.getInventory().countItem(Items.COBBLESTONE), 18, "collected");
         }
 
         void sneakingBreaksOneBlock() {
@@ -385,32 +369,6 @@ final class ToolUpgradeTest {
 
         // Lightning coil
 
-        <T extends LivingEntity> T spawn(EntityType<T> type, double x, double z) {
-            fill(box(-SIZE, -1, -SIZE, SIZE, -1, SIZE), Blocks.SMOOTH_STONE);
-            var entity = helper.spawn(type, new BlockPos(0, 30, 0));
-            entity.setPos(Vec3.atBottomCenterOf(center).add(x, 0, z));
-            if (entity instanceof Mob mob) mob.setNoAi(true);
-            return entity;
-        }
-
-        /** The first hit of a new swing. */
-        void swing(LivingEntity target) {
-            player.doTick();
-            hit(target);
-        }
-
-        void hit(LivingEntity target) {
-            target.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10);
-        }
-
-        static float lost(LivingEntity entity) {
-            return entity.getMaxHealth() - entity.getHealth();
-        }
-
-        void assertLost(LivingEntity entity, float health, String who) {
-            helper.assertTrue(Math.abs(lost(entity) - health) < 0.01F, who + " lost " + lost(entity) + " instead of " + health);
-        }
-
         void coilJumpsToTheNearestMonsters() {
             for (int level = 1; level <= 3; level++) {
                 hold(upgraded(BodyType.SWORD, Upgrade.LIGHTNING_COIL, level));
@@ -466,7 +424,7 @@ final class ToolUpgradeTest {
             var friend = helper.makeMockServerPlayerInLevel();
             try {
                 friend.setPos(Vec3.atBottomCenterOf(center.north()));
-                friend.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                friend.setGameMode(GameType.SURVIVAL);
                 friend.connection.markClientLoaded();
                 swing(target);
                 assertLost(target, 10, "the target");
@@ -598,7 +556,7 @@ final class ToolUpgradeTest {
             pickaxe.set(ModComponents.ASLEEP.get(), Unit.INSTANCE);
             helper.assertValueEqual(breakWall(Blocks.STONE).size(), 1, "blocks while it's worn out");
             pickaxe.remove(ModComponents.ASLEEP.get());
-            helper.assertValueEqual(breakWall(Blocks.STONE).size(), 9, "blocks with a new spirit");
+            helper.assertValueEqual(breakWall(Blocks.STONE).size(), 18, "blocks with a new spirit");
         }
 
         void switchedOffUpgradesDoNothing() {

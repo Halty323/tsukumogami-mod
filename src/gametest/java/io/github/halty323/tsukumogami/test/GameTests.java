@@ -41,7 +41,21 @@ final class GameTests {
         ToolUpgradeTest.addTo(TESTS);
         InstallingTest.addTo(TESTS);
         ArmorUpgradeTest.addTo(TESTS);
+        PowerContextTest.addTo(TESTS);
+        ToolTalentTest.addTo(TESTS);
+        WeaponTalentTest.addTo(TESTS);
+        ArmorTalentTest.addTo(TESTS);
+        CallTest.addTo(TESTS);
+        HabitTest.addTo(TESTS);
+        LivingBookTest.addTo(TESTS);
+        StepsTest.addTo(TESTS);
     }
+
+    /** Most tests are over at once. Some wait until lava has flowed. */
+    private static final int MOST_TICKS = 400;
+
+    /** Which tests to run, for {@code -Pgametests=…}. */
+    private static final String WANTED = System.getProperty("tsukumogami.gametests", ".*");
 
     private GameTests() {}
 
@@ -54,9 +68,10 @@ final class GameTests {
     static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(id("default"));
         for (var name : TESTS.keySet()) {
+            if (!name.matches(WANTED)) continue;
             var function = ResourceKey.create(Registries.TEST_FUNCTION, id(name));
             event.registerTest(id(name), new FunctionGameTestInstance(function,
-                    new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 100, 0, true)));
+                    new TestData<>(environment, Identifier.withDefaultNamespace("empty"), MOST_TICKS, 0, true)));
         }
     }
 

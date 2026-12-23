@@ -8,7 +8,7 @@ public record Timing(long min, long max) {
         if (min < 1 || max < min) throw new IllegalArgumentException("Bad timing: " + min + " to " + max);
     }
 
-    long next(RandomGenerator rng) {
+    public long next(RandomGenerator rng) {
         return rng.nextLong(min, max + 1);
     }
 }

@@ -1,141 +1,454 @@
 {
   "conversations": [
     {
-      "roles": [{"spirit": "lantern"}, {"spirit": "broom"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "lantern" }, { "spirit": "broom" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 1, line 1 (lantern)"],
-        [1, "PLACEHOLDER conversation 1, line 2 (broom)"],
-        [0, "PLACEHOLDER conversation 1, line 3 (lantern)"]
+        [0, "Do you ever miss the old days?"],
+        [1, "I miss the old floors."],
+        [0, "That's the saddest thing anyone has ever said to me."]
       ]
     },
     {
-      "roles": [{"spirit": "broom"}, {"spirit": "lantern"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "broom" }, { "spirit": "lantern" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 2, line 1 (broom)"],
-        [1, "PLACEHOLDER conversation 2, line 2 (lantern)"],
-        [0, "PLACEHOLDER conversation 2, line 3 (broom)"]
+        [0, "You're dripping wax."],
+        [1, "I'm EXPRESSING myself."],
+        [0, "Express yourself over a bucket."]
       ]
     },
     {
-      "roles": [{"spirit": "lantern"}, {"spirit": "lantern"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "lantern" }, { "spirit": "broom" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 3, line 1 (lantern)"],
-        [1, "PLACEHOLDER conversation 3, line 2 (lantern)"],
-        [0, "PLACEHOLDER conversation 3, line 3 (lantern)"]
+        [0, "Our human talks in their sleep."],
+        [1, "I know. I wrote it down."],
+        [0, "And?"],
+        [1, "Mostly \"cobblestone\"."]
       ]
     },
     {
-      "roles": [{"spirit": "broom"}, {"spirit": "broom"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "broom" }, { "spirit": "lantern" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 4, line 1 (broom)"],
-        [1, "PLACEHOLDER conversation 4, line 2 (broom)"],
-        [0, "PLACEHOLDER conversation 4, line 3 (broom)"]
+        [0, "Did you see that thing behind us?"],
+        [1, "I'm a lantern. I see everything behind us."],
+        [0, "And you didn't say anything?"],
+        [1, "It waved. I thought you two knew each other."]
       ]
     },
     {
-      "roles": [{"body": "helmet"}, {"body": "boots"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "lantern" }, { "spirit": "lantern" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 5, line 1 (helmet)"],
-        [1, "PLACEHOLDER conversation 5, line 2 (boots)"],
-        [0, "PLACEHOLDER conversation 5, line 3 (helmet)"]
+        [0, "You're blocking my light."],
+        [1, "I AM light."],
+        [0, "You're a candle with a hat."]
       ]
     },
     {
-      "roles": [{"body": "helmet"}, {"body": "boots"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "lantern" }, { "spirit": "lantern" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 6, line 1 (helmet)"],
-        [1, "PLACEHOLDER conversation 6, line 2 (boots)"],
-        [0, "PLACEHOLDER conversation 6, line 3 (helmet)"]
+        [0, "If we both go out at the same time..."],
+        [1, "Don't."],
+        [0, "I'm only saying. Their face."],
+        [1, "...On three."]
       ]
     },
     {
-      "roles": [{"body": "chestplate"}, {"body": "leggings"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "broom" }, { "spirit": "broom" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 7, line 1 (chestplate)"],
-        [1, "PLACEHOLDER conversation 7, line 2 (leggings)"],
-        [0, "PLACEHOLDER conversation 7, line 3 (chestplate)"]
+        [0, "I did this corner already."],
+        [1, "I can tell. That's why I did it again."],
+        [0, "How dare you."]
       ]
     },
     {
-      "roles": [{"body": "chestplate"}, {"body": "leggings"}],
+      "stand_in": true,
+      "roles": [{ "spirit": "broom" }, { "spirit": "broom" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 8, line 1 (chestplate)"],
-        [1, "PLACEHOLDER conversation 8, line 2 (leggings)"],
-        [0, "PLACEHOLDER conversation 8, line 3 (chestplate)"]
+        [0, "Left to right."],
+        [1, "Right to left."],
+        [0, "I can't work with an animal."]
       ]
     },
     {
-      "roles": [{"body": "helmet"}, {"body": "chestplate"}, {"body": "boots"}],
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "boots" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 9, line 1 (helmet)"],
-        [1, "PLACEHOLDER conversation 9, line 2 (chestplate)"],
-        [2, "PLACEHOLDER conversation 9, line 3 (boots)"],
-        [0, "PLACEHOLDER conversation 9, line 4 (helmet)"],
-        [2, "PLACEHOLDER conversation 9, line 5 (boots)"]
+        [0, "What's the weather like down there?"],
+        [1, "Mud. It's always mud."],
+        [0, "Lovely view from here."]
       ]
     },
     {
-      "roles": [{"body": "chestplate"}, {"body": "leggings"}, {"body": "boots"}],
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "boots" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 10, line 1 (chestplate)"],
-        [1, "PLACEHOLDER conversation 10, line 2 (leggings)"],
-        [2, "PLACEHOLDER conversation 10, line 3 (boots)"],
-        [0, "PLACEHOLDER conversation 10, line 4 (chestplate)"],
-        [2, "PLACEHOLDER conversation 10, line 5 (boots)"]
+        [0, "I protect the most important part."],
+        [1, "There's nothing in it. I've heard it echo."],
+        [0, "It's ROOMY."]
       ]
     },
     {
-      "roles": [{"body": "helmet"}, {"body": "chestplate"}, {"body": "leggings"}, {"body": "boots"}],
+      "stand_in": true,
+      "roles": [{ "body": "chestplate" }, { "body": "leggings" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 11, line 1 (helmet)"],
-        [1, "PLACEHOLDER conversation 11, line 2 (chestplate)"],
-        [2, "PLACEHOLDER conversation 11, line 3 (leggings)"],
-        [3, "PLACEHOLDER conversation 11, line 4 (boots)"],
-        [0, "PLACEHOLDER conversation 11, line 5 (helmet)"],
-        [3, "PLACEHOLDER conversation 11, line 6 (boots)"]
+        [0, "They're breathing on me again."],
+        [1, "You think THAT'S bad?"],
+        [0, "...I withdraw my complaint."]
       ]
     },
     {
-      "roles": [{"body": "helmet"}, {"body": "chestplate"}, {"body": "leggings"}, {"body": "boots"}],
+      "stand_in": true,
+      "roles": [{ "body": "chestplate" }, { "body": "leggings" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 12, line 1 (helmet)"],
-        [1, "PLACEHOLDER conversation 12, line 2 (chestplate)"],
-        [2, "PLACEHOLDER conversation 12, line 3 (leggings)"],
-        [3, "PLACEHOLDER conversation 12, line 4 (boots)"],
-        [0, "PLACEHOLDER conversation 12, line 5 (helmet)"],
-        [3, "PLACEHOLDER conversation 12, line 6 (boots)"]
+        [0, "I took three arrows today."],
+        [1, "I took a cactus. Guess where."],
+        [0, "I'm so sorry."]
       ]
     },
     {
-      "roles": [{"body": "pickaxe"}, {"body": "helmet"}],
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "chestplate" }, { "body": "boots" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 13, line 1 (pickaxe)"],
-        [1, "PLACEHOLDER conversation 13, line 2 (helmet)"],
-        [0, "PLACEHOLDER conversation 13, line 3 (pickaxe)"]
+        [0, "Creeper on the left!"],
+        [1, "Which left?"],
+        [2, "Too late. I'm already running."],
+        [0, "You're running TOWARDS it."],
+        [2, "I'm boots. I don't have eyes."]
       ]
     },
     {
-      "roles": [{"body": "sword"}, {"body": "chestplate"}],
+      "stand_in": true,
+      "roles": [{ "body": "chestplate" }, { "body": "leggings" }, { "body": "boots" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 14, line 1 (sword)"],
-        [1, "PLACEHOLDER conversation 14, line 2 (chestplate)"],
-        [0, "PLACEHOLDER conversation 14, line 3 (sword)"]
+        [0, "Who smells like a swamp?"],
+        [1, "Not me."],
+        [2, "We walked through a swamp. I walked through it. You two were CARRIED."],
+        [0, "So it's you."],
+        [2, "I quit."]
       ]
     },
     {
-      "roles": [{"body": "sword"}, {"body": "pickaxe"}],
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "chestplate" }, { "body": "leggings" }, { "body": "boots" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 15, line 1 (sword)"],
-        [1, "PLACEHOLDER conversation 15, line 2 (pickaxe)"],
-        [0, "PLACEHOLDER conversation 15, line 3 (sword)"]
+        [0, "All in favor of going home?"],
+        [1, "Aye."],
+        [2, "Aye."],
+        [3, "I'm the one who has to walk there."],
+        [0, "So that's three votes."],
+        [3, "This isn't a democracy, it's kidnapping."]
       ]
     },
     {
-      "roles": [{"body": "sword"}, {"body": "pickaxe"}],
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "chestplate" }, { "body": "leggings" }, { "body": "boots" }],
       "lines": [
-        [0, "PLACEHOLDER conversation 16, line 1 (sword)"],
-        [1, "PLACEHOLDER conversation 16, line 2 (pickaxe)"],
-        [0, "PLACEHOLDER conversation 16, line 3 (sword)"]
+        [0, "Let's all be nice to each other today."],
+        [1, "Fine."],
+        [2, "Fine."],
+        [3, "You're standing on me."],
+        [0, "That's how feet WORK."],
+        [3, "And we're done being nice."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "pickaxe" }, { "body": "helmet" }],
+      "lines": [
+        [0, "I do all the work around here."],
+        [1, "I stop rocks with my FACE."],
+        [0, "And who loosened those rocks? You're welcome."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "sword" }, { "body": "chestplate" }],
+      "lines": [
+        [0, "I had him."],
+        [1, "He was hitting ME the whole time."],
+        [0, "Yes. Excellent distraction. Keep it up."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "sword" }, { "body": "pickaxe" }],
+      "lines": [
+        [0, "I've fought dragons."],
+        [1, "You've fought one cow."],
+        [0, "It was a very determined cow."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "sword" }, { "body": "pickaxe" }],
+      "lines": [
+        [0, "Stone doesn't hit back. You wouldn't last a day out there."],
+        [1, "Lava, gravel, bats, the endless dark."],
+        [0, "...Bats?"],
+        [1, "In your FACE."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "axe" }, { "body": "shovel" }],
+      "lines": [
+        [0, "Trees fear me."],
+        [1, "Dirt adores me."],
+        [0, "It's dirt."],
+        [1, "It's LOYAL."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Do you think they know?"],
+        [1, "Know what?"],
+        [0, "Oh. You don't know either. Never mind."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Whose turn is it?"],
+        [1, "To do what?"],
+        [0, "Shh. They're listening. Later."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Say something nice about our human."],
+        [1, "They're... tall?"],
+        [0, "They're not even that."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "umbrella" }, { "spirit": "lantern" }],
+      "lines": [
+        [0, "Is it raining?"],
+        [1, "We're in a cave."],
+        [0, "So that's a maybe."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lantern" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "Keep your drips away from me."],
+        [1, "What's the worst that could happen?"],
+        [0, "I go OUT."],
+        [1, "Oh! Where to?"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "broom" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "You left a puddle."],
+        [1, "I left a GIFT."],
+        [0, "It's on the carpet."],
+        [1, "It's on the carpet with LOVE."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "umbrella" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "I've got one foot."],
+        [1, "We've got two."],
+        [0, "Show-offs."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "umbrella" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "Boing."],
+        [1, "Boing."],
+        [0, "Nobody understands us."],
+        [1, "Boing."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "mirror" }, { "spirit": "lantern" }],
+      "lines": [
+        [0, "You have a smudge on your left side."],
+        [1, "My left or your left?"],
+        [0, "...I need to lie down."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "mirror" }, { "spirit": "broom" }],
+      "lines": [
+        [0, "You missed a spot."],
+        [1, "Where?"],
+        [0, "I can't tell you. I can only show you."],
+        [1, "That's MY face."],
+        [0, "Yes."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "mirror" }, { "spirit": "mirror" }],
+      "lines": [
+        [0, "After you."],
+        [1, "After you."],
+        [0, "After you."],
+        [1, "This could take a while."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "mirror" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "You look ridiculous."],
+        [1, "Thanks! So do you! You look exactly like me!"],
+        [0, "That is the worst part of my job."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lute" }, { "spirit": "broom" }],
+      "lines": [
+        [0, "Swish, swish. You're a quarter beat late."],
+        [1, "I'm CLEANING."],
+        [0, "And I'm trying to work with that."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lute" }, { "spirit": "lantern" }],
+      "lines": [
+        [0, "This next song is about a moth."],
+        [1, "Is it sad?"],
+        [0, "It's about a moth and a lantern."],
+        [1, "...Skip it."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lute" }, { "spirit": "mirror" }],
+      "lines": [
+        [0, "How was I tonight?"],
+        [1, "Do you want the truth?"],
+        [0, "I'm an artist. Of course not."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lute" }, { "spirit": "lute" }],
+      "lines": [
+        [0, "You're flat."],
+        [1, "I'm a lute. We're all flat at the back."],
+        [0, "I meant the note."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lute" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "Rain on oiled paper. The oldest drum there is."],
+        [1, "I'm a DRUM?"],
+        [0, "Tonight, my dear, you are a drum."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "sandals" }, { "spirit": "lute" }],
+      "lines": [
+        [0, "Play something we can walk to!"],
+        [1, "How fast do you walk?"],
+        [0, "Left wants it slow. Right wants it fast."],
+        [1, "I'll play two songs."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "sandals" }, { "spirit": "broom" }],
+      "lines": [
+        [0, "We found some mud!"],
+        [1, "Take it back where you found it."],
+        [0, "It's everywhere now."],
+        [1, "I know. I'm looking at it."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "sandals" }, { "spirit": "lantern" }],
+      "lines": [
+        [0, "Which way?"],
+        [1, "I light the way. I don't pick it."],
+        [0, "So nobody's picking it?"],
+        [1, "Don't tell the human."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "sandals" }, { "spirit": "mirror" }],
+      "lines": [
+        [0, "Which of us is Left?"],
+        [1, "That one."],
+        [0, "HA! No, wait. You're a mirror."],
+        [1, "That one, then."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "sandals" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "There are four of us now."],
+        [1, "Two Lefts. Two Rights."],
+        [0, "Finally, somebody to vote with."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "mirror" }, {}],
+      "lines": [
+        [0, "Don't look up."],
+        [1, "Why? What's up there?"],
+        [0, "Nothing. But now it knows that you wondered."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "spirit": "lantern" }, { "spirit": "umbrella" }, { "spirit": "broom" }],
+      "lines": [
+        [0, "Somebody's been snoring."],
+        [1, "I don't snore. I drip."],
+        [2, "And who wipes that up every single night?"],
+        [1, "We thought it was the house ghost."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "leggings" }, { "body": "boots" }],
+      "lines": [
+        [0, "I say we turn back."],
+        [1, "I say we sit down."],
+        [2, "I say it's too late. I've stepped in it."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "roles": [{ "body": "helmet" }, { "body": "chestplate" }, { "body": "leggings" }],
+      "lines": [
+        [0, "Who hummed just now?"],
+        [1, "Not me. I only creak."],
+        [2, "It came from behind us."],
+        [0, "Let's all hum. Then it won't know which of us heard it."]
       ]
     }
   ]

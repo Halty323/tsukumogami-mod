@@ -2,7 +2,6 @@ package io.github.halty323.tsukumogami.game.prank;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.MoodLevel;
-import io.github.halty323.tsukumogami.game.LineLoader;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritBody;
@@ -31,7 +30,7 @@ public final class RefuseSwing implements Prank {
     @Override
     public void run(ServerPlayer player, ItemStack spiritItem, RandomGenerator rng) {
         spiritItem.set(ModComponents.REFUSES_UNTIL.get(), player.level().getGameTime() + DURATION_TICKS);
-        SpiritItems.spiritOf(spiritItem).ifPresent(spirit -> LineLoader.book(spirit.kind()).grudge(spirit, rng)
+        SpiritItems.spiritOf(spiritItem).ifPresent(spirit -> Speech.linesFor(player, spirit.kind()).grudge(spirit, rng)
                 .ifPresent(text -> Speech.say(player, spirit, text)));
     }
 

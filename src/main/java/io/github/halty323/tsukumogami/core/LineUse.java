@@ -1,5 +1,8 @@
 package io.github.halty323.tsukumogami.core;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public enum LineUse {
     CHATTER, CRYPTIC, PRANK, WAKE,
     /** After a part of its body was swapped. */
@@ -29,5 +32,31 @@ public enum LineUse {
     /** The same, when there are already many of them. */
     TOO_MANY_GEARS,
     /** While its tea server brings a cup of tea. */
-    TEA
+    TEA,
+    /** After the player ate something, by a spirit that {@link Quirk#EATS_EVERYTHING}. */
+    MEAL,
+    /** When the player calls it and it comes. */
+    CALL,
+    /** After a playful spirit's rare big moment. */
+    SILLY,
+
+    // Only for the living book.
+
+    /** On the first morning, when it lies in the player's things. */
+    BOOK_ARRIVES,
+    /** After it was lost or left somewhere. */
+    BOOK_RETURNS,
+    /** When it knows about the prank of somebody else. {@code {name}} is who plans it. */
+    BOOK_WARNS,
+    /** When it's opened for the first time, and when they have become better friends. */
+    BOOK_SCENE,
+    /** After it has painted a moustache on a portrait in the album. */
+    BOOK_DRAWS;
+
+    private static final Set<LineUse> OF_THE_BOOK = EnumSet.of(CHATTER, CRYPTIC, PRANK, WAKE, BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS, BOOK_SCENE, BOOK_DRAWS);
+
+    /** What can happen to a spirit of this kind, and so needs words. */
+    public static Set<LineUse> of(SpiritKind kind) {
+        return kind == SpiritKind.BOOK ? OF_THE_BOOK : EnumSet.complementOf(EnumSet.of(BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS, BOOK_SCENE, BOOK_DRAWS));
+    }
 }

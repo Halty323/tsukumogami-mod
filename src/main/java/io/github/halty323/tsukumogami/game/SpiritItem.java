@@ -4,6 +4,7 @@ import io.github.halty323.tsukumogami.core.BodyType;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,10 +27,7 @@ public final class SpiritItem extends Item implements SpiritBody {
 
     @Override
     public BodyType body() {
-        return switch (kind) {
-            case LANTERN -> BodyType.LANTERN;
-            case BROOM -> BodyType.BROOM;
-        };
+        return BodyType.of(kind);
     }
 
     @Override

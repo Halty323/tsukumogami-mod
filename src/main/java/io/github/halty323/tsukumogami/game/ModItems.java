@@ -17,6 +17,10 @@ public final class ModItems {
 
     public static final DeferredItem<SpiritItem> OLD_LANTERN = relic("old_lantern", SpiritKind.LANTERN);
     public static final DeferredItem<SpiritItem> OLD_BROOM = relic("old_broom", SpiritKind.BROOM);
+    public static final DeferredItem<SpiritItem> OLD_UMBRELLA = relic("old_umbrella", SpiritKind.UMBRELLA);
+    public static final DeferredItem<SpiritItem> OLD_MIRROR = relic("old_mirror", SpiritKind.MIRROR);
+    public static final DeferredItem<SpiritItem> OLD_LUTE = relic("old_lute", SpiritKind.LUTE);
+    public static final DeferredItem<SpiritItem> OLD_SANDALS = relic("old_sandals", SpiritKind.SANDALS);
 
     /** Where a spirit lands when a transfer goes completely wrong. */
     public static final DeferredItem<SpiritPotato> POTATO = ITEMS.registerItem("spirit_potato",
@@ -28,17 +32,22 @@ public final class ModItems {
         return ITEMS.registerItem(name, properties -> new SpiritItem(kind, properties.stacksTo(1)));
     }
 
-    static DeferredItem<SpiritItem> of(SpiritKind kind) {
+    public static DeferredItem<SpiritItem> of(SpiritKind kind) {
         return switch (kind) {
             case LANTERN -> OLD_LANTERN;
             case BROOM -> OLD_BROOM;
+            case UMBRELLA -> OLD_UMBRELLA;
+            case MIRROR -> OLD_MIRROR;
+            case LUTE -> OLD_LUTE;
+            case SANDALS -> OLD_SANDALS;
+            case BOOK -> throw new IllegalArgumentException("The living book is no relic");
         };
     }
 
     @SubscribeEvent
     static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() != CreativeModeTabs.TOOLS_AND_UTILITIES) return;
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             event.accept(new ItemStack(of(kind).get()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }
