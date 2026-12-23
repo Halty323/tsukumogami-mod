@@ -46,6 +46,7 @@ final class GameTests {
         WeaponTalentTest.addTo(TESTS);
         ArmorTalentTest.addTo(TESTS);
         CallTest.addTo(TESTS);
+        HabitTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

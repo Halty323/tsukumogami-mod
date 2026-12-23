@@ -8,6 +8,7 @@ import io.github.halty323.tsukumogami.game.SpiritBody;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
 import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
+import io.github.halty323.tsukumogami.game.power.PowerTooltip;
 import io.github.halty323.tsukumogami.game.power.SandalsPower;
 import io.github.halty323.tsukumogami.game.power.UmbrellaPower;
 import io.github.halty323.tsukumogami.game.upgrade.Sockets;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -153,11 +155,13 @@ public final class GearItem extends Item implements SpiritBody {
             GrowthTooltip.add(stack, lines);
             UpgradeTooltip.add(stack, lines);
             SpiritTooltip.addSpirit(stack, lines);
+            PowerTooltip.addTalent(stack, lines);
             if (SpiritItems.isAsleep(stack)) {
                 lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));
             }
         }
         if (!hasSpirit || flag.hasShiftDown()) {
+            PowerTooltip.addTheRest(stack, lines);
             SpiritTooltip.addWishes(stack, lines);
             addPartsAndStats(stack, lines);
         } else {

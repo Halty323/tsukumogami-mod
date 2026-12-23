@@ -36,7 +36,13 @@ public record Caller(EquipmentSlot slot, Spirit spirit, int level, Call call) {
     }
 
     int amount() {
-        return Math.max(1, (int) Math.min(Integer.MAX_VALUE, Math.round((double) call.amount(level) * ServerConfig.strength())));
+        return amount(call, level);
+    }
+
+    /** What {@link Call#amount} says, with the server's setting for the strength of all powers. */
+    public static int amount(Call call, int level) {
+        int amount = call.amount(level);
+        return amount == Integer.MAX_VALUE ? amount : Math.max(1, Math.round(amount * ServerConfig.strength()));
     }
 
     /** Whether the player still has the gear. A tool may go back into the bag, but armor has to stay on. */
