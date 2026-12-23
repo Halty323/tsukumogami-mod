@@ -80,6 +80,8 @@ final class ModCommands {
                 .then(rarity)
                 .then(mood)
                 .then(friendship)
+                .then(Commands.literal("befriend").executes(c -> bond(c.getSource(), false)))
+                .then(Commands.literal("rival").executes(c -> bond(c.getSource(), true)))
                 .then(Commands.literal("call").executes(c -> call(c.getSource())))
                 .then(Commands.literal("dream").executes(c -> dream(c.getSource())))
                 .then(trigger));
@@ -231,6 +233,13 @@ final class ModCommands {
                 + ", cryptic " + timers.crypticIn() / TICKS_PER_MINUTE + ", conversation " + timers.conversationIn() / TICKS_PER_MINUTE
                 + ", chatter " + timers.chatterIn() / TICKS_PER_MINUTE), false);
         return carried.size();
+    }
+
+    /** Everybody whom the player holds or wears. */
+    private static int bond(CommandSourceStack source, boolean rivals) throws CommandSyntaxException {
+        int pairs = BondKeeper.make(source.getPlayerOrException(), rivals);
+        if (pairs == 0) source.sendFailure(Component.translatable("tsukumogami.command.needs_two"));
+        return pairs;
     }
 
     private static int trigger(CommandSourceStack source, Predicate<ServerPlayer> event) throws CommandSyntaxException {

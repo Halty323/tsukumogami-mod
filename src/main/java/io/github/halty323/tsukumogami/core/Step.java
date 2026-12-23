@@ -17,6 +17,8 @@ public enum Step {
     /** Has gear with a spirit in it. */
     MOVED,
     CALL,
+    /** Has two spirits that know each other. */
+    COMPANY,
     /** Knows a ritual. */
     FORTUNE,
     UNCOMMON,

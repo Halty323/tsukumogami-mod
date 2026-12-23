@@ -111,6 +111,8 @@
     { "use": "found", "text": "You're holding me. Somebody is holding me. ...Not so tight. No, tighter.", "stand_in": true },
     { "use": "found", "text": "I kept the light on for a while. Then for a longer while. You're very late, but you're here.", "stand_in": true },
     { "use": "found", "text": "Is it dark outside? Good. I mean, terrible. I mean: take me with you.", "stand_in": true },
+    { "use": "score", "text": "{score}. I'd show you the list, {name}, but you'd need light to read it.", "stand_in": true },
+    { "use": "score", "text": "{score}, {name}. I'm burning, and you're only warm.", "stand_in": true },
     { "use": "went_out", "text": "...What? No, I'm fine. Lanterns blink sometimes. Let's look at that tree. Over there. Far over there.", "stand_in": true },
     { "use": "went_out", "text": "I don't want to talk about it. I don't want to talk near it, either.", "stand_in": true },
     { "use": "went_out", "text": "Who said I went out? I'm saving light. Come on, the path is this way.", "stand_in": true },

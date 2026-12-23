@@ -111,6 +111,8 @@
     { "use": "found", "text": "Finally. Do you know how much dust falls in an empty house? I do. I counted it.", "stand_in": true },
     { "use": "found", "text": "I wasn't sweeping. You saw nothing. ...Did you see the corner, though? Spotless.", "stand_in": true },
     { "use": "found", "text": "You're taking me along? Wipe your feet first. Old habits.", "stand_in": true },
+    { "use": "score", "text": "{score}, {name}. I've swept the floor with you. That's what I do.", "stand_in": true },
+    { "use": "score", "text": "It's {score}. Somebody write it on the wall, and somebody ELSE clean it off.", "stand_in": true },
     { "use": "remember", "text": "Look at this dust. I swept this floor in the {place} every night so it would be nice when somebody came. You came.", "needs": "abandoned", "stand_in": true },
     { "use": "tale", "text": "In a farm in the {place}, the floor was clean every morning, and nobody lived there. One winter there were footprints on it. They only led in.", "needs": "abandoned", "stand_in": true }
   ]

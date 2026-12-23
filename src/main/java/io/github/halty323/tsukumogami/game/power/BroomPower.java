@@ -5,9 +5,10 @@ import io.github.halty323.tsukumogami.core.Powers;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.TalentNumbers;
+import io.github.halty323.tsukumogami.game.BondKeeper;
 import io.github.halty323.tsukumogami.game.ModAttachments;
-import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.ServerConfig.Power;
+import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.upgrade.Clockwork;
 import io.github.halty323.tsukumogami.game.upgrade.MoreBlocks;
 import java.util.ArrayDeque;
@@ -176,6 +177,7 @@ final class BroomPower {
         }
         event.setCanceled(true);
         pieces.forEach(PowerContext::used);
+        BondKeeper.scored(player, pieces.getFirst().spirit());
         player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.5), player.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.8F);
     }

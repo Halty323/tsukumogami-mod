@@ -109,6 +109,8 @@
     { "use": "found", "text": "Feet! Real ones! Two of them, Left, look! One for each of us!", "stand_in": true },
     { "use": "found", "text": "We stood by the door the whole time. Neatly. Nobody can say we didn't stand neatly.", "stand_in": true },
     { "use": "found", "text": "Are we going? Where are we going? Never mind, don't tell us. GOING!", "stand_in": true },
+    { "use": "score", "text": "{score}, {name}! And there are two of us, so it feels like twice as much!", "stand_in": true },
+    { "use": "score", "text": "Left, what's the score? {score}! Right, who's winning? WE are!", "stand_in": true },
     { "use": "remember", "text": "Here! Right here in the {place}, that's the doorstep! We know every splinter of it. Let's never stand there again.", "needs": "abandoned", "stand_in": true },
     { "use": "tale", "text": "A pair of sandals stood at a door in the {place}, pointing in. In the morning they pointed out, and they were warm.", "needs": "abandoned", "stand_in": true }
   ]

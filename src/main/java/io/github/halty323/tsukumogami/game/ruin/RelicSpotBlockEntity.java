@@ -123,10 +123,12 @@ public final class RelicSpotBlockEntity extends BlockEntity {
         clear();
         SpiritItems.update(taken, spirit -> spirit.withLastCarried(level.getGameTime()));
         SpiritItems.update(taken, spirit -> spirit.remember(Memories.memoryOf(MemoryType.ABANDONED, level, worldPosition)));
+        // The inventory empties the stack that it takes in.
+        var spirit = SpiritItems.spiritOf(taken);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, taken);
         else player.getInventory().placeItemBackInInventory(taken, Prediction.SERVER_ONLY);
         level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 0.8F);
-        SpiritItems.spiritOf(taken).ifPresent(spirit -> Speech.sayLine(player, spirit, LineUse.FOUND, RNG));
+        spirit.ifPresent(found -> Speech.sayLine(player, found, LineUse.FOUND, RNG));
         house.ifPresent(home -> WarmHouse.goDark(player, home));
     }
 

@@ -109,6 +109,8 @@
     { "use": "found", "text": "You took your time! I hopped as fast as I could. I mean, I didn't hop. Umbrellas don't.", "stand_in": true },
     { "use": "found", "text": "There's a hole in this roof. I've been the only dry thing in here for years. Let's go!", "stand_in": true },
     { "use": "found", "text": "*opens a crack* Is that the sky? It's bigger than I remember. Hold me up. Higher.", "stand_in": true },
+    { "use": "score", "text": "{score}! It's raining, {name}, and you're the one standing in it.", "stand_in": true },
+    { "use": "score", "text": "{score}. I'm not gloating, {name}. This is my normal face.", "stand_in": true },
     { "use": "remember", "text": "I stood here in the {place}, folded, and practiced saying hello. Then you came, and I forgot it.", "needs": "abandoned", "stand_in": true },
     { "use": "tale", "text": "An umbrella waited in an empty house in the {place}. Each morning it stood one step closer to the door. On the last morning it stood outside, and it was wet, and it hadn't rained.", "needs": "abandoned", "stand_in": true }
   ]

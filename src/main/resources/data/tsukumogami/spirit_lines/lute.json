@@ -109,6 +109,8 @@
     { "use": "found", "text": "You came back for me. They always turn around for the last note.", "stand_in": true },
     { "use": "found", "text": "Four strings, one of them sulking. But I still know all the songs. Carry me somewhere with echoes.", "stand_in": true },
     { "use": "found", "text": "The mice will be heartbroken. Well. One of them. He had taste.", "stand_in": true },
+    { "use": "score", "text": "{score}! That's a song now, {name}. It has nine verses about you losing.", "stand_in": true },
+    { "use": "score", "text": "And the score is {score}. Shall I play something sad for you, {name}?", "stand_in": true },
     { "use": "remember", "text": "I played for an empty room here in the {place}. The acoustics were wonderful. The applause was poor.", "needs": "abandoned", "stand_in": true },
     { "use": "tale", "text": "A lute lay in an empty farm in the {place} and played one note whenever somebody left. One night nobody had been there, and it played.", "needs": "abandoned", "stand_in": true }
   ]

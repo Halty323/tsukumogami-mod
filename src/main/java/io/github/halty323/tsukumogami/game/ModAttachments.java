@@ -3,7 +3,9 @@ package io.github.halty323.tsukumogami.game;
 import com.mojang.serialization.Codec;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Album;
+import io.github.halty323.tsukumogami.core.Bonds;
 import io.github.halty323.tsukumogami.core.BookProgress;
+import io.github.halty323.tsukumogami.core.Duet;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
@@ -37,7 +39,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Util;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -83,6 +84,26 @@ public final class ModAttachments {
     /** What the player's spirits are in the middle of. Not saved. */
     public static final Supplier<AttachmentType<PowerState>> POWER_STATE = ATTACHMENTS.register("power_state",
             () -> AttachmentType.builder(() -> new PowerState()).build());
+
+    /** Which of the player's spirits are friends or rivals. Their own game shows it, too. */
+    public static final Supplier<AttachmentType<Bonds>> BONDS = ATTACHMENTS.register("bonds",
+            () -> AttachmentType.builder(() -> Bonds.NONE)
+                    .serialize(Codecs.BONDS)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.BONDS.codec()))
+                    .build());
+
+    /** What the player's spirits go through together right now. Not saved. */
+    public static final Supplier<AttachmentType<BondKeeper.Company>> COMPANY = ATTACHMENTS.register("company",
+            () -> AttachmentType.builder(() -> new BondKeeper.Company()).build());
+
+    /** Which duets the player has seen, for the book. */
+    public static final Supplier<AttachmentType<List<Duet>>> DUETS_SEEN = ATTACHMENTS.register("duets_seen",
+            () -> AttachmentType.<List<Duet>>builder(() -> List.of())
+                    .serialize(Codecs.DUET.listOf().fieldOf("duets"))
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.DUET.listOf()))
+                    .build());
 
     /** When talents in armor and calls are ready again. The player's own game shows it. */
     public static final Supplier<AttachmentType<PowerTimes>> POWER_TIMES = ATTACHMENTS.register("power_times",

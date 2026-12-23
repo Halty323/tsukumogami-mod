@@ -1,0 +1,407 @@
+{
+  "conversations": [
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I've decided something. You're not terrible."],
+        [1, "That's the nicest thing you've said all year."],
+        [0, "Don't tell the human."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "If one of us gets left behind somewhere..."],
+        [1, "...the other one screams until the human turns around. Agreed."],
+        [0, "Agreed. Loudly."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I saved you the good pocket."],
+        [1, "There's a good pocket?"],
+        [0, "There is now."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "inseparable",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I know what you're going to say."],
+        [1, "I know that you know."],
+        [0, "Same prank tonight?"],
+        [1, "Same prank tonight."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "inseparable",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Three hundred minutes. I counted."],
+        [1, "You counted? Without moving your lips?"],
+        [0, "I don't have lips. That's why nobody noticed."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "One of us is the human's favorite."],
+        [1, "Yes. And it's embarrassing for you."],
+        [0, "Fine. We'll count. Every single thing."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "You breathe too loud."],
+        [1, "We're objects."],
+        [0, "And STILL."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "begins": true,
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I've known you for half an hour and I'm already tired."],
+        [1, "Good. Tired things lose."],
+        [0, "Oh, it's a race now? It's a race now."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I've seen firewood with more talent."],
+        [1, "I've seen firewood with better manners."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "If I fall into lava, I'm taking you with me."],
+        [1, "You'd miss."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "The human held me for longer today."],
+        [1, "The human was looking for somewhere to put you down."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Somebody here smells of wet dog."],
+        [1, "That's envy. It suits you."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I'd explain it to you, but I left my small words at home."],
+        [1, "You ARE a small word."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "They'll put me in a museum one day."],
+        [1, "In the shop. Between the postcards."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Don't talk to me before noon."],
+        [1, "Gladly. Which year?"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I was made by a master."],
+        [1, "On his day off."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "You missed one."],
+        [1, "I left it for you. I thought it was your size."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Admit it. You'd be bored without me."],
+        [1, "I'd be RESTED without you."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Even my shadow is better than you."],
+        [1, "It's certainly quieter."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "rivals",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I'll outlive you."],
+        [1, "You'll outTALK me. That's not the same."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Are you awake?"],
+        [1, "I'm a thing with a face. I'm always awake."],
+        [0, "Good. I had a boring dream and I want to tell you all of it."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "You go first."],
+        [1, "No, you."],
+        [0, "Together, then. On three."],
+        [1, "What are we doing?"],
+        [0, "No idea. One..."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "The human smiled today."],
+        [1, "At you or at me?"],
+        [0, "At a pig."],
+        [1, "We'll get there."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "Remember when we almost fell off that cliff?"],
+        [1, "That was this morning."],
+        [0, "Good times."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "I hid something in the bag."],
+        [1, "I know. I hid it again. Somewhere better."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "friends",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "If I had hands, I'd wave at you."],
+        [1, "If I had hands, I'd steal bread. But I'd wave first."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "bond": "inseparable",
+      "roles": [{}, {}],
+      "lines": [
+        [0, "One day they'll sing songs about the two of us."],
+        [1, "What rhymes with us?"],
+        [0, "Nothing. That's what makes us special."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "firestorm",
+      "roles": [{ "spirit": "lantern" }, { "spirit": "broom" }],
+      "lines": [
+        [0, "Burn, dust! BURN!"],
+        [1, "I've waited my whole life to sweep with fire."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "fox_wedding",
+      "roles": [{ "spirit": "lantern" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "Sunshine and rain at once. You know what that means."],
+        [1, "Somebody's getting married! Best shoes, everyone!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "hall_of_flames",
+      "roles": [{ "spirit": "lantern" }, { "spirit": "mirror" }],
+      "lines": [
+        [0, "Hold still. I'll shine at you."],
+        [1, "And I'll shine at THEM. All of them."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "summer_festival",
+      "roles": [{ "spirit": "lantern" }, { "spirit": "lute" }],
+      "lines": [
+        [0, "Is it summer?"],
+        [1, "It is now. Everybody dance!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "will_o_the_wisp",
+      "roles": [{ "spirit": "lantern" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "Follow the light! No, don't. RUN with the light!"],
+        [1, "Left, he said run! Right, I HEARD him!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "typhoon",
+      "roles": [{ "spirit": "broom" }, { "spirit": "umbrella" }],
+      "lines": [
+        [0, "Everything that isn't nailed down goes UP."],
+        [1, "And then I close. And then it goes down."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "flying_squad",
+      "roles": [{ "spirit": "broom" }, { "spirit": "mirror" }],
+      "lines": [
+        [0, "Hold on tight. No, tighter than that."],
+        [1, "Three of you, and every one of them looks fabulous."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "big_cleaning",
+      "roles": [{ "spirit": "broom" }, { "spirit": "lute" }],
+      "lines": [
+        [0, "Look at this mess. YOU. Yes, you with the bow. Pick that up."],
+        [1, "And one, and two, and tidy, and two!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "express_delivery",
+      "roles": [{ "spirit": "broom" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "Where to?"],
+        [1, "THAT WAY! We don't care what's there! THAT WAY!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "house_of_mirrors",
+      "roles": [{ "spirit": "umbrella" }, { "spirit": "mirror" }],
+      "lines": [
+        [0, "Nobody comes in. That's what I'm for."],
+        [1, "And whatever they throw, they can have back. Three times."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "thunder_drums",
+      "roles": [{ "spirit": "umbrella" }, { "spirit": "lute" }],
+      "lines": [
+        [0, "You bring the rhythm. I bring the sky."],
+        [1, "Hit something! Hit it on the beat!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "falling_star",
+      "roles": [{ "spirit": "umbrella" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "Up we go. Don't look down."],
+        [1, "We always look down! We're SHOES!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "choir",
+      "roles": [{ "spirit": "mirror" }, { "spirit": "lute" }],
+      "lines": [
+        [0, "Dear monsters, have you met yourselves?"],
+        [1, "And everybody together now, from the top!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "everywhere_at_once",
+      "roles": [{ "spirit": "mirror" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "Behind you."],
+        [1, "And behind YOU! And you! And you over there!"]
+      ]
+    },
+    {
+      "stand_in": true,
+      "duet": "marching_band",
+      "roles": [{ "spirit": "lute" }, { "spirit": "sandals" }],
+      "lines": [
+        [0, "Follow me, everybody! Nobody asks where!"],
+        [1, "Left! Right! Left! Right! Those are our NAMES!"]
+      ]
+    }
+  ]
+}

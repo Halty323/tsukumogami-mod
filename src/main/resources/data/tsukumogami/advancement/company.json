@@ -1,0 +1,22 @@
+{
+  "parent": "tsukumogami:moved",
+  "display": {
+    "icon": {
+      "id": "minecraft:cookie"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.company.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.company.description"
+    }
+  },
+  "criteria": {
+    "did": {
+      "trigger": "tsukumogami:did",
+      "conditions": {
+        "step": "company"
+      }
+    }
+  }
+}

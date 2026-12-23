@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.game.power.call;
 
 import io.github.halty323.tsukumogami.core.Call;
 import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.game.BondKeeper;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
@@ -26,7 +27,13 @@ public record Caller(EquipmentSlot slot, Spirit spirit, int level, Call call) {
 
     /** The player's own game asks this too, for the ring beside the hotbar. */
     public static Optional<Caller> of(Player player) {
-        return SLOTS.stream().flatMap(slot -> of(slot, player.getItemBySlot(slot)).stream()).findFirst();
+        return SLOTS.stream().flatMap(slot -> of(player, slot).stream()).findFirst();
+    }
+
+    /** A friend of the same kind helps. */
+    private static Optional<Caller> of(Player player, EquipmentSlot slot) {
+        return of(slot, player.getItemBySlot(slot)).map(caller -> BondKeeper.bestFriend(player, caller.spirit(), caller.spirit().kind()::equals).isEmpty()
+                ? caller : new Caller(slot, caller.spirit(), caller.level() + BondKeeper.FRIEND_LEVELS, caller.call()));
     }
 
     private static Optional<Caller> of(EquipmentSlot slot, ItemStack stack) {

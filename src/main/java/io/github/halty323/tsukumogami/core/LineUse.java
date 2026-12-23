@@ -41,6 +41,8 @@ public enum LineUse {
     SILLY,
     /** The first words after somebody has taken it out of a ruin. */
     FOUND,
+    /** Ahead of a rival. {@code {score}} is something like "12 to 9", and {@code {name}} is the rival. */
+    SCORE,
     /** Only for lanterns, near an old well. */
     WENT_OUT,
 

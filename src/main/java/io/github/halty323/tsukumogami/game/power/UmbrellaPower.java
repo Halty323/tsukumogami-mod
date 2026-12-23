@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.game.power;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.TalentNumbers;
+import io.github.halty323.tsukumogami.game.BondKeeper;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import java.util.List;
 import java.util.Optional;
@@ -117,6 +118,7 @@ public final class UmbrellaPower {
                     event.setCanceled(true);
                     power.rest(waiting(power));
                     power.used();
+                    BondKeeper.scored(player, power.spirit());
                     player.level().sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY(0.9), player.getZ(), 40, 0.5, 0.2, 0.5, 0.2);
                     player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.7F, 1.5F);
                 });

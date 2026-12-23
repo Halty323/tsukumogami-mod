@@ -53,6 +53,7 @@ final class GameTests {
         RelicSpotTest.addTo(TESTS);
         WarmHouseTest.addTo(TESTS);
         WritingTest.addTo(TESTS);
+        BondsTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

@@ -48,7 +48,7 @@ class BookIndexTest {
     }
 
     @Test void onlyTheTwelveStepsCount() {
-        assertEquals(12, Step.values().length);
+        assertEquals(13, Step.values().length);
         assertEquals(2, Step.count(Set.of("tsukumogami:book", "tsukumogami:legendary", "tsukumogami:recipes/tofu", "minecraft:story/root")));
     }
 

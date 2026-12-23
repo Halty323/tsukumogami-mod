@@ -109,6 +109,8 @@
     { "use": "found", "text": "At last, somebody who moves. I've been showing the same wall for years. It has no expression at all.", "stand_in": true },
     { "use": "found", "text": "Look at you. No, really. Look. I've been saving this for someone.", "stand_in": true },
     { "use": "found", "text": "Careful with the glass. There's still somebody in it. ...I'm joking. Mostly.", "stand_in": true },
+    { "use": "score", "text": "{score}, {name}. Take a long look at the winner. I certainly do.", "stand_in": true },
+    { "use": "score", "text": "{score}. You're a good second, {name}. It frames me nicely.", "stand_in": true },
     { "use": "remember", "text": "This room in the {place}. I know every crack of it. I had nothing else to show until your face came in.", "needs": "abandoned", "stand_in": true },
     { "use": "tale", "text": "In a house in the {place} hung a mirror with a candle in it. The room was dark. Whoever looked for the candle behind them never told anybody what they found.", "needs": "abandoned", "stand_in": true }
   ]
