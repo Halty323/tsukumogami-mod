@@ -1,5 +1,7 @@
 package io.github.halty323.tsukumogami.game.machine;
 
+import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.upgrade.MachineBuilder;
 import io.github.halty323.tsukumogami.game.upgrade.Machines;
@@ -12,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -36,6 +39,7 @@ public abstract class BookMachineBlockEntity extends BlockEntity implements Buil
     private static final int TICKS_BETWEEN_CHECKS = 10;
     /** Holding the key repeats it every 4 ticks. */
     private static final int STILL_HELD_TICKS = 10;
+    private static final int BUILDERS_DISTANCE = 16;
 
     private final String id;
     private final MachineSlots slots;
@@ -96,11 +100,25 @@ public abstract class BookMachineBlockEntity extends BlockEntity implements Buil
             level.playSound(null, worldPosition, complete ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE,
                     SoundSource.BLOCKS, 0.6F, 0.8F);
             completed(complete);
+            if (complete) praiseBuilders();
         }
         boolean mayWork = complete && ServerConfig.isMachineEnabled(id);
         var now = work(mayWork);
         status = mayWork ? now : complete ? MachineStatus.SWITCHED_OFF : MachineStatus.NOT_COMPLETE;
     }
+
+    /** Everybody who stands around it gets its advancement. It has the same name as the machine. */
+    private void praiseBuilders() {
+        if (!(level instanceof ServerLevel here)) return;
+        var advancement = here.getServer().getAdvancements().get(Tsukumogami.id(id));
+        if (advancement == null) return;
+        for (var player : here.getPlayers(player -> player.blockPosition().closerThan(worldPosition, BUILDERS_DISTANCE))) {
+            for (var criterion : advancement.value().criteria().keySet()) player.getAdvancements().award(advancement, criterion);
+        }
+    }
+
+    /** What spirits nearby may say about it. */
+    public abstract LineUse talk();
 
     /** What the menu says about it. */
     public MachineStatus status() {
@@ -145,7 +163,10 @@ public abstract class BookMachineBlockEntity extends BlockEntity implements Buil
         boolean stillHeld = now - lastUse < STILL_HELD_TICKS;
         lastUse = now;
         if (!isComplete() && !player.isSecondaryUseActive() && MachineBuilder.placeNext(player, machine())) {
-            if (isComplete()) lookAgain();
+            if (isComplete()) {
+                lookAgain();
+                praiseBuilders();
+            }
             return;
         }
         if (stillHeld) return;

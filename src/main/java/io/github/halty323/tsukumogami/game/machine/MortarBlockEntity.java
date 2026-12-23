@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.core.BookMachines;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import java.util.ArrayList;
 import java.util.List;
@@ -185,6 +186,11 @@ public final class MortarBlockEntity extends BookMachineBlockEntity {
             swingBefore = 0;
         }
         return true;
+    }
+
+    @Override
+    public LineUse talk() {
+        return LineUse.POUNDER;
     }
 
     // Menu and saving

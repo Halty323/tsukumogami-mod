@@ -43,6 +43,10 @@ public enum LineUse {
     FOUND,
     /** Ahead of a rival. {@code {score}} is something like "12 to 9", and {@code {name}} is the rival. */
     SCORE,
+    /** Next to a tatara that was built. */
+    TATARA,
+    /** Next to a pounder that was built. */
+    POUNDER,
     /** Only for lanterns, near an old well. */
     WENT_OUT,
 

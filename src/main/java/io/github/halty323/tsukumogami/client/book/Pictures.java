@@ -3,7 +3,7 @@ package io.github.halty323.tsukumogami.client.book;
 import io.github.halty323.tsukumogami.game.notes.MachineList;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -139,8 +139,8 @@ final class Pictures {
         }
     }
 
-    /** Only keeps the room free, because the turning machine is a widget. */
-    record Machine(UUID spirit, int height) implements Element {
+    /** Only keeps the room free, because the turning machine is a widget. {@code shown} tells the widget which machine it is. */
+    record Machine(Consumer<MachineView> shown, int height) implements Element {
         @Override
         public void draw(GuiGraphicsExtractor graphics, int x, int y) {}
     }

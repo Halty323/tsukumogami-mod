@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
@@ -189,6 +190,14 @@ public final class ModAttachments {
                     .serialize(Codec.STRING.listOf().fieldOf("writings"))
                     .copyOnDeath()
                     .sync((holder, player) -> holder == player, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
+                    .build());
+
+    /** Things that the player has learned, by ids such as {@code jewel_steel}. Some pages and buttons are only there for those who know. */
+    public static final Supplier<AttachmentType<Set<String>>> KNOWLEDGE = ATTACHMENTS.register("knowledge",
+            () -> AttachmentType.<Set<String>>builder(() -> Set.of())
+                    .serialize(Codec.STRING.listOf().<Set<String>>xmap(Set::copyOf, List::copyOf).fieldOf("knowledge"))
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(Set::copyOf, List::copyOf))
                     .build());
 
     /** Where the player's book sends them. */

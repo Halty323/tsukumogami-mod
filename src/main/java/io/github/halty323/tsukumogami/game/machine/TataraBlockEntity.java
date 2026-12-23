@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.core.BookMachines;
 import io.github.halty323.tsukumogami.core.Heat;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import java.util.Arrays;
 import java.util.List;
@@ -359,6 +360,11 @@ public final class TataraBlockEntity extends BookMachineBlockEntity {
         if (random.nextInt(20) == 0) {
             level.playLocalSound(worldPosition, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1, 0.7F, false);
         }
+    }
+
+    @Override
+    public LineUse talk() {
+        return LineUse.TATARA;
     }
 
     // Menu and saving

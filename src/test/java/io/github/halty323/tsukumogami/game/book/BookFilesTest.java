@@ -19,6 +19,7 @@ import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Step;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.game.Codecs;
+import io.github.halty323.tsukumogami.game.machine.BookMachinesFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -72,6 +73,7 @@ class BookFilesTest {
         var lang = JsonParser.parseString(Files.readString(DATA.getParent().getParent().resolve("assets/tsukumogami/lang/en_us.json"))).getAsJsonObject();
         var explained = new StringBuilder();
         var recipes = new ArrayList<String>();
+        var machines = new ArrayList<String>();
         for (var page : pages()) {
             switch (page) {
                 case BookPage.Text text -> explained.append(text.title().orElse("")).append('\n').append(text.text()).append('\n');
@@ -79,16 +81,22 @@ class BookFilesTest {
                     explained.append(about.text()).append('\n');
                     recipes.addAll(about.recipes());
                 }
+                case BookPage.Machine machine -> {
+                    explained.append(machine.text()).append('\n');
+                    machines.add(machine.machine());
+                }
                 case BookPage.Live live -> {}
             }
         }
         var text = explained.toString().toLowerCase(Locale.ROOT);
         var wanted = new ArrayList<>(List.of("bench", "small shrine", "transfer shrine", "potato", "wish", "thanks", "waterfall",
                 "the place it remembers", "the hundred tales", "upgrading core", "acquainted", "friends", "inseparable", "rivals", "duet", "{key.tsukumogami.call}", "{key.tsukumogami.notebook}"));
+        wanted.addAll(List.of("tatara", "pounder", "bellows", "charcoal", "trough", "silk touch", "hopper"));
         for (var upgrade : Upgrade.values()) wanted.add(lang.get("item.tsukumogami." + Codecs.lowerCase(upgrade)).getAsString());
         for (var kind : SpiritKind.relics()) wanted.add(Codecs.lowerCase(kind) + ": ");
         for (var word : wanted) assertTrue(text.contains(word.toLowerCase(Locale.ROOT)), "the book doesn't explain " + word);
         for (var upgrade : Upgrade.values()) assertTrue(recipes.contains("tsukumogami:" + Codecs.lowerCase(upgrade)), "no recipe for " + upgrade);
+        assertEquals(List.copyOf(BookMachinesFile.machines().machines().keySet()), machines, "machines with a page");
         for (var recipe : recipes) assertTrue(Files.exists(DATA.resolve("recipe/" + recipe.split(":")[1] + ".json")), "there is no recipe " + recipe);
         for (var duet : Duet.values()) {
             assertTrue(lang.has("tsukumogami.duet." + duet.id()) && lang.has("tsukumogami.duet." + duet.id() + ".does"), "no words for " + duet);

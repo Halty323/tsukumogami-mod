@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.game.book;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,6 +11,7 @@ import io.github.halty323.tsukumogami.core.BookIndex;
 import io.github.halty323.tsukumogami.core.BookPage;
 import io.github.halty323.tsukumogami.core.Chapter;
 import io.github.halty323.tsukumogami.game.Codecs;
+import io.github.halty323.tsukumogami.game.machine.BookMachinesFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +41,7 @@ public final class BookLoader extends SimpleJsonResourceReloadListener<BookLoade
             "text", RecordCodecBuilder.<BookPage.Text>mapCodec(i -> i.group(
                     Codec.STRING.optionalFieldOf("title").forGetter(BookPage.Text::title),
                     Codec.STRING.fieldOf("text").forGetter(BookPage.Text::text),
+                    Codec.STRING.optionalFieldOf("needs").forGetter(BookPage.Text::needs),
                     REMARKS.forGetter(BookPage.Text::remarks)
             ).apply(i, BookPage.Text::new)),
             "recipes", RecordCodecBuilder.<BookPage.Recipes>mapCodec(i -> i.group(
@@ -46,6 +49,12 @@ public final class BookLoader extends SimpleJsonResourceReloadListener<BookLoade
                     Codec.STRING.optionalFieldOf("text", "").forGetter(BookPage.Recipes::text),
                     REMARKS.forGetter(BookPage.Recipes::remarks)
             ).apply(i, BookPage.Recipes::new)),
+            "machine", RecordCodecBuilder.<BookPage.Machine>mapCodec(i -> i.group(
+                    Codec.STRING.validate(id -> BookMachinesFile.machines().machines().containsKey(id) ? DataResult.success(id)
+                            : DataResult.error(() -> "There is no machine " + id)).fieldOf("machine").forGetter(BookPage.Machine::machine),
+                    Codec.STRING.optionalFieldOf("text", "").forGetter(BookPage.Machine::text),
+                    REMARKS.forGetter(BookPage.Machine::remarks)
+            ).apply(i, BookPage.Machine::new)),
             "live", RecordCodecBuilder.<BookPage.Live>mapCodec(i -> i.group(
                     Codecs.SUBJECT.fieldOf("about").forGetter(BookPage.Live::subject),
                     REMARKS.forGetter(BookPage.Live::remarks)
@@ -54,6 +63,7 @@ public final class BookLoader extends SimpleJsonResourceReloadListener<BookLoade
     static final Codec<BookPage> PAGE = Codec.STRING.dispatch("type", page -> switch (page) {
         case BookPage.Text text -> "text";
         case BookPage.Recipes recipes -> "recipes";
+        case BookPage.Machine machine -> "machine";
         case BookPage.Live live -> "live";
     }, type -> PAGES.getOrDefault(type, PAGES.get("text")));
 

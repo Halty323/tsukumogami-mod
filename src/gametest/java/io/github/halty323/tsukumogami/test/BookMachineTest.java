@@ -1,11 +1,15 @@
 package io.github.halty323.tsukumogami.test;
 
+import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Heat;
 import io.github.halty323.tsukumogami.game.machine.BookMachinesFile;
 import io.github.halty323.tsukumogami.game.machine.MachineItems;
 import io.github.halty323.tsukumogami.game.machine.MortarBlockEntity;
 import io.github.halty323.tsukumogami.game.machine.TataraBlockEntity;
+import io.github.halty323.tsukumogami.game.notes.MachineList;
 import io.github.halty323.tsukumogami.game.upgrade.Machines;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
@@ -29,6 +33,7 @@ final class BookMachineTest {
         tests.put("book_machine.broken_wall_stops_but_keeps_items", MachineStage.with(BookMachineTest::brokenWallStopsButKeepsItems));
         tests.put("book_machine.broken_core_drops_everything", MachineStage.with(BookMachineTest::brokenCoreDropsEverything));
         tests.put("book_machine.an_unfinished_machine_opens_only_with_items", MachineStage.with(BookMachineTest::anUnfinishedMachine));
+        tests.put("book_machine.pages_show_every_block", MachineStage.with(BookMachineTest::pagesShowEveryBlock));
         tests.put("book_machine.pounder_parts_come_back", MachineStage.with(BookMachineTest::pounderPartsComeBack));
     }
 
@@ -42,6 +47,22 @@ final class BookMachineTest {
             }
         });
         helper.succeed();
+    }
+
+    private static void pagesShowEveryBlock(MachineStage stage) {
+        BookMachinesFile.machines().machines().forEach((id, machine) -> {
+            var listed = new HashMap<Block, Integer>();
+            MachineList.of(stage.player, id).forEach(entry -> listed.merge(entry.block(), entry.count(), Integer::sum));
+            var wanted = new HashMap<Block, Integer>();
+            wanted.put(Machines.parse(machine.core()).orElseThrow().getBlock(), 1);
+            machine.plan().blocks().values().forEach(block -> wanted.merge(Machines.parse(block).orElseThrow().getBlock(), 1, Integer::sum));
+            stage.equal(listed, wanted, "blocks for " + id);
+            stage.helper.assertFalse(MachineList.of(stage.player, id).stream().anyMatch(MachineList.Entry::done), "a green frame without blocks");
+        });
+        var pounder = stage.core(MortarBlockEntity.class, MachineItems.MORTAR.get(), Direction.NORTH);
+        stage.player.getInventory().add(new ItemStack(MachineItems.POUNDER_BEAM.get(), 3));
+        stage.equal(MachineList.of(stage.player, pounder.id()).stream().filter(MachineList.Entry::done).map(MachineList.Entry::block).toList(),
+                List.of(MachineItems.MORTAR.get(), MachineItems.POUNDER_BEAM.get()), "what the player has");
     }
 
     private static void holdingUseBuildsTheTatara(MachineStage stage, Direction facing) {
@@ -59,6 +80,8 @@ final class BookMachineTest {
             stage.setGameTime(stage.helper.getLevel().getGameTime() + 4);
         }
         stage.helper.assertTrue(tatara.isComplete() && tatara.wasComplete(), "not complete");
+        var advancement = stage.helper.getLevel().getServer().getAdvancements().get(Tsukumogami.id("tatara"));
+        stage.helper.assertTrue(stage.player.getAdvancements().getOrStartProgress(advancement).isDone(), "no advancement");
         tatara.machine().forEach((pos, wanted) -> stage.equal(stage.helper.getLevel().getBlockState(pos),
                 Block.updateFromNeighbourShapes(wanted, stage.helper.getLevel(), pos), "block at " + pos.subtract(stage.center)));
         stage.equal(stage.player.getInventory().countItem(Items.MUD_BRICKS), 1, "bricks left");

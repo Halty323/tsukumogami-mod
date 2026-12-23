@@ -1,8 +1,8 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all ten parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all eleven parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
-import sys
+import json, pathlib, sys
 steps = {'start': []}
 part = 'start'
 def begin(name):
@@ -192,6 +192,27 @@ server('advancement grant Tester through tsukumogami:book'); do('wait 80', 'pres
 do('press Return', 'wait 30'); bookmark(1, '10-book-family'); bookmark(6, '10-book-recipes'); do('press Right', 'press Right', 'press Right', 'press Right'); shot('10-book-upgrades', 8)
 do('press Escape', 'wait 5'); server('tick freeze', 'clear Tester'); do('gametime 1000')
 
+# 11. The machines from the living book
+begin('11')
+def machine(name, x, y, z, data=''):
+    """Its front faces north."""
+    plan = json.load(open(pathlib.Path(__file__).parents[2] / 'src/main/resources/tsukumogami/book_machines.json'))[name]
+    row, middle = next((r, line.index('C')) for r, line in enumerate(plan['layers'][0]) if 'C' in line)
+    for up, layer in enumerate(plan['layers']):
+        for r, line in enumerate(layer):
+            for c, letter in enumerate(line):
+                if letter not in 'C.':
+                    block = plan['blocks'][letter]
+                    # The names are for the right half.
+                    if c > middle: block = block.replace('=east', '=west')
+                    server(f'setblock {x + middle - c} {y + up} {z + row - r} {block}')
+    server(f"setblock {x} {y} {z} {plan['core']}[facing=north]{data}")
+machine('tatara', 10, 100, 50, '{warmth:3600f,slots:{stacks:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:9b,id:"minecraft:charcoal",count:64}]}}')
+machine('pounder', 20, 100, 50, '{slots:{stacks:[{Slot:0b,id:"minecraft:raw_iron",count:64}]}}')
+server('setblock 20 102 53 water', 'tick unfreeze', 'time set midnight'); stand_at(10.5, 101, 44.5, 0, 5); do('wait 60')
+shot('11-tatara', 20); server('time set noon'); stand_at(15.5, 101, 48.5, -60, 5); shot('11-pounder', 60)
+server('tick freeze'); do('gametime 1000')
+
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')
 server('kill @e[type=!player]', 'fill 4 100 9 16 104 9 stone_bricks', 'tick rate 20', 'tick unfreeze')
@@ -266,5 +287,5 @@ server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_f
 
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or list('123456789')
+chosen = sys.argv[1:] or [*'123456789', '10', '11']
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

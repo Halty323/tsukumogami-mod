@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -85,6 +86,11 @@ public final class MachinePicture extends PictureInPictureRenderer<MachinePictur
         var blocks = new LinkedHashMap<>(Machines.around(BlockPos.ZERO, Direction.NORTH, machine.plan()));
         blocks.put(BlockPos.ZERO, Machines.parse(machine.core()).orElseThrow());
         return blocks;
+    }
+
+    /** Its core has the name of the whole machine. */
+    public static Component nameOf(String bookMachine) {
+        return Machines.parse(BookMachinesFile.machines().machine(bookMachine).core()).orElseThrow().getBlock().getName();
     }
 
     /** An upgrading machine. */

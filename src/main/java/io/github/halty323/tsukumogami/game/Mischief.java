@@ -11,6 +11,7 @@ import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
 import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
+import io.github.halty323.tsukumogami.game.machine.BookMachineBlockEntity;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
@@ -24,6 +25,8 @@ import net.minecraft.world.item.ItemStack;
 public final class Mischief {
     private static final RandomGenerator RNG = RandomGenerator.getDefault();
     private static final int TICKS_PER_MINUTE = 1_200;
+    private static final int CHATTER_PER_MACHINE_TALK = 3;
+    private static final int MACHINE_TALK_DISTANCE = 12;
 
     private Mischief() {}
 
@@ -118,9 +121,18 @@ public final class Mischief {
         return switch (kind) {
             case PRANK -> playPrank(player, prankster(player, carried, chosen), rng);
             case CRYPTIC -> sayCrypticLine(player, carried.get(chosen), rng);
-            case CHATTER -> BondKeeper.brag(player, spirits.get(chosen), rng) || Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
+            case CHATTER -> BondKeeper.brag(player, spirits.get(chosen), rng) || talkAboutMachine(player, spirits.get(chosen), rng)
+                    || Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
             case CONVERSATION -> converse(player, carried, rng);
         };
+    }
+
+    /** Now and then, instead of something else, so nobody talks more than usual because of a machine. */
+    private static boolean talkAboutMachine(ServerPlayer player, Spirit spirit, RandomGenerator rng) {
+        if (rng.nextInt(CHATTER_PER_MACHINE_TALK) != 0) return false;
+        return BlocksNearby.of(BookMachineBlockEntity.class, player.level(), player.blockPosition(), MACHINE_TALK_DISTANCE)
+                .filter(BookMachineBlockEntity::wasComplete).findFirst()
+                .filter(machine -> Speech.sayLine(player, spirit, machine.talk(), rng)).isPresent();
     }
 
     /** Those who are inseparable do it together. It counts as one. */
