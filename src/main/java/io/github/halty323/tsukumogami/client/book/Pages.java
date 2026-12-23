@@ -12,7 +12,6 @@ import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.notes.Checklist;
 import io.github.halty323.tsukumogami.game.notes.MachineList;
-import io.github.halty323.tsukumogami.game.upgrade.Machines;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -110,6 +109,8 @@ final class Pages {
                 addSpirits(key, page, writer);
                 return true;
             }
+            case PAIRS -> Pairs.addPairs(writer, player);
+            case DUETS -> Pairs.addDuets(writer, player);
             case RITUALS -> addLinks(writer, "tsukumogami.book.rituals", RITUAL);
             case MACHINES -> addLinks(writer, "tsukumogami.book.machines", MACHINE);
             case WRITINGS -> {

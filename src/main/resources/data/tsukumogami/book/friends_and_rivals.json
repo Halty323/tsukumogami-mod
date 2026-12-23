@@ -1,0 +1,154 @@
+{
+  "stand_in": true,
+  "order": 3,
+  "title": "Friends and rivals",
+  "icon": "minecraft:cake",
+  "unlocked_by": "tsukumogami:company",
+  "hint": "Hold and wear things with different spirits for half an hour. They will notice each other.",
+  "pages": [
+    {
+      "type": "text",
+      "title": "Friends",
+      "text": "Two spirits that are awake get closer while you hold or wear both and are busy.\n30 minutes: acquainted. They talk about it.\n90 minutes: friends. They can do a duet.\n300 minutes: inseparable. Their duets are one level stronger, and they play their pranks together.\nIt goes faster when they talk or sleep beside each other, or when you barely survive something.",
+      "remarks": [
+        {
+          "text": "I was friends with an inkwell once. It dried up.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Look at them. It's disgusting. Leave the page open.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "The same kind",
+      "text": "Two friends of the same kind can't do a duet, because both only know the same tricks. Instead, each one helps when you call the other: calls are two levels higher.\nThings without a use, such as an old lantern in your hand, can make friends too. For a duet, both need gear.",
+      "remarks": [
+        {
+          "text": "Two of ME would solve most problems.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "There's only one of me. You're welcome, and I'm sorry.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Rivals",
+      "text": "Some pairs can't stand each other. You find out after 30 minutes, and it never changes. Two vain ones or two grumpy ones are often rivals.\nBoth want to be better than the other: while you hold or wear both, all their powers are 15% stronger.\nThey never do a duet. They keep score, and they don't lose quietly.",
+      "remarks": [
+        {
+          "text": "I have no rivals. Nobody dared to apply.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "The insults are quite good. I've been taking notes. I AM notes.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "Finally, a page I agree with.",
+          "mood": [
+            "furious",
+            "upset"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "about": "pairs",
+      "remarks": [
+        {
+          "text": "I don't take sides. I write down who's losing.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Seat them apart at dinner. Trust me.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Duets",
+      "text": "Hold {key.tsukumogami.call} for a second, and two friends do something together, about twice as strong as a call.\nThe spirit in your hand comes with its best friend among the others. With another tool, the two best friends in your armor do it.\nThe weaker one decides how strong it gets.\nAfter a duet, all of them rest for 4 minutes. They still come one at a time when you call.",
+      "remarks": [
+        {
+          "text": "They practise at night. I have complained in writing.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I'd join in, but somebody has to turn my pages.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "live",
+      "about": "duets",
+      "remarks": [
+        {
+          "text": "Fifteen of them. I've seen worse. Not often.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Do the one with the fireworks again. For science.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        },
+        {
+          "text": "Too loud. All fifteen.",
+          "mood": [
+            "furious",
+            "upset"
+          ]
+        }
+      ]
+    }
+  ]
+}

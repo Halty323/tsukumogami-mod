@@ -1,6 +1,6 @@
 {
   "stand_in": true,
-  "order": 6,
+  "order": 7,
   "title": "Growing and rituals",
   "icon": "tsukumogami:tofu",
   "unlocked_by": "tsukumogami:moved",
@@ -19,7 +19,7 @@
           ]
         },
         {
-          "text": "I was thin once, too. Look at me now. Eight chapters. And one we don't discuss.",
+          "text": "I was thin once, too. Look at me now. Nine chapters. And one we don't discuss.",
           "friendship": [
             "companion",
             "friend",

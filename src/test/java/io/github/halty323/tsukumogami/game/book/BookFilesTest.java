@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import io.github.halty323.tsukumogami.core.BookPage.Subject;
+import io.github.halty323.tsukumogami.core.Duet;
 import io.github.halty323.tsukumogami.core.BookPage;
 import io.github.halty323.tsukumogami.core.Chapter;
 import io.github.halty323.tsukumogami.core.Friendship;
@@ -83,12 +84,15 @@ class BookFilesTest {
         }
         var text = explained.toString().toLowerCase(Locale.ROOT);
         var wanted = new ArrayList<>(List.of("bench", "small shrine", "transfer shrine", "potato", "wish", "thanks", "waterfall",
-                "the place it remembers", "the hundred tales", "upgrading core", "{key.tsukumogami.call}", "{key.tsukumogami.notebook}"));
+                "the place it remembers", "the hundred tales", "upgrading core", "acquainted", "friends", "inseparable", "rivals", "duet", "{key.tsukumogami.call}", "{key.tsukumogami.notebook}"));
         for (var upgrade : Upgrade.values()) wanted.add(lang.get("item.tsukumogami." + Codecs.lowerCase(upgrade)).getAsString());
         for (var kind : SpiritKind.relics()) wanted.add(Codecs.lowerCase(kind) + ": ");
         for (var word : wanted) assertTrue(text.contains(word.toLowerCase(Locale.ROOT)), "the book doesn't explain " + word);
         for (var upgrade : Upgrade.values()) assertTrue(recipes.contains("tsukumogami:" + Codecs.lowerCase(upgrade)), "no recipe for " + upgrade);
         for (var recipe : recipes) assertTrue(Files.exists(DATA.resolve("recipe/" + recipe.split(":")[1] + ".json")), "there is no recipe " + recipe);
+        for (var duet : Duet.values()) {
+            assertTrue(lang.has("tsukumogami.duet." + duet.id()) && lang.has("tsukumogami.duet." + duet.id() + ".does"), "no words for " + duet);
+        }
         for (var subject : Subject.values()) {
             assertTrue(pages().stream().anyMatch(page -> page instanceof BookPage.Live live && live.subject() == subject), "no page about " + subject);
         }

@@ -59,6 +59,10 @@ public sealed interface BookPage {
         COMPASS,
         /** The family album, and behind each portrait what the player has learned about that spirit's gear. */
         SPIRITS,
+        /** Which of the player's spirits are friends, and which are rivals. */
+        PAIRS,
+        /** What two friends can do together, as far as the player has seen it. */
+        DUETS,
         /** What all of the player's gear asks for next. */
         RITUALS,
         /** The machines that the player has dreamt of. */

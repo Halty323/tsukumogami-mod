@@ -43,12 +43,6 @@ final class Portraits {
             this(portrait, itemOf(portrait.spirit()), Whereabouts.find(player, portrait.spirit().id()).isPresent(), hasMoustache);
         }
 
-        private static ItemStack itemOf(Spirit spirit) {
-            var stack = new ItemStack(ModItems.of(spirit.kind()).get());
-            SpiritItems.setSpirit(stack, spirit);
-            return stack;
-        }
-
         void draw(GuiGraphicsExtractor graphics, int x, int y) {
             Pictures.bigItem(graphics, item, x, y, 2);
             if (!hasMoustache) return;
@@ -57,6 +51,13 @@ final class Portraits {
             Paper.moustache(graphics, 0, 0);
             graphics.pose().popMatrix();
         }
+    }
+
+    /** An old thing with its face, whatever it lives in now. */
+    static ItemStack itemOf(Spirit spirit) {
+        var stack = new ItemStack(ModItems.of(spirit.kind()).get());
+        SpiritItems.setSpirit(stack, spirit);
+        return stack;
     }
 
     /** Some small portraits side by side. Each one leads to its own page. */

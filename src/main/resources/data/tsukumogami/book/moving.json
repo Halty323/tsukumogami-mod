@@ -1,6 +1,6 @@
 {
   "stand_in": true,
-  "order": 5,
+  "order": 6,
   "title": "Moving a spirit",
   "icon": "tsukumogami:transfer_shrine",
   "unlocked_by": "tsukumogami:gear",

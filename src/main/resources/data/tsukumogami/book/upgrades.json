@@ -1,6 +1,6 @@
 {
   "stand_in": true,
-  "order": 7,
+  "order": 8,
   "title": "Upgrades",
   "icon": "tsukumogami:upgrading_core",
   "unlocked_by": "tsukumogami:moved",
