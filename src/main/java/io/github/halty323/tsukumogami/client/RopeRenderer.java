@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
@@ -111,10 +112,10 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
                 new BlockPos(box.minX() + i % box.getXSpan(), box.maxY(), box.minZ() + i / box.getXSpan())) ? box.maxY() - 1 : box.maxY();
         float y = Math.max(top, box.minY()) + 1 - BELOW_THE_TOP - stand.getY();
         int row = Math.max(top, box.minY());
-        float west = wall(level, box.getZSpan(), i -> new BlockPos(box.minX(), row, box.minZ() + i), box.minX(), 1) - stand.getX();
-        float east = wall(level, box.getZSpan(), i -> new BlockPos(box.maxX(), row, box.minZ() + i), box.maxX() + 1, -1) - stand.getX();
-        float north = wall(level, box.getXSpan(), i -> new BlockPos(box.minX() + i, row, box.minZ()), box.minZ(), 1) - stand.getZ();
-        float south = wall(level, box.getXSpan(), i -> new BlockPos(box.minX() + i, row, box.maxZ()), box.maxZ() + 1, -1) - stand.getZ();
+        float west = wall(level, box.getZSpan(), i -> new BlockPos(box.minX(), row, box.minZ() + i), Direction.WEST) - stand.getX();
+        float east = wall(level, box.getZSpan(), i -> new BlockPos(box.maxX(), row, box.minZ() + i), Direction.EAST) - stand.getX();
+        float north = wall(level, box.getXSpan(), i -> new BlockPos(box.minX() + i, row, box.minZ()), Direction.NORTH) - stand.getZ();
+        float south = wall(level, box.getXSpan(), i -> new BlockPos(box.minX() + i, row, box.maxZ()), Direction.SOUTH) - stand.getZ();
         var corners = List.of(new Vector3f(west, y, north), new Vector3f(east, y, north), new Vector3f(east, y, south), new Vector3f(west, y, south));
         var sides = new ArrayList<List<Point>>();
         var papers = new ArrayList<Paper>();
@@ -134,8 +135,12 @@ final class RopeRenderer extends SeatRenderer<YorishiroBlockEntity, RopeRenderer
         return solid * 2 > seen;
     }
 
-    private static float wall(Level level, int blocks, IntFunction<BlockPos> block, int outside, int inwards) {
-        return isWall(level, blocks, 1, block) ? outside + inwards * (1 + OFF_THE_WALL) : outside - inwards * OFF_THE_WALL;
+    /** The wall can be the last row inside the box or the first row outside of it. */
+    private static float wall(Level level, int blocks, IntFunction<BlockPos> block, Direction side) {
+        int inwards = -side.getAxisDirection().getStep();
+        int outside = block.apply(0).get(side.getAxis()) + (inwards < 0 ? 1 : 0);
+        if (isWall(level, blocks, 1, block)) return outside + inwards * (1 + OFF_THE_WALL);
+        return isWall(level, blocks, 1, i -> block.apply(i).relative(side)) ? outside + inwards * OFF_THE_WALL : outside - inwards * OFF_THE_WALL;
     }
 
     private static List<Point> side(Level level, BlockPos stand, Vector3f from, Vector3f to, List<Paper> papers) {

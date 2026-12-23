@@ -30,7 +30,7 @@ final class Dropdown<T> extends AbstractButton {
         }
 
         private int height() {
-            return explained.isPresent() || warning.isPresent() ? 2 * LINE + 2 : LINE + 3;
+            return explained.isPresent() || warning.isPresent() ? 2 * LINE + 4 : LINE + 3;
         }
     }
 
@@ -39,7 +39,7 @@ final class Dropdown<T> extends AbstractButton {
     private static final int ICON = 12;
     private static final int MARGIN = 3;
     private static final int ARROW = 9;
-    private static final int WIDEST = 230;
+    private static final int WIDEST = 300;
     private static final int TALLEST = 170;
     private static final int FIELD = 0xFF2B2320;
     private static final int LIST = 0xF8241D1A;
@@ -48,7 +48,7 @@ final class Dropdown<T> extends AbstractButton {
     private static final int CHOSEN = 0xFF4A3828;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int GREY = 0xFFA89C90;
-    private static final int DARK = 0xFF7E746A;
+    private static final int DARK = 0xFF9A8F84;
     private static final int WARNING = 0xFFE09060;
 
     private final Font font;

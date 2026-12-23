@@ -153,7 +153,7 @@ public final class MachinePranks {
         };
         if (works && trick != Trick.READING) {
             Speech.linesFor(player, spirit.kind()).pick(LineUse.TRICK, spirit, rng)
-                    .ifPresent(text -> Speech.sayLater(player, spirit, text, TICKS_UNTIL_LINE));
+                    .ifPresent(text -> Speech.sayLater(player, spirit, text, next == null ? TICKS_UNTIL_LINE : next.ticks()));
         }
         return works;
     }

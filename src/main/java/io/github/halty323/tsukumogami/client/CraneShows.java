@@ -35,7 +35,7 @@ final class CraneShows {
     private static final float ROUNDS = 1.7F;
     private static final double AROUND_THE_HEAD = 0.62;
     private static final int TICKS_TO_LINE_UP = 24;
-    private static final double BESIDE = 0.42;
+    private static final double BESIDE = 0.62;
     private static final float DEEP = 55;
     private static final int TICKS_BETWEEN_DRUMS = 22;
     /** Now and then, the one on the head leans over to see who is down there. */
@@ -101,7 +101,9 @@ final class CraneShows {
                 float turned = Math.clamp((time - CraneShow.COMING - middle + CraneShow.BOWING + TICKS_TO_LINE_UP) / TICKS_TO_LINE_UP, 0F, 1F);
                 yaw = Mth.rotLerp(turned, yaw, CraneFlights.yaw(at(time), player.getEyePosition(partialTicks())));
             }
-            return new Shown(at(time), yaw, bow * DEEP, 0, wings * (1 - 0.6F * bow), 1, item, true, false);
+            float size = Mth.lerp(Math.clamp(Math.min(time / CraneShow.COMING, (CraneShow.COMING + middle + CraneShow.GOING - time) / CraneShow.GOING), 0F, 1F),
+                    CraneFlights.SIZE_AT_HOME, 1);
+            return new Shown(at(time), yaw, bow * DEEP, 0, wings * (1 - 0.6F * bow), size, item, true, false);
         }
 
         /** Where it is, some ticks after it took off. */
@@ -146,8 +148,8 @@ final class CraneShows {
                 // Upside down, from above, right into the player's eyes.
                 float down = Mth.sin(Mth.PI * look / TICKS_OF_LOOKING);
                 var ahead = Vec3.directionFromRotation(0, player.getViewYRot(partialTicks()));
-                var at = player.getEyePosition(partialTicks()).add(ahead.scale(0.75)).add(0, 0.95 - 0.5 * Math.min(1, 1.4 * down), 0);
-                return new Shown(at, yaw + 180, 0, 180 + 6 * Mth.sin(now * 0.3F), 55, 1, ItemStack.EMPTY, false, false);
+                var at = player.getEyePosition(partialTicks()).add(ahead.scale(0.95)).add(0, 1.1 - 0.72 * Math.min(1, 1.4 * down), 0);
+                return new Shown(at, yaw + 180, 0, 180 + 6 * Mth.sin(now * 0.3F), 72, 1, ItemStack.EMPTY, false, false);
             }
             var fall = player.getDeltaMovement().y;
             // It holds on when the ground goes away.

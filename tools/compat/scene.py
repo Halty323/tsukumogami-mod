@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all eleven parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all twelve parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import json, pathlib, sys
 steps = {'start': []}
@@ -213,6 +213,25 @@ server('setblock 20 102 54 water', 'tick unfreeze', 'time set midnight'); stand_
 shot('11-tatara', 20); server('time set noon'); stand_at(15.5, 101, 48.5, -60, 5); shot('11-pounder', 60)
 server('tick freeze'); do('gametime 1000')
 
+# 12. A room with a rope, plaques and working cranes, and a plaque's screen
+begin('12')
+server('fill 31 99 41 43 99 51 oak_planks', 'fill 31 100 41 43 103 41 spruce_planks', 'fill 31 100 42 31 103 51 spruce_planks')
+for x in (33, 36, 39):
+    server(f'setblock {x} 100 42 chest[facing=south,type=right] strict', f'setblock {x + 1} 100 42 chest[facing=south,type=left] strict')
+server('setblock 37 100 46 tsukumogami:yorishiro{rope:[I;32,100,42,42,103,50]}')
+do('wait 2', 'item block/37,100,46/0 5 broom broom 90')
+def plaque(x, z, sentence): server(f'setblock {x} 100 {z} tsukumogami:ema[facing=south]{{sentence:{sentence}}}')
+always = 'conditions:[{id:"always"}]'
+plaque(37, 47, '{action:{id:"sort"},target:{id:"everything"},' + always + '}')
+plaque(34, 43, '{action:{id:"leave"},target:{id:"everything"},' + always + '}')
+plaque(39, 43, '{action:{id:"bring"},target:{id:"these",fields:[["minecraft:bread","minecraft:string"]]},'
+       'conditions:[{id:"fewer",fields:[64]},{id:"rain"}]}')
+for i in range(18):
+    kind = ['cobblestone', 'iron_ingot', 'oak_log', 'redstone', 'bone', 'dirt'][i * 5 % 6]
+    server(f'item replace block {36 + i % 2} 100 42 container.{i} with {kind} 40')
+stand_at(40.5, 101, 50.5, 150, 18); server('tick unfreeze'); do('wait 32'); server('tick freeze'); shot('12-cranes', 5)
+do('open 39,100,43'); shot('12-plaque', 10); do('close', 'gametime 1000')
+
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')
 server('kill @e[type=!player]', 'fill 4 100 9 16 104 9 stone_bricks', 'tick rate 20', 'tick unfreeze')
@@ -287,5 +306,5 @@ server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_f
 
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or [*'123456789', '10', '11']
+chosen = sys.argv[1:] or [*'123456789', '10', '11', '12']
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

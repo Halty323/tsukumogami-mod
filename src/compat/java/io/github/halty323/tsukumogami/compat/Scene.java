@@ -3,7 +3,7 @@ package io.github.halty323.tsukumogami.compat;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import io.github.halty323.tsukumogami.core.Powers;
-import io.github.halty323.tsukumogami.game.shrine.SmallShrineBlockEntity;
+import io.github.halty323.tsukumogami.game.shrine.SeatBlockEntity;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -191,6 +191,11 @@ public final class Scene {
             case "mouse" -> xdotool("mousemove", words.get(1), words.get(2));
             // click [right]
             case "click" -> xdotool("click", rest.equals("right") ? "3" : "1");
+            // gui <1 to 4>: the size of the interface
+            case "gui" -> {
+                minecraft.options.guiScale().set(Integer.parseInt(rest));
+                minecraft.resizeGui();
+            }
             case "hud" -> minecraft.gui.hud.toggle();
             case "camera" -> minecraft.options.setCameraType(switch (rest) {
                 case "back" -> CameraType.THIRD_PERSON_BACK;
@@ -284,7 +289,7 @@ public final class Scene {
             case "block" -> {
                 var entity = level.getBlockEntity(pos(where[1]));
                 if (entity instanceof Container container) container.setItem(Integer.parseInt(where[2]), stack);
-                else ((SmallShrineBlockEntity) entity).setItem(stack);
+                else ((SeatBlockEntity) entity).setItem(stack);
             }
             case "drop" -> {
                 var pos = pos(where[1]);

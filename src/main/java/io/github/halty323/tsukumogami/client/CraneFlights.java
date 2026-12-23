@@ -46,6 +46,8 @@ final class CraneFlights {
     /** Above the lid, with something in its claws. */
     private static final double HOVER = 0.5;
     private static final double SITTING = 0.13;
+    /** There are up to eight of them on one small stand. */
+    static final float SIZE_AT_HOME = 0.6F;
     private static final int FOLDED_WINGS = 68;
     private static final int ONE_IS_A_CHICKEN = 100;
     private static final float VOLUME = 0.12F;
@@ -57,7 +59,7 @@ final class CraneFlights {
 
     /** @param wings the angle, in degrees */
     record Shown(Vec3 at, float yaw, float pitch, float roll, float wings, float size, ItemStack item, boolean isFlying, boolean isChicken) {
-        private Shown resized(float newSize) {
+        Shown resized(float newSize) {
             return new Shown(at, yaw, pitch, roll, wings, newSize, item, isFlying, isChicken);
         }
     }
@@ -68,6 +70,7 @@ final class CraneFlights {
         private final int number;
         private CraneFlight flight;
         private Vec3 before;
+        private float sizeBefore;
         private long start;
         private long shrugged = Long.MIN_VALUE;
         private boolean hasLanded;
@@ -89,7 +92,9 @@ final class CraneFlights {
                 shrugged = now;
                 return;
             }
-            before = shown(now, null).isEmpty() ? before : shown(now, null).getFirst().at();
+            var here = shown(now, null).getFirst();
+            before = here.at();
+            sizeBefore = here.size();
             flight = next;
             start = now;
             hasLanded = false;
@@ -119,7 +124,7 @@ final class CraneFlights {
             if (time < BOARDING) {
                 float part = Math.clamp(time / BOARDING, 0F, 1F);
                 boolean isNear = before.distanceTo(from) < NEAR;
-                return List.of(isNear ? fly(before, from, part, 0, ItemStack.EMPTY, now, false) : fly(from, from.add(to.subtract(from).scale(0.01)), 0, 0,
+                return List.of(isNear ? fly(before, from, part, 0, ItemStack.EMPTY, now, false).resized(Mth.lerp(part, sizeBefore, 1)) : fly(from, from.add(to.subtract(from).scale(0.01)), 0, 0,
                         ItemStack.EMPTY, now, false).resized(part));
             }
             float part = (time - BOARDING) / Math.max(1, flight.ticks() - BOARDING);
@@ -139,9 +144,10 @@ final class CraneFlights {
                 return List.of(sit(to.lerp(lid, down), yaw(from, to), now, down, isCat ? down : 0).resized(Math.clamp(left / TICKS_TO_FOLD, 0F, 1F)));
             }
             float wayHome = (waited - TICKS_BEFORE_GOING_HOME) / ticksHome();
-            if (wayHome < 1) return List.of(fly(flight.to().add(0, SITTING, 0), home(), wayHome, 0.15, ItemStack.EMPTY, now, false));
+            if (wayHome < 1) return List.of(fly(flight.to().add(0, SITTING, 0), home(), wayHome, 0.15, ItemStack.EMPTY, now, false)
+                    .resized(Mth.lerp(wayHome, 1, SIZE_AT_HOME)));
             float left = TICKS_BEFORE_GOING_HOME + ticksHome() + TICKS_AT_HOME - waited;
-            return List.of(sit(home(), number * 45, now, 1, 0).resized(Math.clamp(left / TICKS_TO_FOLD, 0F, 1F)));
+            return List.of(sit(home(), number * 45, now, 1, 0).resized(SIZE_AT_HOME * Math.clamp(left / TICKS_TO_FOLD, 0F, 1F)));
         }
 
         private Shown fly(Vec3 from, Vec3 to, float part, double arch, ItemStack item, float now, boolean lapOfHonour) {
@@ -181,7 +187,7 @@ final class CraneFlights {
     }
 
     static Shown sitting(Vec3 at, float yaw, float roll) {
-        return new Shown(at, yaw, 0, roll, FOLDED_WINGS, 1, ItemStack.EMPTY, false, false);
+        return new Shown(at, yaw, 0, roll, FOLDED_WINGS, SIZE_AT_HOME, ItemStack.EMPTY, false, false);
     }
 
     static float yaw(Vec3 from, Vec3 to) {

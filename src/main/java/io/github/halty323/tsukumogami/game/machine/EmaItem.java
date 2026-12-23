@@ -5,13 +5,16 @@ import io.github.halty323.tsukumogami.game.ModComponents;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** A plaque in the hand. It keeps its sentence. */
 public final class EmaItem extends BlockItem {
@@ -25,7 +28,20 @@ public final class EmaItem extends BlockItem {
         var player = context.getPlayer();
         if (player == null || player.isSecondaryUseActive()) return InteractionResult.PASS;
         var where = Place.whereIs(context.getLevel(), context.getClickedPos(), context.getClickedFace());
-        return where == Hanging.BLOCK ? InteractionResult.PASS : useOn(context);
+        if (where == Hanging.BLOCK) return InteractionResult.PASS;
+        var result = useOn(context);
+        // On a pile of chests, it's easy to hit the lid of a lower one, and there's no room.
+        if (!result.consumesAction() && where != Hanging.MACHINE) result = useOn(inFront(context, player));
+        if (!result.consumesAction() && player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendOverlayMessage(Component.translatable("tsukumogami.ema.no_room"));
+        }
+        return result;
+    }
+
+    /** The side that looks at the player. On a machine, every side means something else, so there the player has to choose. */
+    private static UseOnContext inFront(UseOnContext context, Player player) {
+        return new UseOnContext(player, context.getHand(),
+                new BlockHitResult(context.getClickLocation(), player.getDirection().getOpposite(), context.getClickedPos(), false));
     }
 
     @Override

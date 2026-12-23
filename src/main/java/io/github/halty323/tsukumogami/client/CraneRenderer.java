@@ -112,7 +112,11 @@ final class CraneRenderer {
     }
 
     private @Nullable EntityRenderState chicken(Level level, Bird bird, float partialTicks) {
-        if (chicken == null || chicken.level() != level) chicken = EntityTypes.CHICKEN.create(level, EntitySpawnReason.LOAD);
+        if (chicken == null || chicken.level() != level) {
+            chicken = EntityTypes.CHICKEN.create(level, EntitySpawnReason.LOAD);
+            // Only entities in the world get a number by themselves, and nothing can be drawn without one.
+            if (chicken != null) chicken.setId(-1);
+        }
         if (chicken == null) return null;
         var state = entities.extractEntity(chicken, partialTicks);
         state.lightCoords = bird.light;

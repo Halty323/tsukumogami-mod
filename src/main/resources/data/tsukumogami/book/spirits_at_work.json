@@ -82,7 +82,7 @@
       "text": "An ema is a wooden plaque with a sentence on it. Hang it up and choose the words: what to do, with which things, and when.\nOn the yorishiro: for the whole room.\nOn a chest: for this chest.\nOn a machine: for the side where it hangs. In a furnace, the top is for what you smelt, the sides are for fuel, and the bottom lets the results out.\nOnly a broom sorts and sweeps up. Every spirit brings things and takes them away.\nWhen two plaques want the same thing, the one higher up in the menu of the yorishiro wins.",
       "remarks": [
         {
-          "text": "Write clearly. It does what you wrote, not what you meant. Ask me how I know.",
+          "text": "It does what you wrote, not what you meant. Ask me how I know.",
           "friendship": [
             "stranger",
             "tolerated"
@@ -100,8 +100,8 @@
     },
     {
       "type": "text",
-      "title": "Five sentences to copy",
-      "text": "1. Every kind in its own chest, on the yorishiro: \"Give each item its own chest\" with \"Everything\".\n2. A clean floor, on the yorishiro: \"Sweep up\" with \"Everything\".\n3. Bread at the door, on a chest: \"Bring here\" with bread, \"While fewer than 64 are here\".\n4. A chest of your own, on it: \"Leave alone\" with \"Everything\".\n5. A furnace that feeds itself: \"Bring here\" with raw iron on its top, \"Bring here\" with charcoal on one side, and \"Take away from here\" with \"Everything\" below it.\nA plaque in your hand that has a sentence copies it onto another one.",
+      "title": "Five sentences",
+      "text": "1. Tidy chests, on the yorishiro: \"Give each item its own chest\" with \"Everything\".\n2. A clean floor, on the yorishiro: \"Sweep up\" with \"Everything\".\n3. Bread at the door, on a chest: \"Bring here\" with bread, \"While fewer than\" 64.\n4. A chest of your own, on it: \"Leave alone\" with \"Everything\".\n5. A furnace that feeds itself: \"Bring here\" with raw iron on top, the same with charcoal on a side, \"Take away from here\" with \"Everything\" below.\nA plaque with a sentence copies it onto another one.",
       "remarks": [
         {
           "text": "Copying. The highest form of laziness. Page five, go on.",
@@ -111,7 +111,7 @@
           ]
         },
         {
-          "text": "Number four is my favorite. Everybody needs one chest that nobody asks about.",
+          "text": "Number four. Everybody needs a chest that nobody asks about.",
           "friendship": [
             "companion",
             "friend",

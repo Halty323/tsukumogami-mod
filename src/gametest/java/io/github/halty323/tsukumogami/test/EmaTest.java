@@ -56,6 +56,7 @@ final class EmaTest {
         tests.put("ema.three_plaques_run_a_furnace", MachineStage.with(EmaTest::threePlaquesRunAFurnace));
         tests.put("ema.order_can_be_changed", MachineStage.with(EmaTest::orderCanBeChanged));
         tests.put("ema.plaque_copies_its_sentence", MachineStage.with(EmaTest::plaqueCopiesItsSentence));
+        tests.put("ema.hangs_in_front_when_the_lid_has_no_room", MachineStage.with(EmaTest::hangsInFrontWhenTheLidHasNoRoom));
         tests.put("ema.says_what_is_wrong", MachineStage.with(EmaTest::saysWhatIsWrong));
         tests.put("ema.every_item_has_a_group", EmaTest::everyItemHasAGroup);
     }
@@ -229,6 +230,21 @@ final class EmaTest {
         ShrineTest.use(stage.player, plaque.getBlockPos(), item);
         stage.equal(plaque.sentence().orElseThrow(), say(Carrying.TAKE, these(Items.DIRT)), "what stands there");
         stage.equal(stage.player.getMainHandItem().getCount(), 1, "plaques in the hand");
+    }
+
+    /** Whoever clicks on the lid of a chest that is under another one means the chest. */
+    private static void hangsInFrontWhenTheLidHasNoRoom(MachineStage stage) {
+        stage.set(0, 0, 0, Blocks.CHEST);
+        stage.set(0, 1, 0, Blocks.CHEST);
+        stage.player.snapTo(stage.center.getX() + 0.5, stage.center.getY(), stage.center.getZ() - 2, 0, 30);
+        var written = new ItemStack(MachineItems.EMA_ITEM.get(), 2);
+        written.set(ModComponents.SENTENCE.get(), say(Carrying.LEAVE, EVERYTHING));
+        ShrineTest.use(stage.player, stage.center, written);
+        var plaque = stage.helper.getLevel().getBlockEntity(stage.at(0, 0, -1));
+        stage.helper.assertTrue(plaque instanceof EmaBlockEntity ema && ema.sentence().isPresent(), "no plaque in front: " + stage.get(0, 0, -1));
+        ShrineTest.use(stage.player, stage.center, written);
+        stage.equal(written.getCount(), 1, "plaques in the hand after there was no room at all");
+        stage.helper.assertTrue(stage.player.containerMenu == stage.player.inventoryMenu, "the chest is open");
     }
 
     private static void saysWhatIsWrong(MachineStage stage) {
