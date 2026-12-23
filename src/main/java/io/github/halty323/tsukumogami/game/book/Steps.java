@@ -9,7 +9,6 @@ import io.github.halty323.tsukumogami.core.Step;
 import io.github.halty323.tsukumogami.game.Codecs;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
-import io.github.halty323.tsukumogami.game.SpiritItem;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
@@ -74,7 +73,7 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
         if (player.hasData(ModAttachments.BOOK)) done.add(Step.BOOK);
         for (var stack : player.getInventory()) {
             var spirit = SpiritItems.spiritOf(stack).filter(one -> one.kind() != SpiritKind.BOOK);
-            if (stack.getItem() instanceof SpiritItem && spirit.isPresent()) done.add(Step.SPIRIT);
+            if (spirit.isPresent()) done.add(Step.SPIRIT);
             if (spirit.filter(one -> one.wishesKnown() > 0).isPresent()) done.add(Step.WISH);
             if (!(stack.getItem() instanceof GearItem)) continue;
             done.add(Step.GEAR);

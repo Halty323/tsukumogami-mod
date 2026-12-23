@@ -26,7 +26,7 @@ import org.joml.Vector2fc;
 
 /** What the player has just learned flies across the screen into their notebook, as many small lights. */
 @EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
-final class FlyingLight {
+public final class FlyingLight {
     static final Identifier LIGHT = Tsukumogami.id("textures/gui/light.png");
     private static final int LIGHT_SIZE = 16;
     private static final int COUNT = 40;
@@ -62,7 +62,7 @@ final class FlyingLight {
     }
 
     /** @param from where the lights rise, on the screen */
-    static void start(List<Vector2f> from, int color) {
+    public static void start(List<Vector2f> from, int color) {
         var random = RandomSource.create();
         var lights = new ArrayList<Light>();
         // "Screen effects" at 0 means that nothing should fly around.
@@ -75,7 +75,7 @@ final class FlyingLight {
         FLIGHTS.add(new Flight(lights, color));
     }
 
-    static boolean hasMovement() {
+    public static boolean hasMovement() {
         return Minecraft.getInstance().options.screenEffectScale().get() > 0;
     }
 

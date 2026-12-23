@@ -184,6 +184,7 @@ public final class Scene {
                 waiting = 5;
             }
             case "mouse" -> xdotool("mousemove", words.get(1), words.get(2));
+            case "click" -> xdotool("click", "1");
             case "hud" -> minecraft.gui.hud.toggle();
             case "camera" -> minecraft.options.setCameraType(switch (rest) {
                 case "back" -> CameraType.THIRD_PERSON_BACK;

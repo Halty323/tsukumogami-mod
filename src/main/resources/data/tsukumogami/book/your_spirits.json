@@ -37,7 +37,7 @@
     {
       "type": "text",
       "title": "Mood",
-      "text": "A spirit is furious, upset, calm, happy or devoted. The better its mood, the stronger its power.\nBetter: carrying it, food on a small shrine, repairing its body, the metal it loves.\nWorse: three days alone, wearing its body out, moving, the metal it hates.\nA furious tool sometimes refuses to work for three seconds. Never while you're in danger.",
+      "text": "A spirit is furious, upset, calm, happy or devoted. The better its mood, the stronger its power.\nHappier: when you carry it, repair its body or give it food on a small shrine, and in the metal it loves.\nAngrier: after three days alone, a worn-out body or a move, and in the metal it hates.\nA furious tool sometimes refuses to work for three seconds. Never while you're in danger.",
       "remarks": [
         {
           "text": "My own mood? Look at my eye. That mood.",
@@ -95,7 +95,7 @@
     {
       "type": "text",
       "title": "Habits",
-      "text": "Each spirit has an odd habit that also helps you:\nAfraid of the dark: you work 40% faster in dark places.\nLoves chickens: you fall slowly, and chickens follow you.\nCounts everything: every 100th block or hit pays.\nHates rain: 50% more damage in the rain.\nThinks it's a cat: creepers and phantoms flee.\nHoards shiny things: luck, and gems fly to you.\nEats everything: meals fill you up more.\nSleepwalks: 15% faster at night, and you wake up well fed.",
+      "text": "Each one also helps you.\nAfraid of the dark: you work 40% faster there.\nLoves chickens: slow falls, and they follow you.\nCounts everything: every 100th block or hit pays.\nHates rain: 50% more damage in it.\nThinks it's a cat: creepers and phantoms flee.\nHoards shiny things: luck, and gems fly to you.\nEats everything: meals fill you up more.\nSleepwalks: 15% faster at night, wakes you well fed.",
       "remarks": [
         {
           "text": "I hate rain too. It gives YOU nothing. Good.",

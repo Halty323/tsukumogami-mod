@@ -2,12 +2,17 @@ package io.github.halty323.tsukumogami.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.client.book.BookScreen;
+import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
+import java.util.Optional;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,7 +22,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /** Opens the notebook, with a key or by using it. */
 @EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
-final class NotebookKey {
+public final class NotebookKey {
     static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Tsukumogami.id("main"));
     private static final KeyMapping KEY = new KeyMapping("key.tsukumogami.notebook",
             InputConstants.getKey("key.keyboard.n").getValue(), CATEGORY);
@@ -35,8 +40,8 @@ final class NotebookKey {
         var minecraft = Minecraft.getInstance();
         while (KEY.consumeClick()) {
             if (minecraft.player == null || minecraft.gui.screen() != null) continue;
-            if (minecraft.player.getInventory().contains(stack -> stack.is(GrowthItems.NOTEBOOK.get()))) open();
-            else minecraft.player.sendOverlayMessage(Component.translatable("tsukumogami.notes.no_notebook"));
+            find(minecraft.player).ifPresentOrElse(BookScreen::open,
+                    () -> minecraft.player.sendOverlayMessage(Component.translatable("tsukumogami.notes.no_notebook")));
         }
     }
 
@@ -45,14 +50,18 @@ final class NotebookKey {
         if (!event.getLevel().isClientSide() || !event.getItemStack().is(GrowthItems.NOTEBOOK.get())) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        open();
+        BookScreen.open(event.getItemStack());
     }
 
-    private static void open() {
-        Minecraft.getInstance().gui.setScreen(new NotebookScreen());
+    /** The player's own living book, or else any notebook. */
+    private static Optional<ItemStack> find(Player player) {
+        return LivingBook.carriedBy(player).or(() -> {
+            for (var stack : player.getInventory()) if (stack.is(GrowthItems.NOTEBOOK.get())) return Optional.of(stack);
+            return Optional.empty();
+        });
     }
 
-    static boolean matches(KeyEvent event) {
+    public static boolean matches(KeyEvent event) {
         return KEY.matches(event);
     }
 

@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.client;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.client.book.BookInbox;
 import io.github.halty323.tsukumogami.game.net.FortuneDrawn;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +55,7 @@ final class FortuneStrip {
         event.register(FortuneDrawn.TYPE, (drawn, context) -> {
             strip = drawn;
             ticks = 0;
-            NotebookScreen.openNextAt(drawn.spirit(), false);
+            BookInbox.openNextAt(drawn.spirit(), false);
         });
     }
 
