@@ -159,7 +159,7 @@ final class ReflectionDuelTest {
         stage.equal(CopyMark.of(sword).map(CopyMark::state).orElse(null), CopyMark.State.WON_BACK, "the sword");
         stage.helper.assertTrue(stand.kept().isEmpty() && stand.duel().isEmpty(), "the stand still keeps something");
         stage.equal(duel.reflection().picture().phase(), DuelPicture.Phase.SHATTERS, "how it goes");
-        play(stage, stand, duel, DuelPicture.SHATTER_TICKS + 1);
+        play(stage, stand, duel, DuelPicture.SHATTER_TICKS + DuelPicture.SHARD_TICKS + 1);
         stage.helper.assertTrue(duel.reflection().isRemoved(), "it's still there");
     }
 
@@ -356,7 +356,7 @@ final class ReflectionDuelTest {
         stage.equal(duel.reflection().getArmorValue(), 0, "its armor");
         skipScene(stage, stand, duel);
         win(stage, stand, duel);
-        play(stage, stand, duel, DuelPicture.SHATTER_TICKS + 1);
+        play(stage, stand, duel, DuelPicture.SHATTER_TICKS + DuelPicture.SHARD_TICKS + 1);
         var around = new AABB(stage.center).inflate(8);
         stage.equal(stage.helper.getLevel().getEntitiesOfClass(ItemEntity.class, around).size(), 0, "things that it dropped");
         stage.helper.assertFalse(stage.helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, around).isEmpty(), "no experience");

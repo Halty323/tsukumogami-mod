@@ -796,7 +796,7 @@
   "tsukumogami.duel.no.outside": "You have to stand inside the rope.",
   "tsukumogami.duel.no.busy": "Somebody is already fighting here.",
   "tsukumogami.duel.no.nothing": "There is nothing to win back.",
-  "tsukumogami.duel.skip": "Hold %s to skip",
+  "tsukumogami.duel.skip": "Hold [%s] to skip",
   "tsukumogami.duel.calls": "It calls %s, too",
   "tsukumogami.duel.won": "It's yours now.",
   "tsukumogami.duel.lost": "Your reflection has gone back into the mirror. You can try again.",

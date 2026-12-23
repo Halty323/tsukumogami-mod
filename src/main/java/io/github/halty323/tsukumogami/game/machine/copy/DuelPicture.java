@@ -39,7 +39,7 @@ public record DuelPicture(Phase phase, long since, UUID challenger, BlockPos mir
     }
 
     // When something happens in the scene, in ticks.
-    public static final int SCENE_TICKS = 220;
+    public static final int SCENE_TICKS = 250;
     public static final int STOPS_MOVING_AT = 48;
     public static final int SMILES_AT = 56;
     public static final int LIGHTS_OUT_AT = 66;
@@ -51,6 +51,8 @@ public record DuelPicture(Phase phase, long since, UUID challenger, BlockPos mir
     /** Without the scene it only takes a moment. */
     public static final int SHORT_TICKS = 24;
     public static final int SHATTER_TICKS = 34;
+    /** For this long its pieces fly around. */
+    public static final int SHARD_TICKS = 32;
     public static final int LEAVE_TICKS = 70;
 
     static final DuelPicture NONE = new DuelPicture(Phase.LEAVES, 0, new UUID(0, 0), BlockPos.ZERO, new BoundingBox(0, 0, 0, 0, 0, 0), List.of(), "", 0, false);

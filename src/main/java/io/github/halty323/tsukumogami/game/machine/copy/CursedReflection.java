@@ -8,6 +8,7 @@ import io.github.halty323.tsukumogami.game.power.PlayerFigure;
 import io.github.halty323.tsukumogami.game.power.SafePlace;
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -80,6 +82,9 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
     private int ticksOutOfReach;
     private int circling = 1;
     private int experience;
+    private boolean hasBurst;
+    /** Only for players who look at it: since when it does what it does. */
+    private int movesSince;
 
     public CursedReflection(EntityType<? extends CursedReflection> type, Level level) {
         super(type, level);
@@ -127,6 +132,17 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
         ticksOfMove = ticks;
     }
 
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (MOVE.equals(accessor)) movesSince = tickCount;
+    }
+
+    /** From 0 to 1, how far it has got with raising its arm or its guard. */
+    public float progressOfMove(float partialTicks) {
+        return Math.clamp((tickCount - movesSince + partialTicks) / TICKS_TO_RAISE_ARM, 0, 1);
+    }
+
     public boolean isFake() {
         return entityData.get(FAKE);
     }
@@ -147,7 +163,20 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
     void become(ServerPlayer player) {
         // The fakes make the mistake that a mirror never makes.
         lookLike(player, isFake() ? player.getMainArm() : player.getMainArm().getOpposite());
-        for (var slot : EquipmentSlot.values()) setItemSlot(slot, pictureOf(player.getItemBySlot(slot)));
+        for (var slot : EquipmentSlot.values()) setItemSlot(slot, pictureOf(slot == EquipmentSlot.MAINHAND ? weaponOf(player) : player.getItemBySlot(slot)));
+    }
+
+    /** Those who come with empty hands meet somebody who has looked through their pockets. */
+    private static ItemStack weaponOf(ServerPlayer player) {
+        var held = player.getMainHandItem();
+        if (!held.isEmpty()) return held;
+        var inventory = player.getInventory();
+        return IntStream.range(0, Inventory.getSelectionSize()).mapToObj(inventory::getItem).filter(stack -> damageOf(stack) > 1)
+                .max(Comparator.comparingDouble(CursedReflection::damageOf)).orElse(held);
+    }
+
+    private static double damageOf(ItemStack stack) {
+        return stack.getAttributeModifiers().compute(Attributes.ATTACK_DAMAGE, 1, EquipmentSlot.MAINHAND);
     }
 
     private ItemStack pictureOf(ItemStack stack) {
@@ -395,7 +424,8 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
         long ticks = level.getGameTime() - picture.since();
         switch (picture.phase()) {
             case SHATTERS -> {
-                if (ticks >= DuelPicture.SHATTER_TICKS || ticks < 0) burst(level);
+                if (!hasBurst && ticks >= DuelPicture.SHATTER_TICKS) burst(level);
+                if (ticks >= DuelPicture.SHATTER_TICKS + DuelPicture.SHARD_TICKS || ticks < 0) discard();
             }
             case LEAVES -> {
                 if (ticks >= DuelPicture.LEAVE_TICKS || ticks < 0) discard();
@@ -408,11 +438,11 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
     }
 
     private void burst(ServerLevel level) {
+        hasBurst = true;
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GLASS.defaultBlockState()), getX(), getY(0.5), getZ(), 80, 0.3, 0.6, 0.3, 0.15);
         level.playSound(null, blockPosition(), CRASH, SoundSource.HOSTILE, 2, 0.6F);
         level.playSound(null, blockPosition(), SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), SoundSource.HOSTILE, 2, 0.8F);
         if (experience > 0) ExperienceOrb.award(level, position(), experience);
-        discard();
     }
 
     @Override
