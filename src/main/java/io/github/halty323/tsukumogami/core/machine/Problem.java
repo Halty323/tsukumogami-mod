@@ -1,0 +1,25 @@
+package io.github.halty323.tsukumogami.core.machine;
+
+import java.util.Locale;
+
+/** Why a plaque does nothing, or not all that it says. */
+public enum Problem {
+    /** Nobody has said yet what it's about. */
+    NOTHING_CHOSEN,
+    /** Its conditions are never true together. */
+    NEVER,
+    /** It was written for another place. */
+    WRONG_PLACE,
+    /** Another kind of spirit has to sit on the stand. */
+    WRONG_SPIRIT,
+    /** Another plaque here takes away what this one brings. */
+    TAKEN_AWAY,
+    /** Another plaque here brings what this one takes away. */
+    BROUGHT_BACK,
+    /** Another plaque says that this mustn't be touched. */
+    LEFT_ALONE;
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+}
