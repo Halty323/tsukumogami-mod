@@ -1,9 +1,11 @@
 package io.github.halty323.tsukumogami.game.upgrade;
 
+import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -27,9 +29,13 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jspecify.annotations.Nullable;
 
 /** The heart of every upgrading machine. What has to stand around it depends on the spirit of the gear on it. */
+@EventBusSubscriber(modid = Tsukumogami.ID)
 public final class UpgradingCore extends BaseEntityBlock {
     /** Where the front of the machine is. */
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
@@ -65,11 +71,26 @@ public final class UpgradingCore extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (!(held.getItem() instanceof GearItem)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        boolean isUpgrade = held.getItem() instanceof UpgradeItem;
+        if (!isUpgrade && !(held.getItem() instanceof GearItem)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof UpgradingCoreBlockEntity core) {
-            core.put(serverPlayer, held);
+            if (isUpgrade && player.isSecondaryUseActive()) core.use(serverPlayer);
+            else if (isUpgrade) core.install(serverPlayer, held);
+            else core.put(serverPlayer, held);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Minecraft doesn't use a block while a player sneaks with something in either hand. But sneaking takes out upgrades, one after
+     * another, and the last one is in the hand then. A mod that protects this core has the last word.
+     */
+    @SubscribeEvent
+    static void onUse(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || !event.getUseBlock().isDefault()) return;
+        var held = event.getEntity().getMainHandItem();
+        if ((held.isEmpty() || held.getItem() instanceof UpgradeItem)
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof UpgradingCore) event.setUseBlock(TriState.TRUE);
     }
 
     @Override

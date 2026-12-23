@@ -18,6 +18,7 @@ a.add_argument('--config', default='', help='settings files of other mods, by pa
 a.add_argument('--shader'); a.add_argument('--minutes', type=float, default=8)
 a.add_argument('--profile', action='store_true', help='records a Java flight recording next to the log')
 a.add_argument('--size', default='1280x720')
+a.add_argument('--chat', action='store_true', help='shows the chat in the pictures')
 a.add_argument('--threads', default='2', help='processor threads for the software renderer')
 a = a.parse_args()
 
@@ -32,7 +33,7 @@ for mod in filter(None, a.mods.split(',')): shutil.copy(home / 'mods' / mod, run
     'enableVsync:false', 'maxFps:260', 'inactivityFpsLimit:"afk"', 'pauseOnLostFocus:false', 'guiScale:2',
     'renderDistance:6', 'simulationDistance:5', 'renderClouds:"false"', 'tutorialStep:none', 'onboardAccessibility:false',
     'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'narrator:0', 'bobView:false', 'soundCategory_master:0.0',
-    'chatVisibility:2', 'operatorItemsTab:true', 'telemetryOptInExtra:false', 'musicToast:"never"']) + '\n')
+    f'chatVisibility:{0 if a.chat else 2}', 'operatorItemsTab:true', 'telemetryOptInExtra:false', 'musicToast:"never"']) + '\n')
 (run / 'config').mkdir()
 (run / 'config/fml.toml').write_text('[dependencyOverrides]\n' + ''.join(
     f'{mod} = ["-minecraft"]\n' for mod in filter(None, a.any_minecraft.split(','))))

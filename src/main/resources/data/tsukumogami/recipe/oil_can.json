@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "tsukumogami:coil_spring",
+    "K": "minecraft:ink_sac",
+    "G": "tsukumogami:wooden_gear"
+  },
+  "pattern": [
+    "I S",
+    "IKI",
+    " G "
+  ],
+  "result": {
+    "id": "tsukumogami:oil_can"
+  }
+}

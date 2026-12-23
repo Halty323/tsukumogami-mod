@@ -62,6 +62,11 @@ public final class UpgradeItems {
         return gear.getOrDefault(ModComponents.UPGRADES.get(), Installed.NOTHING);
     }
 
+    static void setInstalled(ItemStack gear, Installed upgrades) {
+        if (upgrades.sockets().isEmpty()) gear.remove(ModComponents.UPGRADES.get());
+        else gear.set(ModComponents.UPGRADES.get(), upgrades);
+    }
+
     /** How strong an upgrade is right now. They rest while no spirit is awake in the gear. */
     public static int activeLevel(ItemStack gear, Upgrade upgrade) {
         int level = installedIn(gear).level(upgrade);

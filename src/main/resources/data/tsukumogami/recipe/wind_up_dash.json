@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "tsukumogami:coil_spring",
+    "G": "tsukumogami:wooden_gear",
+    "R": "minecraft:redstone",
+    "F": "minecraft:feather"
+  },
+  "pattern": [
+    "S S",
+    "GRG",
+    "F F"
+  ],
+  "result": {
+    "id": "tsukumogami:wind_up_dash"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:spyglass",
+    "S": "tsukumogami:coil_spring",
+    "G": "tsukumogami:wooden_gear",
+    "L": "minecraft:glowstone_dust"
+  },
+  "pattern": [
+    " P ",
+    "SGS",
+    " L "
+  ],
+  "result": {
+    "id": "tsukumogami:clockwork_eye"
+  }
+}

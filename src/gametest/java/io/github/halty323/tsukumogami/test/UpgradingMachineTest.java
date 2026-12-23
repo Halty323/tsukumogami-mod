@@ -94,7 +94,11 @@ final class UpgradingMachineTest {
     }
 
     private static void add(Map<String, Consumer<GameTestHelper>> tests, String name, Consumer<Scene> test) {
-        tests.put(name, withPlayer((helper, player) -> {
+        tests.put(name, inScene(test));
+    }
+
+    static Consumer<GameTestHelper> inScene(Consumer<Scene> test) {
+        return withPlayer((helper, player) -> {
             var scene = new Scene(helper, player, helper.absolutePos(new BlockPos(0, 30, 0)));
             scene.clear();
             long clock = helper.getLevel().getDefaultClockTime();
@@ -106,7 +110,7 @@ final class UpgradingMachineTest {
                 scene.setGameTime(gameTime);
                 scene.clear();
             }
-        }));
+        });
     }
 
     private static void everyBlockExists(GameTestHelper helper) {
@@ -129,7 +133,7 @@ final class UpgradingMachineTest {
     }
 
     /** The core, or the head of the bed, is at {@code center}, high up in the air. */
-    private record Scene(GameTestHelper helper, ServerPlayer player, BlockPos center) {
+    record Scene(GameTestHelper helper, ServerPlayer player, BlockPos center) {
         void clear() {
             var level = helper.getLevel();
             for (var pos : BlockPos.betweenClosed(center.offset(-7, -1, -7), center.offset(7, 5, 7))) {

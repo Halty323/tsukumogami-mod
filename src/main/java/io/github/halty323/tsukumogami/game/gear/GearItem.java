@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.SpiritTooltip;
 import io.github.halty323.tsukumogami.game.growth.GrowthTooltip;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeTooltip;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
@@ -116,6 +117,7 @@ public final class GearItem extends Item implements SpiritBody {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> lines, TooltipFlag flag) {
         GrowthTooltip.add(stack, lines);
+        UpgradeTooltip.add(stack, lines);
         SpiritTooltip.add(stack, lines);
         if (SpiritItems.isAsleep(stack)) {
             lines.accept(Component.translatable("tsukumogami.asleep.tooltip").withStyle(ChatFormatting.RED));

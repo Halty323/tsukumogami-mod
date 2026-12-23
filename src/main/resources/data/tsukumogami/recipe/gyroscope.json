@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "minecraft:gold_ingot",
+    "S": "tsukumogami:coil_spring",
+    "C": "minecraft:compass",
+    "G": "tsukumogami:wooden_gear"
+  },
+  "pattern": [
+    " O ",
+    "SCS",
+    " G "
+  ],
+  "result": {
+    "id": "tsukumogami:gyroscope"
+  }
+}

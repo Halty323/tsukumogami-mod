@@ -289,6 +289,30 @@
     {
       "use": "dream",
       "text": "PLACEHOLDER broom dream 3"
+    },
+    {
+      "use": "upgraded",
+      "text": "PLACEHOLDER broom upgraded 1"
+    },
+    {
+      "use": "upgraded",
+      "text": "PLACEHOLDER broom upgraded 2"
+    },
+    {
+      "use": "upgraded",
+      "text": "PLACEHOLDER broom upgraded 3"
+    },
+    {
+      "use": "too_many_gears",
+      "text": "PLACEHOLDER broom too_many_gears 1"
+    },
+    {
+      "use": "too_many_gears",
+      "text": "PLACEHOLDER broom too_many_gears 2"
+    },
+    {
+      "use": "too_many_gears",
+      "text": "PLACEHOLDER broom too_many_gears 3"
     }
   ]
 }

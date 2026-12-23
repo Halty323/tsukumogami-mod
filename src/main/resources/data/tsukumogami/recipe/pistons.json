@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:piston",
+    "S": "tsukumogami:coil_spring",
+    "G": "tsukumogami:wooden_gear"
+  },
+  "pattern": [
+    "P P",
+    "SGS"
+  ],
+  "result": {
+    "id": "tsukumogami:pistons"
+  }
+}

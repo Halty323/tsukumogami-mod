@@ -1,0 +1,296 @@
+package io.github.halty323.tsukumogami.test;
+
+import static io.github.halty323.tsukumogami.test.RitualGameTest.used;
+
+import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Rarity;
+import io.github.halty323.tsukumogami.core.Upgrade;
+import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.gear.GearItem;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItem;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
+import io.github.halty323.tsukumogami.game.upgrade.UpgradingCoreBlockEntity;
+import io.github.halty323.tsukumogami.test.UpgradingMachineTest.Scene;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.TriState;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/** Upgrades go into gear on a finished machine, and come out again. */
+final class InstallingTest {
+    private static final int LONG_ENOUGH = 80;
+
+    private InstallingTest() {}
+
+    static void addTo(Map<String, Consumer<GameTestHelper>> tests) {
+        add(tests, "installing_takes_four_seconds", InstallingTest::installingTakesFourSeconds);
+        add(tests, "same_upgrade_again_makes_it_stronger", InstallingTest::sameUpgradeAgain);
+        add(tests, "installing_needs_the_whole_machine", InstallingTest::installingNeedsTheWholeMachine);
+        add(tests, "core_refuses_upgrades_that_do_not_fit", InstallingTest::coreRefusesWhatDoesNotFit);
+        add(tests, "interrupted_installing_costs_nothing", InstallingTest::interruptedInstallingCostsNothing);
+        add(tests, "gear_removed_by_a_command_gives_the_upgrade_back", InstallingTest::gearRemovedByACommand);
+        add(tests, "broken_core_drops_the_upgrade_too", InstallingTest::brokenCoreDropsTheUpgradeToo);
+        add(tests, "installing_goes_on_after_a_restart", InstallingTest::installingGoesOnAfterARestart);
+        add(tests, "gear_stays_while_the_machine_works", InstallingTest::gearStaysWhileTheMachineWorks);
+        add(tests, "taken_out_upgrade_comes_back", InstallingTest::takenOutUpgradeComesBack);
+        add(tests, "sneaking_with_a_full_off_hand_takes_out_too", InstallingTest::sneakingWithAFullOffHand);
+        add(tests, "sneaking_without_upgrades_takes_the_gear", InstallingTest::sneakingWithoutUpgrades);
+        add(tests, "core_respects_protection_while_sneaking", InstallingTest::coreRespectsProtection);
+        tests.put("every_upgrade_can_be_crafted", InstallingTest::everyUpgradeCanBeCrafted);
+    }
+
+    private static void add(Map<String, Consumer<GameTestHelper>> tests, String name, Consumer<Scene> test) {
+        tests.put(name, UpgradingMachineTest.inScene(test));
+    }
+
+    private static UpgradingCoreBlockEntity finishedMachine(Scene scene, BodyType body, Rarity rarity) {
+        var core = scene.coreWith(used(body, rarity));
+        scene.build(core);
+        return core;
+    }
+
+    private static ItemStack item(Upgrade upgrade) {
+        return new ItemStack(UpgradeItems.of(upgrade));
+    }
+
+    /** Waits and lets the core work, like a running world does. */
+    private static void run(Scene scene, UpgradingCoreBlockEntity core, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            scene.wait(1);
+            tick(scene, core);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void tick(Scene scene, UpgradingCoreBlockEntity core) {
+        var level = scene.helper().getLevel();
+        var state = level.getBlockState(scene.center());
+        state.getTicker(level, UpgradeItems.UPGRADING_CORE_ENTITY.get()).tick(level, scene.center(), state, core);
+    }
+
+    private static void install(Scene scene, UpgradingCoreBlockEntity core, Upgrade... upgrades) {
+        for (var upgrade : upgrades) {
+            scene.wait(20);
+            scene.use(item(upgrade));
+            run(scene, core, LONG_ENOUGH + 10);
+        }
+    }
+
+    private static List<Upgrade> sockets(UpgradingCoreBlockEntity core) {
+        return UpgradeItems.installedIn(core.item()).sockets();
+    }
+
+    private static void sneakAndUse(Scene scene, ItemStack held) {
+        scene.wait(20);
+        scene.player().setShiftKeyDown(true);
+        scene.use(held);
+        scene.player().setShiftKeyDown(false);
+    }
+
+    private static int onTheGround(Scene scene, Upgrade upgrade) {
+        return scene.helper().getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(scene.center()).inflate(4)).stream()
+                .map(ItemEntity::getItem).filter(stack -> stack.is(UpgradeItems.of(upgrade))).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void installingTakesFourSeconds(Scene scene) {
+        var helper = scene.helper();
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.UNCOMMON);
+        var hammers = item(Upgrade.SPRING_HAMMER).copyWithCount(2);
+        scene.use(hammers);
+        helper.assertValueEqual(hammers.getCount(), 1, "hammers left");
+        run(scene, core, LONG_ENOUGH - 1);
+        helper.assertValueEqual(sockets(core), List.of(), "sockets too early");
+        run(scene, core, 1);
+        helper.assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets after 4 seconds");
+        helper.assertValueEqual(UpgradeItems.activeLevel(core.item(), Upgrade.SPRING_HAMMER), 1, "level");
+        run(scene, core, 200);
+        helper.assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets later");
+        helper.assertValueEqual(onTheGround(scene, Upgrade.SPRING_HAMMER), 0, "on the ground");
+    }
+
+    private static void sameUpgradeAgain(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        install(scene, core, Upgrade.OIL_CAN, Upgrade.SPRING_HAMMER, Upgrade.OIL_CAN);
+        scene.helper().assertValueEqual(sockets(core), List.of(Upgrade.OIL_CAN, Upgrade.SPRING_HAMMER, Upgrade.OIL_CAN), "sockets");
+        scene.helper().assertValueEqual(UpgradeItems.activeLevel(core.item(), Upgrade.OIL_CAN), 2, "level");
+    }
+
+    private static void refuses(Scene scene, UpgradingCoreBlockEntity core, Upgrade upgrade, String why) {
+        var before = sockets(core);
+        var stack = item(upgrade);
+        scene.use(stack);
+        run(scene, core, LONG_ENOUGH + 10);
+        scene.helper().assertValueEqual(stack.getCount(), 1, "left in the hand, " + why);
+        scene.helper().assertValueEqual(sockets(core), before, "sockets, " + why);
+    }
+
+    private static void installingNeedsTheWholeMachine(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        var missing = core.machine().keySet().iterator().next();
+        scene.helper().getLevel().setBlock(missing, Blocks.AIR.defaultBlockState(), 2 | 16);
+        refuses(scene, core, Upgrade.SPRING_HAMMER, "with a missing block");
+        core.setItem(ItemStack.EMPTY);
+        scene.build(core);
+        refuses(scene, core, Upgrade.SPRING_HAMMER, "without any gear");
+    }
+
+    private static void coreRefusesWhatDoesNotFit(Scene scene) {
+        var core = finishedMachine(scene, BodyType.SWORD, Rarity.EPIC);
+        refuses(scene, core, Upgrade.SPRING_HAMMER, "a hammer for a sword");
+        install(scene, core, Upgrade.SPIRIT_LENS, Upgrade.SPIRIT_LENS);
+        refuses(scene, core, Upgrade.SPIRIT_LENS, "the third lens");
+        install(scene, core, Upgrade.OIL_CAN, Upgrade.LIGHTNING_COIL);
+        scene.helper().assertValueEqual(sockets(core).size(), 4, "used sockets");
+        refuses(scene, core, Upgrade.OIL_CAN, "the fifth upgrade in an epic sword");
+    }
+
+    private static void interruptedInstallingCostsNothing(Scene scene) {
+        var helper = scene.helper();
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        scene.use(item(Upgrade.SPRING_HAMMER));
+        run(scene, core, LONG_ENOUGH / 2);
+        var broken = core.machine().keySet().iterator().next();
+        helper.getLevel().setBlock(broken, Blocks.AIR.defaultBlockState(), 2 | 16);
+        run(scene, core, 10);
+        helper.assertValueEqual(onTheGround(scene, Upgrade.SPRING_HAMMER), 1, "hammers that came back at once");
+        run(scene, core, LONG_ENOUGH);
+        helper.assertValueEqual(sockets(core), List.of(), "sockets");
+        scene.build(core);
+        install(scene, core, Upgrade.SPRING_HAMMER);
+        helper.assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets after another try");
+        helper.assertValueEqual(onTheGround(scene, Upgrade.SPRING_HAMMER), 1, "hammers on the ground at the end");
+    }
+
+    private static void gearRemovedByACommand(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        scene.use(item(Upgrade.SPRING_HAMMER));
+        run(scene, core, 10);
+        core.setItem(ItemStack.EMPTY);
+        run(scene, core, LONG_ENOUGH);
+        scene.helper().assertTrue(core.upgrade().isEmpty(), "still installing into nothing");
+        scene.helper().assertValueEqual(onTheGround(scene, Upgrade.SPRING_HAMMER), 1, "hammers that came back");
+    }
+
+    private static void brokenCoreDropsTheUpgradeToo(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        scene.use(item(Upgrade.SPRING_HAMMER));
+        run(scene, core, 10);
+        scene.helper().getLevel().destroyBlock(scene.center(), false);
+        scene.helper().assertValueEqual(onTheGround(scene, Upgrade.SPRING_HAMMER), 1, "hammers on the ground");
+    }
+
+    private static void installingGoesOnAfterARestart(Scene scene) {
+        var level = scene.helper().getLevel();
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        scene.use(item(Upgrade.SPRING_HAMMER));
+        run(scene, core, 10);
+        var saved = core.saveWithFullMetadata(level.registryAccess());
+        var loaded = (UpgradingCoreBlockEntity) BlockEntity.loadStatic(scene.center(), core.getBlockState(), saved, level.registryAccess());
+        loaded.setLevel(level);
+        run(scene, loaded, LONG_ENOUGH);
+        scene.helper().assertValueEqual(sockets(loaded), List.of(Upgrade.SPRING_HAMMER), "sockets");
+    }
+
+    private static void gearStaysWhileTheMachineWorks(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        scene.use(item(Upgrade.SPRING_HAMMER));
+        run(scene, core, 30);
+        scene.use(ItemStack.EMPTY);
+        scene.helper().assertTrue(scene.player().getMainHandItem().isEmpty(), "took " + scene.player().getMainHandItem());
+        sneakAndUse(scene, ItemStack.EMPTY);
+        scene.helper().assertTrue(scene.player().getMainHandItem().isEmpty(), "sneaking took " + scene.player().getMainHandItem());
+        var second = item(Upgrade.OIL_CAN);
+        scene.wait(20);
+        scene.use(second);
+        scene.helper().assertValueEqual(second.getCount(), 1, "a second upgrade at the same time");
+        run(scene, core, LONG_ENOUGH);
+        scene.helper().assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets");
+    }
+
+    private static int carried(Scene scene, Upgrade upgrade) {
+        return scene.player().getInventory().countItem(UpgradeItems.of(upgrade));
+    }
+
+    private static void takenOutUpgradeComesBack(Scene scene) {
+        var helper = scene.helper();
+        var player = scene.player();
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        install(scene, core, Upgrade.SPRING_HAMMER, Upgrade.OIL_CAN, Upgrade.SPRING_HAMMER);
+        player.getInventory().clearContent();
+
+        sneakAndUse(scene, ItemStack.EMPTY);
+        helper.assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER, Upgrade.OIL_CAN), "sockets after the first");
+        helper.assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 1, "hammers");
+        // The one that came out is in the hand now.
+        sneakAndUse(scene, player.getMainHandItem());
+        sneakAndUse(scene, player.getMainHandItem());
+        helper.assertValueEqual(sockets(core), List.of(), "sockets at the end");
+        helper.assertFalse(core.item().has(ModComponents.UPGRADES.get()), "an empty list stays on the gear");
+        helper.assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 2, "hammers at the end");
+        helper.assertValueEqual(carried(scene, Upgrade.OIL_CAN), 1, "oil cans at the end");
+        sneakAndUse(scene, player.getMainHandItem());
+        helper.assertTrue(core.item().getItem() instanceof GearItem, "the gear is gone");
+        helper.assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 2, "hammers after one more try");
+    }
+
+    private static void sneakingWithAFullOffHand(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        install(scene, core, Upgrade.SPRING_HAMMER);
+        scene.player().getInventory().clearContent();
+        scene.player().setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+        sneakAndUse(scene, ItemStack.EMPTY);
+        scene.helper().assertValueEqual(carried(scene, Upgrade.SPRING_HAMMER), 1, "hammers");
+        // Other things in the hand work as usual, so a sneaking player can still build beside the core.
+        install(scene, core, Upgrade.SPRING_HAMMER);
+        sneakAndUse(scene, new ItemStack(Items.STICK));
+        scene.helper().assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets after sneaking with a stick");
+    }
+
+    private static void sneakingWithoutUpgrades(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        sneakAndUse(scene, ItemStack.EMPTY);
+        scene.helper().assertTrue(core.item().isEmpty(), "the gear is still on the core");
+        scene.helper().assertTrue(SpiritItems.spiritOf(scene.player().getMainHandItem()).isPresent(), "no gear in the hand");
+    }
+
+    /** Mods that protect land often forbid only the block, not the whole click. */
+    private static void coreRespectsProtection(Scene scene) {
+        var core = finishedMachine(scene, BodyType.PICKAXE, Rarity.RARE);
+        install(scene, core, Upgrade.SPRING_HAMMER);
+        Consumer<PlayerInteractEvent.RightClickBlock> claim = event -> {
+            if (event.getPos().equals(scene.center())) event.setUseBlock(TriState.FALSE);
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, PlayerInteractEvent.RightClickBlock.class, claim);
+        try {
+            sneakAndUse(scene, ItemStack.EMPTY);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(claim);
+        }
+        scene.helper().assertValueEqual(sockets(core), List.of(Upgrade.SPRING_HAMMER), "sockets in a protected machine");
+    }
+
+    private static void everyUpgradeCanBeCrafted(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var results = level.recipeAccess().getRecipes().stream().filter(recipe -> recipe.value().getType() == RecipeType.CRAFTING)
+                .filter(recipe -> recipe.id().identifier().getNamespace().equals("tsukumogami"))
+                .flatMap(recipe -> recipe.value().display().stream())
+                .map(display -> display.result().resolveForFirstStack(net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(level)))
+                .filter(result -> result.getItem() instanceof UpgradeItem).map(result -> ((UpgradeItem) result.getItem()).upgrade()).sorted().toList();
+        helper.assertValueEqual(results, Arrays.asList(Upgrade.values()), "upgrades with one recipe each");
+        helper.succeed();
+    }
+}

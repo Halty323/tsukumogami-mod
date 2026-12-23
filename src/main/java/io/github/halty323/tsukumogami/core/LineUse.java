@@ -23,5 +23,9 @@ public enum LineUse {
     /** By candlelight, one for each candle. */
     TALE,
     /** After it has shown its owner a machine in a dream. */
-    DREAM
+    DREAM,
+    /** After an upgrade was built into its body. */
+    UPGRADED,
+    /** The same, when there are already many of them. */
+    TOO_MANY_GEARS
 }
