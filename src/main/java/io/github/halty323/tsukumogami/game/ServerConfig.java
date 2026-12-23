@@ -7,6 +7,7 @@ import io.github.halty323.tsukumogami.core.Timings;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.server.dedicated.Settings;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Settings for server owners, in {@code config/tsukumogami-synced.toml}. */
@@ -40,6 +41,7 @@ public final class ServerConfig {
                 case MIRROR -> MIRROR;
                 case LUTE -> LUTE;
                 case SANDALS -> SANDALS;
+                case BOOK -> throw new IllegalArgumentException("The living book has no talents");
             };
         }
     }
@@ -88,7 +90,7 @@ public final class ServerConfig {
 
     private ServerConfig() {}
 
-    static boolean isEnabled(MischiefKind kind) {
+    public static boolean isEnabled(MischiefKind kind) {
         return ENABLED.get(kind).get();
     }
 
@@ -129,7 +131,7 @@ public final class ServerConfig {
         return TERROR_HOURS.get() * 60 * TICKS_PER_MINUTE;
     }
 
-    static Timings timings() {
+    public static Timings timings() {
         long min = MIN_MINUTES.get();
         long max = Math.max(min, MAX_MINUTES.get());
         return Timings.DEFAULT.withPrank(new Timing(min * TICKS_PER_MINUTE, max * TICKS_PER_MINUTE));

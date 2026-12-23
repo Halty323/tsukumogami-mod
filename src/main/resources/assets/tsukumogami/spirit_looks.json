@@ -190,6 +190,11 @@
         }
       },
       "move_face": { "eyes": [0, 2], "mouth": [0, 1] }
+    },
+    "book": {
+      "layers": {
+        "body": { "styles": ["stranger", "tolerated", "companion", "friend", "family"] }
+      }
     }
   },
   "face": {

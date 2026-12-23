@@ -36,13 +36,14 @@ public enum Call {
     }
 
     public static Optional<Call> of(SpiritKind kind) {
-        return Optional.of(switch (kind) {
+        return Optional.ofNullable(switch (kind) {
             case LANTERN -> SOUL_FLAMES;
             case BROOM -> BROOM_RIDE;
             case UMBRELLA -> STORM;
             case MIRROR -> REFLECTION;
             case LUTE -> DANCE;
             case SANDALS -> JOURNEY;
+            case BOOK -> null;
         });
     }
 

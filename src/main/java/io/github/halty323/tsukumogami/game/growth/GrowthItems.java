@@ -1,9 +1,9 @@
 package io.github.halty323.tsukumogami.game.growth;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.book.NotebookItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -28,8 +28,8 @@ public final class GrowthItems {
     public static final DeferredBlock<Tofu> TOFU = BLOCKS.registerBlock("tofu", Tofu::new, () -> BlockBehaviour.Properties.of()
             .mapColor(MapColor.SNOW).strength(0.2F).sound(BlockSoundSets.HONEY_BLOCK).noOcclusion());
     private static final DeferredItem<?> TOFU_ITEM = ITEMS.registerSimpleBlockItem(TOFU);
-    /** Shows what the player has learned. The knowledge itself is saved with the player. */
-    public static final DeferredItem<Item> NOTEBOOK = ITEMS.registerSimpleItem("notebook", properties -> properties.stacksTo(1));
+    /** The knowledge in it is saved with the player. */
+    public static final DeferredItem<NotebookItem> NOTEBOOK = ITEMS.registerItem("notebook", properties -> new NotebookItem(properties.stacksTo(1)));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TofuBlockEntity>> TOFU_ENTITY =
             BLOCK_ENTITIES.register("tofu", () -> new BlockEntityType<>(TofuBlockEntity::new, TOFU.get()));
 

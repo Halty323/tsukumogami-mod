@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.net;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.upgrade.ArmorUpgrades;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -28,7 +29,9 @@ public final class ModPayloads {
                 .playToClient(FortuneDrawn.TYPE, FortuneDrawn.CODEC)
                 .playToClient(Dreamt.TYPE, Dreamt.CODEC)
                 .playToClient(TeaServed.TYPE, TeaServed.CODEC)
+                .playToClient(ShutBook.TYPE, ShutBook.CODEC)
                 .playToServer(Dash.TYPE, Dash.CODEC, (dash, context) -> ArmorUpgrades.startDash(context.player()))
-                .playToServer(CallSpirit.TYPE, CallSpirit.CODEC, (call, context) -> Calls.call((ServerPlayer) context.player()));
+                .playToServer(CallSpirit.TYPE, CallSpirit.CODEC, (call, context) -> Calls.call((ServerPlayer) context.player()))
+                .playToServer(ReadsBook.TYPE, ReadsBook.CODEC, (reads, context) -> LivingBook.isRead((ServerPlayer) context.player(), reads));
     }
 }

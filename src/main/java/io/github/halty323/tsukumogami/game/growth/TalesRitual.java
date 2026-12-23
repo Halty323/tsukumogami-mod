@@ -3,7 +3,6 @@ package io.github.halty323.tsukumogami.game.growth;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Ritual;
-import io.github.halty323.tsukumogami.game.LineLoader;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.Terror;
@@ -92,7 +91,7 @@ public final class TalesRitual {
             player.sendOverlayMessage(Component.translatable("tsukumogami.ritual.tales.more_candles", missing));
             return;
         }
-        var lines = new ArrayList<>(LineLoader.book(spirit.kind()).all(LineUse.TALE, spirit));
+        var lines = new ArrayList<>(Speech.linesFor(player, spirit.kind()).all(LineUse.TALE, spirit));
         Collections.shuffle(lines, new Random(spirit.id().hashCode()));
         if (!lines.isEmpty()) Speech.say(player, spirit, lines.get(state.told.size() % lines.size()));
         AbstractCandleBlock.extinguish(player, level.getBlockState(candle), level, candle);

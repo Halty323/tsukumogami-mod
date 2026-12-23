@@ -4,6 +4,7 @@ import static io.github.halty323.tsukumogami.test.GameTests.withPlayer;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.LookLayer;
@@ -152,10 +153,10 @@ final class SpiritItemTest {
     }
 
     private static void everySpiritHasLines(GameTestHelper helper) {
-        for (var kind : SpiritKind.values()) {
-            var book = LineLoader.book(kind);
+        for (var kind : SpiritKind.relics()) {
+            var book = LineLoader.book(kind, Friendship.STRANGER);
             var stranger = SpiritFactory.create(kind, SpiritNamesFile.names(), 0, new Random(1));
-            for (var use : LineUse.values()) {
+            for (var use : LineUse.of(kind)) {
                 helper.assertTrue(book.pick(use, stranger, new Random(1)).isPresent(),
                         "a new " + kind + " has nothing to say for " + use);
             }

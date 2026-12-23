@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class TalentTest {
     @Test void everyKindHasATalentForEveryBody() {
         var found = EnumSet.noneOf(Talent.class);
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             for (var body : BodyType.values()) {
                 var talent = Talent.of(kind, body);
                 assertEquals(body.isTool() || body.isArmor(), talent.isPresent(), kind + " in " + body);
@@ -28,7 +28,7 @@ class TalentTest {
     }
 
     @Test void everyKindCanBeCalled() {
-        for (var kind : SpiritKind.values()) assertTrue(Call.of(kind).isPresent(), kind + " can't be called");
+        for (var kind : SpiritKind.relics()) assertTrue(Call.of(kind).isPresent(), kind + " can't be called");
     }
 
     @Test void higherLevelsAreNeverWorse() {

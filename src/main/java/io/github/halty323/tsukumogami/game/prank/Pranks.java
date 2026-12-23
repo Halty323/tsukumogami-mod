@@ -1,7 +1,7 @@
 package io.github.halty323.tsukumogami.game.prank;
 
 import io.github.halty323.tsukumogami.core.LineUse;
-import io.github.halty323.tsukumogami.game.LineLoader;
+import io.github.halty323.tsukumogami.game.Mischief;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public final class Pranks {
-    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself(), new RefuseSwing());
+    private static final List<Prank> ALL = List.of(new SwapWithFood(), new CreeperHiss(), new RenameItself(), new RefuseSwing(), new SnapShut());
     private static final int SAFE_TICKS_AFTER_HIT = 200;
     private static final float THREE_HEARTS = 6;
     /** The spirit gloats a moment later, so the prank has time to work. */
@@ -26,7 +26,7 @@ public final class Pranks {
         var prank = possible.get(rng.nextInt(possible.size()));
         prank.run(player, spiritItem, rng);
         if (!prank.gloats()) return true;
-        SpiritItems.spiritOf(spiritItem).ifPresent(spirit -> LineLoader.book(spirit.kind())
+        SpiritItems.spiritOf(spiritItem).ifPresent(spirit -> Speech.linesFor(player, spirit.kind())
                 .pick(LineUse.PRANK, spirit, rng)
                 .ifPresent(text -> Speech.sayLater(player, spirit, text, TICKS_UNTIL_LINE)));
         return true;

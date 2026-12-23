@@ -48,7 +48,7 @@ final class SceneItem {
         var type = BodyType.valueOf(name.toUpperCase(Locale.ROOT));
         ItemStack stack;
         int next = 2;
-        if (Arrays.stream(SpiritKind.values()).anyMatch(kind -> BodyType.of(kind) == type)) {
+        if (SpiritKind.relics().stream().anyMatch(kind -> BodyType.of(kind) == type)) {
             stack = new ItemStack(item("tsukumogami:old_" + name));
             stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(type, rng));
         } else {

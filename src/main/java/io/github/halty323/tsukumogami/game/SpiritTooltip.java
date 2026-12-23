@@ -33,7 +33,7 @@ public final class SpiritTooltip {
         });
     }
 
-    private static Component mood(Spirit spirit) {
+    public static Component mood(Spirit spirit) {
         return Component.translatable("tsukumogami.mood." + Codecs.lowerCase(MoodLevel.of(spirit.mood()))).withStyle(ChatFormatting.GRAY);
     }
 

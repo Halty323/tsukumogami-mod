@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Conversation;
+import io.github.halty323.tsukumogami.core.Friendship;
 import io.github.halty323.tsukumogami.core.Line;
 import io.github.halty323.tsukumogami.core.LineBook;
 import io.github.halty323.tsukumogami.core.SpiritKind;
@@ -39,8 +40,9 @@ public final class LineLoader extends SimpleJsonResourceReloadListener<LineLoade
         super(LineFile.CODEC, FileToIdConverter.json("spirit_lines"));
     }
 
-    public static LineBook book(SpiritKind kind) {
-        return books.getOrDefault(kind, new LineBook(List.of(), List.of()));
+    /** @param stage between the player who listens and their living book */
+    public static LineBook book(SpiritKind kind, Friendship stage) {
+        return books.getOrDefault(kind, new LineBook(List.of(), List.of())).at(stage);
     }
 
     @Override

@@ -49,7 +49,7 @@ final class ModCommands {
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         var give = Commands.literal("give");
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             give.then(withPersonality(Commands.literal(Codecs.lowerCase(kind)), (c, personality) -> give(c, kind, personality)));
         }
         for (var type : CraftsmansBenchMenu.TYPES) give.then(giveGear(type));
@@ -120,7 +120,7 @@ final class ModCommands {
     /** {@code give <gear> <main> <second> <binding> [spirit] [temperament] [quirk]} */
     private static LiteralArgumentBuilder<CommandSourceStack> giveGear(BodyType type) {
         var binding = material(type, PartSlot.BINDING).executes(c -> giveGear(c, type, Optional.empty()));
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             binding.then(withPersonality(Commands.literal(Codecs.lowerCase(kind)), (c, personality) -> giveGear(c, type,
                     Optional.of(personality.apply(newSpirit(c, kind))))));
         }

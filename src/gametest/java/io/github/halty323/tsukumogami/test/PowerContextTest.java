@@ -110,7 +110,7 @@ final class PowerContextTest {
 
     private static void silkTouchNeverDoubles(Stage stage) {
         var silkTouch = stage.helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             stage.set(0, 0, 0, Blocks.IRON_ORE);
             var pickaxe = surely(BodyType.PICKAXE, kind);
             pickaxe.enchant(silkTouch, 1);
@@ -155,7 +155,7 @@ final class PowerContextTest {
     }
 
     private static void sparksOnlyDoDamage(Stage stage) {
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             var sword = surely(BodyType.SWORD, kind);
             sword.set(ModComponents.UPGRADES.get(), new Installed(List.of(Upgrade.LIGHTNING_COIL)));
             stage.hold(sword);

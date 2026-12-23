@@ -1,0 +1,138 @@
+{
+  "conversations": [
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{}, {"spirit": "book"}],
+      "lines": [
+        [0, "Sensei? Ask him what he's REALLY called."],
+        [1, "My name is on the cover."],
+        [0, "There's a stain on the cover, sensei."],
+        [1, "It's a very OLD name."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{}, {"spirit": "book"}],
+      "lines": [
+        [0, "Kobun-SENSEI. Very grand."],
+        [1, "Thank you."],
+        [0, "It used to be shorter, didn't it?"],
+        [1, "We are NOT having this conversation."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{"spirit": "lantern"}, {"spirit": "book"}],
+      "lines": [
+        [0, "I've held a light over his first page. There's a name on it. It isn't that one."],
+        [1, "You've seen NOTHING. You're made of paper yourself."],
+        [0, "Of NICE paper."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{"spirit": "broom"}, {"spirit": "book"}],
+      "lines": [
+        [0, "I know what he was called before he was a sensei."],
+        [1, "And I know what you've swept up, broom. In alphabetical order."],
+        [0, "...Lovely weather today."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{"spirit": "mirror"}, {"spirit": "book"}],
+      "lines": [
+        [0, "In me your name reads differently, sensei."],
+        [1, "EVERYTHING reads differently in a mirror, you polished plate."],
+        [0, "Not everything goes so quiet about it."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{"spirit": "lute"}, {"spirit": "book"}],
+      "lines": [
+        [0, "I've written a song about the sensei. It rhymes with his real name."],
+        [1, "Nothing rhymes with it."],
+        [0, "Ah! So there IS one."],
+        [1, "..."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{"spirit": "umbrella"}, {"spirit": "book"}],
+      "lines": [
+        [0, "Sensei, would you like to come under me? It's raining."],
+        [1, "That's... unexpectedly kind."],
+        [0, "Tell us your real name first."],
+        [1, "I'll get wet."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["stranger", "tolerated"],
+      "roles": [{"spirit": "sandals"}, {"spirit": "book"}],
+      "lines": [
+        [0, "Left says that Sensei isn't his real name. Right says the same."],
+        [1, "Then you agree on something for once. Write THAT down."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["companion", "friend", "family"],
+      "roles": [{"body": "helmet"}, {"spirit": "book"}],
+      "lines": [
+        [0, "They never polish me."],
+        [1, "They carry you on their HEAD and me in a bag. Which of us should complain?"],
+        [0, "..."],
+        [1, "I thought so."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["companion", "friend", "family"],
+      "roles": [{"body": "chestplate"}, {"spirit": "book"}],
+      "lines": [
+        [0, "Our owner slouches. It's undignified."],
+        [1, "They carry eight blocks of armor and me. YOU try to stand up straight."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["companion", "friend", "family"],
+      "roles": [{"body": "boots"}, {"spirit": "book"}],
+      "lines": [
+        [0, "Do they EVER look where they're going?"],
+        [1, "They look at me. It's a compliment, boots. Learn to take one."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["companion", "friend", "family"],
+      "roles": [{}, {"spirit": "book"}],
+      "lines": [
+        [0, "You like them."],
+        [1, "I tolerate them. In detail. Every day."],
+        [0, "You LIKE them."],
+        [1, "I'm a book, I'm bound to somebody. That was a joke. Write it down."]
+      ]
+    },
+    {
+      "stand_in": true,
+      "friendship": ["companion", "friend", "family"],
+      "roles": [{}, {"spirit": "book"}],
+      "lines": [
+        [0, "Hogo? Tell us about when you were young."],
+        [1, "I was a blank page. Everybody was very polite to me."],
+        [0, "And then?"],
+        [1, "Then somebody had an idea."]
+      ]
+    }
+  ]
+}

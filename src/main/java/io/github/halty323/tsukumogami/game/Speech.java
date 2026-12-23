@@ -1,7 +1,10 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.LineBook;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.core.SpiritKind;
+import io.github.halty323.tsukumogami.game.book.LivingBook;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -21,9 +24,14 @@ public final class Speech {
         player.sendSystemMessage(Component.literal("<").append(nameOf(spirit)).append("> " + text));
     }
 
+    /** Everything that a spirit of this kind could say to this player. */
+    public static LineBook linesFor(ServerPlayer player, SpiritKind kind) {
+        return LineLoader.book(kind, LivingBook.stage(player));
+    }
+
     /** @return false when the spirit has nothing to say */
     public static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {
-        var line = LineLoader.book(spirit.kind()).pick(use, spirit, rng);
+        var line = linesFor(player, spirit.kind()).pick(use, spirit, rng);
         line.ifPresent(text -> say(player, spirit, text));
         return line.isPresent();
     }

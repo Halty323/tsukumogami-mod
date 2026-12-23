@@ -5,7 +5,11 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
+import io.github.halty323.tsukumogami.core.OwnBook;
 import io.github.halty323.tsukumogami.core.PowerTimes;
+import io.github.halty323.tsukumogami.core.Sunrises;
+import io.github.halty323.tsukumogami.game.book.Reading;
+import io.github.halty323.tsukumogami.game.book.Thoughts;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
 import io.github.halty323.tsukumogami.game.power.Charmed;
@@ -30,6 +34,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -121,6 +126,26 @@ public final class ModAttachments {
     /** On a dimension: where umbrellas hold something back. Not saved. */
     public static final Supplier<AttachmentType<List<HeldBack>>> HELD_BACK = ATTACHMENTS.register("held_back",
             () -> AttachmentType.<List<HeldBack>>builder(() -> new ArrayList<>()).build());
+
+    /** The player's living book, once they have it. Their own game shows its face. */
+    public static final Supplier<AttachmentType<OwnBook>> BOOK = ATTACHMENTS.register("book",
+            () -> AttachmentType.<OwnBook>builder(() -> { throw new IllegalStateException("This player has no living book yet"); })
+                    .serialize(Codecs.OWN_BOOK)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.OWN_BOOK.codec()))
+                    .build());
+
+    /** How many mornings the player has seen. */
+    public static final Supplier<AttachmentType<Sunrises>> SUNRISES = ATTACHMENTS.register("sunrises",
+            () -> AttachmentType.builder(() -> Sunrises.BEFORE_THE_FIRST).serialize(Codecs.SUNRISES).copyOnDeath().build());
+
+    /** What the player is reading right now. Not saved. */
+    public static final Supplier<AttachmentType<Reading>> READING = ATTACHMENTS.register("reading",
+            () -> AttachmentType.builder(() -> Reading.NOTHING).build());
+
+    /** What the player's living book has on its mind. Not saved. */
+    public static final Supplier<AttachmentType<Thoughts>> THOUGHTS = ATTACHMENTS.register("thoughts",
+            () -> AttachmentType.builder(() -> new Thoughts()).build());
 
     /** What the player's notebook knows. */
     public static final Supplier<AttachmentType<Notes>> NOTES = ATTACHMENTS.register("notes",

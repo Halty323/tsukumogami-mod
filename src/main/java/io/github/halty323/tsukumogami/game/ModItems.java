@@ -40,13 +40,14 @@ public final class ModItems {
             case MIRROR -> OLD_MIRROR;
             case LUTE -> OLD_LUTE;
             case SANDALS -> OLD_SANDALS;
+            case BOOK -> throw new IllegalArgumentException("The living book is no relic");
         };
     }
 
     @SubscribeEvent
     static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() != CreativeModeTabs.TOOLS_AND_UTILITIES) return;
-        for (var kind : SpiritKind.values()) {
+        for (var kind : SpiritKind.relics()) {
             event.accept(new ItemStack(of(kind).get()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }

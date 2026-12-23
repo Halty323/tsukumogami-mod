@@ -5,7 +5,6 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.Rarity;
-import io.github.halty323.tsukumogami.game.LineLoader;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -125,7 +124,7 @@ public final class Dreams {
         Notebook.learnMachine(player, spirit, ((GearItem) gear.getItem()).body());
         ModPayloads.send(player, new Dreamt(spirit.id(), Rituals.lightColor(spirit)));
         player.sendSystemMessage(Component.translatable("tsukumogami.dream.shown", gear.getHoverName()).withStyle(ChatFormatting.GRAY));
-        LineLoader.book(spirit.kind()).pick(LineUse.DREAM, spirit, RNG)
+        Speech.linesFor(player, spirit.kind()).pick(LineUse.DREAM, spirit, RNG)
                 .ifPresent(text -> Speech.sayLater(player, spirit, text, SPEAKS_AFTER_TICKS));
     }
 

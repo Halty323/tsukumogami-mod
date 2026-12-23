@@ -11,7 +11,7 @@ public record MischiefState(long prankIn, long crypticIn, long conversationIn, l
         };
     }
 
-    MischiefState with(MischiefKind kind, long ticks) {
+    public MischiefState with(MischiefKind kind, long ticks) {
         return switch (kind) {
             case PRANK -> new MischiefState(ticks, crypticIn, conversationIn, chatterIn);
             case CRYPTIC -> new MischiefState(prankIn, ticks, conversationIn, chatterIn);

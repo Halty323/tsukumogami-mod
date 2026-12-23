@@ -1,5 +1,8 @@
 package io.github.halty323.tsukumogami.core;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public enum LineUse {
     CHATTER, CRYPTIC, PRANK, WAKE,
     /** After a part of its body was swapped. */
@@ -35,5 +38,21 @@ public enum LineUse {
     /** When the player calls it and it comes. */
     CALL,
     /** After a playful spirit's rare big moment. */
-    SILLY
+    SILLY,
+
+    // Only for the living book.
+
+    /** On the first morning, when it lies in the player's things. */
+    BOOK_ARRIVES,
+    /** After it was lost or left somewhere. */
+    BOOK_RETURNS,
+    /** When it knows about the prank of somebody else. {@code {name}} is who plans it. */
+    BOOK_WARNS;
+
+    private static final Set<LineUse> OF_THE_BOOK = EnumSet.of(CHATTER, CRYPTIC, PRANK, WAKE, BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS);
+
+    /** What can happen to a spirit of this kind, and so needs words. */
+    public static Set<LineUse> of(SpiritKind kind) {
+        return kind == SpiritKind.BOOK ? OF_THE_BOOK : EnumSet.complementOf(EnumSet.of(BOOK_ARRIVES, BOOK_RETURNS, BOOK_WARNS));
+    }
 }

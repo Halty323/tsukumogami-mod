@@ -122,6 +122,8 @@
   "tsukumogami.fortune.no_gear": "Only handmade gear with a spirit can grow.",
   "key.tsukumogami.notebook": "Open the old notebook",
   "key.category.tsukumogami.main": "Tsukumogami",
+  "tsukumogami.book.arrives": "There's an old book among your things. You don't remember owning it.",
+  "tsukumogami.book.stays": "It refuses to leave its pages.",
   "tsukumogami.notes.no_notebook": "You don't have your notebook with you. Three sheets of paper and a string make a new one.",
   "tsukumogami.notes.arrived": "It's in your notebook now. Press %s to read it.",
   "tsukumogami.notes.title": "Growing your gear",
