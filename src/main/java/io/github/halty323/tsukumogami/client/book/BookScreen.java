@@ -106,7 +106,7 @@ public final class BookScreen extends Screen {
 
     private List<PageLayout.Side> sidesOf(int number) {
         if (chapters.isEmpty()) return PageLayout.of(List.of(), Paper.PAGE_HEIGHT);
-        return Pages.write(chapters.get(number), Minecraft.getInstance().font, player(), isLiving ? Paper.SHORT_PAGE_HEIGHT : Paper.PAGE_HEIGHT);
+        return Pages.write(chapters.get(number), Minecraft.getInstance().font, player(), isLiving ? Paper.SHORT_PAGE_HEIGHT : Paper.PAGE_HEIGHT, isLiving);
     }
 
     private static Optional<Integer> spreadOf(List<PageLayout.Side> sides, String section) {

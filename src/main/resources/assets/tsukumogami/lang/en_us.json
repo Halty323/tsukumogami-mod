@@ -416,6 +416,7 @@
   "tsukumogami.book.locked": "Nobody can read this yet.",
   "tsukumogami.book.compass": "Abandoned farms",
   "tsukumogami.book.compass.none": "There's none nearby. Travel a few hundred blocks and look here again.",
+  "tsukumogami.book.compass.silent": "Only your own living book can smell the way to a farm. It wakes up after you sleep.",
   "tsukumogami.book.compass.elsewhere": "There are no farms under this sky. Look here again in the Overworld.",
   "tsukumogami.book.compass.way": "%s, about %s blocks.",
   "tsukumogami.book.compass.near": "It's right here. Look around, and into every room.",

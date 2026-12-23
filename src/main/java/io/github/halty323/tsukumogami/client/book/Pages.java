@@ -40,16 +40,18 @@ final class Pages {
     private final Font font;
     private final LocalPlayer player;
     private final int leftHeight;
+    private final boolean isLiving;
     private final List<PageLayout.Section> sections = new ArrayList<>();
 
-    private Pages(Font font, LocalPlayer player, int leftHeight) {
+    private Pages(Font font, LocalPlayer player, int leftHeight, boolean isLiving) {
         this.font = font;
         this.player = player;
         this.leftHeight = leftHeight;
+        this.isLiving = isLiving;
     }
 
-    static List<PageLayout.Side> write(BookIndex.Shown shown, Font font, LocalPlayer player, int leftHeight) {
-        var pages = new Pages(font, player, leftHeight);
+    static List<PageLayout.Side> write(BookIndex.Shown shown, Font font, LocalPlayer player, int leftHeight, boolean isLiving) {
+        var pages = new Pages(font, player, leftHeight, isLiving);
         if (!shown.open()) pages.addLocked(shown);
         for (int i = 0; i < shown.pages().size(); i++) pages.add(String.valueOf(i), shown.pages().get(i));
         return PageLayout.of(pages.sections, leftHeight);
@@ -129,11 +131,13 @@ final class Pages {
         boolean underTheSky = player.level().dimension() == Level.OVERWORLD;
         var way = player.getData(ModAttachments.RUIN_WAY).ruin().filter(ruin -> underTheSky)
                 .map(ruin -> RuinWay.Direction.of(player.getX(), player.getZ(), ruin));
+        // Only a living book smells farms.
+        var noWay = !underTheSky ? "elsewhere" : isLiving ? "none" : "silent";
         writer.add(new Pictures.Compass(way.map(RuinWay.Direction::degrees).orElse(null)));
         writer.text(way.<Component>map(direction -> direction.isNear() ? Component.translatable("tsukumogami.book.compass.near")
                         : Component.translatable("tsukumogami.book.compass.way",
                                 Component.translatable("tsukumogami.book.compass." + direction.name()), direction.roundedBlocks()))
-                .orElseGet(() -> Component.translatable("tsukumogami.book.compass." + (underTheSky ? "none" : "elsewhere"))), Paper.INK);
+                .orElseGet(() -> Component.translatable("tsukumogami.book.compass." + noWay)), Paper.INK);
     }
 
     private void addWriting(Writing writing, BookPage.Live page) {
