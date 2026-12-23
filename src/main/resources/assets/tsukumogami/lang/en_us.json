@@ -391,6 +391,7 @@
   "tsukumogami.problem.wrong_place": "That was written for another place.",
   "tsukumogami.problem.taken_away": "Another ema here takes this away again.",
   "tsukumogami.problem.brought_back": "Another ema here brings this back again.",
+  "tsukumogami.problem.nobody_met": "The lantern only calls monsters that you have met: ones you killed, or that killed you.",
   "tsukumogami.problem.left_alone": "Another ema says to leave this alone.",
   "tsukumogami.place.no_rope": "There is no rope yet. Use a shimenawa here, then on the corners of the room, then here again.",
   "tsukumogami.place.switched_off": "Work for spirits is switched off in the settings of this world.",

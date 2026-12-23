@@ -83,7 +83,7 @@ public final class EmaMenu extends AbstractContainerMenu {
 
     private static Map<String, List<String>> lists(ServerPlayer player) {
         return Map.of(Target.Group.ITEMS, ItemGroups.all(), Target.Group.BLOCKS, Rows.blockGroups(), PaperWork.REACH, PaperWork.REACHES,
-                Target.Creature.MONSTERS, Creatures.metBy(player), Target.Creature.ANIMALS, Creatures.raised());
+                Target.Creature.MONSTERS, Creatures.toChooseFrom(player), Target.Creature.ANIMALS, Creatures.raised());
     }
 
     EmaMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {

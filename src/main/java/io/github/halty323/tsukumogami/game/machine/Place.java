@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.BondStage;
+import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.machine.Action;
 import io.github.halty323.tsukumogami.core.machine.Carrying;
@@ -12,6 +13,7 @@ import io.github.halty323.tsukumogami.core.machine.Homes;
 import io.github.halty323.tsukumogami.core.machine.Plaque;
 import io.github.halty323.tsukumogami.core.machine.Problem;
 import io.github.halty323.tsukumogami.core.machine.Sentence;
+import io.github.halty323.tsukumogami.core.machine.SpiritWork;
 import io.github.halty323.tsukumogami.core.machine.Target;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.SpiritItems;
@@ -25,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -52,6 +55,8 @@ public final class Place {
     static final int MOST_PLAQUES = 32;
     static final int MOST_SPIRITS = 3;
     private static final int TICKS_BETWEEN_LOOKS = 20;
+    /** How far the work of a single plaque reaches. */
+    private static final int NEAR_A_PLAQUE = 8;
     /** A chest is only touched when these blocks around it are loaded, because its other half or a plaque may be there. */
     private static final int AROUND = 2;
 
@@ -95,7 +100,8 @@ public final class Place {
         cranes = new Cranes(level, this);
         pranks = new MachinePranks(level, this);
         stores = new Stores(level, this);
-        works = List.of(new PaperPeople(level, this));
+        var garden = new Garden(level, this);
+        works = List.of(new PaperPeople(level, this, garden), new LanternWork(level, this), new UmbrellaWork(level, this, garden));
     }
 
     public static boolean isSmallEnough(BoundingBox box) {
@@ -194,6 +200,23 @@ public final class Place {
         var kinds = EnumSet.noneOf(SpiritKind.class);
         for (var worker : workers()) kinds.add(SpiritItems.spiritOf(worker.item()).orElseThrow().kind());
         return kinds;
+    }
+
+    /** From 1 to 5 for the happiest one of this kind, or 0 if there is none. */
+    int mood(SpiritKind kind) {
+        return workers().stream().map(one -> SpiritItems.spiritOf(one.item()).orElseThrow()).filter(spirit -> spirit.kind() == kind)
+                .mapToInt(spirit -> MoodLevel.of(spirit.mood()).ordinal() + 1).max().orElse(0);
+    }
+
+    /** Whoever has seated the first spirit. Everything here is done in their name. */
+    @Nullable UUID owner() {
+        return workers().stream().flatMap(worker -> worker.owner().stream()).findFirst().orElse(null);
+    }
+
+    /** The monsters that the owners of the lanterns here have met. */
+    List<String> met() {
+        return workers().stream().filter(one -> SpiritItems.spiritOf(one.item()).orElseThrow().kind() == SpiritKind.LANTERN)
+                .flatMap(one -> one.met().stream()).distinct().toList();
     }
 
     boolean hasFriendsOrRivals() {
@@ -397,6 +420,15 @@ public final class Place {
         return tasks;
     }
 
+    /** A plaque on the stand is for the whole place, others only for what is around them. */
+    BoundingBox areaOf(Task task) {
+        if (task.storage() == Plaque.ON_THE_STAND) return box;
+        var pos = task.pos();
+        return new BoundingBox(Math.max(box.minX(), pos.getX() - NEAR_A_PLAQUE), Math.max(box.minY(), pos.getY() - NEAR_A_PLAQUE),
+                Math.max(box.minZ(), pos.getZ() - NEAR_A_PLAQUE), Math.min(box.maxX(), pos.getX() + NEAR_A_PLAQUE),
+                Math.min(box.maxY(), pos.getY() + NEAR_A_PLAQUE), Math.min(box.maxZ(), pos.getZ() + NEAR_A_PLAQUE));
+    }
+
     private Moment moment(EmaBlockEntity plaque) {
         return new Moment(!level.isDarkOutside(), level.isRaining(), level.hasNeighborSignal(plaque.getBlockPos()));
     }
@@ -438,7 +470,9 @@ public final class Place {
                 var other = plaques.get(j);
                 if (other.storage() != NOTHING) all.add(new Plaque(j, other.plaque().sentence().orElseThrow(), other.storage(), Set.of(), moment));
             }
-            return Conflicts.of(new Plaque(i, sentence, hung.storage(), Set.of(), moment), hung.where(), all, kinds(), ItemGroups::of);
+            var problem = Conflicts.of(new Plaque(i, sentence, hung.storage(), Set.of(), moment), hung.where(), all, kinds(), ItemGroups::of);
+            boolean needsMonsters = sentence.action() == SpiritWork.LURE && sentence.target() instanceof Target.All;
+            return problem.isEmpty() && needsMonsters && met().isEmpty() ? Optional.of(Problem.NOBODY_MET) : problem;
         }
         return Optional.empty();
     }

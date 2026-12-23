@@ -45,6 +45,10 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     private static final String ORDER = "order";
     private static final String HOMES = "homes";
     private static final String CARRIED = "carried";
+    private static final String MET = "met";
+    private static final String RAIN = "rain";
+    private static final Codec<List<String>> NAMES = Codec.STRING.listOf();
+    private static final Codec<List<BoundingBox>> BOXES = BoundingBox.CODEC.listOf();
     private static final Codec<List<BlockPos>> POSITIONS = BlockPos.CODEC.listOf();
     private static final Codec<Map<String, List<BlockPos>>> HOMES_CODEC = Codec.unboundedMap(Codec.STRING, POSITIONS);
     private static final RandomGenerator RNG = RandomGenerator.getDefault();
@@ -60,6 +64,10 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
     /** Which kind of item lives in which chests. */
     private Map<String, List<BlockPos>> homes = Map.of();
     private long carried;
+    /** Monsters that its owner has killed or been killed by. Remembered here for when the owner is away. */
+    private List<String> met = List.of();
+    /** Where an umbrella lets it rain. The client draws it. */
+    private List<BoundingBox> rain = List.of();
     /** Whose spirit sat here before. Not saved. */
     private @Nullable UUID last;
     /** Only while a rope hangs, and only on the server. */
@@ -73,10 +81,15 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
 
     void seat(ServerPlayer player, ItemStack stack) {
         owner = player.getUUID();
-        bonds = player.getData(ModAttachments.BONDS);
+        rememberFrom(player);
         setItem(stack);
         SpiritItems.spiritOf(stack).ifPresent(newcomer -> complainAbout(player, newcomer));
         praise();
+    }
+
+    private void rememberFrom(ServerPlayer player) {
+        bonds = player.getData(ModAttachments.BONDS);
+        met = Creatures.metBy(player);
     }
 
     /** The one that sat here before isn't happy about it. */
@@ -117,7 +130,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         saveAndSend();
     }
 
-    void giveSpiritTo(ServerPlayer player) {
+    public void giveSpiritTo(ServerPlayer player) {
         if (item().isEmpty()) return;
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, takeItem());
         else player.getInventory().placeItemBackInInventory(takeItem(), Prediction.SERVER_ONLY);
@@ -136,7 +149,7 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         var spirit = SpiritItems.spiritOf(item());
         long now = level.getGameTime();
         if (spirit.isEmpty() || now >= spirit.get().lastCarried() && now - spirit.get().lastCarried() < TICKS_PER_MINUTE) return;
-        ownerHere().ifPresent(player -> bonds = player.getData(ModAttachments.BONDS));
+        ownerHere().ifPresent(this::rememberFrom);
         SpiritItems.setSpirit(item(), Mood.afterCarriedMinute(spirit.get().withLastCarried(now)));
         saveAndSend();
     }
@@ -196,6 +209,21 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         if (homes.equals(newHomes)) return;
         homes = Map.copyOf(newHomes);
         setChanged();
+    }
+
+    List<String> met() {
+        return met;
+    }
+
+    /** Works on both sides. */
+    public List<BoundingBox> rain() {
+        return rain;
+    }
+
+    void rainOn(List<BoundingBox> areas) {
+        if (rain.equals(areas)) return;
+        rain = areas;
+        saveAndSend();
     }
 
     /** How many things the cranes here have carried so far. */
@@ -258,6 +286,8 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         order = input.read(ORDER, POSITIONS).orElse(List.of());
         homes = input.read(HOMES, HOMES_CODEC).orElse(Map.of());
         carried = input.getLongOr(CARRIED, 0);
+        met = input.read(MET, NAMES).orElse(List.of());
+        rain = input.read(RAIN, BOXES).orElse(List.of());
         place = null;
     }
 
@@ -270,13 +300,15 @@ public final class YorishiroBlockEntity extends SeatBlockEntity implements MenuP
         output.store(ORDER, POSITIONS, order);
         output.store(HOMES, HOMES_CODEC, homes);
         output.putLong(CARRIED, carried);
+        output.store(MET, NAMES, met);
+        output.store(RAIN, BOXES, rain);
     }
 
     /** The client only needs to know what it draws. */
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var tag = super.getUpdateTag(registries);
-        for (var secret : List.of(BONDS, ORDER, HOMES, CARRIED)) tag.remove(secret);
+        for (var secret : List.of(BONDS, ORDER, HOMES, CARRIED, MET)) tag.remove(secret);
         return tag;
     }
 }

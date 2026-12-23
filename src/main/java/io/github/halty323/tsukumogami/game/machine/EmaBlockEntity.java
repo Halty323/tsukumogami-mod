@@ -72,7 +72,7 @@ public final class EmaBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     /** Why it doesn't do what it says. */
-    Optional<Problem> problem() {
+    public Optional<Problem> problem() {
         return sentence().flatMap(written -> place().map(place -> place.problem(this))
                 .orElseGet(() -> Optional.of(written.fits(where()) ? Problem.NO_ROPE : Problem.WRONG_PLACE)));
     }

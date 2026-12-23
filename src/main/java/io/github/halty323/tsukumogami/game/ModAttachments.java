@@ -102,6 +102,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Boolean>> IS_REFLECTION = ATTACHMENTS.register("is_reflection",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("is_reflection")).build());
 
+    /** On a monster that a lantern has called into its place. It breaks no blocks. */
+    public static final Supplier<AttachmentType<Boolean>> IS_LURED = ATTACHMENTS.register("is_lured",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("is_lured")).build());
+
     /** On a projectile that hit a dome of mirrors: how many times its damage it does now. Not saved. */
     public static final Supplier<AttachmentType<Float>> THROWN_BACK = ATTACHMENTS.register("thrown_back",
             () -> AttachmentType.builder(() -> 1F).build());

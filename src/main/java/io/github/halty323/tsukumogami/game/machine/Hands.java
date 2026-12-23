@@ -19,6 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
@@ -105,6 +108,24 @@ final class Hands {
         try {
             boolean isGood = player.gameMode.destroyBlock(pos);
             return new Result(isGood, drops);
+        } finally {
+            collected = null;
+            player.getInventory().clearContent();
+        }
+    }
+
+    /** For plants that stay, but younger. @return what comes out of it */
+    Result replaceBlock(@Nullable UUID owner, BlockPos pos, BlockState after) {
+        if (!mayTouch(owner, pos)) return Result.NOTHING;
+        var state = level.getBlockState(pos);
+        var player = player(owner, pos, Direction.DOWN, toolFor(state));
+        var drops = new ArrayList<ItemStack>();
+        collected = drops;
+        try {
+            if (CommonHooks.fireBlockBreak(level, GameType.SURVIVAL, player, pos, state).isCanceled()) return Result.NOTHING;
+            Block.dropResources(state, level, pos, null, player, player.getMainHandItem());
+            level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+            return new Result(level.setBlockAndUpdate(pos, after), drops);
         } finally {
             collected = null;
             player.getInventory().clearContent();

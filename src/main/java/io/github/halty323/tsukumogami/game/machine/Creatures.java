@@ -42,9 +42,13 @@ final class Creatures {
     /** The monsters that have killed this player or were killed by them. */
     static List<String> metBy(ServerPlayer player) {
         var stats = player.getStats();
-        var met = BuiltInRegistries.ENTITY_TYPE.stream().filter(Creatures::canBeLured)
+        return BuiltInRegistries.ENTITY_TYPE.stream().filter(Creatures::canBeLured)
                 .filter(type -> stats.getValue(Stats.ENTITY_KILLED.get(type)) > 0 || stats.getValue(Stats.ENTITY_KILLED_BY.get(type)) > 0)
                 .sorted(Comparator.comparing(type -> type.getDescription().getString())).map(Creatures::id).toList();
+    }
+
+    static List<String> toChooseFrom(ServerPlayer player) {
+        var met = metBy(player);
         return met.isEmpty() ? List.of(Target.Creature.NOBODY) : met;
     }
 

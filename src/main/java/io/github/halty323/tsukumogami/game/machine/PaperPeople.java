@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game.machine;
 
 import io.github.halty323.tsukumogami.core.machine.PaperWork;
+import io.github.halty323.tsukumogami.core.machine.SpiritWork;
 import io.github.halty323.tsukumogami.core.machine.Target;
 import io.github.halty323.tsukumogami.game.machine.Place.Task;
 import io.github.halty323.tsukumogami.game.net.PaperStep;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -53,6 +55,7 @@ final class PaperPeople implements Work {
     private final ServerLevel level;
     private final Place place;
     private final Hands hands;
+    private final Garden garden;
     private final List<Person> people = new ArrayList<>();
     /** Where it has worked last, for each plaque. */
     private final Map<BlockPos, Integer> lastSpot = new HashMap<>();
@@ -62,7 +65,8 @@ final class PaperPeople implements Work {
     private int nextTask;
     private long looksAt;
 
-    PaperPeople(ServerLevel level, Place place) {
+    PaperPeople(ServerLevel level, Place place, Garden garden) {
+        this.garden = garden;
         this.level = level;
         this.place = place;
         hands = new Hands(level);
@@ -75,6 +79,7 @@ final class PaperPeople implements Work {
 
     @Override
     public void tick(long now) {
+        garden.tick(now);
         int count = count();
         while (people.size() < count) people.add(new Person());
         for (int i = 0; i < people.size(); i++) {
@@ -110,7 +115,7 @@ final class PaperPeople implements Work {
     // Looking for something to do
 
     private @Nullable Job findJob(long now) {
-        var tasks = place.tasks(PaperWork.class::isInstance);
+        var tasks = place.tasks(action -> action instanceof PaperWork || action == SpiritWork.HARVEST);
         for (int i = 0; i < tasks.size(); i++) {
             var task = tasks.get(Math.floorMod(nextTask + i, tasks.size()));
             var job = findJob(task, now);
@@ -122,8 +127,30 @@ final class PaperPeople implements Work {
     }
 
     private @Nullable Job findJob(Task task, long now) {
-        if (task.isCounting() && !task.sentence().countHolds(place.stores().count(item -> isCounted(task, item)))) return null;
+        return task.sentence().action() == SpiritWork.HARVEST ? findRipe(task, now) : findSpot(task, now);
+    }
+
+    private @Nullable Job findRipe(Task task, long now) {
+        if (!countHolds(task, item -> garden.isCounted(task.target(), item), 1)) return null;
+        var hoe = new ItemStack(Items.IRON_HOE);
+        return garden.findRipe(task, pos -> !isSomebodyAt(pos) && !isRestingAt(new Attempt(pos, hoe.getItem()), now))
+                .map(pos -> new Job(task, pos, hoe)).orElse(null);
+    }
+
+    /** @param change what those who are on their way will change */
+    private boolean countHolds(Task task, Predicate<Item> isCounted, int change) {
+        if (!task.isCounting()) return true;
+        long onTheirWay = people.stream().filter(person -> person.job != null && person.job.task().plaque() == task.plaque()).count();
+        return task.sentence().countHolds(place.stores().count(isCounted) + change * (int) onTheirWay);
+    }
+
+    private boolean isSomebodyAt(BlockPos pos) {
+        return people.stream().anyMatch(person -> person.job != null && person.job.pos().equals(pos));
+    }
+
+    private @Nullable Job findSpot(Task task, long now) {
         var work = (PaperWork) task.sentence().action();
+        if (!countHolds(task, item -> isCounted(task, item), work.task() == PaperWork.Task.BREAK ? 1 : -1)) return null;
         var tools = work.task() == PaperWork.Task.BREAK ? List.<ItemStack>of() : tools(task, work);
         if (tools.isEmpty() && work.task() != PaperWork.Task.BREAK) return null;
         var spots = spots(task, work);
@@ -131,7 +158,7 @@ final class PaperPeople implements Work {
         for (int i = 1; i <= spots.size(); i++) {
             int index = Math.floorMod(last + i, spots.size());
             var pos = spots.get(index);
-            if (people.stream().anyMatch(other -> other.job != null && other.job.pos().equals(pos)) || !isWorthIt(task, work.task(), pos)) continue;
+            if (isSomebodyAt(pos) || !isWorthIt(task, work.task(), pos)) continue;
             var here = work.task() == PaperWork.Task.BREAK ? List.of(Hands.toolFor(level.getBlockState(pos))) : tools;
             for (var tool : here) {
                 if (isRestingAt(new Attempt(pos, tool.getItem()), now)) continue;
@@ -223,11 +250,16 @@ final class PaperPeople implements Work {
         var pos = job.pos();
         // A lot can change while somebody walks.
         if (task.plaque().isRemoved() || !task.plaque().sentence().equals(Optional.of(task.sentence())) || !level.isLoaded(pos)) return true;
+        if (task.sentence().action() == SpiritWork.HARVEST) {
+            var result = garden.harvest(hands, task, pos);
+            result.leftover().forEach(drop -> putAway(drop, pos));
+            return result.isGood();
+        }
         var looks = task.plaque().side();
         var what = ((PaperWork) task.sentence().action()).task();
         if (what == PaperWork.Task.BREAK) {
             if (!canBreak(task, pos, level.getBlockState(pos))) return true;
-            var result = hands.breakBlock(owner(), pos, looks);
+            var result = hands.breakBlock(place.owner(), pos, looks);
             result.leftover().forEach(drop -> putAway(drop, pos));
             return result.isGood();
         }
@@ -236,8 +268,8 @@ final class PaperPeople implements Work {
         if (found == null && !isEmptyHand(task)) return true;
         var held = found == null ? ItemStack.EMPTY : place.stores().take(found, 1);
         if (found != null && held.isEmpty()) return true;
-        var result = what == PaperWork.Task.PLACE ? hands.placeBlock(owner(), pos, looks, held)
-                : hands.use(owner(), pos, looks, held, place::isPartOfIt);
+        var result = what == PaperWork.Task.PLACE ? hands.placeBlock(place.owner(), pos, looks, held)
+                : hands.use(place.owner(), pos, looks, held, place::isPartOfIt);
         for (var left : result.leftover()) putAway(found == null ? left : place.stores().putBack(found, left), pos);
         return result.isGood();
     }
@@ -245,9 +277,5 @@ final class PaperPeople implements Work {
     /** What no chest has room for falls down where it was. */
     private void putAway(ItemStack stack, BlockPos pos) {
         Block.popResource(level, pos, place.stores().put(stack));
-    }
-
-    private @Nullable UUID owner() {
-        return place.workers().stream().flatMap(worker -> worker.owner().stream()).findFirst().orElse(null);
     }
 }

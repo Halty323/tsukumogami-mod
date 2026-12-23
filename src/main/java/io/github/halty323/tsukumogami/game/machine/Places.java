@@ -64,6 +64,12 @@ final class Places extends SavedData {
         return ropes.keySet().stream().filter(stand -> stand.closerThan(pos, blocks)).toList();
     }
 
+    /** @return the stands whose rope goes around this block, or around something below it */
+    List<BlockPos> standsBelow(BlockPos pos) {
+        return ropes.entrySet().stream().filter(rope -> rope.getValue().isInside(pos.atY(Math.clamp(pos.getY(), rope.getValue().minY(), rope.getValue().maxY())))
+                && pos.getY() >= rope.getValue().minY()).map(Map.Entry::getKey).toList();
+    }
+
     void put(BlockPos stand, BoundingBox box) {
         if (!box.equals(ropes.put(stand, box))) setDirty();
     }

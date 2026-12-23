@@ -23,7 +23,9 @@ public enum Problem {
     /** Another plaque here brings what this one takes away. */
     BROUGHT_BACK,
     /** Another plaque says that this mustn't be touched. */
-    LEFT_ALONE;
+    LEFT_ALONE,
+    /** The lantern only knows monsters that its owner has met. */
+    NOBODY_MET;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
