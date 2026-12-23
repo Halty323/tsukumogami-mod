@@ -32,7 +32,7 @@
       "text": "A long tub of clay, open at the top, with bellows at both ends.",
       "remarks": [
         {
-          "text": "Three days and three nights they used to feed one of these. You'll complain after ten minutes.",
+          "text": "They used to feed one for three days and nights. You'll last ten minutes.",
           "friendship": [
             "stranger",
             "tolerated"
@@ -111,7 +111,7 @@
           ]
         },
         {
-          "text": "I remember that there was something here. That's all I remember. It bothers me.",
+          "text": "There was something here. That's all I remember. It bothers me.",
           "friendship": [
             "companion",
             "friend",
@@ -134,7 +134,7 @@
           ]
         },
         {
-          "text": "So that's what stood there. Who told you? ...No. Don't tell me who told you.",
+          "text": "So that's what stood there. Who told you? ...No. Don't tell me.",
           "friendship": [
             "companion",
             "friend",
@@ -149,7 +149,7 @@
       "text": "A hammer on a beam. Water fills the trough, the beam tips, and the hammer falls.",
       "remarks": [
         {
-          "text": "It works all day and never says a word. You could learn from it. So could I. I won't.",
+          "text": "It works all day and never says a word. I could learn from it. I won't.",
           "friendship": [
             "stranger",
             "tolerated"
@@ -194,7 +194,7 @@
     {
       "type": "text",
       "title": "Using the pounder",
-      "text": "Water: it has to flow into the trough, from above or from the side. One bucket on a block beside it is enough, for ever.\nRaw metals: 2 dust each, and each dust smelts to an ingot.\nOres: with Silk Touch, they give twice of what you would dig out of them.\nStone: becomes gravel, and gravel becomes sand and sometimes flint.\nOther things: bones, blaze rods, sugar cane, wool, glowstone, quartz, sandstone and wheat. Three flour make mochi.\nIt pounds 8 things every two seconds. Metals of other mods work, too.",
+      "text": "Water: it has to run into the trough, from above or from the side. One bucket on top of the trough is enough, for ever.\nRaw metals: 2 dust each, and each dust smelts to an ingot.\nOres: with Silk Touch, they give twice of what you would dig out of them.\nStone: becomes gravel, and gravel becomes sand and sometimes flint.\nOther things: bones, blaze rods, sugar cane, wool, glowstone, quartz, sandstone and wheat. Three flour make mochi.\nIt pounds 8 things every two seconds. Metals of other mods work, too.",
       "remarks": [
         {
           "text": "Mochi. Chew it properly. I've seen things.",

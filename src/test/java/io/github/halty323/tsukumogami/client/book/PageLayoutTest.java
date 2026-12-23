@@ -56,9 +56,10 @@ class PageLayoutTest {
     }
 
     @Test void titlesStayWithTheirText() {
-        var sides = PageLayout.of(List.of(section("a", Start.ANYWHERE, new Thing(SHORT - 15, false), new Thing(10, true), new Thing(10, false))), SHORT);
+        var sides = PageLayout.of(List.of(section("a", Start.ANYWHERE, new Thing(SHORT - 15, false),
+                new Thing(10, true), new Element.Space(3), new Thing(10, false))), SHORT);
         assertEquals(1, sides.getFirst().things.size());
-        assertEquals(2, sides.get(1).things.size());
+        assertEquals(3, sides.get(1).things.size());
     }
 
     @Test void whatIsTooLargeForAPageStillAppears() {

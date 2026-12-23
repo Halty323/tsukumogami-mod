@@ -88,9 +88,8 @@ public final class MachinePicture extends PictureInPictureRenderer<MachinePictur
         return blocks;
     }
 
-    /** Its core has the name of the whole machine. */
     public static Component nameOf(String bookMachine) {
-        return Machines.parse(BookMachinesFile.machines().machine(bookMachine).core()).orElseThrow().getBlock().getName();
+        return Component.translatable("tsukumogami.machine." + bookMachine);
     }
 
     /** An upgrading machine. */

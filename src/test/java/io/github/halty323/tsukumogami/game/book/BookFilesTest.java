@@ -133,6 +133,13 @@ class BookFilesTest {
         assertEquals(List.of("good", "also good"), read("test", json).pages().stream().map(page -> ((BookPage.Text) page).text()).toList());
     }
 
+    /** There's room for six short lines beside its eye. */
+    @Test void remarksFitOnThePage() {
+        for (var page : pages()) {
+            for (var remark : page.remarks()) assertTrue(remark.text().length() <= 80, remark.text());
+        }
+    }
+
     @Test void remarksKeepItsSecret() {
         for (var page : pages()) {
             for (var stage : List.of(Friendship.STRANGER, Friendship.TOLERATED)) {

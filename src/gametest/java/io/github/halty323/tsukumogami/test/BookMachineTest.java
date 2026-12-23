@@ -19,6 +19,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** What all machines from the living book have in common: building them, and what happens when they break. */
 final class BookMachineTest {
@@ -34,6 +37,7 @@ final class BookMachineTest {
         tests.put("book_machine.broken_core_drops_everything", MachineStage.with(BookMachineTest::brokenCoreDropsEverything));
         tests.put("book_machine.an_unfinished_machine_opens_only_with_items", MachineStage.with(BookMachineTest::anUnfinishedMachine));
         tests.put("book_machine.pages_show_every_block", MachineStage.with(BookMachineTest::pagesShowEveryBlock));
+        tests.put("book_machine.fewer_saved_slots_are_no_problem", MachineStage.with(BookMachineTest::fewerSavedSlotsAreNoProblem));
         tests.put("book_machine.pounder_parts_come_back", MachineStage.with(BookMachineTest::pounderPartsComeBack));
     }
 
@@ -63,6 +67,22 @@ final class BookMachineTest {
         stage.player.getInventory().add(new ItemStack(MachineItems.POUNDER_BEAM.get(), 3));
         stage.equal(MachineList.of(stage.player, pounder.id()).stream().filter(MachineList.Entry::done).map(MachineList.Entry::block).toList(),
                 List.of(MachineItems.MORTAR.get(), MachineItems.POUNDER_BEAM.get()), "what the player has");
+    }
+
+    /** Commands, map makers and older versions may save only some of the slots. */
+    private static void fewerSavedSlotsAreNoProblem(MachineStage stage) {
+        var tatara = stage.complete(TataraBlockEntity.class, MachineItems.TATARA.get());
+        var commands = stage.helper.getLevel().getServer().getCommands();
+        commands.performPrefixedCommand(stage.helper.getLevel().getServer().createCommandSourceStack(stage.helper.getLevel()), "data merge block %d %d %d %s"
+                .formatted(stage.center.getX(), stage.center.getY(), stage.center.getZ(), "{slots:{stacks:[{id:\"minecraft:raw_iron\",count:3}]}}"));
+        MachineStage.tick(tatara, 5);
+        stage.equal(MachineStage.inputs(tatara, Items.RAW_IRON), 3, "raw iron");
+        stage.equal(tatara.slots().size(), 21, "slots");
+        var hopper = stage.helper.getLevel().getCapability(Capabilities.Item.BLOCK, tatara.getBlockPos(), Direction.UP);
+        try (var transaction = Transaction.openRoot()) {
+            stage.equal(hopper.insert(ItemResource.of(Items.RAW_GOLD), 5, transaction), 5, "raw gold");
+            transaction.commit();
+        }
     }
 
     private static void holdingUseBuildsTheTatara(MachineStage stage, Direction facing) {

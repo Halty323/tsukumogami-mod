@@ -207,9 +207,9 @@ def machine(name, x, y, z, data=''):
                     if c > middle: block = block.replace('=east', '=west')
                     server(f'setblock {x + middle - c} {y + up} {z + row - r} {block}')
     server(f"setblock {x} {y} {z} {plan['core']}[facing=north]{data}")
-machine('tatara', 10, 100, 50, '{warmth:3600f,slots:{stacks:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:9b,id:"minecraft:charcoal",count:64}]}}')
-machine('pounder', 20, 100, 50, '{slots:{stacks:[{Slot:0b,id:"minecraft:raw_iron",count:64}]}}')
-server('setblock 20 102 53 water', 'tick unfreeze', 'time set midnight'); stand_at(10.5, 101, 44.5, 0, 5); do('wait 60')
+machine('tatara', 10, 100, 50, '{warmth:3600f,slots:{stacks:[{id:"minecraft:raw_iron",count:64},{},{},{},{},{},{},{},{},{id:"minecraft:charcoal",count:64}]}}')
+machine('pounder', 20, 100, 50, '{slots:{stacks:[{id:"minecraft:raw_iron",count:64}]}}')
+server('setblock 20 102 54 water', 'tick unfreeze', 'time set midnight'); stand_at(10.5, 101, 44.5, 0, 5); do('wait 60')
 shot('11-tatara', 20); server('time set noon'); stand_at(15.5, 101, 48.5, -60, 5); shot('11-pounder', 60)
 server('tick freeze'); do('gametime 1000')
 

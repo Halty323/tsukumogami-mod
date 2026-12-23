@@ -50,6 +50,8 @@ final class Pictures {
         private static final int BELOW = 2;
         private static final int ROOM_FOR_ARROW = 21;
         private static final int ROOM_FOR_NAME = 5;
+        /** Below the result. */
+        private static final int NAME_Y = SLOT + 3;
 
         private record Slot(List<ItemStack> choices, int x, int y) {
             ItemStack now() {
@@ -97,7 +99,7 @@ final class Pictures {
 
         @Override
         public int height() {
-            return rows * PITCH + 1 + BELOW;
+            return Math.max(rows * PITCH + 1, result.y() + NAME_Y + name.size() * Paper.LINE) + BELOW;
         }
 
         @Override
@@ -116,7 +118,7 @@ final class Pictures {
             graphics.item(result.now(), x + result.x() + 1, y + result.y() + 1);
             graphics.itemDecorations(font, result.now(), x + result.x() + 1, y + result.y() + 1);
             for (int i = 0; i < name.size(); i++) {
-                graphics.text(font, name.get(i), x + result.x() - ROOM_FOR_ARROW + ROOM_FOR_NAME, y + result.y() + SLOT + 3 + i * Paper.LINE, Paper.PALE_INK, false);
+                graphics.text(font, name.get(i), x + result.x() - ROOM_FOR_ARROW + ROOM_FOR_NAME, y + result.y() + NAME_Y + i * Paper.LINE, Paper.PALE_INK, false);
             }
         }
 

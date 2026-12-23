@@ -204,7 +204,7 @@ public abstract class BookMachineBlockEntity extends BlockEntity implements Buil
 
     @Override
     public Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        return Component.translatable("tsukumogami.machine." + id());
     }
 
     @Override

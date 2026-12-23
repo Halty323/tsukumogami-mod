@@ -3,6 +3,7 @@ package io.github.halty323.tsukumogami.game.machine;
 import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
@@ -110,6 +111,17 @@ public final class MachineSlots extends ItemStacksResourceHandler {
     protected void onContentsChanged(int slot, ItemStack before) {
         if (!ItemStack.isSameItemSameComponents(before, stacks.get(slot))) rules.replaced(slot);
         rules.changed();
+    }
+
+    /** The number of slots stays the same, whatever was saved. */
+    @Override
+    public void deserialize(ValueInput input) {
+        int size = size();
+        super.deserialize(input);
+        if (stacks.size() == size) return;
+        var all = NonNullList.withSize(size, ItemStack.EMPTY);
+        for (int slot = 0; slot < Math.min(size, stacks.size()); slot++) all.set(slot, stacks.get(slot));
+        setStacks(all);
     }
 
     /** For hoppers and pipes that bring something. What could be both is an input. */
