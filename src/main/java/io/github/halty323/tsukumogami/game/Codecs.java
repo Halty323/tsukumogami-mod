@@ -34,6 +34,7 @@ import io.github.halty323.tsukumogami.core.Quirk;
 import io.github.halty323.tsukumogami.core.Rarity;
 import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.Role;
+import io.github.halty323.tsukumogami.core.RuinWay;
 import io.github.halty323.tsukumogami.core.Said;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
@@ -43,6 +44,7 @@ import io.github.halty323.tsukumogami.core.Talent;
 import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
+import io.github.halty323.tsukumogami.core.Writing;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -60,8 +62,9 @@ public final class Codecs {
     public static final Codec<MoodLevel> MOOD = enumCodec(MoodLevel.class);
     public static final Codec<BookPage.Subject> SUBJECT = enumCodec(BookPage.Subject.class);
     public static final Codec<Step> STEP = enumCodec(Step.class);
+    public static final Codec<Writing.Kind> WRITING_KIND = enumCodec(Writing.Kind.class);
 
-    private static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
+    public static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("dimension").forGetter(Place::dimension),
             Codec.INT.fieldOf("x").forGetter(Place::x),
             Codec.INT.fieldOf("y").forGetter(Place::y),
@@ -74,6 +77,11 @@ public final class Codecs {
             Codec.LONG.fieldOf("game_time").forGetter(Memory::gameTime),
             PLACE.optionalFieldOf("place").forGetter(Memory::place)
     ).apply(i, Memory::new));
+
+    static final MapCodec<RuinWay> RUIN_WAY = RecordCodecBuilder.mapCodec(i -> i.group(
+            PLACE.optionalFieldOf("ruin").forGetter(RuinWay::ruin),
+            PLACE.optionalFieldOf("searched_at").forGetter(RuinWay::searchedAt)
+    ).apply(i, RuinWay::new));
 
     public static final Codec<MachinePart> MACHINE_PART = enumCodec(MachinePart.class);
     static final Codec<LookLayer> LOOK_LAYER = enumCodec(LookLayer.class);

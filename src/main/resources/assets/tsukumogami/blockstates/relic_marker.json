@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,number=1": {
+      "model": "tsukumogami:block/relic_marker_1"
+    },
+    "facing=east,number=1": {
+      "model": "tsukumogami:block/relic_marker_1",
+      "y": 90
+    },
+    "facing=south,number=1": {
+      "model": "tsukumogami:block/relic_marker_1",
+      "y": 180
+    },
+    "facing=west,number=1": {
+      "model": "tsukumogami:block/relic_marker_1",
+      "y": 270
+    },
+    "facing=north,number=2": {
+      "model": "tsukumogami:block/relic_marker_2"
+    },
+    "facing=east,number=2": {
+      "model": "tsukumogami:block/relic_marker_2",
+      "y": 90
+    },
+    "facing=south,number=2": {
+      "model": "tsukumogami:block/relic_marker_2",
+      "y": 180
+    },
+    "facing=west,number=2": {
+      "model": "tsukumogami:block/relic_marker_2",
+      "y": 270
+    }
+  }
+}

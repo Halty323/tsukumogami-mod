@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
 import io.github.halty323.tsukumogami.core.OwnBook;
 import io.github.halty323.tsukumogami.core.PowerTimes;
+import io.github.halty323.tsukumogami.core.RuinWay;
 import io.github.halty323.tsukumogami.core.Sunrises;
 import io.github.halty323.tsukumogami.game.book.Reading;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
@@ -160,6 +161,18 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .sync((holder, player) -> holder == player, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
                     .build());
+
+    /** Where the player's book sends them. */
+    public static final Supplier<AttachmentType<RuinWay>> RUIN_WAY = ATTACHMENTS.register("ruin_way",
+            () -> AttachmentType.builder(() -> RuinWay.UNKNOWN)
+                    .serialize(Codecs.RUIN_WAY)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Codecs.RUIN_WAY.codec()))
+                    .build());
+
+    /** Game time. When a lantern has last said why it went out. Not saved. */
+    public static final Supplier<AttachmentType<Long>> LAST_EXCUSE = ATTACHMENTS.register("last_excuse",
+            () -> AttachmentType.builder(() -> -1_000_000L).build());
 
     /** How many mornings the player has seen. */
     public static final Supplier<AttachmentType<Sunrises>> SUNRISES = ATTACHMENTS.register("sunrises",

@@ -4,6 +4,9 @@ import com.mojang.logging.LogUtils;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.BookPage;
 import io.github.halty323.tsukumogami.core.Chapter;
+import io.github.halty323.tsukumogami.core.Writing;
+import io.github.halty323.tsukumogami.core.Writings;
+import io.github.halty323.tsukumogami.game.ruin.WritingLoader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,12 +27,13 @@ import org.slf4j.Logger;
  *
  * @param recipes by their ids
  */
-public record BookContents(List<Chapter> chapters, Map<String, RecipeDisplay> recipes) implements CustomPacketPayload {
+public record BookContents(List<Chapter> chapters, Map<String, RecipeDisplay> recipes, List<Writing> writings) implements CustomPacketPayload {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Type<BookContents> TYPE = new Type<>(Tsukumogami.id("book_contents"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BookContents> CODEC = StreamCodec.composite(
             ByteBufCodecs.fromCodecTrusted(BookLoader.CHAPTER.listOf()), BookContents::chapters,
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, RecipeDisplay.STREAM_CODEC), BookContents::recipes,
+            ByteBufCodecs.fromCodecTrusted(WritingLoader.WRITING.listOf()), BookContents::writings,
             BookContents::new);
 
     @Override
@@ -38,7 +42,7 @@ public record BookContents(List<Chapter> chapters, Map<String, RecipeDisplay> re
     }
 
     /** Leaves out recipes that a data pack has removed. A page without any of its recipes is left out too. */
-    public static BookContents of(List<Chapter> chapters, RecipeManager manager) {
+    public static BookContents of(List<Chapter> chapters, RecipeManager manager, Writings writings) {
         var recipes = new HashMap<String, RecipeDisplay>();
         var complete = new ArrayList<Chapter>();
         for (var chapter : chapters) {
@@ -52,7 +56,7 @@ public record BookContents(List<Chapter> chapters, Map<String, RecipeDisplay> re
             }
             complete.add(new Chapter(chapter.id(), chapter.order(), chapter.title(), chapter.icon(), chapter.unlockedBy(), chapter.hint(), pages));
         }
-        return new BookContents(complete, recipes);
+        return new BookContents(complete, recipes, writings.all());
     }
 
     private static void find(String id, RecipeManager manager, Map<String, RecipeDisplay> recipes, Chapter chapter) {

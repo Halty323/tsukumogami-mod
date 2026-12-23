@@ -105,6 +105,11 @@
     { "use": "tale", "text": "An old man sold his snoring to a merchant. Now nobody sleeps on the third floor of that inn, and nobody has rented it either.", "stand_in": true },
     { "use": "tale", "text": "There was a house where the floor creaked every night at the same spot. They took out the board. The creak stayed.", "stand_in": true },
     { "use": "tale", "text": "A fisherman pulled up a bell from the lake. He rang it once. Something on the far shore rang back, and the next night it was closer.", "stand_in": true },
-    { "use": "tale", "text": "A bride looked back at her village one last time. Everyone was waving. Everyone, and one more.", "stand_in": true }
+    { "use": "tale", "text": "A bride looked back at her village one last time. Everyone was waving. Everyone, and one more.", "stand_in": true },
+    { "use": "found", "text": "You took your time! I hopped as fast as I could. I mean, I didn't hop. Umbrellas don't.", "stand_in": true },
+    { "use": "found", "text": "There's a hole in this roof. I've been the only dry thing in here for years. Let's go!", "stand_in": true },
+    { "use": "found", "text": "*opens a crack* Is that the sky? It's bigger than I remember. Hold me up. Higher.", "stand_in": true },
+    { "use": "remember", "text": "I stood here in the {place}, folded, and practiced saying hello. Then you came, and I forgot it.", "needs": "abandoned", "stand_in": true },
+    { "use": "tale", "text": "An umbrella waited in an empty house in the {place}. Each morning it stood one step closer to the door. On the last morning it stood outside, and it was wet, and it hadn't rained.", "needs": "abandoned", "stand_in": true }
   ]
 }

@@ -1,10 +1,13 @@
 package io.github.halty323.tsukumogami.client.book;
 
+import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BookIndex;
 import io.github.halty323.tsukumogami.core.BookPage;
 import io.github.halty323.tsukumogami.core.Page;
 import io.github.halty323.tsukumogami.core.Ritual;
+import io.github.halty323.tsukumogami.core.RuinWay;
+import io.github.halty323.tsukumogami.core.Writing;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.notes.Checklist;
@@ -13,6 +16,7 @@ import io.github.halty323.tsukumogami.game.upgrade.Machines;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -20,12 +24,16 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
 
 /** Writes the sections of one chapter, as this player sees them right now. */
 final class Pages {
     static final String SPIRIT = "spirit/";
     static final String RITUAL = "ritual/";
     static final String MACHINE = "machine/";
+    static final String WRITING = "writing/";
+    /** The chapter to which pages from the ruins fly. */
+    static final String FOUND_WRITINGS = "tsukumogami:found_writings";
     private static final FontDescription UNREADABLE = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
     /** Machines need some room above the text of a short page. */
     private static final int HEADER = 30;
@@ -96,8 +104,7 @@ final class Pages {
         switch (page.subject()) {
             case COMPASS -> {
                 writer.title(Component.translatable("tsukumogami.book.compass"));
-                writer.add(new Pictures.Compass(null));
-                writer.text(Component.translatable("tsukumogami.book.compass.none"), Paper.INK);
+                addWay(writer);
             }
             case SPIRITS -> {
                 addSpirits(key, page, writer);
@@ -105,10 +112,36 @@ final class Pages {
             }
             case RITUALS -> addLinks(writer, "tsukumogami.book.rituals", RITUAL);
             case MACHINES -> addLinks(writer, "tsukumogami.book.machines", MACHINE);
-            case WRITINGS -> writer.text(Component.translatable("tsukumogami.book.writings.none"), Paper.INK);
+            case WRITINGS -> {
+                var known = BookInbox.writings().known(player.getData(ModAttachments.WRITINGS));
+                for (var writing : known) addWriting(writing, page);
+                if (!known.isEmpty()) return true;
+                writer.text(Component.translatable("tsukumogami.book.writings.none"), Paper.INK);
+            }
             case BLANK -> {}
         }
         return false;
+    }
+
+    /** Only the player's own game knows where they stand right now, so the page is always up to date. */
+    private void addWay(Writer writer) {
+        boolean underTheSky = player.level().dimension() == Level.OVERWORLD;
+        var way = player.getData(ModAttachments.RUIN_WAY).ruin().filter(ruin -> underTheSky)
+                .map(ruin -> RuinWay.Direction.of(player.getX(), player.getZ(), ruin));
+        writer.add(new Pictures.Compass(way.map(RuinWay.Direction::degrees).orElse(null)));
+        writer.text(way.<Component>map(direction -> direction.isNear() ? Component.translatable("tsukumogami.book.compass.near")
+                        : Component.translatable("tsukumogami.book.compass.way",
+                                Component.translatable("tsukumogami.book.compass." + direction.name()), direction.roundedBlocks()))
+                .orElseGet(() -> Component.translatable("tsukumogami.book.compass." + (underTheSky ? "none" : "elsewhere"))), Paper.INK);
+    }
+
+    private void addWriting(Writing writing, BookPage.Live page) {
+        var writer = new Writer(font);
+        writer.text(Component.translatable("tsukumogami.writing." + writing.kind().name().toLowerCase(Locale.ROOT)), Paper.PALE_INK);
+        writer.title(Component.literal(writing.title()));
+        writing.picture().ifPresent(picture -> writer.add(new Pictures.Drawing(Tsukumogami.id("textures/gui/writing/" + picture + ".png"), writing.title())));
+        writer.paragraphs(writing.text());
+        section(WRITING + writing.id(), page, PageLayout.Start.ON_A_NEW_PAGE, writer);
     }
 
     private List<Page> notes() {

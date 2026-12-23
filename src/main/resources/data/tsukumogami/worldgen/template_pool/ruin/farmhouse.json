@@ -1,0 +1,41 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "tsukumogami:ruin/farmhouse_1",
+        "processors": "tsukumogami:weathering",
+        "projection": "rigid"
+      },
+      "weight": 7
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "tsukumogami:ruin/farmhouse_2",
+        "processors": "tsukumogami:weathering",
+        "projection": "rigid"
+      },
+      "weight": 7
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "tsukumogami:ruin/farmhouse_3",
+        "processors": "tsukumogami:weathering",
+        "projection": "rigid"
+      },
+      "weight": 7
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "tsukumogami:ruin/warm_house",
+        "processors": "tsukumogami:warm_house",
+        "projection": "rigid"
+      },
+      "weight": 3
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

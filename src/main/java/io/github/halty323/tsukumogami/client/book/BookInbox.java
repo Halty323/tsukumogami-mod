@@ -3,10 +3,12 @@ package io.github.halty323.tsukumogami.client.book;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.client.FlyingLight;
 import io.github.halty323.tsukumogami.core.BookIndex;
+import io.github.halty323.tsukumogami.core.Writings;
 import io.github.halty323.tsukumogami.game.book.BookContents;
 import io.github.halty323.tsukumogami.game.net.BookScene;
 import io.github.halty323.tsukumogami.game.net.ChaptersLearned;
 import io.github.halty323.tsukumogami.game.net.ShutBook;
+import io.github.halty323.tsukumogami.game.net.WritingFound;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
 public final class BookInbox {
     private static final int NEW_CHAPTER_COLOR = 0xF2C14E;
+    private static final int PAPER_COLOR = 0xE8DAB2;
     private static final int LIGHTS = 24;
 
     /**
@@ -40,6 +43,7 @@ public final class BookInbox {
 
     private static BookIndex index = BookIndex.EMPTY;
     private static Map<String, RecipeDisplay> recipes = Map.of();
+    private static Writings writings = Writings.NONE;
     private static @Nullable Bookmark bookmark;
     private static @Nullable String scene;
 
@@ -50,8 +54,10 @@ public final class BookInbox {
         event.register(BookContents.TYPE, (contents, context) -> {
             index = new BookIndex(contents.chapters());
             recipes = contents.recipes();
+            writings = new Writings(contents.writings());
         });
-        event.register(ChaptersLearned.TYPE, (learned, context) -> learn(learned.chapter()));
+        event.register(ChaptersLearned.TYPE, (learned, context) -> learn(new Bookmark(learned.chapter(), null, 0), NEW_CHAPTER_COLOR));
+        event.register(WritingFound.TYPE, (found, context) -> learn(new Bookmark(Pages.FOUND_WRITINGS, Pages.WRITING + found.writing(), 0), PAPER_COLOR));
         event.register(BookScene.TYPE, (started, context) -> scene = started.text());
         event.register(ShutBook.TYPE, (shut, context) -> {
             if (Minecraft.getInstance().gui.screen() instanceof BookScreen book) book.onClose();
@@ -62,15 +68,16 @@ public final class BookInbox {
     static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         index = BookIndex.EMPTY;
         recipes = Map.of();
+        writings = Writings.NONE;
         bookmark = null;
         scene = null;
     }
 
-    private static void learn(String chapter) {
+    private static void learn(Bookmark at, int color) {
         var minecraft = Minecraft.getInstance();
         // Those who are reading see the new bookmark by themselves.
         if (minecraft.gui.screen() instanceof BookScreen) return;
-        bookmark = new Bookmark(chapter, null, 0);
+        bookmark = at;
         var window = minecraft.getWindow();
         var random = RandomSource.create();
         var from = new ArrayList<Vector2f>();
@@ -78,7 +85,7 @@ public final class BookInbox {
             from.add(new Vector2f(window.getGuiScaledWidth() / 2F + Mth.nextFloat(random, -40, 40),
                     window.getGuiScaledHeight() / 3F + Mth.nextFloat(random, -12, 12)));
         }
-        FlyingLight.start(from, NEW_CHAPTER_COLOR);
+        FlyingLight.start(from, color);
     }
 
     /** At what the player has just learned about the gear of this spirit. */
@@ -88,6 +95,10 @@ public final class BookInbox {
 
     static BookIndex index() {
         return index;
+    }
+
+    static Writings writings() {
+        return writings;
     }
 
     static Optional<RecipeDisplay> recipe(String id) {

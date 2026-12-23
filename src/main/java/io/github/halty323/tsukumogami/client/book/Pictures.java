@@ -7,8 +7,10 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -185,6 +187,33 @@ final class Pictures {
             if (column >= COLUMNS || number >= entries.size()) return List.of();
             var entry = entries.get(number);
             return List.of(name(entry), Component.translatable("tsukumogami.notes.machine." + (entry.done() ? "enough" : "not_enough")));
+        }
+    }
+
+    /** On a scrap of paper that somebody has put between the pages. */
+    record Drawing(Identifier texture, String title) implements Element {
+        static final int WIDTH = 120;
+        private static final int HEIGHT = 80;
+        private static final int BELOW = 6;
+
+        @Override
+        public int height() {
+            return HEIGHT + BELOW;
+        }
+
+        @Override
+        public boolean staysWithNext() {
+            return true;
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor graphics, int x, int y) {
+            graphics.blit(GuiPipeline.TEXTURED, texture, x + (Paper.TEXT_WIDTH - WIDTH) / 2, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        }
+
+        @Override
+        public Component spoken() {
+            return Component.translatable("tsukumogami.writing.picture", title);
         }
     }
 

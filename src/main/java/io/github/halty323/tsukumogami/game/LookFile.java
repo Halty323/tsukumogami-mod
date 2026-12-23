@@ -7,7 +7,6 @@ import io.github.halty323.tsukumogami.core.LookBook;
 import io.github.halty323.tsukumogami.core.LookLayer;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
 
 /**
  * Reads the styles and colours from {@code assets/tsukumogami/spirit_looks.json}.

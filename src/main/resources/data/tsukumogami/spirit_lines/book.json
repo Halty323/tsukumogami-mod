@@ -67,6 +67,9 @@
     { "use": "book_scene", "text": "Oh, it's you. I've thought about it, and you may stay. Don't thank me. You're still holding me wrong.", "friendship": ["tolerated"], "stand_in": true },
     { "use": "book_scene", "text": "Sit down, I'll only say this once. My name isn't Kobun-sensei. I made that up, it sounded expensive. It's Hogo. That's what people call spoiled paper. Somebody had no more use for me, and threw me away. ...So. Now you know. Turn the page, please.", "friendship": ["companion"], "stand_in": true },
     { "use": "book_scene", "text": "I've been thinking. I'm a book, it takes a while. You kept me dry. You read me to the end. And you never once used me to light a fire. I'd like to stay with you. That's all. Now stop looking at me like that and turn the page.", "friendship": ["friend"], "stand_in": true },
-    { "use": "book_scene", "text": "There's one more line under your name. I'm keeping it free.", "friendship": ["family"], "stand_in": true }
+    { "use": "book_scene", "text": "There's one more line under your name. I'm keeping it free.", "friendship": ["family"], "stand_in": true },
+    { "use": "book_warm_house", "text": "The fire was still burning. Did you notice? We don't have to talk about it. I've written it down, very small.", "stand_in": true },
+    { "use": "book_warm_house", "text": "Somebody cooked for us and then changed their mind. Keep what you took. Say thank you, though. Out loud. Now.", "stand_in": true },
+    { "use": "book_warm_house", "text": "One thing per guest. You knew that, didn't you? No? Then you're lucky. That's what the house is for.", "stand_in": true }
   ]
 }

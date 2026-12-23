@@ -2,7 +2,6 @@ package io.github.halty323.tsukumogami.game.power.call;
 
 import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.power.Apparition;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;

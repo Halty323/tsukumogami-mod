@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
+import io.github.halty323.tsukumogami.game.ruin.RuinBlocks;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
 import net.minecraft.client.core.registries.ClientRegistries;
@@ -41,6 +42,7 @@ public final class TsukumogamiClient {
                 context -> new SeatRenderer<>(context, SeatRenderer.State::new, SeatRenderer.ON_SHRINE));
         BLOCK_RENDERERS.registerRenderer(UpgradeItems.UPGRADING_CORE_ENTITY, CoreRenderer::new);
         BLOCK_RENDERERS.registerRenderer(GrowthItems.TOFU_ENTITY, TofuRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(RuinBlocks.RELIC_SPOT_ENTITY, RelicSpotRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);

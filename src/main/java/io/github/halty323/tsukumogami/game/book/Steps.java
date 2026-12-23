@@ -15,6 +15,7 @@ import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.net.ChapterRead;
 import io.github.halty323.tsukumogami.game.net.ChaptersLearned;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
+import io.github.halty323.tsukumogami.game.ruin.WritingLoader;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Optional;
@@ -125,7 +126,7 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
     /** When a player joins, and for everybody after {@code /reload}. */
     @SubscribeEvent
     static void onDatapackSync(OnDatapackSyncEvent event) {
-        var contents = BookContents.of(BookLoader.index().chapters(), event.getPlayerList().getServer().getRecipeManager());
+        var contents = BookContents.of(BookLoader.index().chapters(), event.getPlayerList().getServer().getRecipeManager(), WritingLoader.writings());
         event.getRelevantPlayers().forEach(player -> ModPayloads.send(player, contents));
     }
 }

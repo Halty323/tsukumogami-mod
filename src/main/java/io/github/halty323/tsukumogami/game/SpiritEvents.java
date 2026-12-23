@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.book.BookLoader;
 import io.github.halty323.tsukumogami.game.notes.Fortunes;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
+import io.github.halty323.tsukumogami.game.ruin.WritingLoader;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.EventPriority;
@@ -79,6 +80,7 @@ final class SpiritEvents {
         event.addListener(LineLoader.ID, new LineLoader());
         event.addListener(Fortunes.ID, new Fortunes());
         event.addListener(BookLoader.ID, new BookLoader());
+        event.addListener(WritingLoader.ID, new WritingLoader());
     }
 
     @SubscribeEvent

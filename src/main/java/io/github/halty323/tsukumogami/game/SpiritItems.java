@@ -1,11 +1,15 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.BodyType;
+import io.github.halty323.tsukumogami.core.Look;
 import io.github.halty323.tsukumogami.core.Spirit;
+import io.github.halty323.tsukumogami.core.SpiritFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
+import java.util.random.RandomGenerator;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +28,22 @@ public final class SpiritItems {
 
     public static void update(ItemStack stack, UnaryOperator<Spirit> change) {
         spiritOf(stack).ifPresent(spirit -> setSpirit(stack, change.apply(spirit)));
+    }
+
+    /** A spirit wakes up in an old object. It keeps the look that the object already has. */
+    public static Spirit awaken(ItemStack stack, SpiritItem item, long gameTime, RandomGenerator rng) {
+        giveLook(stack, item.body(), rng);
+        var spirit = SpiritFactory.create(item.kind(), SpiritNamesFile.names(), gameTime, rng).withFace(LookFile.book().randomFace(rng));
+        setSpirit(stack, spirit);
+        return spirit;
+    }
+
+    /** Also reaches items from versions that had no looks yet. */
+    static void giveLook(ItemStack stack, BodyType type, RandomGenerator rng) {
+        if (!stack.has(ModComponents.BODY_LOOK.get())) stack.set(ModComponents.BODY_LOOK.get(), LookFile.book().randomBody(type, rng));
+        if (spiritOf(stack).filter(spirit -> spirit.face().equals(Look.EMPTY)).isPresent()) {
+            update(stack, spirit -> spirit.withFace(LookFile.book().randomFace(rng)));
+        }
     }
 
     /** The spirits that can do something right now. Those in worn-out gear sleep. */
