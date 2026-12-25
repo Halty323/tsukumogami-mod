@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "M": "minecraft:mud",
+    "W": "minecraft:wheat"
+  },
+  "pattern": [
+    "MMM",
+    "MWM",
+    "MMM"
+  ],
+  "result": {
+    "id": "minecraft:packed_mud",
+    "count": 8
+  }
+}

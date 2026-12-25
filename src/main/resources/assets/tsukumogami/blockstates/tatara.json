@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "tsukumogami:block/tatara"
+    },
+    "facing=east,lit=false": {
+      "model": "tsukumogami:block/tatara",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "tsukumogami:block/tatara",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "tsukumogami:block/tatara",
+      "y": 270
+    },
+    "facing=north,lit=true": {
+      "model": "tsukumogami:block/tatara_on"
+    },
+    "facing=east,lit=true": {
+      "model": "tsukumogami:block/tatara_on",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "tsukumogami:block/tatara_on",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "tsukumogami:block/tatara_on",
+      "y": 270
+    }
+  }
+}

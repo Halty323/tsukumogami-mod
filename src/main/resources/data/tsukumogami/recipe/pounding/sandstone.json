@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#c:sandstone/uncolored_blocks",
+  "result": {
+    "id": "minecraft:sand",
+    "count": 4
+  }
+}

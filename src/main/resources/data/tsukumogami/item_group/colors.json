@@ -1,0 +1,19 @@
+{
+  "order": 100,
+  "values": [
+    "#c:dyes",
+    "#c:dyed",
+    "#minecraft:wool",
+    "#minecraft:wool_carpets",
+    "#minecraft:beds",
+    "#minecraft:banners",
+    "#minecraft:candles",
+    "#minecraft:terracotta",
+    "#c:glass_blocks",
+    "#c:glass_panes",
+    "#c:concretes",
+    "#c:concrete_powders",
+    "#c:glazed_terracottas",
+    "minecraft:painting"
+  ]
+}

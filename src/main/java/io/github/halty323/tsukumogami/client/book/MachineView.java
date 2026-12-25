@@ -26,7 +26,8 @@ final class MachineView extends AbstractWidget {
     private static final float DEGREES_PER_SECOND = 14;
 
     private Map<BlockPos, BlockState> machine = Map.of();
-    private @Nullable UUID shown;
+    private MachinePicture.Size size = MachinePicture.Size.OF_UPGRADING_MACHINES;
+    private @Nullable Object shown;
     private float yaw;
     private float pitch;
     private boolean turnsByItself;
@@ -39,7 +40,21 @@ final class MachineView extends AbstractWidget {
     void show(UUID spirit) {
         if (spirit.equals(shown)) return;
         shown = spirit;
-        machine = MachinePicture.machineOf(spirit);
+        size = MachinePicture.Size.OF_UPGRADING_MACHINES;
+        show(MachinePicture.machineOf(spirit));
+    }
+
+    /** One of the machines that the living book explains. */
+    void show(String bookMachine) {
+        if (bookMachine.equals(shown)) return;
+        shown = bookMachine;
+        var blocks = MachinePicture.machineOf(bookMachine);
+        size = MachinePicture.Size.of(blocks);
+        show(blocks);
+    }
+
+    private void show(Map<BlockPos, BlockState> machine) {
+        this.machine = machine;
         yaw = FROM_THE_FRONT;
         pitch = FROM_ABOVE;
         turnsByItself = FlyingLight.hasMovement();
@@ -51,7 +66,7 @@ final class MachineView extends AbstractWidget {
         long now = Util.getMillis();
         if (turnsByItself) yaw += (now - lastFrame) / 1000F * DEGREES_PER_SECOND;
         lastFrame = now;
-        MachinePicture.draw(graphics, machine, yaw, pitch, ZOOM, getRectangle());
+        MachinePicture.draw(graphics, machine, size, yaw, pitch, ZOOM, getRectangle());
     }
 
     @Override

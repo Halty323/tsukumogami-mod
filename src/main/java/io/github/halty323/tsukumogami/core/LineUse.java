@@ -43,6 +43,38 @@ public enum LineUse {
     FOUND,
     /** Ahead of a rival. {@code {score}} is something like "12 to 9", and {@code {name}} is the rival. */
     SCORE,
+    /** Next to a tatara that was built. */
+    TATARA,
+    /** Next to a pounder that was built. */
+    POUNDER,
+    /** On a stand, after its cranes have cleaned up a messy room. */
+    ROOM_DONE,
+    /** On a stand, when nothing fits into the chests anymore. {@code {item}} takes up the most room. */
+    ROOM_FULL,
+    /** On a stand, when somebody has thrown everything into a tidy chest. */
+    ROOM_MESSY,
+    /** After another spirit took its seat on a stand. {@code {name}} is the other one. */
+    REPLACED,
+    /** On a stand, by a spirit that {@link Quirk#COUNTS_EVERYTHING}. Its cranes have carried {@code {count}} things. */
+    COUNTED,
+    /** On a stand, as a prank. There are {@code {count}} of {@code {item}} in the player's chests, and it's embarrassing. */
+    READS_ALOUD,
+    /** On a stand, after a prank with its cranes or with the chests. */
+    TRICK,
+    /** On a stand, now and then, while it works. */
+    AT_WORK,
+    /** On a stand, about a friend that works in the same place and is called {@code {name}}. */
+    WITH_FRIEND,
+    /** On a stand, ahead of a rival in the same place. {@code {score}} is something like "120 to 90", and {@code {name}} is the rival. */
+    WITH_RIVAL,
+    /** What the rival says to that. {@code {name}} is the one ahead. */
+    REMATCH,
+    /** While the player fights their own reflection. It can't tell which one is which. */
+    TWO_OF_YOU,
+    /** After the player has beaten their reflection. */
+    DUEL_WON,
+    /** After the reflection has won and climbed back into its mirror. */
+    DUEL_LOST,
     /** Only for lanterns, near an old well. */
     WENT_OUT,
 

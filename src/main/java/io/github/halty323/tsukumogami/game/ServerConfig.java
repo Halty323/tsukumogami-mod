@@ -1,11 +1,16 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.BookMachines;
 import io.github.halty323.tsukumogami.core.MischiefKind;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Timing;
 import io.github.halty323.tsukumogami.core.Timings;
 import io.github.halty323.tsukumogami.core.Upgrade;
+import io.github.halty323.tsukumogami.core.machine.Parts;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.server.dedicated.Settings;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -52,6 +57,18 @@ public final class ServerConfig {
     private static final Map<Power, ModConfigSpec.BooleanValue> POWERS = new EnumMap<>(Power.class);
     private static final ModConfigSpec.DoubleValue STRENGTH;
     private static final Map<Upgrade, ModConfigSpec.BooleanValue> UPGRADES = new EnumMap<>(Upgrade.class);
+    private static final Map<String, ModConfigSpec.BooleanValue> MACHINES = new HashMap<>();
+    private static final Map<String, ModConfigSpec.DoubleValue> MACHINE_SPEEDS = new HashMap<>();
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> PREFERRED_MODS;
+    private static final ModConfigSpec.BooleanValue PLACES;
+    private static final ModConfigSpec.IntValue WIDEST_PLACE;
+    private static final ModConfigSpec.IntValue MOST_CRANES;
+    private static final ModConfigSpec.BooleanValue PLACE_PRANKS;
+    private static final ModConfigSpec.DoubleValue MIRROR_PRICE;
+    private static final Map<String, ModConfigSpec.BooleanValue> WORK = new HashMap<>();
+    private static final ModConfigSpec.BooleanValue DUEL;
+    private static final ModConfigSpec.BooleanValue DUEL_SCENE;
+    private static final ModConfigSpec.DoubleValue DUEL_STRENGTH;
     private static final ModConfigSpec.IntValue MIN_MINUTES;
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
@@ -86,6 +103,35 @@ public final class ServerConfig {
             UPGRADES.put(upgrade, builder.define(Codecs.lowerCase(upgrade), true));
         }
         builder.pop();
+        builder.comment("The machines from the living book. One that is switched off keeps what is in it").push("machines");
+        for (var machine : List.of(BookMachines.TATARA, BookMachines.POUNDER)) {
+            builder.push(machine);
+            MACHINES.put(machine, builder.define("enabled", true));
+            MACHINE_SPEEDS.put(machine, builder.comment("2 is twice as fast").defineInRange("speed", 1, 0.25, 4));
+            builder.pop();
+        }
+        PREFERRED_MODS = builder.comment("Whose dust comes out of the pounder, when more than one mod has it. The first one here that has it wins")
+                .defineListAllowEmpty("preferred_mods", List.of(), () -> Tsukumogami.ID, mod -> mod instanceof String);
+        builder.comment("Spirits on a yorishiro, with a rope around the room that they look after").push("places");
+        PLACES = builder.comment("When this is off, spirits only sit there").define("enabled", true);
+        WIDEST_PLACE = builder.comment("How many blocks a new rope can go in each direction. Ropes that hang already stay as they are")
+                .defineInRange("widest", 48, 8, 48);
+        MOST_CRANES = builder.comment("How many paper cranes fly in one place, when the spirit there is as happy as it can be")
+                .defineInRange("most_cranes", 8, 1, 8);
+        PLACE_PRANKS = builder.comment("Whether spirits on a yorishiro play pranks, too. They never touch your things, and there are never more pranks because of them")
+                .define("pranks", true);
+        MIRROR_PRICE = builder.comment("How much a mirror wants for a copy. 1 is twice what the thing is worth. Below 0.6, copying starts to pay for itself")
+                .defineInRange("mirror_price", 1, 0.1, 100);
+        builder.comment("What spirits and their paper people can do. A sentence on an ema that is switched off does nothing").push("work");
+        for (var action : Parts.actions()) WORK.put(action.id(), builder.define(action.id(), true));
+        builder.pop();
+        builder.comment("Dear copies are cursed until their owner has beaten their own reflection").push("duel");
+        DUEL = builder.comment("When this is off, the curse goes away by itself after one day in Minecraft").define("fight", true);
+        DUEL_SCENE = builder.comment("Whether the reflection takes its time to climb out of the mirror").define("scene", true);
+        DUEL_STRENGTH = builder.comment("How strong the reflection is. 0.5 means half the health and half the damage").defineInRange("strength", 1, 0.25, 4);
+        builder.pop();
+        builder.pop();
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -101,6 +147,22 @@ public final class ServerConfig {
 
     public static ModConfigSpec.BooleanValue switchFor(Power power) {
         return POWERS.get(power);
+    }
+
+    public static boolean isDuelEnabled() {
+        return DUEL.get();
+    }
+
+    public static ModConfigSpec.BooleanValue duelSetting() {
+        return DUEL;
+    }
+
+    public static boolean hasDuelScene() {
+        return DUEL_SCENE.get();
+    }
+
+    public static float duelStrength() {
+        return DUEL_STRENGTH.get().floatValue();
     }
 
     /** Every number of a talent or call is multiplied by this. */
@@ -120,11 +182,71 @@ public final class ServerConfig {
         return UPGRADES.get(upgrade);
     }
 
+    public static boolean isMachineEnabled(String machine) {
+        return MACHINES.get(machine).get();
+    }
+
+    public static ModConfigSpec.BooleanValue switchForMachine(String machine) {
+        return MACHINES.get(machine);
+    }
+
+    public static float machineSpeed(String machine) {
+        return MACHINE_SPEEDS.get(machine).get().floatValue();
+    }
+
+    public static ModConfigSpec.ConfigValue<List<? extends String>> preferredMods() {
+        return PREFERRED_MODS;
+    }
+
+    public static boolean isPlaceEnabled() {
+        return PLACES.get();
+    }
+
+    public static ModConfigSpec.BooleanValue placeSwitch() {
+        return PLACES;
+    }
+
+    /** @param action such as {@code copy} */
+    public static boolean canWork(String action) {
+        var setting = WORK.get(action);
+        return setting == null || setting.get();
+    }
+
+    /** 1 is the usual price. */
+    public static double mirrorPrice() {
+        return MIRROR_PRICE.get();
+    }
+
+    public static ModConfigSpec.DoubleValue mirrorPriceSetting() {
+        return MIRROR_PRICE;
+    }
+
+    /** In blocks. */
+    public static int widestPlace() {
+        return WIDEST_PLACE.get();
+    }
+
+    public static int mostCranes() {
+        return MOST_CRANES.get();
+    }
+
+    public static ModConfigSpec.IntValue mostCranesSetting() {
+        return MOST_CRANES;
+    }
+
+    static boolean arePlacePranksEnabled() {
+        return PLACE_PRANKS.get();
+    }
+
+    public static ModConfigSpec.BooleanValue placePrankSwitch() {
+        return PLACE_PRANKS;
+    }
+
     public static ModConfigSpec.BooleanValue terrorSwitch() {
         return TERROR;
     }
 
-    static boolean isTerrorEnabled() {
+    public static boolean isTerrorEnabled() {
         return TERROR.get();
     }
 

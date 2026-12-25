@@ -85,7 +85,7 @@ final class PageLayout {
     /** The height of everything that mustn't be torn apart, from this element on. */
     private static int heightWithNext(List<Element> elements, int from) {
         int last = from;
-        while (elements.get(last).staysWithNext() && last + 1 < elements.size()) last++;
+        while (last + 1 < elements.size() && (elements.get(last).staysWithNext() || last > from && elements.get(last).isOnlySpace())) last++;
         int together = elements.subList(from, last + 1).stream().mapToInt(Element::height).sum();
         return together <= Paper.PAGE_HEIGHT ? together : elements.get(from).height();
     }

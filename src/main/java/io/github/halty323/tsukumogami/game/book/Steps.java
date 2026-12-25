@@ -94,7 +94,7 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
 
     @SubscribeEvent
     static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
-        if (!event.getAdvancement().id().getNamespace().equals(Tsukumogami.ID)) return;
+        if (!wanted().contains(event.getAdvancement().id().toString())) return;
         var player = event.getEntity();
         updateProgress(player);
         // Before the first morning, there's no book in which it could be written.
@@ -108,13 +108,21 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
         if (event.getEntity() instanceof ServerPlayer player) updateProgress(player);
     }
 
+    /** The advancements that the book is interested in. Any of them can open a chapter, also one from another mod or pack. */
+    private static Set<String> wanted() {
+        var wanted = new HashSet<String>();
+        for (var step : Step.values()) wanted.add(step.id());
+        for (var chapter : BookLoader.index().chapters()) chapter.unlockedBy().ifPresent(wanted::add);
+        return wanted;
+    }
+
     /** Players' games only know the advancements that they can see, so they get our own list. */
     public static void updateProgress(ServerPlayer player) {
         var before = player.getData(ModAttachments.BOOK_PROGRESS);
         var done = new HashSet<String>();
-        for (var step : Step.values()) {
-            var advancement = player.level().getServer().getAdvancements().get(Identifier.parse(step.id()));
-            if (advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone()) done.add(step.id());
+        for (var id : wanted()) {
+            var advancement = player.level().getServer().getAdvancements().get(Identifier.parse(id));
+            if (advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone()) done.add(id);
         }
         var after = before.withDone(done);
         if (!after.equals(before)) player.setData(ModAttachments.BOOK_PROGRESS, after);

@@ -61,12 +61,12 @@ final class BenchTest {
         return stack;
     }
 
-    private static CraftsmansBenchMenu bench(ServerPlayer player) {
+    static CraftsmansBenchMenu bench(ServerPlayer player) {
         return new CraftsmansBenchMenu(1, player.getInventory(),
                 ContainerLevelAccess.create(player.level(), player.blockPosition()));
     }
 
-    private static void put(CraftsmansBenchMenu bench, int slot, Item item, int count) {
+    static void put(CraftsmansBenchMenu bench, int slot, Item item, int count) {
         put(bench, slot, new ItemStack(item, count));
     }
 
@@ -74,7 +74,7 @@ final class BenchTest {
         bench.getSlot(slot).set(stack);
     }
 
-    private static ItemStack result(CraftsmansBenchMenu bench) {
+    static ItemStack result(CraftsmansBenchMenu bench) {
         return bench.getSlot(CraftsmansBenchMenu.RESULT).getItem();
     }
 

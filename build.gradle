@@ -76,6 +76,8 @@ repositories {
 dependencies {
     // Entity Culling 1.12.3 for NeoForge. Only its API is needed to build, and players don't need the mod.
     compileOnly 'maven.modrinth:entityculling:fmToN1Hw'
+    // Just Enough Items 32.5.0.18 for NeoForge, in the same way.
+    compileOnly 'maven.modrinth:jei:dxwMsmOi'
 
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'

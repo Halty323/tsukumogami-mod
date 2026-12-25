@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
@@ -63,6 +64,10 @@ public final class ModAttachments {
 
     /** Game time of the last hit. Not saved. */
     public static final Supplier<AttachmentType<Long>> LAST_HURT = ATTACHMENTS.register("last_hurt",
+            () -> AttachmentType.builder(() -> -1_000_000L).build());
+
+    /** Game time until which the echoes in cursed copies are quiet. Not saved. */
+    public static final Supplier<AttachmentType<Long>> ECHO_QUIET_UNTIL = ATTACHMENTS.register("echo_quiet_until",
             () -> AttachmentType.builder(() -> -1_000_000L).build());
 
     /** An arrow that a spirit has swept aside can't hit anyone any more. Not saved. */
@@ -100,6 +105,10 @@ public final class ModAttachments {
     /** On a monster that is only the reflection of another one. Saved, so that no leftover ever comes to life. */
     public static final Supplier<AttachmentType<Boolean>> IS_REFLECTION = ATTACHMENTS.register("is_reflection",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("is_reflection")).build());
+
+    /** On a monster that a lantern has called into its place. It breaks no blocks. */
+    public static final Supplier<AttachmentType<Boolean>> IS_LURED = ATTACHMENTS.register("is_lured",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("is_lured")).build());
 
     /** On a projectile that hit a dome of mirrors: how many times its damage it does now. Not saved. */
     public static final Supplier<AttachmentType<Float>> THROWN_BACK = ATTACHMENTS.register("thrown_back",
@@ -191,6 +200,14 @@ public final class ModAttachments {
                     .sync((holder, player) -> holder == player, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
                     .build());
 
+    /** Things that the player has learned, by ids such as {@code jewel_steel}. Some pages and buttons are only there for those who know. */
+    public static final Supplier<AttachmentType<Set<String>>> KNOWLEDGE = ATTACHMENTS.register("knowledge",
+            () -> AttachmentType.<Set<String>>builder(() -> Set.of())
+                    .serialize(Codec.STRING.listOf().<Set<String>>xmap(Set::copyOf, List::copyOf).fieldOf("knowledge"))
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(Set::copyOf, List::copyOf))
+                    .build());
+
     /** Where the player's book sends them. */
     public static final Supplier<AttachmentType<RuinWay>> RUIN_WAY = ATTACHMENTS.register("ruin_way",
             () -> AttachmentType.builder(() -> RuinWay.UNKNOWN)
@@ -237,6 +254,14 @@ public final class ModAttachments {
     /** Lines that will be said soon. Not saved. */
     public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
             () -> AttachmentType.<List<Speech.Pending>>builder(() -> new ArrayList<>()).build());
+
+    /** What the player's own spirits have said last. Not saved. */
+    public static final Supplier<AttachmentType<List<String>>> HEARD = ATTACHMENTS.register("heard",
+            () -> AttachmentType.<List<String>>builder(() -> new ArrayList<>()).build());
+
+    /** Whether the player has seen how their reflection climbs out of a mirror. */
+    public static final Supplier<AttachmentType<Boolean>> KNOWS_REFLECTION = ATTACHMENTS.register("knows_reflection",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("knows")).copyOnDeath().build());
 
     private ModAttachments() {}
 }

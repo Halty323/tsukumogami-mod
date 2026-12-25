@@ -1,8 +1,8 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all ten parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all thirteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
-import sys
+import json, pathlib, sys
 steps = {'start': []}
 part = 'start'
 def begin(name):
@@ -192,6 +192,68 @@ server('advancement grant Tester through tsukumogami:book'); do('wait 80', 'pres
 do('press Return', 'wait 30'); bookmark(1, '10-book-family'); bookmark(6, '10-book-recipes'); do('press Right', 'press Right', 'press Right', 'press Right'); shot('10-book-upgrades', 8)
 do('press Escape', 'wait 5'); server('tick freeze', 'clear Tester'); do('gametime 1000')
 
+# 11. The machines from the living book
+begin('11')
+def machine(name, x, y, z, data=''):
+    """Its front faces north."""
+    plan = json.load(open(pathlib.Path(__file__).parents[2] / 'src/main/resources/tsukumogami/book_machines.json'))[name]
+    row, middle = next((r, line.index('C')) for r, line in enumerate(plan['layers'][0]) if 'C' in line)
+    for up, layer in enumerate(plan['layers']):
+        for r, line in enumerate(layer):
+            for c, letter in enumerate(line):
+                if letter not in 'C.':
+                    block = plan['blocks'][letter]
+                    # The names are for the right half.
+                    if c > middle: block = block.replace('=east', '=west')
+                    server(f'setblock {x + middle - c} {y + up} {z + row - r} {block}')
+    server(f"setblock {x} {y} {z} {plan['core']}[facing=north]{data}")
+machine('tatara', 10, 100, 50, '{warmth:3600f,slots:{stacks:[{id:"minecraft:raw_iron",count:64},{},{},{},{},{},{},{},{},{id:"minecraft:charcoal",count:64}]}}')
+machine('pounder', 20, 100, 50, '{slots:{stacks:[{id:"minecraft:raw_iron",count:64}]}}')
+server('setblock 20 102 54 water', 'tick unfreeze', 'time set midnight'); stand_at(10.5, 101, 44.5, 0, 5); do('wait 60')
+shot('11-tatara', 20); server('time set noon'); stand_at(15.5, 101, 48.5, -60, 5); shot('11-pounder', 60)
+server('tick freeze'); do('gametime 1000')
+
+# 12. A room with a rope, plaques and working cranes, and a plaque's screen
+begin('12')
+server('fill 31 99 41 43 99 51 oak_planks', 'fill 31 100 41 43 103 41 spruce_planks', 'fill 31 100 42 31 103 51 spruce_planks')
+for x in (33, 36, 39):
+    server(f'setblock {x} 100 42 chest[facing=south,type=right] strict', f'setblock {x + 1} 100 42 chest[facing=south,type=left] strict')
+server('setblock 37 100 46 tsukumogami:yorishiro{rope:[I;32,100,42,42,103,50]}')
+do('wait 2', 'item block/37,100,46/0 5 broom broom 90')
+def plaque(x, z, sentence): server(f'setblock {x} 100 {z} tsukumogami:ema[facing=south]{{sentence:{sentence}}}')
+always = 'conditions:[{id:"always"}]'
+plaque(37, 47, '{action:{id:"sort"},target:{id:"everything"},' + always + '}')
+plaque(34, 43, '{action:{id:"leave"},target:{id:"everything"},' + always + '}')
+plaque(39, 43, '{action:{id:"bring"},target:{id:"these",fields:[["minecraft:bread","minecraft:string"]]},'
+       'conditions:[{id:"fewer",fields:[64]},{id:"rain"}]}')
+for i in range(18):
+    kind = ['cobblestone', 'iron_ingot', 'oak_log', 'redstone', 'bone', 'dirt'][i * 5 % 6]
+    server(f'item replace block {36 + i % 2} 100 42 container.{i} with {kind} 40')
+stand_at(40.5, 101, 50.5, 150, 18); server('tick unfreeze'); do('wait 32'); server('tick freeze'); shot('12-cranes', 5)
+do('open 39,100,43'); shot('12-plaque', 10); do('close', 'gametime 1000')
+
+# 13. Rain and paper people, what a copy costs, and a reflection on its way out of the mirror
+begin('13')
+def workplace(x, z, spirit, *more):
+    """Eleven blocks wide and long, open at the front, with a rope and a spirit in the middle."""
+    server(f'fill {x} 99 {z} {x + 10} 99 {z + 10} spruce_planks', f'fill {x} 100 {z} {x + 10} 103 {z} stripped_spruce_wood',
+           f'fill {x} 100 {z} {x} 103 {z + 10} stripped_spruce_wood', f'fill {x + 10} 100 {z} {x + 10} 103 {z + 10} stripped_spruce_wood')
+    server(f'setblock {x + 5} 100 {z + 3} tsukumogami:yorishiro{{rope:[I;{x + 1},99,{z + 1},{x + 9},103,{z + 9}]{",".join(["", *more])}}}')
+    do('wait 2', f'item block/{x + 5},100,{z + 3}/0 5 {spirit} {spirit} 90')
+workplace(2, 44, 'umbrella')
+server('fill 3 99 50 11 99 53 farmland[moisture=7]', 'fill 3 100 50 11 100 53 wheat[age=2]', 'setblock 3 100 46 chest[facing=south]',
+       'item replace block 3 100 46 container.0 with bricks 64', 'fill 9 100 45 11 102 45 stone')
+plaque(7, 48, '{action:{id:"rain"},target:{id:"every_plant"},' + always + '}')
+server('setblock 10 101 46 tsukumogami:ema[facing=west]{sentence:{action:{id:"place",fields:["3"]},target:{id:"these_blocks",fields:[["minecraft:bricks"]]},' + always + '}}')
+stand_at(7.5, 102, 56.5, 180, 20); server('tick unfreeze'); do('wait 70'); server('tick freeze'); shot('13-rain', 5)
+workplace(20, 24, 'mirror', 'mirror:{items:{"minecraft:bone":300d,"minecraft:string":96d},creatures:{"minecraft:zombie":3,"minecraft:spider":1}}')
+server('setblock 22 100 25 chest[facing=south]', 'item replace block 22 100 25 container.0 with diamond')
+plaque(22, 26, '{action:{id:"copy"},target:{id:"one_item",fields:[["minecraft:diamond"]]},' + always + '}')
+stand_at(25.5, 100, 29.6, 180, 32); server('tick unfreeze'); do('wait 25', 'open 22,100,26'); shot('13-copy', 25); do('close')
+server('gamemode survival Tester', 'item replace entity Tester weapon.mainhand with diamond_sword[tsukumogami:copy={state:"cursed",creatures:["minecraft:cow","minecraft:spider"]}]')
+do('wait 14', 'use', 'wait 25', 'mouse 489 457', 'click', 'wait 165'); shot('13-reflection', 0)
+server('setblock 25 100 27 air', 'tick freeze', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
+
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')
 server('kill @e[type=!player]', 'fill 4 100 9 16 104 9 stone_bricks', 'tick rate 20', 'tick unfreeze')
@@ -266,5 +328,5 @@ server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_f
 
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or list('123456789')
+chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13']
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

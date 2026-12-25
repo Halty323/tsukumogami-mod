@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tsukumogami:block/mortar"
+    },
+    "facing=east": {
+      "model": "tsukumogami:block/mortar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tsukumogami:block/mortar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tsukumogami:block/mortar",
+      "y": 270
+    }
+  }
+}

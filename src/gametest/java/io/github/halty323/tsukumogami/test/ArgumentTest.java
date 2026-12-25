@@ -10,6 +10,7 @@ import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.Mischief;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
+import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import java.util.HashSet;
@@ -42,7 +43,7 @@ final class ArgumentTest {
         for (int i = 0; i < 20; i++) {
             player.getData(ModAttachments.SPEECH).clear();
             helper.assertTrue(Mischief.run(player, MischiefKind.CONVERSATION, new Random(i)), "no argument");
-            var speakers = new HashSet<>(player.getData(ModAttachments.SPEECH).stream().map(line -> line.spirit().id()).toList());
+            var speakers = new HashSet<>(player.getData(ModAttachments.SPEECH).stream().map(Speech.Pending::speaker).toList());
             helper.assertTrue(speakers.size() >= 3, "only " + speakers.size() + " spoke");
         }
     }

@@ -2,9 +2,9 @@ package io.github.halty323.tsukumogami.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.halty323.tsukumogami.Tsukumogami;
-import io.github.halty323.tsukumogami.game.shrine.SeatBlockEntity;
+import io.github.halty323.tsukumogami.game.BlocksNearby;
+import io.github.halty323.tsukumogami.game.machine.BuildingSite;
 import io.github.halty323.tsukumogami.game.upgrade.Machines;
-import io.github.halty323.tsukumogami.game.upgrade.UpgradingCoreBlockEntity;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jspecify.annotations.Nullable;
 
-/** Shows what is still missing around an upgrading core to players who have dreamt of its machine. */
+/** Shows what is still missing around the core of a machine to players who know that machine. */
 @EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
 final class MachineOutline {
     private static final int DISTANCE = 12;
@@ -68,15 +68,14 @@ final class MachineOutline {
         var player = minecraft.player;
         var toBuild = new LinkedHashMap<BlockPos, BlockState>();
         var toRemove = new ArrayList<BlockPos>();
-        SeatBlockEntity.near(player, DISTANCE).forEach(seat -> {
-            if (seat instanceof UpgradingCoreBlockEntity core && core.isKnownTo(player)) look(minecraft, core, toBuild, toRemove);
-        });
+        BlocksNearby.of(BuildingSite.class, player.level(), player.blockPosition(), DISTANCE).filter(site -> site.isKnownTo(player))
+                .forEach(site -> look(minecraft, site, toBuild, toRemove));
         missing = toBuild;
         inTheWay = toRemove;
     }
 
-    private static void look(Minecraft minecraft, UpgradingCoreBlockEntity core, Map<BlockPos, BlockState> toBuild, List<BlockPos> toRemove) {
-        core.machine().forEach((pos, wanted) -> {
+    private static void look(Minecraft minecraft, BuildingSite site, Map<BlockPos, BlockState> toBuild, List<BlockPos> toRemove) {
+        site.machine().forEach((pos, wanted) -> {
             var there = minecraft.level.getBlockState(pos);
             if (Machines.fits(there, wanted)) return;
             if (there.canBeReplaced()) toBuild.put(pos, wanted);

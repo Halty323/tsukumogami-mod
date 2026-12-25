@@ -1,0 +1,20 @@
+{
+  "parent": "tsukumogami:yorishiro",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:old_mirror"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.won_back.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.won_back.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "order": 40,
+  "values": [
+    "#c:ingots",
+    "#c:nuggets",
+    "#c:gems",
+    "#c:dusts",
+    "#c:storage_blocks/copper",
+    "#c:storage_blocks/diamond",
+    "#c:storage_blocks/emerald",
+    "#c:storage_blocks/gold",
+    "#c:storage_blocks/iron",
+    "#c:storage_blocks/lapis",
+    "#c:storage_blocks/netherite",
+    "minecraft:netherite_scrap",
+    "minecraft:amethyst_shard",
+    "minecraft:flint",
+    "minecraft:echo_shard",
+    "tsukumogami:jewel_steel_lump",
+    "tsukumogami:jewel_steel_ingot"
+  ]
+}

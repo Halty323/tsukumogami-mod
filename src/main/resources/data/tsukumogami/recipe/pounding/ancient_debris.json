@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#c:ores/netherite_scrap",
+  "result": {
+    "id": "minecraft:netherite_scrap",
+    "count": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "L": "#tsukumogami:bellows_skin"
+  },
+  "pattern": [
+    "PPP",
+    "LLL",
+    "PPP"
+  ],
+  "result": {
+    "id": "tsukumogami:bellows",
+    "count": 2
+  }
+}

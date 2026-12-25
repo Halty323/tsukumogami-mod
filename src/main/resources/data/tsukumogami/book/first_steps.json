@@ -162,7 +162,7 @@
     {
       "type": "text",
       "title": "The way ahead",
-      "text": "1. Find a spirit.\n2. Build gear on a craftsman's bench.\n3. Ask the spirit for its wishes on a small shrine.\n4. Move it into the gear with a transfer shrine. Now it has a power.\n5. Use the gear, and it grows from Common to Legendary, one ritual at a time.\n6. Sleep beside it, and it shows you the machine that builds upgrades into it.",
+      "text": "1. Find a spirit.\n2. Build gear on a craftsman's bench.\n3. Ask the spirit for its wishes on a small shrine.\n4. Move it into the gear with a transfer shrine. Now it has a power.\n5. Use the gear, and it grows from Common to Legendary, one ritual at a time.\n6. Sleep beside it, and it shows you the machine that builds upgrades into it.\nBeside all that, a furnace for 8 things at once and a hammer that doubles your metals are waiting in the chapter \"Machines\".",
       "remarks": [
         {
           "text": "Six steps. You have ten fingers. It's possible.",
@@ -183,7 +183,7 @@
           ]
         },
         {
-          "text": "I wrote this page for you before I knew you. I'd write it more kindly now. But not shorter.",
+          "text": "I wrote this before I knew you. I'd be kinder now. But not shorter.",
           "friendship": [
             "friend",
             "family"

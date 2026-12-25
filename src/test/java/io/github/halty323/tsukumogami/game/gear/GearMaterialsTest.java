@@ -16,7 +16,7 @@ class GearMaterialsTest {
 
     @Test void everyPlaceHasItsMaterialsInTheOrderOfTheFile() {
         for (var type : List.of(PICKAXE, HELMET)) {
-            assertEquals(List.of("copper", "iron", "gold", "diamond"), fitting(PartSlot.MAIN, type));
+            assertEquals(List.of("copper", "iron", "gold", "diamond", "jewel_steel"), fitting(PartSlot.MAIN, type));
             assertEquals(List.of("string", "leather", "vine"), fitting(PartSlot.BINDING, type));
         }
         assertEquals(List.of("wood", "bamboo", "bone"), fitting(PartSlot.SECOND, SWORD));

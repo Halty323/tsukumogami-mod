@@ -9,8 +9,8 @@ import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.machine.BuildingSite;
 import io.github.halty323.tsukumogami.game.shrine.SeatBlockEntity;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,7 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,7 +38,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /** Holds the gear that gets an upgrade, and knows which machine has to stand around it. */
-public final class UpgradingCoreBlockEntity extends SeatBlockEntity {
+public final class UpgradingCoreBlockEntity extends SeatBlockEntity implements BuildingSite {
     private static final String SPIRIT = "spirit";
     private static final String UPGRADE = "upgrade";
     private static final String DONE_AT = "done_at";
@@ -67,7 +66,8 @@ public final class UpgradingCoreBlockEntity extends SeatBlockEntity {
         super(UpgradeItems.UPGRADING_CORE_ENTITY.get(), pos, state);
     }
 
-    /** What belongs around this core, from the ground up. Empty until the first gear lies on it. */
+    /** Empty until the first gear lies on it. */
+    @Override
     public Map<BlockPos, BlockState> machine() {
         if (spirit == null) return Map.of();
         var facingNow = getBlockState().getValue(UpgradingCore.FACING);
@@ -78,25 +78,12 @@ public final class UpgradingCoreBlockEntity extends SeatBlockEntity {
         return machine;
     }
 
-    public boolean isComplete() {
-        return spirit != null && level != null && missingAt().isEmpty();
-    }
-
-    /** How many of which blocks don't stand here yet. */
-    public Map<Block, Integer> missing() {
-        return Machines.count(missingAt().stream().map(machine()::get).toList());
-    }
-
-    private List<BlockPos> missingAt() {
-        return machine().entrySet().stream().filter(block -> !Machines.fits(level.getBlockState(block.getKey()), block.getValue()))
-                .map(Map.Entry::getKey).toList();
-    }
-
     public boolean isFor(UUID spirit) {
         return spirit.equals(this.spirit);
     }
 
     /** Whether the player has dreamt of the machine that belongs here. */
+    @Override
     public boolean isKnownTo(Player player) {
         return spirit != null && player.getData(ModAttachments.NOTES).page(spirit).filter(Page::machineKnown).isPresent();
     }
@@ -273,14 +260,6 @@ public final class UpgradingCoreBlockEntity extends SeatBlockEntity {
         }
         if (mayBuild && !isComplete()) player.sendSystemMessage(whatIsMissing().withStyle(ChatFormatting.GRAY));
         if (!item().isEmpty() && player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, takeItem());
-    }
-
-    private MutableComponent whatIsMissing() {
-        var list = missing().entrySet().stream()
-                .map(block -> (Component) Component.translatable("tsukumogami.machine.blocks", block.getValue(), block.getKey().getName())).toList();
-        var text = Component.translatable("tsukumogami.machine.missing", ComponentUtils.formatList(list, Component.literal(", ")));
-        boolean inTheWay = missingAt().stream().anyMatch(pos -> !level.getBlockState(pos).canBeReplaced());
-        return inTheWay ? text.append(" ").append(Component.translatable("tsukumogami.machine.in_the_way")) : text;
     }
 
     @Override

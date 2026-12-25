@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "F": "minecraft:flint"
+  },
+  "pattern": [
+    "C C",
+    "CFC",
+    "CCC"
+  ],
+  "result": {
+    "id": "tsukumogami:mortar"
+  }
+}

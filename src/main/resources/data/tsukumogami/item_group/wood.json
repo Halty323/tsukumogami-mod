@@ -1,0 +1,26 @@
+{
+  "order": 80,
+  "values": [
+    "#minecraft:logs",
+    "#minecraft:planks",
+    "#c:stripped_logs",
+    "#c:stripped_woods",
+    "#minecraft:bamboo_blocks",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_fences",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_trapdoors",
+    "#c:fence_gates/wooden",
+    "#minecraft:signs",
+    "#minecraft:hanging_signs",
+    "#minecraft:boats",
+    "#minecraft:chest_boats",
+    "#c:rods/wooden",
+    "#c:chests/wooden",
+    "#c:barrels/wooden",
+    "minecraft:ladder",
+    "minecraft:crafting_table",
+    "minecraft:bowl"
+  ]
+}

@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
+import java.util.stream.IntStream;
 
 /** Every style and colour there is, for each item and for the faces they share. */
 public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) {
@@ -24,8 +25,13 @@ public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) 
         public static final Offset ZERO = new Offset(0, 0);
     }
 
-    /** @param perBody whether each style has one picture for each body style, because it has to fit the shape */
-    public record Options(List<String> styles, List<Integer> colors, boolean perBody) {
+    /**
+     * @param perBody whether each style has one picture for each body style, because it has to fit the shape
+     * @param grains  how many pictures with waves there are of each style, for metals that have a grain
+     */
+    public record Options(List<String> styles, List<Integer> colors, boolean perBody, int grains) {
+        private static final String GRAIN = "_waves";
+
         public Options {
             if (styles.isEmpty() || colors.isEmpty()) {
                 throw new IllegalArgumentException("A layer needs at least one style and one color");
@@ -36,6 +42,7 @@ public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) 
         public List<String> pictures(List<String> bodyStyles) {
             return styles.stream()
                     .filter(style -> !style.equals(NONE))
+                    .flatMap(style -> IntStream.rangeClosed(0, grains).mapToObj(grain -> grained(style, grain)))
                     .flatMap(style -> perBody
                             ? bodyStyles.stream().map(body -> picture(style, body))
                             : List.of(style).stream())
@@ -48,7 +55,16 @@ public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) 
 
         private Look.Part known(Look.Part chosen) {
             if (chosen == null) return new Look.Part(styles.getFirst(), colors.getFirst());
-            return styles.contains(chosen.style()) ? chosen : new Look.Part(styles.getFirst(), chosen.color());
+            int grain = chosen.style().indexOf(GRAIN);
+            var plain = grain < 0 ? chosen.style() : chosen.style().substring(0, grain);
+            if (!styles.contains(plain)) return new Look.Part(styles.getFirst(), chosen.color());
+            boolean exists = grain < 0 || IntStream.rangeClosed(1, grains).anyMatch(number -> grained(plain, number).equals(chosen.style()));
+            return exists ? chosen : new Look.Part(plain, chosen.color());
+        }
+
+        /** @param number 0 for the plain picture */
+        private static String grained(String style, int number) {
+            return number == 0 ? style : style + GRAIN + number;
         }
 
         private Look.Part random(RandomGenerator rng) {
@@ -65,8 +81,11 @@ public record LookBook(Map<BodyType, Item> items, Map<LookLayer, Options> face) 
         return random(items.get(type).body(), rng);
     }
 
-    public String randomStyle(BodyType type, LookLayer layer, RandomGenerator rng) {
-        return items.get(type).body().get(layer).random(rng).style();
+    /** @param grained whether it should have waves, if there are pictures with waves of this layer */
+    public String randomStyle(BodyType type, LookLayer layer, boolean grained, RandomGenerator rng) {
+        var options = items.get(type).body().get(layer);
+        var style = options.random(rng).style();
+        return grained && options.grains() > 0 ? Options.grained(style, 1 + rng.nextInt(options.grains())) : style;
     }
 
     public Look randomFace(RandomGenerator rng) {

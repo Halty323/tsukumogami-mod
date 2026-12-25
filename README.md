@@ -10,17 +10,19 @@ Milestone 3, "Rarities, rituals and upgrades", lets your gear grow from Common t
 
 Milestone 4, "Spirit powers, ruins and duets", has six kinds of spirits with strong powers that come when you call them. You find them in abandoned farmhouses. The notebook became a living book, and spirits become friends or rivals.
 
+Milestone 5, "Spirit machines", has a big furnace and a pounder for everybody. Spirits take a seat in your base: they sort your chests, run farms and copy your diamonds. What the mirror copies is cursed, until you beat your own reflection.
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.9.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.10.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world and look for an abandoned farmhouse. After your first night, the old notebook lies in your things. Its first page shows the way.
 5. To try things without searching, allow commands and run `/tsukumogami give lantern`. The six old things are also in the creative inventory under "Tools & Utilities". For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
 
 ## Works with
 
-These were checked together with version 0.6.0 on Minecraft 26.4.1. Version 0.9.0 has not been checked with them yet. The checks ran without a graphics card, so they say little about speed.
+These were checked together with version 0.6.0 on Minecraft 26.4.1. Versions 0.9.0 and 0.10.0 have not been checked with them yet. The checks ran without a graphics card, so they say little about speed.
 
 | Mod or shader pack | Version | Result | Checked |
 | --- | --- | --- | --- |
@@ -43,6 +45,16 @@ To lift that limit at your own risk, replace the line `dependencyOverrides = {}`
 ```toml
 dependencyOverrides = {immediatelyfast = ["-minecraft"], distanthorizons = ["-minecraft"]}
 ```
+
+The machines were tried together with these tech and magic mods, all for Minecraft 26.4:
+
+| Mod | Version | What was tried | Checked |
+| --- | --- | --- | --- |
+| Applied Energistics 2 | 26.4.1-alpha | Its buses fill and empty the tatara and the pounder. The pounder makes its certus quartz dust | 2026-12-23 |
+| Occultism | 1.272.1 | The pounder makes its silver dust, the dust smelts into its ingot, and its chalk takes our gold dust. Its library magicparticleslib 1.11.2 has a shader that doesn't compile on Minecraft 26.4.1, so the game only starts with a repaired copy | 2026-12-23 |
+| JEI | 32.5.0.18 | Shows what the pounder does | 2026-12-23 |
+
+Dusts, raw metals and ores have the names that all mods share, such as `c:dusts/iron`. So the metals of other mods work in the pounder without any setup.
 
 ## Build gear
 
@@ -208,6 +220,49 @@ The same upgrade again makes it stronger. Upgrades rest while no spirit is awake
 
 Sneak to break only one block with a spring hammer, saw or drill. The recipes appear in the recipe book.
 
+## Two big machines
+
+The chapter "Machines" in the living book shows how to build them. Put the core down, and you see where each block goes. Hold "use" on it with an empty hand to build with the blocks you carry. For hoppers and pipes, the core is the whole machine.
+
+| Machine | What it does | How fast |
+| --- | --- | --- |
+| Tatara, a clay furnace with bellows | Everything a furnace can smelt, 8 things at once. Charcoal lasts twice as long | As fast as 16 furnaces. After three minutes it's hot and twice as fast. Jump on the bellows for another twice as fast |
+| Pounder, a hammer that water lifts | Two dusts from each raw metal, and twice as much from ores that you dug with Silk Touch. Also gravel, sand, bone meal, flour and more | 8 things every two seconds |
+
+While a tatara is as hot as it gets, 1 iron dust in 64 becomes a lump of jewel steel. Four lumps make an ingot, a metal for gear that's better than diamond. There's also a sure way to make it, but nobody alive knows it. Until there is somebody who does, only `/tsukumogami knowledge jewel_steel` teaches it.
+
+## Spirits at work
+
+On a **yorishiro**, a spirit works while you do something else. Work makes it as happy as being carried. A **shimenawa**, the rope, says how far its place goes: up to 48 blocks in each direction and 24 up. An **ema** is a plaque with a sentence on it. You choose the words: what to do, with which things, and when. Every combination that the screen offers works.
+
+| Spirit | What it can do |
+| --- | --- |
+| Every spirit | Its paper cranes bring things to a chest or a machine and take them away. Its paper people break, place and use blocks |
+| Broom | Gives each item its own chest, and sweeps up what lies around |
+| Lantern | Lures monsters that you've met, and its paper fox hunts them |
+| Umbrella | Lets it rain, so that plants grow 3 to 6 times as fast, and harvests what's ripe |
+| Lute | Makes furnaces, brewing stands, the tatara and the pounder run 1.5 to 3 times as fast, and raises animals |
+| Sandals | Send things to the second sandal, on a yorishiro anywhere else, also in another dimension. Hold the pair, sneak and use it on a yorishiro to leave the second one there |
+| Mirror | Copies things, for a price |
+
+Up to 3 spirits share a place, each on its own yorishiro inside the same rope. They still play pranks there, but only funny ones, and they never touch your things.
+
+Everything in a place happens in the name of the player who seated the first spirit. On land that a mod or the spawn protection keeps this player from using, spirits don't open chests, and paper people don't touch blocks.
+
+### Copies and the reflection
+
+A copy costs twice what the thing is worth, paid with other things, and at most half of it with one kind of thing. Dear things also want creatures that die inside the rope.
+
+| Worth as much as | Different kinds of creatures | What comes out |
+| --- | --- | --- |
+| Stone, wood, coal, iron | none | An ordinary thing |
+| Gold, emerald | 1 | The same, but 1 in 4 grows legs and runs away |
+| Diamond | 3 | Cursed |
+| Netherite ingot | 5 | Cursed |
+| Elytra, nether star | 7, from at least 2 dimensions | Cursed |
+
+A cursed sword works, but something in it repeats what your spirits say. Cursed things that stack wait behind the glass. To lift a curse for good, use the thing on the mirror and beat your own reflection. The dearer the thing, the harder the fight. If you lose, nobody dies, nothing is lost, and you can try again.
+
 ## Keys
 
 You can change them under Controls, in the group "Tsukumogami".
@@ -237,7 +292,9 @@ All of them need operator rights, or a world with commands allowed.
 | `/tsukumogami duet` | Starts a duet, even if they still rest. |
 | `/tsukumogami friendship <stranger\|tolerated\|companion\|friend\|family>` | Sets how much the living book likes you. |
 | `/tsukumogami dream` | Shows you the dream of its upgrading machine now. |
+| `/tsukumogami knowledge <lucky_jewel_steel\|jewel_steel>` | Teaches you what you usually find out by luck, or not at all yet. |
 | `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter\|stare>` | Makes it happen now. A conversation and a stare need two spirits. |
+| `/tsukumogami trigger <round\|head\|procession\|rhythm\|nose\|reading>` | A prank of a spirit on a yorishiro. It has to sit within 24 blocks, with a rope around it. |
 
 Nothing happens while you are in danger or have a container open, and that includes `trigger`.
 
@@ -247,7 +304,13 @@ The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or s
 
 `powers` turns off what spirits do for the player, one switch for each kind of spirit, one for calls, one for duets, and some for smaller things such as glowing ores. `strength` makes all talents and calls weaker or stronger, from a quarter to twice as strong. `upgrades` turns off single upgrades. They stay in the gear, but do nothing.
 
-`terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off.
+`machines` is for everything from milestone 5:
+
+- `tatara` and `pounder` can be switched off or made faster. What is inside them stays.
+- `preferred_mods` says whose dust comes out of the pounder when more than one mod has it.
+- `places` has the size of a rope, the number of cranes, the pranks and the price of copies. Under `work`, every action on an ema has its own switch, and under `duel`, you can skip the cutscene, make the reflection weaker, or do without the fight. Then a curse goes away after one day.
+
+`terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off. The same switch is for the creatures that you sometimes see at the edge of your view while you carry a cursed copy.
 
 ## Replace the stand-ins
 
@@ -266,10 +329,14 @@ Every picture and every line in this list was generated and only fills the gap u
 | Pictures of upgrades, gears and springs | `assets/tsukumogami/textures/item` |
 | Pictures of the upgrading core and tofu | `assets/tsukumogami/textures/block` |
 | Pages, covers and eye of the living book, tea cup, flying light | `assets/tsukumogami/textures/gui` |
+| Pictures of the machines, the yorishiro and the ema | `assets/tsukumogami/textures/block` |
+| Paper cranes, people and fox, rope, and everything about the reflection | `assets/tsukumogami/textures/entity` |
+| Small pictures on the ema | `assets/tsukumogami/textures/gui/sprites/plaque` |
+| Mirror writing | `assets/tsukumogami/textures/font/mirrored.png` |
 | Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.10` in `assets/tsukumogami/lang/en_us.json`. This file can't hold a `stand_in` entry |
 | Spirit names | `tsukumogami/spirit_names.json`, a list for each kind of spirit |
 
-The scripts in `tools/textures` drew the pictures of milestones 3 and 4. Paint over the pictures, and don't run the scripts again.
+The scripts in `tools/textures` drew the pictures of milestones 3 to 5. Paint over the pictures, and don't run the scripts again.
 
 A spirit line looks like this:
 
@@ -294,6 +361,19 @@ A spirit line looks like this:
   - `found`: the first words after somebody has taken it out of a ruin.
   - `score`: ahead of a rival. `{score}` becomes something like "12 to 9", and `{name}` is the rival.
   - `went_out`: only for lanterns, near an old well.
+
+  These came with milestone 5. All but the first two are for a spirit that sits on a yorishiro, or for the fight with the reflection:
+  - `tatara` and `pounder`: next to such a machine.
+  - `at_work`: now and then while it works.
+  - `with_friend`: about a friend in the same place, `{name}`.
+  - `with_rival`: ahead of a rival in the same place, with `{score}` and `{name}`, and `rematch`: what the rival says to that. There, `{name}` is the one ahead.
+  - `room_done`, `room_messy`: after its cranes have tidied a messy room, and after somebody has thrown everything into a tidy chest.
+  - `room_full`: when nothing fits into the chests anymore. `{item}` takes up the most room.
+  - `replaced`: after `{name}` took its seat.
+  - `counted`: from a spirit that counts everything. Its cranes have carried `{count}` things.
+  - `reads_aloud`: a prank. You have `{count}` of `{item}`, and it's embarrassing.
+  - `trick`: after another prank there.
+  - `two_of_you`, `duel_won`, `duel_lost`: from a spirit that you carry, during and after the fight.
 
   These are only for the living book:
   - `book_arrives`: on the first morning, when it lies in the player's things.
@@ -349,7 +429,7 @@ The uncanny frame shows for six seconds when a spirit says a cryptic line or his
 
 Item sheets are in `spirit/lantern`, `spirit/broom`, `spirit/pickaxe` and so on. All items share the faces in `spirit/face`. Draw faces where they fit the lantern. `move_face` shifts them for the other items, in pixels to the right and down.
 
-To add a style, put its sheet in the layer's folder and add its name in `assets/tsukumogami/spirit_looks.json`. Colours are in the same file. A layer with `one_picture_per_body` needs one sheet for each body style, such as `bands_round.png` and `bands_tall.png`. The style `none` draws nothing. `./gradlew build` tells you if a sheet is missing or has the wrong size.
+To add a style, put its sheet in the layer's folder and add its name in `assets/tsukumogami/spirit_looks.json`. Colours are in the same file. A layer with `grains` has more sheets for metals that are `grained` in `tsukumogami/gear_materials.json`, such as jewel steel: `<style>_waves1.png` and so on, one of them at random for each blade. A layer with `one_picture_per_body` needs one sheet for each body style, such as `bands_round.png` and `bands_tall.png`. The style `none` draws nothing. `./gradlew build` tells you if a sheet is missing or has the wrong size.
 
 ### Worn armor
 
@@ -383,6 +463,8 @@ Each file in `data/tsukumogami/book` is one chapter:
 - `{key.tsukumogami.call}` in a text becomes the key that the player has set for it. A text that is too long goes on to the next page by itself.
 - `recipes` shows up to three recipes by their ids.
 - `live` pages are different for each player. `about` is `compass`, `spirits`, `pairs`, `duets`, `rituals`, `machines`, `writings` or `blank`.
+- `machine` shows a machine from `tsukumogami/book_machines.json` that turns when you drag it, with `machine` as its name.
+- `needs` is something that the player has to know first, such as `jewel_steel`. Without it, the page isn't there. `picture` on a `text` page draws something beside it. So far there's only `hole`, for a page that somebody has torn out.
 - `remarks` are what the book thinks about the page. `mood` and `friendship` are lists that say when. Help belongs into `text`, never into remarks, so that nobody misses it.
 
 A file in `data/tsukumogami/writings` is one thing that players can find: `kind` is `letter`, `diary` or `drawing`, and players find those with a low `order` first. A drawing names its `picture`, 120×80 pixels.
@@ -415,6 +497,28 @@ What the upgrading machines look like is in `src/main/resources/tsukumogami/mach
 
 When you add a theme, a shape or a block, only the spirits that now prefer it get another machine. All others keep theirs. When you remove one, the spirits that had it take another. Then their finished machines have to be rebuilt, but no gear or upgrade is lost. `./gradlew build` tells you if something is wrong with the file.
 
+The two machines from the book are in `book_machines.json` in the same folder, written the same way. `core` is the block with the menu, and `blocks` says what each letter is. The code needs the bellows, the beam and the trough, but you can move them and change everything around them.
+
+## Change what spirits do with things
+
+These are data files in `data/tsukumogami`, so a data pack can change them, too. After changing them, `/reload` is enough.
+
+| What | Where |
+| --- | --- |
+| What the pounder makes | `recipe/pounding`. Metals don't need a file: whatever is in `c:raw_materials/<metal>`, `c:ores/<metal>` or `c:ingots/<metal>` becomes `c:dusts/<metal>`, if a mod has that dust |
+| Groups on the ema, such as "all ores" | `item_group`, one file for each. `values` are items and tags, `order` is its place in the list, and its name is `tsukumogami.group.<name>` in the language file |
+| What things are worth to the mirror | `item_values`. Write down only what has no recipe. Everything else costs what its cheapest recipe needs |
+| What the mirror never copies | tag `item/never_copied` |
+| Where creatures come from | tags `entity_type/from_nether` and `from_end`. All others count as the Overworld |
+| Who never comes to a lantern, and which animals a lute raises | tags `entity_type/never_lured` and `raised` |
+| What likes rain, what an umbrella harvests, and which machines keep the beat | tags `block/likes_rain`, `harvested` and `keeps_the_beat` |
+| Which blocks a broom sorts into | tag `block/sorted` |
+| What is embarrassing | tag `item/embarrassing` |
+
+`minecraft/recipe/repair_item.json` replaces Minecraft's recipe that makes one tool out of two worn ones. Ours does the same, but refuses cursed copies.
+
+To add an action for the ema, add it to `SpiritWork` in `core/machine` with the kind of spirit it needs, where its plaque may hang and which targets fit. The screen, the switch in the settings and the tests pick it up by themselves. Then write its two texts `tsukumogami.plaque.action.<name>` and let it do something in a class such as `game/machine/LuteWork.java`.
+
 ## Add an upgrade
 
 1. Add it to `core/Upgrade.java`, with the gear it fits and its number for each level. The game then makes the item, its place in the creative inventory and its switch in the settings by itself.
@@ -443,7 +547,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 
 ### Check it with other mods
 
-This builds a test scene in the real game, takes the same 31 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
+This builds a test scene in the real game, takes the same 51 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
 
 1. Set `COMPAT_HOME` to an empty folder, and install the NeoForge client into its `client` folder: `java -jar neoforge-26.4.1.5-beta-installer.jar --installClient $COMPAT_HOME/client`. The installer wants a `launcher_profiles.json` there with `{"profiles":{}}`.
 2. Run `python3 tools/compat/fetch.py`, then `curl --parallel --create-dirs -K /tmp/fetch.cfg`. This downloads the rest of the game.
@@ -452,6 +556,6 @@ This builds a test scene in the real game, takes the same 31 pictures with any s
 5. Take the reference pictures with `python3 tools/compat/run.py reference pictures.scene`, then the others, for example with `python3 tools/compat/run.py sodium pictures.scene --mods sodium.jar`.
 6. `python3 tools/compat/compare.py reference sodium` shows how much each picture differs. Dropped items and particles always differ a little.
 
-Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
+Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `gui 3` changes the size of the interface, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. To join with two clients, start `run.py` twice and give the second one another name with `--player Guest`. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
 
 `scene.py speed` compares the frame times of our gear with Minecraft's iron gear. `scene.py world` builds a world to walk through on a computer with a graphics card.

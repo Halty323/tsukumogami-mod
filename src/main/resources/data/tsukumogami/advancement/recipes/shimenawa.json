@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_stand": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tsukumogami:yorishiro"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "tsukumogami:shimenawa"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_the_stand"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tsukumogami:shimenawa"
+    ]
+  }
+}

@@ -55,6 +55,20 @@ final class GameTests {
         WritingTest.addTo(TESTS);
         BondsTest.addTo(TESTS);
         DuetGameTest.addTo(TESTS);
+        BookMachineTest.addTo(TESTS);
+        TataraTest.addTo(TESTS);
+        SteelTest.addTo(TESTS);
+        PounderTest.addTo(TESTS);
+        PlaceTest.addTo(TESTS);
+        EmaTest.addTo(TESTS);
+        CraneTest.addTo(TESTS);
+        MachinePrankTest.addTo(TESTS);
+        PaperPeopleTest.addTo(TESTS);
+        LanternUmbrellaTest.addTo(TESTS);
+        LuteSandalsTest.addTo(TESTS);
+        MirrorTest.addTo(TESTS);
+        CopyTest.addTo(TESTS);
+        ReflectionDuelTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

@@ -1,0 +1,217 @@
+{
+  "stand_in": true,
+  "order": 9,
+  "title": "Machines",
+  "icon": "tsukumogami:tatara",
+  "pages": [
+    {
+      "type": "text",
+      "title": "Big machines",
+      "text": "A furnace smelts one thing at a time. These machines do the work of dozens, and you can build them in your first days. They have no spirit, so nobody gets offended.\n1. Craft the core and put it down. Its front looks at you.\n2. You see where each block goes.\n3. Hold {key.use} on the core with an empty hand to build with the blocks you carry.\nFor hoppers and pipes, the core is the whole machine. The top and the sides take things in. The bottom lets the results out.",
+      "remarks": [
+        {
+          "text": "Bigger isn't better. Look at me. I'm pocket-sized and unbearable.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "No spirit in it. I knocked. Nobody home. It was a bit sad.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "machine",
+      "machine": "tatara",
+      "text": "A long tub of clay, open at the top, with bellows at both ends.",
+      "remarks": [
+        {
+          "text": "They used to feed one for three days and nights. You'll last ten minutes.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "I stood next to one once. Only once. See page three. It's brown.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:tatara",
+        "tsukumogami:bellows",
+        "tsukumogami:packed_mud"
+      ],
+      "text": "Mud and wheat make packed mud, and packed mud makes the bricks.",
+      "remarks": [
+        {
+          "text": "Mud, wheat, patience. You have two of those.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Mind the clay. Not on my pages. Oh, never mind. It suits me.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Using the tatara",
+      "text": "Work: everything a furnace can smelt, 8 things at once. Cold, that's 96 a minute, as much as 16 furnaces.\nFuel: as much per thing as in a furnace. Charcoal lasts twice as long.\n1. Let it run. After three minutes it's hot, and twice as fast. It cools down slowly.\n2. Jump on the bellows. Each jump makes it twice as fast for 5 more seconds, up to 30.\n3. A redstone pulse works the bellows, too. So does anything that lands on them.",
+      "remarks": [
+        {
+          "text": "Yes, \"anything\" means a chicken. No, I won't explain how I know.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Jump, if you like. I'll count. I won't laugh. I'll laugh a little.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "needs": "lucky_jewel_steel",
+      "title": "Jewel steel",
+      "text": "While a tatara is as hot as it gets, 1 iron dust in 64 becomes a lump of jewel steel instead of an ingot. Four lumps make an ingot.\nIt's a metal for heads and plates of gear. It's better than diamond, and no two blades have the same waves.\nThat was luck. Somebody once knew how to do this on purpose. Nobody alive does.",
+      "picture": "hole",
+      "remarks": [
+        {
+          "text": "Don't look at me. I didn't tear that out.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "There was something here. That's all I remember. It bothers me.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "needs": "jewel_steel",
+      "title": "Jewel steel on purpose",
+      "text": "1. Put 16 iron dust and 16 charcoal into a finished tatara.\n2. Press the button with the ingot, in the upper right corner of its menu.\n3. Wait two minutes. Everything else in the tatara waits, too.\nYou get one ingot. It never fails.",
+      "remarks": [
+        {
+          "text": "So that's what stood there.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "So that's what stood there. Who told you? ...No. Don't tell me.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "machine",
+      "machine": "pounder",
+      "text": "A hammer on a beam. Water fills the trough, the beam tips, and the hammer falls.",
+      "remarks": [
+        {
+          "text": "It works all day and never says a word. I could learn from it. I won't.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "That sound puts me to sleep. Thump. Thump. Don't tell anybody.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "recipes",
+      "recipes": [
+        "tsukumogami:mortar",
+        "tsukumogami:pounder_beam",
+        "tsukumogami:pounder_trough"
+      ],
+      "text": "",
+      "remarks": [
+        {
+          "text": "A stone, a log and a box. Even you can't lose those.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "My first owner had one of these. He ground tea with it. And once a thumb.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Using the pounder",
+      "text": "Water: it has to run into the trough, from above or from the side. One bucket on top of the trough is enough, for ever.\nRaw metals: 2 dust each, and each dust smelts to an ingot.\nOres: with Silk Touch, they give twice of what you would dig out of them.\nStone: becomes gravel, and gravel becomes sand and sometimes flint.\nOther things: bones, blaze rods, sugar cane, wool, glowstone, quartz, sandstone and wheat. Three flour make mochi.\nIt pounds 8 things every two seconds. Metals of other mods work, too.",
+      "remarks": [
+        {
+          "text": "Mochi. Chew it properly. I've seen things.",
+          "friendship": [
+            "stranger",
+            "tolerated"
+          ]
+        },
+        {
+          "text": "Bring me near the mochi. I can't eat. I can remember.",
+          "friendship": [
+            "companion",
+            "friend",
+            "family"
+          ]
+        }
+      ]
+    }
+  ]
+}

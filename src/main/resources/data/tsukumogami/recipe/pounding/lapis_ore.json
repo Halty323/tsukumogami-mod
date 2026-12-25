@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#c:ores/lapis",
+  "result": {
+    "id": "minecraft:lapis_lazuli",
+    "count": 13
+  }
+}

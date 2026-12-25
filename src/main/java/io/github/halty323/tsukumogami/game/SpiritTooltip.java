@@ -1,5 +1,6 @@
 package io.github.halty323.tsukumogami.game;
 
+import io.github.halty323.tsukumogami.core.JewelSteel;
 import io.github.halty323.tsukumogami.core.MoodLevel;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.Wishes;
@@ -41,8 +42,19 @@ public final class SpiritTooltip {
     public static void addWishes(ItemStack stack, Consumer<Component> lines) {
         SpiritItems.spiritOf(stack).ifPresent(spirit -> {
             for (int number = 1; number <= spirit.wishesKnown(); number++) lines.accept(wish(spirit, number).withStyle(ChatFormatting.GRAY));
-            if (spirit.wishesKnown() == Wishes.COUNT) lines.accept(hatedMetal(spirit));
+            if (spirit.wishesKnown() < Wishes.COUNT) return;
+            lines.accept(hatedMetal(spirit));
+            // Until somebody has built something from it, nobody has heard of it.
+            var steel = JewelSteel.feelingOf(spirit.id());
+            if (steel == JewelSteel.Feeling.NONE || !isMadeOfJewelSteel(stack)) return;
+            lines.accept(Component.translatable(steel == JewelSteel.Feeling.LOVES ? "tsukumogami.wish.loves_too" : "tsukumogami.wish.hates_too",
+                    Component.translatable("tsukumogami.material.jewel_steel")).withStyle(ChatFormatting.GRAY));
         });
+    }
+
+    private static boolean isMadeOfJewelSteel(ItemStack stack) {
+        var parts = stack.get(ModComponents.GEAR_PARTS.get());
+        return parts != null && parts.main().equals(JewelSteel.ID);
     }
 
     /** Says plainly what the spirit wants. */

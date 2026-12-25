@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.client.book;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.client.MachinePicture;
 import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.BookIndex;
 import io.github.halty323.tsukumogami.core.BookPage;
@@ -80,8 +81,11 @@ final class Pages {
         var writer = new Writer(font);
         switch (page) {
             case BookPage.Text text -> {
+                if (text.needs().filter(needed -> !player.getData(ModAttachments.KNOWLEDGE).contains(needed)).isPresent()) return;
                 text.title().ifPresent(title -> writer.title(Component.literal(title)));
                 writer.paragraphs(text.text());
+                text.picture().ifPresent(picture -> writer.add(new Pictures.Drawing(Tsukumogami.id("textures/gui/book/" + picture + ".png"),
+                        text.title().orElse(picture))));
             }
             case BookPage.Recipes about -> {
                 writer.paragraphs(about.text());
@@ -92,6 +96,13 @@ final class Pages {
                     section(key, page, PageLayout.Start.ON_THE_LEFT, writer);
                     return;
                 }
+            }
+            case BookPage.Machine machine -> {
+                writer.title(MachinePicture.nameOf(machine.machine()));
+                addMachine(writer, new Pictures.Machine(view -> view.show(machine.machine()), leftHeight - HEADER), MachineList.of(player, machine.machine()));
+                writer.paragraphs(machine.text());
+                section(key, page, PageLayout.Start.ON_THE_LEFT, writer);
+                return;
             }
             case BookPage.Live live -> {
                 if (addLive(key, live, writer)) return;
@@ -207,15 +218,19 @@ final class Pages {
         machine.title(nameOf(note));
         machine.text(Component.translatable("tsukumogami.notes.machine"), Paper.PALE_INK);
         if (note.machineKnown()) {
-            machine.add(new Pictures.Machine(note.spirit(), leftHeight - HEADER));
-            machine.title(Component.translatable("tsukumogami.book.machine.blocks"));
-            machine.add(new Pictures.Blocks(font, MachineList.of(player, note.spirit())));
-            machine.space(Writer.GAP);
+            addMachine(machine, new Pictures.Machine(view -> view.show(note.spirit()), leftHeight - HEADER), MachineList.of(player, note.spirit()));
             machine.text(Component.translatable("tsukumogami.notes.machine.build"), Paper.INK);
         } else {
             for (var step : Checklist.ofDream(player, note)) machine.step(step);
         }
         section(MACHINE + note.spirit(), page, note.machineKnown() ? PageLayout.Start.ON_THE_LEFT : PageLayout.Start.ON_A_NEW_PAGE, machine);
+    }
+
+    private void addMachine(Writer writer, Pictures.Machine picture, List<MachineList.Entry> blocks) {
+        writer.add(picture);
+        writer.title(Component.translatable("tsukumogami.book.machine.blocks"));
+        writer.add(new Pictures.Blocks(font, blocks));
+        writer.space(Writer.GAP);
     }
 
     static Component nameOf(Page page) {

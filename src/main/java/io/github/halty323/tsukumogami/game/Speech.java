@@ -6,6 +6,8 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
+import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -17,14 +19,32 @@ public final class Speech {
             ChatFormatting.GOLD, ChatFormatting.AQUA, ChatFormatting.GREEN,
             ChatFormatting.LIGHT_PURPLE, ChatFormatting.YELLOW, ChatFormatting.RED};
 
-    public record Pending(Spirit spirit, String text, long at) {}
+    /** @param echo whether it only repeats something. Nobody repeats that again */
+    public record Pending(Component speaker, String text, long at, boolean echo) {}
 
     private static final int TICKS_BETWEEN_LINES = 60;
+    private static final int LONGEST_REMEMBERED = 80;
+    private static final int MOST_REMEMBERED = 12;
 
     private Speech() {}
 
     public static void say(ServerPlayer player, Spirit spirit, String text) {
-        player.sendSystemMessage(Component.literal("<").append(nameOf(spirit)).append("> " + text));
+        say(player, nameOf(spirit), text, false);
+    }
+
+    private static void say(ServerPlayer player, Component speaker, String text, boolean isEcho) {
+        player.sendSystemMessage(Component.literal("<").append(speaker).append("> " + text));
+        if (isEcho) return;
+        remember(player, text);
+        CopyVoice.hear(player, text, RandomGenerator.getDefault());
+    }
+
+    /** Something in a mirror may say it once more. */
+    private static void remember(ServerPlayer player, String text) {
+        var heard = player.getData(ModAttachments.HEARD);
+        if (text.length() > LONGEST_REMEMBERED || heard.contains(text)) return;
+        heard.add(text);
+        if (heard.size() > MOST_REMEMBERED) heard.removeFirst();
     }
 
     /** Everything that a spirit of this kind could say to this player. */
@@ -34,13 +54,23 @@ public final class Speech {
 
     /** @return false when the spirit has nothing to say */
     public static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {
+        return sayLine(player, spirit, use, rng, UnaryOperator.identity());
+    }
+
+    /** @param words puts names and numbers where the line has gaps for them */
+    public static boolean sayLine(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng, UnaryOperator<String> words) {
         var line = linesFor(player, spirit.kind()).pick(use, spirit, rng);
-        line.ifPresent(text -> say(player, spirit, text));
+        line.ifPresent(text -> say(player, spirit, words.apply(text)));
         return line.isPresent();
     }
 
     public static void sayLater(ServerPlayer player, Spirit spirit, String text, int ticks) {
-        player.getData(ModAttachments.SPEECH).add(new Pending(spirit, text, player.level().getGameTime() + ticks));
+        player.getData(ModAttachments.SPEECH).add(new Pending(nameOf(spirit), text, player.level().getGameTime() + ticks, false));
+    }
+
+    /** For a voice that is no spirit. */
+    public static void echoLater(ServerPlayer player, Component speaker, String text, int ticks) {
+        player.getData(ModAttachments.SPEECH).add(new Pending(speaker, text, player.level().getGameTime() + ticks, true));
     }
 
     /** One line after another. @return ticks until the last word is said */
@@ -56,10 +86,10 @@ public final class Speech {
     static void sayWhatIsDue(ServerPlayer player) {
         var pending = player.getData(ModAttachments.SPEECH);
         long now = player.level().getGameTime();
-        for (var line : pending) {
-            if (line.at() <= now) say(player, line.spirit(), line.text());
-        }
-        pending.removeIf(line -> line.at() <= now);
+        var due = pending.stream().filter(line -> line.at() <= now).toList();
+        pending.removeAll(due);
+        // An echo of these can be the next one in the list.
+        for (var line : due) say(player, line.speaker(), line.text(), line.echo());
     }
 
     /** The spirit's name in its own colour, which never changes. */

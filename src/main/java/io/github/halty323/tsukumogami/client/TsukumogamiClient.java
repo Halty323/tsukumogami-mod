@@ -5,6 +5,8 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
+import io.github.halty323.tsukumogami.game.machine.MachineItems;
+import io.github.halty323.tsukumogami.game.machine.Pounding;
 import io.github.halty323.tsukumogami.game.ruin.RuinBlocks;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
 import io.github.halty323.tsukumogami.game.upgrade.UpgradeItems;
@@ -16,7 +18,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The part of the mod that only exists where the game is drawn. */
@@ -43,9 +47,19 @@ public final class TsukumogamiClient {
         BLOCK_RENDERERS.registerRenderer(UpgradeItems.UPGRADING_CORE_ENTITY, CoreRenderer::new);
         BLOCK_RENDERERS.registerRenderer(GrowthItems.TOFU_ENTITY, TofuRenderer::new);
         BLOCK_RENDERERS.registerRenderer(RuinBlocks.RELIC_SPOT_ENTITY, RelicSpotRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(MachineItems.TATARA_ENTITY, TataraRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(MachineItems.MORTAR_ENTITY, PounderRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(MachineItems.YORISHIRO_ENTITY, RopeRenderer::new);
+        BLOCK_RENDERERS.registerRenderer(MachineItems.EMA_ENTITY, EmaRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.RUNAWAY, RunawayRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.CURSED_REFLECTION, ReflectionRenderer::new);
         SCREENS.registerScreen(GearItems.BENCH_MENU, CraftsmansBenchScreen::new);
+        SCREENS.registerScreen(MachineItems.TATARA_MENU, TataraScreen::new);
+        SCREENS.registerScreen(MachineItems.MORTAR_MENU, PounderScreen::new);
+        SCREENS.registerScreen(MachineItems.EMA_MENU, EmaScreen::new);
+        SCREENS.registerScreen(MachineItems.YORISHIRO_MENU, YorishiroScreen::new);
     }
 
     public TsukumogamiClient(IEventBus modBus) {
@@ -54,6 +68,7 @@ public final class TsukumogamiClient {
         SCREENS.register(modBus);
         BLOCK_RENDERERS.register(modBus);
         ENTITY_RENDERERS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(RecipesReceivedEvent.class, event -> Pounding.receive(event.getRecipeMap()));
         modBus.addListener(FMLClientSetupEvent.class, event -> {
             if (ModList.get().isLoaded(EntityCullingSupport.ID)) event.enqueueWork(EntityCullingSupport::register);
         });

@@ -1,0 +1,20 @@
+{
+  "values": [
+    "#minecraft:crops",
+    "#minecraft:saplings",
+    "minecraft:sugar_cane",
+    "minecraft:cactus",
+    "minecraft:bamboo",
+    "minecraft:bamboo_sapling",
+    "minecraft:nether_wart",
+    "minecraft:sweet_berry_bush",
+    "minecraft:cocoa",
+    "minecraft:kelp",
+    "minecraft:cave_vines",
+    "minecraft:cave_vines_plant",
+    "minecraft:chorus_flower",
+    "minecraft:grass_block",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom"
+  ]
+}

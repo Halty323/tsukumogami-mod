@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "minecraft:glowstone",
+  "result": {
+    "id": "minecraft:glowstone_dust",
+    "count": 4
+  }
+}

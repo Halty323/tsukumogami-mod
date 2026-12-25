@@ -246,7 +246,7 @@ public final class BookScreen extends Screen {
             for (var placed : sides.get(2 * spread + side).things) {
                 if (!(placed.element() instanceof Pictures.Machine machine)) continue;
                 view.setRectangle(Paper.TEXT_WIDTH, machine.height(), pageX(side), top() + Paper.TOP + placed.y());
-                view.show(machine.spirit());
+                machine.shown().accept(view);
                 view.setVisible(isOpen);
             }
         }

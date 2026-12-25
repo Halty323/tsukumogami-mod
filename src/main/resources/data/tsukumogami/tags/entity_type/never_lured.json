@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#tsukumogami:bosses",
+    "minecraft:warden",
+    "minecraft:elder_guardian",
+    "minecraft:evoker",
+    "minecraft:ravager",
+    "minecraft:illusioner"
+  ]
+}

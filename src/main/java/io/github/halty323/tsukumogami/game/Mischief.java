@@ -11,9 +11,15 @@ import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
 import io.github.halty323.tsukumogami.core.SpiritNames;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
+import io.github.halty323.tsukumogami.game.machine.BookMachineBlockEntity;
+import io.github.halty323.tsukumogami.game.machine.MachinePranks;
+import io.github.halty323.tsukumogami.game.machine.Place;
+import io.github.halty323.tsukumogami.game.machine.YorishiroBlockEntity;
+import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -24,6 +30,8 @@ import net.minecraft.world.item.ItemStack;
 public final class Mischief {
     private static final RandomGenerator RNG = RandomGenerator.getDefault();
     private static final int TICKS_PER_MINUTE = 1_200;
+    private static final int CHATTER_PER_MACHINE_TALK = 3;
+    private static final int MACHINE_TALK_DISTANCE = 12;
 
     private Mischief() {}
 
@@ -38,11 +46,14 @@ public final class Mischief {
             RefuseSwing.endIfOver(stack, now);
             spendTime(stack, now);
         }
+        CopyVoice.tick(player, RNG);
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
         Speech.sayWhatIsDue(player);
         Thoughts.sulkIfTeased(player, RNG);
         int awake = SpiritItems.awakeCarriedBy(player).size();
-        runTimers(player, awake);
+        // One that sits at home counts, too, and so does the echo in a copy, but only when there's no other. So neither a machine nor a mirror
+        // ever makes anything happen more often.
+        runTimers(player, awake == 0 && (!Place.seatsOf(player).isEmpty() || !CopyVoice.carriedBy(player).isEmpty()) ? 1 : awake);
         Terror.tick(player, awake, RNG);
     }
 
@@ -94,9 +105,22 @@ public final class Mischief {
 
     /** @return the timers after a warning by the living book, or empty when it says nothing */
     private static Optional<MischiefState> warnAboutPrank(ServerPlayer player, MischiefState timers) {
-        var spirits = spirits(SpiritItems.awakeCarriedBy(player));
+        var spirits = spirits(company(player, MischiefKind.PRANK));
         if (spirits.isEmpty() || Pranks.isBadMoment(player)) return Optional.empty();
         return Thoughts.warn(player, spirits.get(SpiritChooser.choose(spirits, RNG)), timers, RNG);
+    }
+
+    /** Everybody who could be up to something: those that the player carries, and those that sit on a stand close by. */
+    private static List<ItemStack> company(ServerPlayer player, MischiefKind kind) {
+        var company = new ArrayList<>(SpiritItems.awakeCarriedBy(player));
+        if (kind == MischiefKind.PRANK && ServerConfig.arePlacePranksEnabled() || kind == MischiefKind.CHATTER || kind == MischiefKind.CRYPTIC) {
+            Place.seatsOf(player).forEach(seat -> company.add(seat.item()));
+        }
+        return company;
+    }
+
+    private static Optional<YorishiroBlockEntity> seatOf(ServerPlayer player, ItemStack stack) {
+        return Place.seatsOf(player).stream().filter(seat -> seat.item() == stack).findFirst();
     }
 
     private static List<Spirit> spirits(List<ItemStack> carried) {
@@ -104,27 +128,42 @@ public final class Mischief {
     }
 
     /** The one that the living book has warned about, or any. */
-    private static ItemStack prankster(ServerPlayer player, List<ItemStack> carried, int chosen) {
-        return Thoughts.takeSuspect(player).flatMap(id -> carried.stream()
-                .filter(stack -> SpiritItems.spiritOf(stack).orElseThrow().id().equals(id)).findFirst()).orElseGet(() -> carried.get(chosen));
+    private static ItemStack prankster(ServerPlayer player, List<ItemStack> company, int chosen) {
+        return Thoughts.takeSuspect(player).flatMap(id -> company.stream()
+                .filter(stack -> SpiritItems.spiritOf(stack).orElseThrow().id().equals(id)).findFirst()).orElseGet(() -> company.get(chosen));
     }
 
     /** @return false when it can't happen right now */
     public static boolean run(ServerPlayer player, MischiefKind kind, RandomGenerator rng) {
-        var carried = SpiritItems.awakeCarriedBy(player);
-        if (carried.isEmpty() || Pranks.isBadMoment(player)) return false;
-        var spirits = spirits(carried);
+        var company = company(player, kind);
+        var echoes = kind == MischiefKind.PRANK ? CopyVoice.carriedBy(player) : List.<ItemStack>of();
+        if (!echoes.isEmpty() && !Pranks.isBadMoment(player) && rng.nextInt(company.size() + 1) == 0) {
+            return CopyVoice.playPrank(player, echoes.get(rng.nextInt(echoes.size())), rng);
+        }
+        if (company.isEmpty() || Pranks.isBadMoment(player)) return false;
+        var spirits = spirits(company);
         int chosen = SpiritChooser.choose(spirits, rng);
         return switch (kind) {
-            case PRANK -> playPrank(player, prankster(player, carried, chosen), rng);
-            case CRYPTIC -> sayCrypticLine(player, carried.get(chosen), rng);
-            case CHATTER -> BondKeeper.brag(player, spirits.get(chosen), rng) || Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
-            case CONVERSATION -> converse(player, carried, rng);
+            case PRANK -> playPrank(player, prankster(player, company, chosen), rng);
+            case CRYPTIC -> sayCrypticLine(player, company.get(chosen), rng);
+            case CHATTER -> BondKeeper.brag(player, spirits.get(chosen), rng) || talkAboutMachine(player, spirits.get(chosen), rng)
+                    || Speech.sayLine(player, spirits.get(chosen), LineUse.CHATTER, rng);
+            case CONVERSATION -> converse(player, company, rng);
         };
+    }
+
+    /** Now and then, instead of something else, so nobody talks more than usual because of a machine. */
+    private static boolean talkAboutMachine(ServerPlayer player, Spirit spirit, RandomGenerator rng) {
+        if (rng.nextInt(CHATTER_PER_MACHINE_TALK) != 0) return false;
+        return BlocksNearby.of(BookMachineBlockEntity.class, player.level(), player.blockPosition(), MACHINE_TALK_DISTANCE)
+                .filter(BookMachineBlockEntity::wasComplete).findFirst()
+                .filter(machine -> Speech.sayLine(player, spirit, machine.talk(), rng)).isPresent();
     }
 
     /** Those who are inseparable do it together. It counts as one. */
     private static boolean playPrank(ServerPlayer player, ItemStack prankster, RandomGenerator rng) {
+        var seat = seatOf(player, prankster);
+        if (seat.isPresent()) return MachinePranks.runOne(player, seat.get(), rng);
         if (!Pranks.runOne(player, prankster, rng)) return false;
         var spirit = SpiritItems.spiritOf(prankster).orElseThrow();
         var bonds = player.getData(ModAttachments.BONDS);
@@ -137,6 +176,7 @@ public final class Mischief {
     private static boolean sayCrypticLine(ServerPlayer player, ItemStack stack, RandomGenerator rng) {
         if (!Speech.sayLine(player, SpiritItems.spiritOf(stack).orElseThrow(), LineUse.CRYPTIC, rng)) return false;
         Expressions.turnCreepy(player, stack);
+        seatOf(player, stack).ifPresent(YorishiroBlockEntity::spiritChanged);
         return true;
     }
 

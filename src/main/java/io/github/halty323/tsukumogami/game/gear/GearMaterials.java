@@ -46,12 +46,13 @@ public final class GearMaterials {
             Codec.STRING.fieldOf("item").forGetter(GearMaterial::item),
             Codec.STRING.optionalFieldOf("returns").forGetter(material -> Optional.of(material.returns())),
             JsonFile.COLOR.fieldOf("color").forGetter(GearMaterial::color),
+            Codec.BOOL.optionalFieldOf("grained", false).forGetter(GearMaterial::grained),
             MAIN.optionalFieldOf("main").forGetter(GearMaterial::main),
             EFFECT.optionalFieldOf("handle").forGetter(GearMaterial::handle),
             EFFECT.optionalFieldOf("lining").forGetter(GearMaterial::lining),
             EFFECT.optionalFieldOf("binding").forGetter(GearMaterial::binding)
-    ).apply(i, (item, returns, color, main, handle, lining, binding) ->
-            new GearMaterial(item, returns.orElse(item), color, main, handle, lining, binding)));
+    ).apply(i, (item, returns, color, grained, main, handle, lining, binding) ->
+            new GearMaterial(item, returns.orElse(item), color, grained, main, handle, lining, binding)));
 
     private static final class Loaded {
         static final Map<String, GearMaterial> VALUE =

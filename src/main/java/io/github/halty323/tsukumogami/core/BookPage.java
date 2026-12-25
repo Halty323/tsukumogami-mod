@@ -28,8 +28,12 @@ public sealed interface BookPage {
         }
     }
 
-    /** @param text one paragraph per line. {@code {key.use}} becomes the key that does that. */
-    record Text(Optional<String> title, String text, List<Remark> remarks) implements BookPage {
+    /**
+     * @param text    one paragraph per line. {@code {key.use}} becomes the key that does that.
+     * @param picture 120×80 pixels, in {@code textures/gui/book}
+     * @param needs   what the player has to know before this page is in their book
+     */
+    record Text(Optional<String> title, String text, Optional<String> picture, Optional<String> needs, List<Remark> remarks) implements BookPage {
         public Text {
             remarks = List.copyOf(remarks);
         }
@@ -43,6 +47,17 @@ public sealed interface BookPage {
     record Recipes(List<String> recipes, String text, List<Remark> remarks) implements BookPage {
         public Recipes {
             recipes = List.copyOf(recipes);
+            remarks = List.copyOf(remarks);
+        }
+    }
+
+    /**
+     * A big machine, turning slowly, with the list of its blocks.
+     *
+     * @param machine its id in {@code book_machines.json}
+     */
+    record Machine(String machine, String text, List<Remark> remarks) implements BookPage {
+        public Machine {
             remarks = List.copyOf(remarks);
         }
     }

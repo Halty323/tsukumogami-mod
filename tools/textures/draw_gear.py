@@ -6,6 +6,7 @@ It needs Pillow. It overwrites every picture it draws, so don't run it once you 
 Only the eyes on worn armor are always made from the sheets in textures/spirit/face/eyes. After changing those, run
 python3 tools/textures/draw_gear.py eyes
 """
+import math
 import sys
 from pathlib import Path
 
@@ -48,6 +49,20 @@ def shaded(pixels):
             grey[x, y] = SHADE
         else:
             grey[x, y] = PLAIN
+    return grey
+
+
+WAVES = 6
+
+
+def waves(pixels, number):
+    """Bright and dark bands that wind along the blade, as in steel that was folded many times."""
+    grey = shaded(pixels)
+    turn, length, height, width = [(0.0, 0.9, 1.6, 4), (1.3, 0.55, 2.4, 5), (2.4, 1.3, 1.1, 3), (3.1, 0.7, 2.0, 4), (4.6, 1.0, 2.2, 5), (5.5, 0.4, 1.8, 3)][number - 1]
+    for (x, y), value in grey.items():
+        band = (x + y + height * math.sin((x - y) * length + turn)) % width / width
+        change = 38 if band < 0.3 else -46 if 0.45 < band < 0.8 else 0
+        grey[x, y] = max(70, min(255, value + (change if value > EDGE else change // 3)))
     return grey
 
 
@@ -103,6 +118,8 @@ def draw_tools():
         folder = ASSETS / "spirit" / tool
         for name, pixels in heads.items():
             save(folder / "pattern" / f"{name}.png", shaded(pixels))
+            for number in range(1, WAVES + 1):
+                save(folder / "pattern" / f"{name}_waves{number}.png", waves(pixels, number))
         for name, stick in STICK.items():
             save(folder / "body" / f"{name}.png", shaded(stick(STICK_ENDS[tool])))
         x, y = JOINTS[tool]

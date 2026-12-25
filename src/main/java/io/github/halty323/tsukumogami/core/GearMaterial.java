@@ -9,8 +9,9 @@ import java.util.Optional;
  * @param item    the item it's paid with, or a tag that starts with #
  * @param returns the item that comes back when the part is taken out
  * @param color   0xRRGGBB
+ * @param grained whether tools made of it show a pattern of waves, different for each one
  */
-public record GearMaterial(String item, String returns, int color, Optional<Main> main, Optional<Effect> handle,
+public record GearMaterial(String item, String returns, int color, boolean grained, Optional<Main> main, Optional<Effect> handle,
                            Optional<Effect> lining, Optional<Effect> binding) {
     /**
      * A head or plates.

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "tsukumogami:block/tatara_front_on",
+    "side": "tsukumogami:block/tatara_side",
+    "top": "tsukumogami:block/tatara_top"
+  }
+}

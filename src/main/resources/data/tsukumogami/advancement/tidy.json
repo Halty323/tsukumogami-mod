@@ -1,0 +1,19 @@
+{
+  "parent": "tsukumogami:yorishiro",
+  "display": {
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.tidy.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.tidy.description"
+    }
+  },
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

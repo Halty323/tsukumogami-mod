@@ -23,9 +23,12 @@ import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.machine.MachinePranks;
+import io.github.halty323.tsukumogami.game.machine.Place;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.duet.Duets;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -61,6 +64,10 @@ final class ModCommands {
             trigger.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> trigger(c.getSource(), player -> Mischief.run(player, kind, RNG))));
         }
         trigger.then(Commands.literal("stare").executes(c -> trigger(c.getSource(), player -> Terror.stare(player, RNG))));
+        for (var trick : MachinePranks.Trick.values()) {
+            trigger.then(Commands.literal(Codecs.lowerCase(trick)).executes(c -> trigger(c.getSource(),
+                    player -> Place.seatsOf(player).stream().findFirst().filter(seat -> MachinePranks.run(player, seat, trick, RNG)).isPresent())));
+        }
         var grow = Commands.literal("grow").then(Commands.argument("minutes", IntegerArgument.integer(1, 1_000))
                 .executes(c -> grow(c.getSource(), IntegerArgument.getInteger(c, "minutes"))));
         var rarity = Commands.literal("rarity");
@@ -73,6 +80,10 @@ final class ModCommands {
         for (var stage : Friendship.values()) {
             friendship.then(Commands.literal(Codecs.lowerCase(stage)).executes(c -> friendship(c.getSource(), stage)));
         }
+        var knowledge = Commands.literal("knowledge");
+        for (var id : List.of(Knowledge.LUCKY_STEEL, Knowledge.JEWEL_STEEL)) {
+            knowledge.then(Commands.literal(id).executes(c -> Knowledge.learn(c.getSource().getPlayerOrException(), id) ? 1 : 0));
+        }
         dispatcher.register(Commands.literal("tsukumogami")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(give)
@@ -81,6 +92,7 @@ final class ModCommands {
                 .then(rarity)
                 .then(mood)
                 .then(friendship)
+                .then(knowledge)
                 .then(Commands.literal("befriend").executes(c -> bond(c.getSource(), false)))
                 .then(Commands.literal("rival").executes(c -> bond(c.getSource(), true)))
                 .then(Commands.literal("call").executes(c -> call(c.getSource())))

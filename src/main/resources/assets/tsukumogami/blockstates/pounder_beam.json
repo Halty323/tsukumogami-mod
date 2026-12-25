@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "tsukumogami:block/pounder_beam"
+    },
+    "axis=z": {
+      "model": "tsukumogami:block/pounder_beam",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "tsukumogami:block/pounder_beam",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

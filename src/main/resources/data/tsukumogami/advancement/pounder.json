@@ -1,0 +1,19 @@
+{
+  "parent": "tsukumogami:book",
+  "display": {
+    "icon": {
+      "id": "tsukumogami:mortar"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.pounder.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.pounder.description"
+    }
+  },
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "tsukumogami:pounding",
+  "ingredient": "#c:rods/blaze",
+  "result": {
+    "id": "minecraft:blaze_powder",
+    "count": 4
+  }
+}

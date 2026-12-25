@@ -1,7 +1,6 @@
 package io.github.halty323.tsukumogami.game.shrine;
 
-import java.util.ArrayList;
-import java.util.Comparator;
+import io.github.halty323.tsukumogami.game.BlocksNearby;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -29,18 +28,7 @@ public abstract class SeatBlockEntity extends BlockEntity {
 
     /** Those around the player in chunks that are loaded, the nearest first. Works on both sides. */
     public static Stream<SeatBlockEntity> near(Player player, int blocks) {
-        var here = player.blockPosition();
-        var found = new ArrayList<SeatBlockEntity>();
-        for (int x = here.getX() - blocks >> 4; x <= here.getX() + blocks >> 4; x++) {
-            for (int z = here.getZ() - blocks >> 4; z <= here.getZ() + blocks >> 4; z++) {
-                var chunk = player.level().getChunkSource().getChunkNow(x, z);
-                if (chunk == null) continue;
-                for (var entity : chunk.getBlockEntities().values()) {
-                    if (entity instanceof SeatBlockEntity seat && seat.getBlockPos().closerThan(here, blocks)) found.add(seat);
-                }
-            }
-        }
-        return found.stream().sorted(Comparator.comparingDouble(seat -> seat.getBlockPos().distSqr(here)));
+        return BlocksNearby.of(SeatBlockEntity.class, player.level(), player.blockPosition(), blocks);
     }
 
     /** Call {@link #setItem} after changing it. */

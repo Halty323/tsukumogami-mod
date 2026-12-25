@@ -55,6 +55,10 @@ public final class Machines {
      * @param facing where the front of the machine is
      */
     public static Map<BlockPos, BlockState> around(BlockPos core, Direction facing, UUID spirit) {
+        return around(core, facing, MachinePlan.of(spirit, looks()));
+    }
+
+    public static Map<BlockPos, BlockState> around(BlockPos core, Direction facing, MachinePlan plan) {
         var rotation = switch (facing) {
             case EAST -> Rotation.CLOCKWISE_90;
             case SOUTH -> Rotation.CLOCKWISE_180;
@@ -62,7 +66,7 @@ public final class Machines {
             default -> Rotation.NONE;
         };
         var blocks = new LinkedHashMap<BlockPos, BlockState>();
-        MachinePlan.of(spirit, looks()).blocks().forEach((at, block) -> {
+        plan.blocks().forEach((at, block) -> {
             var state = parse(block).orElseThrow();
             if (at.x() < 0) state = state.mirror(Mirror.FRONT_BACK);
             blocks.put(core.offset(new BlockPos(at.x(), at.y(), at.z()).rotate(rotation)), state.rotate(rotation));
@@ -75,7 +79,7 @@ public final class Machines {
         return count(around(BlockPos.ZERO, Direction.NORTH, spirit).values());
     }
 
-    static Map<Block, Integer> count(Collection<BlockState> blocks) {
+    public static Map<Block, Integer> count(Collection<BlockState> blocks) {
         var counts = new LinkedHashMap<Block, Integer>();
         blocks.forEach(state -> counts.merge(state.getBlock(), 1, Integer::sum));
         return counts;

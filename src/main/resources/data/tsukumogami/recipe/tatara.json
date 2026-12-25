@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "minecraft:mud_bricks",
+    "F": "minecraft:furnace",
+    "C": "#minecraft:stone_crafting_materials"
+  },
+  "pattern": [
+    "MMM",
+    "MFM",
+    "CCC"
+  ],
+  "result": {
+    "id": "tsukumogami:tatara"
+  }
+}

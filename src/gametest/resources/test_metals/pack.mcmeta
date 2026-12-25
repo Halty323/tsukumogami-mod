@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Metals of other mods, for the tests of the pounder",
+    "min_format": 100,
+    "max_format": 9999
+  }
+}

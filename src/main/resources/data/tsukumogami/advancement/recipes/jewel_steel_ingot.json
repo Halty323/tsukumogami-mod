@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lump": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tsukumogami:jewel_steel_lump"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "tsukumogami:jewel_steel_ingot"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lump"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tsukumogami:jewel_steel_ingot"
+    ]
+  }
+}
