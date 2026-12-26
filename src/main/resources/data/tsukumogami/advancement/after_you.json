@@ -10,6 +10,7 @@
     "description": {
       "translate": "advancements.tsukumogami.after_you.description"
     },
+    "announce_to_chat": false,
     "hidden": true
   },
   "criteria": {

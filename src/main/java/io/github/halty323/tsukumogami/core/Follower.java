@@ -86,6 +86,7 @@ public final class Follower {
     // The steps
     private static final double FARTHEST = 12;
     private static final double CLOSEST = 1.5;
+    private static final double FARTHEST_TO_SEE = 3.5;
     /** One block in three seconds. */
     private static final double CLOSER_PER_TICK = 1 / 60.0;
     private static final double HURRIES_PER_TICK = 0.15;
@@ -163,9 +164,9 @@ public final class Follower {
         return isBehind() ? over(Ending.LOOKED_BACK, new ArrayList<>()) : List.of();
     }
 
-    /** Where it is now. */
+    /** Where it stands for somebody who turns around. That's closer than it sounded, or nobody would see it in the dark. */
     public Trail.Place place() {
-        return phase == Phase.LEAVES && !route.isEmpty() ? route.peek() : trail.at(gap);
+        return trail.at(phase == Phase.LEAVES ? FARTHEST_TO_SEE : Math.min(gap, FARTHEST_TO_SEE));
     }
 
     private boolean isBehind() {

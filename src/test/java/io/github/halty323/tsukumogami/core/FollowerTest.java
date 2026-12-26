@@ -261,6 +261,14 @@ class FollowerTest {
         assertEquals(List.of(Ending.STEPPED_ASIDE), walk.endings());
     }
 
+    @Test void standsCloserThanItSounded() {
+        var walk = new Walk().north(8 * SECOND);
+        assertTrue(walk.lastStep > 8, "the steps are only " + walk.lastStep + " blocks away");
+        assertEquals(3.5, walk.follower.place().z() - walk.z, 0.3);
+        walk.stand(37 * SECOND + 10);
+        assertEquals(1.5, walk.follower.place().z() - walk.z, 0.3);
+    }
+
     @Test void turningASharpCornerIsNotLookingBack() {
         for (float turn : new float[] {EAST, 90, NORTH + 120}) {
             var walk = new Walk().north(25 * SECOND);

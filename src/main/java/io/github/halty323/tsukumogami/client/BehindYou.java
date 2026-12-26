@@ -33,6 +33,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -58,6 +59,9 @@ final class BehindYou {
     /** In front of players whose camera is behind them. */
     private static final double IN_FRONT = -0.2;
     private static final double NEAREST = 1.2;
+    /** For players whose camera isn't in their head. */
+    private static final double CLOSE = 2.2;
+    private static final double[] BESIDE = {1.7, -1.7, 1.15, -1.15};
 
     /** The player as they are now, seen from the outside. Nobody can touch it. */
     private static final class Figure extends RemotePlayer {
@@ -223,12 +227,25 @@ final class BehindYou {
     /** Never inside a wall. When somebody has shut a door there, it's on this side of the door. */
     private static @Nullable Vec3 place(LocalPlayer player, Vec3 wanted) {
         var way = player.position().subtract(wanted);
+        if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            // Players who see themselves would stand in front of it, so it looks over their shoulder.
+            var close = wanted.add(way.scale(Math.max(0, 1 - CLOSE / Math.max(0.1, way.horizontalDistance()))));
+            var side = new Vec3(-way.z, 0, way.x).normalize();
+            for (double beside : BESIDE) {
+                var place = close.add(side.scale(beside));
+                if (fits(player, place)) return place;
+            }
+        }
         double most = way.horizontalDistance() - NEAREST;
         for (double closer = 0; closer == 0 || closer < most; closer += 0.25) {
-            var place = closer == 0 ? wanted : wanted.add(way.normalize().scale(closer));
-            if (player.level().noCollision(null, player.getType().getDimensions().makeBoundingBox(place).deflate(0.05))) return place;
+            var place = wanted.add(way.normalize().scale(closer));
+            if (fits(player, place)) return place;
         }
         return null;
+    }
+
+    private static boolean fits(LocalPlayer player, Vec3 place) {
+        return player.level().noCollision(null, player.getType().getDimensions().makeBoundingBox(place).deflate(0.05));
     }
 
     private static void disappear() {
@@ -282,7 +299,7 @@ final class BehindYou {
         }
         boolean isBlack = isSeen && ticks >= OwnBack.SEEN_TICKS;
         black = isBlack ? Math.min(strength(), black + FADES_IN) : Math.max(0, black - FADES_OUT);
-        if (isBlack && black >= strength()) disappear();
+        if (isBlack && blackBefore >= strength()) disappear();
         if (ticks >= OwnBack.SEEN_TICKS + OwnBack.BLACK_TICKS) isSeen = false;
     }
 
@@ -307,6 +324,12 @@ final class BehindYou {
     @SubscribeEvent
     static void register(RegisterHudLayersEvent event) {
         event.registerBelow(VanillaHudLayers.CHAT, Tsukumogami.id("black_moment"), BehindYou::draw);
+    }
+
+    /** It would be right on the back of its head. */
+    @SubscribeEvent
+    static void onHud(RenderHudLayerEvent.Pre event) {
+        if (isSeen && shown != null && event.getName().equals(VanillaHudLayers.CROSSHAIR)) event.setCanceled(true);
     }
 
     private static void draw(GuiGraphicsExtractor graphics) {

@@ -18,6 +18,7 @@ import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.terror.FittingPlace.Missing;
 import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import io.github.halty323.tsukumogami.game.terror.Terror;
@@ -440,6 +441,7 @@ final class FollowerGameTest {
         Speech.sayLater(player, spirit, "from before", 10);
         player.setData(ModAttachments.MISCHIEF, new MischiefState(20, 20, 20, 20));
         walk.helper.assertValueEqual(FollowerScene.start(player), Optional.empty(), "what is missing");
+        walk.helper.assertTrue(Pranks.isBadMoment(player), "other things could be announced");
         for (var kind : MischiefKind.values()) walk.helper.assertFalse(Mischief.run(player, kind, new Random(1)), kind + " while it runs");
         walk.north(2 * SECOND);
         Speech.say(player, spirit, "in the middle");
@@ -491,11 +493,11 @@ final class FollowerGameTest {
         walk.stepAside().stand(2 * SECOND);
         for (int i = 0; i < 20 * SECOND && mood(walk.player) == before; i++) walk.tick();
         walk.helper.assertValueEqual(mood(walk.player), before + 10, "mood");
-        walk.helper.assertTrue(hasAdvancement(walk.player), "no advancement");
         walk.helper.assertValueEqual(walk.wrong(), List.of(), "lights that are still out");
         walk.stand(9 * SECOND);
-        walk.helper.assertFalse(walk.hasHeard(LineUse.IT_PASSED), "it talks too early");
+        walk.helper.assertFalse(walk.hasHeard(LineUse.IT_PASSED) || hasAdvancement(walk.player), "it isn't quiet");
         walk.stand(2 * SECOND);
+        walk.helper.assertTrue(hasAdvancement(walk.player), "no advancement");
         walk.helper.assertTrue(walk.hasHeard(LineUse.IT_PASSED), "it says nothing: " + walk.chat());
     }
 

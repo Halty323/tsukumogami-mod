@@ -11,6 +11,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -78,6 +79,10 @@ public final class Scene {
 
     private static final Map<BlockPos, Boolean> GIZMOS = new HashMap<>();
 
+    private static final Map<String, Integer> LATER = new LinkedHashMap<>();
+    private static float turningBy;
+    private static int ticksToTurn;
+
     private static String film;
     private static int framesOfFilm;
 
@@ -114,6 +119,15 @@ public final class Scene {
             var box = Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(0xFF00FF00, 2, 0x8000FF00));
             if (onTop) box.setAlwaysOnTop();
         });
+        for (var line : List.copyOf(LATER.keySet())) {
+            if (LATER.merge(line, -1, Integer::sum) > 0) continue;
+            LATER.remove(line);
+            run(minecraft, line);
+        }
+        if (ticksToTurn > 0) {
+            ticksToTurn--;
+            minecraft.player.setYRot(minecraft.player.getYRot() + turningBy);
+        }
         if (framesOfFilm > 0) {
             grab(minecraft, "%s-%03d".formatted(film, --framesOfFilm));
             if (framesOfFilm > 0) return;
@@ -212,6 +226,18 @@ public final class Scene {
                 film = words.get(1);
                 framesOfFilm = Integer.parseInt(words.get(2));
                 waiting = 1;
+            }
+            // later <ticks> <line>: runs that line then, also in the middle of a film
+            case "later" -> LATER.put(rest.substring(words.get(1).length()).strip(), Integer.parseInt(words.get(1)));
+            // turn <degrees> <ticks>: to the right, while the next lines go on
+            case "turn" -> {
+                ticksToTurn = Integer.parseInt(words.get(2));
+                turningBy = Float.parseFloat(words.get(1)) / ticksToTurn;
+            }
+            // look <yaw> <pitch>
+            case "look" -> {
+                minecraft.player.setYRot(Float.parseFloat(words.get(1)));
+                minecraft.player.setXRot(Float.parseFloat(words.get(2)));
             }
             // A key on the keyboard, such as "press n"
             case "press" -> xdotool("key", rest);

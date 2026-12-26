@@ -25,12 +25,16 @@ import io.github.halty323.tsukumogami.game.net.FollowerNear;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +42,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -65,6 +71,7 @@ public final class FollowerScene {
     private static final int TICKS_TO_ANSWER = 30;
     private static final int MOOD_GAIN = 10;
     private static final int LIGHT_AHEAD_TICKS = 25;
+    private static final double NEAR_A_LIGHT = 4;
     private static final int UNTIL_THE_EVENING = 5 * 60 * SECOND;
 
     // The steps
@@ -94,8 +101,8 @@ public final class FollowerScene {
     private long whispersBackAt = Long.MAX_VALUE;
     private double lastStep;
     private boolean isPassing;
-    private @Nullable BlockPos lightAhead;
-    private int lightAheadTicks;
+    /** Lights that it walks past in front of the player, and when they come back. */
+    private final Map<BlockPos, Integer> lightsAhead = new HashMap<>();
     private @Nullable Ending ending;
     private int ticksSinceEnding;
 
@@ -174,6 +181,7 @@ public final class FollowerScene {
     }
 
     private void end() {
+        if (ending == Ending.STEPPED_ASIDE) praise();
         tell(FollowerNear.State.GONE, player.position());
         lights.allComeBack();
         calmDown();
@@ -204,7 +212,9 @@ public final class FollowerScene {
         if (time % SECOND == 0) follower.see(DarkLights.around(player));
         for (var event : follower.tick(walker())) happen(event);
         if (time == whispersBackAt) CopyVoice.whisperBack(player, RNG);
-        if (lightAhead != null && ++lightAheadTicks == LIGHT_AHEAD_TICKS) lights.comeBack(lightAhead);
+        lightsAhead.forEach((light, until) -> {
+            if (time == until) lights.comeBack(light);
+        });
         if (ending != null) afterwards(ending);
         before = player.position();
     }
@@ -250,7 +260,10 @@ public final class FollowerScene {
         switch (event) {
             case Event.LightOut light -> lights.goOut(BlockPos.of(light.pos()));
             case Event.Whisper whisper -> whisper(whisper.number());
-            case Event.Step step -> step(new Vec3(step.x(), step.y(), step.z()));
+            case Event.Step step -> {
+                step(new Vec3(step.x(), step.y(), step.z()));
+                if (!isPassing) tell(FollowerNear.State.BEHIND, whereItStands());
+            }
             case Event.Passes passes -> {
                 isPassing = true;
                 tell(FollowerNear.State.GONE, player.position());
@@ -275,22 +288,34 @@ public final class FollowerScene {
     private void step(Vec3 wanted) {
         var ground = ground(wanted);
         double far = wanted.distanceTo(player.position());
-        if (isPassing && lightAhead == null && far > lastStep) {
-            lights.lightNear(wanted, 5).ifPresent(light -> {
-                lightAhead = light;
+        if (isPassing && far > lastStep) {
+            lights.lightNear(wanted, NEAR_A_LIGHT).filter(light -> !lightsAhead.containsKey(light)).ifPresent(light -> {
+                lightsAhead.put(light, time + LIGHT_AHEAD_TICKS);
                 lights.goOut(light);
             });
         }
         lastStep = far;
         if (ground.isEmpty()) return;
         var at = ground.get();
-        if (!isPassing) tell(FollowerNear.State.BEHIND, at);
         var under = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
+        if (isPassing) stirUp(at, under);
         var sounds = under.getSounds(level);
         var heard = LOUDNESS_NEAR + (LOUDNESS_FAR - LOUDNESS_NEAR) * Math.clamp(far / FAR, 0, 1);
         float volume = (float) (heard / Math.max(0.2, 1 - at.distanceTo(player.getEyePosition()) / HEARING));
         sounds.stepSound().ifPresent(sound -> player.connection.send(new ClientboundSoundPacket(sound, SoundSource.PLAYERS, at.x, at.y, at.z,
                 Math.min(1, volume) * sounds.volume(), PITCH * sounds.pitch(), RNG.nextLong())));
+    }
+
+    /** Now that it's in front of the player, they can see that somebody walks there. */
+    private void stirUp(Vec3 at, BlockState ground) {
+        if (ground.getRenderShape() == RenderShape.INVISIBLE) return;
+        level.sendParticles(player, new BlockParticleOption(ParticleTypes.BLOCK, ground), false, false, at.x, at.y + 0.1, at.z, 8, 0.12, 0.02, 0.12, 0.05);
+    }
+
+    private Vec3 whereItStands() {
+        var place = follower.place();
+        var wanted = new Vec3(place.x(), place.y(), place.z());
+        return ground(wanted).orElse(wanted);
     }
 
     private void tell(FollowerNear.State state, Vec3 place) {
@@ -319,17 +344,12 @@ public final class FollowerScene {
                 lights.allComeBack();
                 calmDown();
                 for (var stack : SpiritItems.carriedBy(player)) SpiritItems.update(stack, spirit -> spirit.withMood(spirit.mood() + MOOD_GAIN));
-                praise();
             }
             case WALKED_ON -> {
                 calmDown();
                 tell(FollowerNear.State.GONE, player.position());
             }
-            case LOOKED_BACK -> {
-                var place = follower.place();
-                var wanted = new Vec3(place.x(), place.y(), place.z());
-                tell(FollowerNear.State.SEEN, ground(wanted).orElse(wanted));
-            }
+            case LOOKED_BACK -> tell(FollowerNear.State.SEEN, whereItStands());
         }
     }
 

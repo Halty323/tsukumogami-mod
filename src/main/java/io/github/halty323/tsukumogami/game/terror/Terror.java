@@ -94,7 +94,7 @@ public final class Terror {
      */
     public static boolean stare(ServerPlayer player, RandomGenerator rng) {
         var carried = SpiritItems.awakeCarriedBy(player);
-        if (carried.size() < 2 || Pranks.isBadMoment(player) || FollowerScene.isRunning(player)) return false;
+        if (carried.size() < 2 || Pranks.isBadMoment(player)) return false;
         stare(player, carried, rng);
         return true;
     }
