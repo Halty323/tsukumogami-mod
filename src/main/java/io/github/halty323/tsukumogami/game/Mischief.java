@@ -10,7 +10,11 @@ import io.github.halty323.tsukumogami.core.Mood;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritChooser;
 import io.github.halty323.tsukumogami.core.SpiritNames;
+import io.github.halty323.tsukumogami.game.book.EveningWords;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
+import io.github.halty323.tsukumogami.game.kakuriyo.CityTalk;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
+import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.machine.BookMachineBlockEntity;
 import io.github.halty323.tsukumogami.game.machine.MachinePranks;
 import io.github.halty323.tsukumogami.game.machine.Place;
@@ -50,11 +54,18 @@ public final class Mischief {
         }
         CopyVoice.tick(player, RNG);
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
+        if (Falling.isRunning(player)) return;
+        if (Kakuriyo.isIn(player)) {
+            Speech.sayWhatIsDue(player);
+            CityTalk.tick(player);
+            return;
+        }
         int awake = SpiritItems.awakeCarriedBy(player).size();
         Terror.tick(player, awake, RNG);
         // All clocks stand still then.
         if (FollowerScene.isRunning(player)) return;
         Speech.sayWhatIsDue(player);
+        EveningWords.tick(player, ModAttachments.BOOK_WAS_THERE_SINCE, LineUse.BOOK_AFTER_KAKURIYO);
         Thoughts.sulkIfTeased(player, RNG);
         // One that sits at home counts, too, and so does the echo in a copy, but only when there's no other. So neither a machine nor a mirror
         // ever makes anything happen more often.
@@ -139,7 +150,7 @@ public final class Mischief {
 
     /** @return false when it can't happen right now */
     public static boolean run(ServerPlayer player, MischiefKind kind, RandomGenerator rng) {
-        if (FollowerScene.isRunning(player)) return false;
+        if (FollowerScene.isRunning(player) || Kakuriyo.isIn(player)) return false;
         var company = company(player, kind);
         var echoes = kind == MischiefKind.PRANK ? CopyVoice.carriedBy(player) : List.<ItemStack>of();
         if (!echoes.isEmpty() && !Pranks.isBadMoment(player) && rng.nextInt(company.size() + 1) == 0) {

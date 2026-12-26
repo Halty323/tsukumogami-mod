@@ -6,6 +6,8 @@ import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
+import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
 import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.function.UnaryOperator;
@@ -34,15 +36,29 @@ public final class Speech {
     }
 
     private static void say(ServerPlayer player, Component speaker, String text, boolean isEcho) {
-        if (FollowerScene.isRunning(player)) {
+        if (FollowerScene.isRunning(player) || Falling.isRunning(player)) {
             // Nobody dares to. It isn't forgotten, though.
             player.getData(ModAttachments.SPEECH).add(new Pending(speaker, text, player.level().getGameTime(), isEcho));
             return;
         }
-        player.sendSystemMessage(Component.literal("<").append(speaker).append("> " + text));
+        if (Kakuriyo.isIn(player)) {
+            whisper(player, speaker, Component.literal(text));
+            if (!isEcho) remember(player, text);
+            return;
+        }
+        tell(player, speaker, text);
         if (isEcho) return;
         remember(player, text);
         CopyVoice.hear(player, text, RandomGenerator.getDefault());
+    }
+
+    private static void tell(ServerPlayer player, Component speaker, String text) {
+        player.sendSystemMessage(Component.literal("<").append(speaker).append("> " + text));
+    }
+
+    /** Right now, even though everybody else keeps quiet. */
+    public static void sayAnyway(ServerPlayer player, Spirit spirit, LineUse use, RandomGenerator rng) {
+        linesFor(player, spirit.kind()).pick(use, spirit, rng).ifPresent(text -> tell(player, nameOf(spirit), text));
     }
 
     /** So quietly that nobody repeats it, and also when everybody else is silent. It looks like a message from another player. */

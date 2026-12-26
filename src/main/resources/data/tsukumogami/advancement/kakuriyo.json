@@ -1,0 +1,21 @@
+{
+  "parent": "tsukumogami:farm",
+  "display": {
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.kakuriyo.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.kakuriyo.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "landed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -15,6 +15,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -84,7 +85,10 @@ class Stage {
 
     /** The stage can reach into the next chunk. Nobody finds a monster there before that chunk is ready. */
     private void load() {
-        var level = helper.getLevel();
+        loadAround(helper.getLevel(), center);
+    }
+
+    static void loadAround(ServerLevel level, BlockPos center) {
         ChunkPos.rangeClosed(ChunkPos.containing(center), 1).forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
         while (level.getChunkSource().pollTask()) {}
     }

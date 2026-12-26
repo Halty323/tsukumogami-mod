@@ -5,6 +5,8 @@ import io.github.halty323.tsukumogami.game.Mischief;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
+import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -34,7 +36,7 @@ public final class Pranks {
         return true;
     }
 
-    /** Mischief must be fun, so it never happens in danger or while a container is open. */
+    /** Mischief must be fun, so it never happens in danger or while a container is open. In Kakuriyo, nobody dares to. */
     public static boolean isBadMoment(ServerPlayer player) {
         return player.level().getGameTime() - player.getData(ModAttachments.LAST_HURT) < SAFE_TICKS_AFTER_HIT
                 || player.containerMenu != player.inventoryMenu
@@ -42,6 +44,8 @@ public final class Pranks {
                 || player.isFallFlying()
                 || player.isInLava()
                 || player.getHealth() < THREE_HEARTS
-                || FollowerScene.isRunning(player);
+                || FollowerScene.isRunning(player)
+                || Falling.isRunning(player)
+                || Kakuriyo.isIn(player);
     }
 }

@@ -74,6 +74,9 @@ public final class ServerConfig {
     private static final ModConfigSpec.BooleanValue TERROR;
     private static final ModConfigSpec.IntValue TERROR_HOURS;
     private static final ModConfigSpec.BooleanValue FOLLOWER;
+    private static final ModConfigSpec.BooleanValue KAKURIYO;
+    private static final ModConfigSpec.IntValue FIRST_FALL_SECONDS;
+    private static final ModConfigSpec.IntValue TAKEN_AWAY;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -92,6 +95,11 @@ public final class ServerConfig {
         TERROR_HOURS = builder.comment("Real hours between two events on average. It's pure chance, so it can also be much sooner or later")
                 .defineInRange("average_hours", 30, 1, 10_000);
         FOLLOWER = builder.comment("Whether one of them can be the one on a dark way with lights. Without it, only the others happen").define("follower", true);
+        builder.pop();
+        builder.comment("Something that players should find out by themselves. The README says more, in the part with the spoilers").push("kakuriyo");
+        KAKURIYO = builder.comment("When this is off, nobody gets there anymore. Whoever is there already still finds the way home").define("enabled", true);
+        FIRST_FALL_SECONDS = builder.comment("How long the first time takes. Nothing is left out when it's shorter").defineInRange("first_fall_seconds", 90, 10, 120);
+        TAKEN_AWAY = builder.comment("One in so many nights ends somewhere else, once per player. 0 is never").defineInRange("taken_away", 25, 0, 10_000);
         builder.pop();
         builder.comment("What spirits in tools and armor do for the player").push("powers");
         for (var power : Power.values()) {
@@ -258,6 +266,31 @@ public final class ServerConfig {
 
     public static boolean isFollowerEnabled() {
         return FOLLOWER.get();
+    }
+
+    public static boolean isKakuriyoEnabled() {
+        return KAKURIYO.get();
+    }
+
+    public static ModConfigSpec.BooleanValue kakuriyoSwitch() {
+        return KAKURIYO;
+    }
+
+    public static int firstFallSeconds() {
+        return FIRST_FALL_SECONDS.get();
+    }
+
+    public static ModConfigSpec.IntValue firstFallSetting() {
+        return FIRST_FALL_SECONDS;
+    }
+
+    /** One in so many nights, or 0 for never. */
+    public static int nightsUntilTaken() {
+        return TAKEN_AWAY.get();
+    }
+
+    public static ModConfigSpec.IntValue takenAwaySetting() {
+        return TAKEN_AWAY;
     }
 
     public static long ticksBetweenTerror() {

@@ -1,0 +1,13 @@
+{
+  "type": "tsukumogami:kakuriyo",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "tsukumogami:kakuriyo",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

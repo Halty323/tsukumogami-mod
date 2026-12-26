@@ -23,6 +23,7 @@ import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.machine.MachinePranks;
 import io.github.halty323.tsukumogami.game.machine.Place;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
@@ -87,6 +88,13 @@ final class ModCommands {
         for (var id : List.of(Knowledge.LUCKY_STEEL, Knowledge.JEWEL_STEEL)) {
             knowledge.then(Commands.literal(id).executes(c -> Knowledge.learn(c.getSource().getPlayerOrException(), id) ? 1 : 0));
         }
+        var kakuriyo = Commands.literal("kakuriyo")
+                .then(Commands.literal("enter").executes(c -> trigger(c.getSource(), player -> Kakuriyo.enter(player, Optional.empty()))))
+                .then(Commands.literal("leave").executes(c -> trigger(c.getSource(), Kakuriyo::goHome)))
+                .then(Commands.literal("first").executes(c -> {
+                    Kakuriyo.forget(c.getSource().getPlayerOrException());
+                    return 1;
+                }));
         dispatcher.register(Commands.literal("tsukumogami")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(give)
@@ -101,6 +109,7 @@ final class ModCommands {
                 .then(Commands.literal("call").executes(c -> call(c.getSource())))
                 .then(Commands.literal("duet").executes(c -> duet(c.getSource())))
                 .then(Commands.literal("dream").executes(c -> dream(c.getSource())))
+                .then(kakuriyo)
                 .then(trigger));
     }
 

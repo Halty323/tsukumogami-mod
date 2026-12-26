@@ -9,17 +9,14 @@ import io.github.halty323.tsukumogami.core.Follower.Walker;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Memory;
 import io.github.halty323.tsukumogami.core.OwnBack;
-import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.Spirit;
-import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.core.Trail;
 import io.github.halty323.tsukumogami.game.Expressions;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ModComponents;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
-import io.github.halty323.tsukumogami.game.book.LivingBook;
-import io.github.halty323.tsukumogami.game.growth.Rituals;
+import io.github.halty323.tsukumogami.game.book.EveningWords;
 import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
 import io.github.halty323.tsukumogami.game.net.FollowerNear;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
@@ -72,7 +69,6 @@ public final class FollowerScene {
     private static final int MOOD_GAIN = 10;
     private static final int LIGHT_AHEAD_TICKS = 25;
     private static final double NEAR_A_LIGHT = 4;
-    private static final int UNTIL_THE_EVENING = 5 * 60 * SECOND;
 
     // The steps
     private static final double FAR = 12;
@@ -163,7 +159,8 @@ public final class FollowerScene {
         var followed = player.getData(ModAttachments.FOLLOWED);
         if (followed.scene == null) {
             followed.trail().add(player.getX(), player.getY(), player.getZ());
-            sayInTheEvening(player);
+            // The living book has noticed something. It doesn't say what.
+            EveningWords.tick(player, ModAttachments.BOOK_KNOWS_SINCE, LineUse.BOOK_KNOWS);
             return false;
         }
         followed.scene.tick();
@@ -393,15 +390,5 @@ public final class FollowerScene {
         for (var stack : FittingPlace.whoCouldWhisper(player)) SpiritItems.spiritOf(stack).filter(spirit -> asked.contains(spirit.name().toLowerCase(Locale.ROOT))).ifPresent(named::add);
         named.stream().findFirst().ifPresent(spirit -> Speech.linesFor(player, spirit.kind()).pick(LineUse.NOTHING_HAPPENED, spirit, RNG)
                 .ifPresent(answer -> Speech.sayLater(player, spirit, answer, TICKS_TO_ANSWER)));
-    }
-
-    /** The living book has noticed something. It doesn't say what. */
-    private static void sayInTheEvening(ServerPlayer player) {
-        var since = player.getData(ModAttachments.BOOK_KNOWS_SINCE);
-        if (since.isEmpty() || player.tickCount % SECOND != 0 || player.level().getGameTime() - since.get() < UNTIL_THE_EVENING
-                || !Rituals.isNow(Ritual.TimeOfDay.EVENING, player.level())) return;
-        var book = LivingBook.carriedBy(player).filter(stack -> !SpiritItems.isAsleep(stack)).flatMap(SpiritItems::spiritOf);
-        if (book.filter(spirit -> spirit.kind() == SpiritKind.BOOK && Speech.sayLine(player, spirit, LineUse.BOOK_KNOWS, RNG)).isEmpty()) return;
-        player.setData(ModAttachments.BOOK_KNOWS_SINCE, Optional.empty());
     }
 }

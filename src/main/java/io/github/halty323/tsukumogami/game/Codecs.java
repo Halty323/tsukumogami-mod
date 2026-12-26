@@ -49,6 +49,7 @@ import io.github.halty323.tsukumogami.core.Temperament;
 import io.github.halty323.tsukumogami.core.Upgrade;
 import io.github.halty323.tsukumogami.core.Wishes;
 import io.github.halty323.tsukumogami.core.Writing;
+import io.github.halty323.tsukumogami.game.kakuriyo.Visits;
 import io.github.halty323.tsukumogami.game.terror.Terror;
 import java.util.Arrays;
 import java.util.List;
@@ -69,6 +70,7 @@ public final class Codecs {
     public static final Codec<BookPage.Subject> SUBJECT = enumCodec(BookPage.Subject.class);
     public static final Codec<Step> STEP = enumCodec(Step.class);
     public static final Codec<Terror.Kind> TERROR = enumCodec(Terror.Kind.class);
+    public static final Codec<Visits.State> VISIT_STATE = enumCodec(Visits.State.class);
     public static final Codec<Writing.Kind> WRITING_KIND = enumCodec(Writing.Kind.class);
 
     public static final Codec<Place> PLACE = RecordCodecBuilder.create(i -> i.group(

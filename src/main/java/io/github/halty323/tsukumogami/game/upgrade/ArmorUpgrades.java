@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import io.github.halty323.tsukumogami.game.net.TeaServed;
 import java.util.random.RandomGenerator;
@@ -69,7 +70,7 @@ public final class ArmorUpgrades {
     public static boolean startDash(Player player) {
         var boots = player.getItemBySlot(EquipmentSlot.FEET);
         if (UpgradeItems.activeLevel(boots, Upgrade.WIND_UP_DASH) == 0 || player.getCooldowns().isOnCooldown(boots)
-                || player.isPassenger() || player.isFallFlying() || player.isSpectator()) return false;
+                || player.isPassenger() || player.isFallFlying() || player.isSpectator() || Falling.isRunning(player)) return false;
         player.getCooldowns().addCooldown(boots, DASH_COOLDOWN);
         if (player instanceof ServerPlayer serverPlayer) puff(serverPlayer, SoundEvents.CROSSBOW_SHOOT, 1.4F, 8, 0.02);
         return true;
