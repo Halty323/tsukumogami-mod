@@ -22,7 +22,7 @@ Milestone 5, "Spirit machines", has a big furnace and a pounder for everybody. S
 
 ## Works with
 
-These were checked together with version 0.6.0 on Minecraft 26.4.1. Versions 0.9.0, 0.10.0 and 0.11.0 have not been checked with them yet. The checks ran without a graphics card, so they say little about speed.
+These were checked together with version 0.6.0 on Minecraft 26.4.1. Versions since 0.9.0 have not been checked with them yet. The checks ran without a graphics card, so they say little about speed.
 
 | Mod or shader pack | Version | Result | Checked |
 | --- | --- | --- | --- |

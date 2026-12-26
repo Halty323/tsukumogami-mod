@@ -1,7 +1,6 @@
 package io.github.halty323.tsukumogami.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.client.ReflectionLook.Oddity;
@@ -57,10 +56,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The reflection in the tall mirror, on its way out, in the fight, in pieces, and on its way back. */
 final class ReflectionRenderer extends EntityRenderer<CursedReflection, ReflectionRenderer.State> {
-    private static final Identifier SMILE = Tsukumogami.id("textures/entity/reflection_smile.png");
-    private static final Identifier FRIGHT = Tsukumogami.id("textures/entity/reflection_fright.png");
     private static final Identifier CRACKS = Tsukumogami.id("textures/entity/reflection_cracks.png");
-    private static final int TINT_IN_GLASS = 0xFFB4C6DA;
     /** The reflection in the glass moves this many ticks too late. */
     private static final int LATE = 7;
     private static final int REMEMBERED = 32;
@@ -70,6 +66,8 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
     private static final float MIRROR_ON_STAND = 1.05F;
     private static final float SMALL = 0.12F;
     private static final float SHADOW = 0.5F;
+    /** How much further its head can open in one tick, or close. */
+    private static final float OPENS = 0.25F;
 
     static final class State extends EntityRenderState {
         final ReflectionLook look = new ReflectionLook();
@@ -89,6 +87,14 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
         long last = Long.MIN_VALUE;
         final Map<String, @Nullable Entity> creatures = new HashMap<>();
         float seenOfScene;
+        float open;
+        float openSince;
+
+        float opens(float wanted, float now) {
+            open = Mth.approach(open, wanted, OPENS * Math.max(0, now - openSince));
+            openSince = now;
+            return open;
+        }
     }
 
     private final Map<CursedReflection, Memory> memories = new WeakHashMap<>();
@@ -143,6 +149,7 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
             case SHATTERS -> look.shatters(time);
             case LEAVES -> look.leaves(time);
         }
+        look.open = memory.opens(look.open, reflection.tickCount + partialTicks);
         state.yaw = reflection.yBodyRot;
         if (picture.phase() == DuelPicture.Phase.SCENE) copyPlayer(reflection, memory, look, time, partialTicks);
         else moveOddly(reflection, look);
@@ -310,14 +317,14 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
     /** The body itself. Minecraft's own renderer for players only takes players. */
     private static final class Figure extends LivingEntityRenderer<CursedReflection, AvatarRenderState, PlayerModel> {
         Figure(EntityRendererProvider.Context context, boolean isSlim) {
-            super(context, new ReflectionModel(context.bakeLayer(isSlim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), isSlim), SHADOW);
+            super(context, new ReflectionModel(context.bakeLayer(isSlim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), isSlim, false), SHADOW);
             addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(isSlim ? ModelLayers.PLAYER_SLIM_ARMOR : ModelLayers.PLAYER_ARMOR,
-                    context.getModelSet(), part -> new ReflectionModel(part, isSlim)), context.getEquipmentRenderer()));
+                    context.getModelSet(), part -> new ReflectionModel(part, isSlim, true)), context.getEquipmentRenderer()));
             addLayer(new PlayerItemInHandLayer<>(this));
             addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
             addLayer(new WingsLayer<>(this, context.getModelSet(), context.getEquipmentRenderer()));
             addLayer(new SkinLayer(this));
-            addLayer(new FaceLayer(this));
+            addLayer(new ReflectionFace(this));
         }
 
         @Override
@@ -363,7 +370,7 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
 
         @Override
         protected int getModelTint(AvatarRenderState state) {
-            return ((ReflectionLook) state).out == 0 ? TINT_IN_GLASS : -1;
+            return ((ReflectionLook) state).tint();
         }
 
         @Override
@@ -406,7 +413,7 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
             collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(look.skin.body().texturePath()), (at, buffer) -> {
                 model.setupAnim(look);
                 BodyPixels.forEach(model, 1, piece -> {
-                    if (isGrown(piece, look)) piece.draw(at, buffer, piece.skin(), -1, light);
+                    if (isGrown(piece, look) && !(piece.isOuter() && ReflectionFace.isInFrontOfFace(piece.skin()))) piece.draw(at, buffer, piece.skin(), -1, light);
                 });
             });
             collector.submitCustomGeometry(pose, RenderTypes.entityCutout(MirrorPane.SILVER), (at, buffer) -> {
@@ -428,7 +435,7 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
         }
 
         private static boolean isGrown(BodyPixels.Piece piece, ReflectionLook look) {
-            return piece.height() + 0.07F * (piece.random(1) - 0.5F) < look.grown;
+            return piece.height() + ReflectionLook.UNEVEN * (piece.random(1) - 0.5F) < look.grown;
         }
 
         /** Every pixel has one colour, and the bands of light wander over all of them. */
@@ -471,104 +478,6 @@ final class ReflectionRenderer extends EntityRenderer<CursedReflection, Reflecti
             var up = turn.transform(piece.up().mul(size, new Vector3f()));
             var corner = middle.fma(-0.5F, right, new Vector3f()).fma(-0.5F, up);
             return new BodyPixels.Piece(corner, right, up, piece.skin(), piece.height(), piece.number(), piece.isOuter());
-        }
-    }
-
-    /** Eyes too far apart, a smile that goes around the corner, and fear. */
-    private static final class FaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-        private static final float PIXEL = 1 / 16F;
-        private static final float FACE = -4 * PIXEL;
-        private static final float IN_FRONT = 0.05F * PIXEL;
-        /** The pixels of the face on the skin start here. */
-        private static final int SKIN_X = 8;
-        private static final int SKIN_Y = 8;
-        private static final float SKIN = 64;
-        /** The lightest place of the silver. */
-        private static final float BRIGHT = 0.53F;
-        private static final int EYES_FROM = 3;
-        private static final int EYES_TO = 6;
-        /** Which column of the real face is shown in each column. */
-        private static final int[] APART = {1, 2, 3, 3, 4, 4, 5, 6};
-
-        FaceLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
-            super(parent);
-        }
-
-        @Override
-        public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, float yaw, float pitch) {
-            var look = (ReflectionLook) state;
-            if (look.made == Skin.SILVER || look.made == Skin.IN_PIECES || look.isOnlyArms || look.made == Skin.GROWING && look.grown < 1) return;
-            pose.pushPose();
-            var model = getParentModel();
-            model.root().translateAndRotate(pose);
-            model.head.translateAndRotate(pose);
-            boolean isApart = look.oddities.contains(Oddity.EYES_APART) && look.out > 0;
-            int tint = look.out == 0 ? TINT_IN_GLASS : -1;
-            if (isApart || look.blinksRight > 0 || look.blinksLeft > 0) {
-                collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(look.skin.body().texturePath()), (at, buffer) -> {
-                    for (int row = EYES_FROM; row < EYES_TO; row++) {
-                        for (int column = 0; column < 8; column++) {
-                            boolean isClosed = column < 4 ? look.blinksRight > 0 : look.blinksLeft > 0;
-                            int shown = isClosed ? column < 4 ? 3 : 4 : isApart ? APART[column] : column;
-                            // Behind the ears nothing changes.
-                            if (shown == column || isClosed && !isApart && (column == 0 || column == 7)) continue;
-                            float u = (SKIN_X + shown) / SKIN;
-                            float v = (SKIN_Y + row) / SKIN;
-                            pixel(at, buffer, column - 4, row, 1, 1, IN_FRONT, new Uv(u, v, u + 1 / SKIN, v + 1 / SKIN), tint, light);
-                        }
-                    }
-                });
-            }
-            if (look.smile > 0 && look.fright == 0) {
-                collector.submitCustomGeometry(pose, RenderTypes.entityCutout(SMILE), (at, buffer) -> smile(at, buffer, look.smile, light));
-            }
-            if (look.eyes > 0) {
-                int column = isApart ? 0 : 1;
-                collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(MirrorPane.SILVER), (at, buffer) -> {
-                    var bright = new Uv(BRIGHT, BRIGHT, BRIGHT, BRIGHT);
-                    int color = ARGB.color(look.eyes, 0xE8F4FF);
-                    if (look.blinksRight == 0) pixel(at, buffer, column - 4, 4, 2, 1, 2 * IN_FRONT, bright, color, LightCoordsUtil.FULL_BRIGHT);
-                    if (look.blinksLeft == 0) pixel(at, buffer, 2 - column, 4, 2, 1, 2 * IN_FRONT, bright, color, LightCoordsUtil.FULL_BRIGHT);
-                });
-            }
-            if (look.fright > 0) {
-                collector.submitCustomGeometry(pose, RenderTypes.entityCutout(FRIGHT), (at, buffer) -> {
-                    float shiver = 0.25F * Mth.sin(look.ageInTicks * 2.7F);
-                    var eye = new Uv(0, 0, 0.75F, 0.75F);
-                    pixel(at, buffer, -3.6F + shiver, 2.5F, 3.2F, 3.2F, 1.5F * IN_FRONT, eye, -1, light);
-                    pixel(at, buffer, 0.4F + shiver, 2.5F, 3.2F, 3.2F, 1.5F * IN_FRONT, eye, -1, light);
-                    pixel(at, buffer, -1, 6.1F, 2, 1.7F, 1.5F * IN_FRONT, new Uv(0.13F, 0, 0.4F, 0.1F), -1, light);
-                });
-            }
-            pose.popPose();
-        }
-
-        /** Column by column, first in the middle of the face, then around both of its sides. */
-        private static void smile(PoseStack.Pose at, VertexConsumer buffer, float part, int light) {
-            float wide = 7 * part;
-            for (int side = -1; side <= 1; side += 2) {
-                for (int column = 0; column < wide; column++) {
-                    float from = side > 0 ? column : -column - 1;
-                    float u = (from + 8) / 16;
-                    var uv = new Uv(u, 0, u + 1 / 16F, 1);
-                    float row = 6.35F - 1.9F * (float) Math.pow(column / 7F, 1.6) * part;
-                    float high = 1.25F * Math.min(1, part * 2);
-                    if (column < 4) {
-                        pixel(at, buffer, from, row, 1, high, 2 * IN_FRONT, uv, -1, light);
-                    } else {
-                        float x = side * (-FACE + 2 * IN_FRONT);
-                        float z = FACE + (column - 4 + (side > 0 ? 0 : 1)) * PIXEL;
-                        Shapes.quad(at, buffer, new Vector3f(x, (row + high - 8) * PIXEL, z), new Vector3f(0, 0, side * PIXEL), new Vector3f(0, -high * PIXEL, 0), uv, -1, light);
-                    }
-                }
-            }
-        }
-
-        /** @param x from the middle of the face to the left edge, seen from the front */
-        private static void pixel(PoseStack.Pose at, VertexConsumer buffer, float x, float row, float width, float height, float inFront,
-                                  Uv uv, int color, int light) {
-            Shapes.quad(at, buffer, new Vector3f(x * PIXEL, (row + height - 8) * PIXEL, FACE - inFront), new Vector3f(width * PIXEL, 0, 0),
-                    new Vector3f(0, -height * PIXEL, 0), uv, color, light);
         }
     }
 }

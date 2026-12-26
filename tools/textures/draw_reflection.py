@@ -1,4 +1,4 @@
-"""Draws the glass of the tall mirror, the silver that climbs out of it, and what is wrong with its face. Stand-ins until the release."""
+"""Draws the glass of the tall mirror, the silver that climbs out of it, its cracks, and the dark. Stand-ins until the release."""
 import math
 import random
 
@@ -60,38 +60,10 @@ def darkness():
         settings.write('{\n  "texture": {\n    "blur": true,\n    "clamp": true\n  }\n}\n')
 
 
-SMILE = """
-kkkkkkkkkkkkkkkk
-kwwkwwkwwkwwkwwk
-krrkrrkrrkrrkrrk
-kkkkkkkkkkkkkkkk"""
-FRIGHT = """
-.kkkk...
-kwwwwk..
-kwkkwk..
-kwkkwk..
-kwwwwk..
-.kkkk...
-........
-........"""
-
-
-def from_text(text, colors):
-    rows = text.strip("\n").split("\n")
-    picture = Image.new("RGBA", (len(rows[0]), len(rows)))
-    for y, row in enumerate(rows):
-        for x, letter in enumerate(row):
-            picture.putpixel((x, y), colors.get(letter, (0, 0, 0, 0)))
-    return picture
-
-
 def main():
     silver()
     cracks()
     darkness()
-    colors = {"k": (24, 10, 14, 255), "w": (236, 228, 214, 255), "r": (176, 158, 146, 255)}
-    save(from_text(SMILE, colors), "reflection_smile")
-    save(from_text(FRIGHT, {"k": (14, 12, 18, 255), "w": (250, 250, 250, 255)}), "reflection_fright")
 
 
 if __name__ == "__main__":

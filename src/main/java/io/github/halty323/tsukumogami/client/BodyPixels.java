@@ -62,6 +62,11 @@ final class BodyPixels {
         });
     }
 
+    /** 0 for the feet, 1 for the top of the head. */
+    static float heightOf(float y) {
+        return Math.clamp((SOLES - y) / HEIGHT, 0, 1);
+    }
+
     private static void cut(PoseStack.Pose pose, ModelPart.Polygon side, int size, boolean isOuter, int[] numbers, Consumer<Piece> consumer) {
         var corners = side.vertices();
         // Its corners go around: upper right, upper left, lower left, lower right.
@@ -81,8 +86,7 @@ final class BodyPixels {
                 float high = Math.min(size, rows - row) / (float) rows;
                 var corner = from.fma(left, right, new Vector3f()).fma(low, up);
                 var skin = new Uv(Mth.lerp(left, a.u(), b.u()), Mth.lerp(low + high, a.v(), c.v()), Mth.lerp(left + wide, a.u(), b.u()), Mth.lerp(low, a.v(), c.v()));
-                float height = Math.clamp((SOLES - corner.y()) / HEIGHT, 0, 1);
-                consumer.accept(new Piece(corner, right.mul(wide, new Vector3f()), up.mul(high, new Vector3f()), skin, height, numbers[0]++, isOuter));
+                consumer.accept(new Piece(corner, right.mul(wide, new Vector3f()), up.mul(high, new Vector3f()), skin, heightOf(corner.y()), numbers[0]++, isOuter));
             }
         }
     }
