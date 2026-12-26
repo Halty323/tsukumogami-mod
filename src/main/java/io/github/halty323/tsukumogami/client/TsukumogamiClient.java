@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.client;
 
 import com.mojang.serialization.MapCodec;
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.client.city.HoodedRenderer;
 import io.github.halty323.tsukumogami.client.city.RollingCupRenderer;
 import io.github.halty323.tsukumogami.game.ModEntities;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
@@ -56,6 +57,7 @@ public final class TsukumogamiClient {
         BLOCK_RENDERERS.registerRenderer(MachineItems.EMA_ENTITY, EmaRenderer::new);
         BLOCK_RENDERERS.registerRenderer(CityBlocks.ROLLING_CUP_ENTITY, RollingCupRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.CITY_SEAT, NoopRenderer::new);
+        ENTITY_RENDERERS.registerRenderer(ModEntities.HOODED_ONE, HoodedRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.APPARITION, ApparitionRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.BROOM_RIDE, ApparitionRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntities.RUNAWAY, RunawayRenderer::new);

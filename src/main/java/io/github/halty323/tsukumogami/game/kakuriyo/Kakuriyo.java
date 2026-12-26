@@ -74,9 +74,7 @@ public final class Kakuriyo {
      * @return false when the player can't go right now
      */
     public static boolean enter(ServerPlayer player, Optional<GlobalPos> well) {
-        // Data packs can take the dimension away.
-        if (!player.isAlive() || player.isSpectator() || isIn(player) || Falling.isRunning(player) || ReflectionDuel.of(player).isPresent()
-                || level(player) == null) return false;
+        if (!canGo(player)) return false;
         letGo(player);
         var visits = player.getData(ModAttachments.KAKURIYO).through(well);
         player.setData(ModAttachments.KAKURIYO, visits);
@@ -85,13 +83,19 @@ public final class Kakuriyo {
         return true;
     }
 
+    static boolean canGo(ServerPlayer player) {
+        // Data packs can take the dimension away.
+        return player.isAlive() && !player.isSpectator() && !isIn(player) && !Falling.isRunning(player) && ReflectionDuel.of(player).isEmpty()
+                && level(player) != null;
+    }
+
     /** The next way down is the first one again. */
     public static void forget(ServerPlayer player) {
         player.setData(ModAttachments.KAKURIYO, player.getData(ModAttachments.KAKURIYO).forgotten());
     }
 
     /** They go alone. Animals stay where they are, and their leads come along. */
-    private static void letGo(ServerPlayer player) {
+    static void letGo(ServerPlayer player) {
         FollowerScene.stop(player);
         player.getData(ModAttachments.SPEECH).clear();
         Calls.end(player, running -> true);
@@ -138,6 +142,10 @@ public final class Kakuriyo {
      */
     public static boolean goHome(ServerPlayer player) {
         if (!isIn(player) || Falling.isRunning(player)) return false;
+        if (isTaken(player)) {
+            TakenAway.wakeUp(player);
+            return true;
+        }
         letGo(player);
         Falling.start(player, Falling.Kind.HOME, () -> besideWell(player).orElseGet(() -> besideBed(player)), () -> CityTalk.comeBack(player));
         return true;
@@ -145,8 +153,16 @@ public final class Kakuriyo {
 
     /** Whatever has happened there, they wake up at home. */
     public static void wakeInBed(ServerPlayer player) {
+        if (isTaken(player)) {
+            TakenAway.wakeUp(player);
+            return;
+        }
         letGo(player);
         Falling.start(player, Falling.Kind.BLACK, () -> besideBed(player), () -> CityTalk.comeBack(player));
+    }
+
+    private static boolean isTaken(ServerPlayer player) {
+        return player.getData(ModAttachments.KAKURIYO).state() == State.TAKEN;
     }
 
     private static Optional<TeleportTransition> besideWell(ServerPlayer player) {
@@ -157,13 +173,15 @@ public final class Kakuriyo {
             ChunkPos.rangeClosed(ChunkPos.containing(middle), 1).forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
             var around = BlockPos.betweenClosedStream(middle.offset(-BESIDE_WELL, -STEPS_UP_AND_DOWN, -BESIDE_WELL), middle.offset(BESIDE_WELL, STEPS_UP_AND_DOWN, BESIDE_WELL))
                     .filter(pos -> !isInShaft(middle, pos)).map(BlockPos::immutable).sorted(Comparator.comparingDouble(middle::distSqr));
-            return around.filter(pos -> SafePlace.isSafe(level, pos)).findFirst().or(() -> SafePlace.near(level, middle, NEAR_LOST_WELL)).map(feet -> {
-                var place = Vec3.atBottomCenterOf(feet);
-                var toWell = Vec3.atLowerCornerOf(middle).subtract(place);
-                float turn = (float) (Mth.atan2(toWell.z, toWell.x) * Mth.RAD_TO_DEG) - 90;
-                return new TeleportTransition(level, place, Vec3.ZERO, turn, 0, TeleportTransition.DO_NOTHING);
-            });
+            return around.filter(pos -> SafePlace.isSafe(level, pos)).findFirst().or(() -> SafePlace.near(level, middle, NEAR_LOST_WELL))
+                    .map(feet -> lookingAt(level, Vec3.atBottomCenterOf(feet), Vec3.atLowerCornerOf(middle)));
         });
+    }
+
+    static TeleportTransition lookingAt(ServerLevel level, Vec3 place, Vec3 there) {
+        var way = there.subtract(place);
+        float turn = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90;
+        return new TeleportTransition(level, place, Vec3.ZERO, turn, 0, TeleportTransition.DO_NOTHING);
     }
 
     /** @param middle the corner where the four columns of the shaft meet */
@@ -174,7 +192,7 @@ public final class Kakuriyo {
     }
 
     /** Or where new players appear, if there is no bed. */
-    private static TeleportTransition besideBed(ServerPlayer player) {
+    static TeleportTransition besideBed(ServerPlayer player) {
         var bed = player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
         return bed.newLevel().dimension().equals(LEVEL) ? TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING) : bed;
     }
@@ -226,5 +244,6 @@ public final class Kakuriyo {
         if (!isIn(player)) set(player, State.ELSEWHERE);
         else if (state == State.FALLING) land(player);
         else if (state == State.ELSEWHERE) set(player, State.THERE);
+        else if (state == State.TAKEN && !TakenAway.isRunning(player)) TakenAway.wakeUp(player);
     }
 }

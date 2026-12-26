@@ -54,8 +54,10 @@ public final class Falling {
         LATER,
         /** Up again. */
         HOME,
-        /** It's dark for a moment, and then they are somewhere else. */
-        BLACK
+        /** It gets dark for a moment, and then they are somewhere else. */
+        BLACK,
+        /** The same, but it's dark at once. */
+        SUDDEN
     }
 
     private enum Phase {
@@ -226,7 +228,11 @@ public final class Falling {
     // Meanwhile, nothing can happen to them, and they can't do anything
 
     private static <E extends ICancellableEvent> void prevent(E event, Entity entity) {
-        if (isRunning(entity)) event.setCanceled(true);
+        if (isHelpless(entity)) event.setCanceled(true);
+    }
+
+    private static boolean isHelpless(Entity entity) {
+        return isRunning(entity) || TakenAway.isRunning(entity);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -277,14 +283,14 @@ public final class Falling {
     /** By then, it has already left their hands. */
     @SubscribeEvent
     static void onToss(ItemTossEvent event) {
-        if (!isRunning(event.getPlayer())) return;
+        if (!isHelpless(event.getPlayer())) return;
         event.setCanceled(true);
         event.getPlayer().getInventory().placeItemBackInInventory(event.getEntity().getItem(), Prediction.SERVER_ONLY);
     }
 
     @SubscribeEvent
     static void onPickUp(ItemEntityPickupEvent.Pre event) {
-        if (isRunning(event.getPlayer())) event.setCanPickup(TriState.FALSE);
+        if (isHelpless(event.getPlayer())) event.setCanPickup(TriState.FALSE);
     }
 
     /** Such as a pearl that somebody has thrown just before they went down. */

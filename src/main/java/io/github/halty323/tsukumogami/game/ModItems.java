@@ -2,9 +2,15 @@ package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.core.SpiritKind;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -26,6 +32,11 @@ public final class ModItems {
     public static final DeferredItem<SpiritPotato> POTATO = ITEMS.registerItem("spirit_potato",
             properties -> new SpiritPotato(properties.stacksTo(1).fireResistant()));
 
+    /** Old money, with a hole to put it on a string. */
+    public static final DeferredItem<Item> MON = ITEMS.registerSimpleItem("mon", properties -> properties
+            .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.tsukumogami.mon.note").withStyle(style ->
+                    style.withColor(ChatFormatting.GRAY).withItalic(false))))));
+
     private ModItems() {}
 
     private static DeferredItem<SpiritItem> relic(String name, SpiritKind kind) {
@@ -46,6 +57,7 @@ public final class ModItems {
 
     @SubscribeEvent
     static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(MON.get());
         if (event.getTabKey() != CreativeModeTabs.TOOLS_AND_UTILITIES) return;
         for (var kind : SpiritKind.relics()) {
             event.accept(new ItemStack(of(kind).get()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);

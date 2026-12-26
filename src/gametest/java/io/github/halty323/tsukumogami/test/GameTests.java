@@ -72,6 +72,7 @@ final class GameTests {
         FollowerGameTest.addTo(TESTS);
         KakuriyoGameTest.addTo(TESTS);
         CityGameTest.addTo(TESTS);
+        TakenAwayGameTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

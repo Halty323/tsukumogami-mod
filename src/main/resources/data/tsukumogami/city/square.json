@@ -3,6 +3,7 @@
   "version": 1,
   "way_home": {"from": [15, 51, -22], "to": [16, 59, -21]},
   "parts": [
+    {"part": "tsukumogami:city/taken_room", "at": [0, 63, 400], "rotation": "none"},
     {"part": "tsukumogami:city/square", "at": [0, 62, -33], "rotation": "none"},
     {"part": "tsukumogami:city/square", "at": [0, 62, 10], "rotation": "clockwise_90"},
     {"part": "tsukumogami:city/square", "at": [-43, 62, 10], "rotation": "180"},
@@ -57,7 +58,6 @@
     {"part": "tsukumogami:city/street_houses_1", "at": [-11, 62, 54], "rotation": "clockwise_90"},
     {"part": "tsukumogami:city/street_houses_2", "at": [-11, 62, 70], "rotation": "clockwise_90"},
     {"part": "tsukumogami:city/street_houses_3", "at": [-11, 62, 86], "rotation": "clockwise_90"},
-    {"part": "tsukumogami:city/street_houses_3", "at": [-11, 62, 102], "rotation": "clockwise_90"},
-    {"part": "tsukumogami:city/taken_room", "at": [0, 63, 400], "rotation": "none"}
+    {"part": "tsukumogami:city/street_houses_3", "at": [-11, 62, 102], "rotation": "clockwise_90"}
   ]
 }

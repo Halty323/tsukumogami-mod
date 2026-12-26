@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.PositionMoveRotation;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +36,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public final class City extends SavedData {
     /** No neighbour reacts, nothing drops, and everybody who is there sees it. */
     private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    /** Where some wake up in the night. */
+    private static final Identifier ROOM = Tsukumogami.id("city/taken_room");
     private static final Codec<BoundingBox> BOX = BoundingBox.CODEC;
     private static final Codec<City> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("version").forGetter(city -> city.version),
@@ -85,6 +89,16 @@ public final class City extends SavedData {
         while (!city.isComplete(level)) city.buildNext(level);
     }
 
+    /** Somebody is about to wake up in the room. The rest of the city can wait. */
+    static Optional<BoundingBox> finishRoom(ServerLevel level) {
+        prepare(level);
+        var city = of(level);
+        var map = city.readMap(level);
+        var room = map.parts().stream().filter(part -> part.part().equals(ROOM)).findFirst();
+        while (room.isPresent() && !city.isComplete(level) && (city.version < map.version() || city.next <= map.parts().indexOf(room.get()))) city.buildNext(level);
+        return room.flatMap(part -> boxOf(level, part));
+    }
+
     /** For builders who have changed a structure file. What was built in the game goes away with the old parts. */
     public static void buildAgain(ServerLevel level) {
         prepare(level);
@@ -122,7 +136,7 @@ public final class City extends SavedData {
 
     private static Optional<BoundingBox> place(ServerLevel level, CityMap.Part part) {
         return level.getServer().getStructureTemplateManager().get(part.part()).map(template -> {
-            var box = BoundingBox.fromCorners(part.at(), part.at().offset(template.getSize(part.rotation())).offset(-1, -1, -1));
+            var box = boxOf(part, template);
             load(level, box);
             var settings = new StructurePlaceSettings().setRotation(part.rotation()).setKnownShape(true).setIgnoreEntities(false)
                     .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
@@ -130,6 +144,14 @@ public final class City extends SavedData {
             template.placeInWorld(level, origin, origin, settings, level.getRandom(), QUIETLY);
             return box;
         });
+    }
+
+    private static BoundingBox boxOf(CityMap.Part part, StructureTemplate template) {
+        return BoundingBox.fromCorners(part.at(), part.at().offset(template.getSize(part.rotation())).offset(-1, -1, -1));
+    }
+
+    private static Optional<BoundingBox> boxOf(ServerLevel level, CityMap.Part part) {
+        return level.getServer().getStructureTemplateManager().get(part.part()).map(template -> boxOf(part, template));
     }
 
     private static void clear(ServerLevel level, BoundingBox box) {
@@ -153,7 +175,7 @@ public final class City extends SavedData {
     /** Runs 20 times per second, also when nobody is there. */
     public static void tick(ServerLevel level) {
         var city = of(level);
-        boolean isSomebodyThere = level.players().stream().anyMatch(player -> !Falling.isRunning(player));
+        boolean isSomebodyThere = level.players().stream().anyMatch(player -> !Falling.isRunning(player) && !TakenAway.isRunning(player));
         // Somebody may have come without a well.
         if (isSomebodyThere) {
             if (!city.isComplete(level)) finish(level);

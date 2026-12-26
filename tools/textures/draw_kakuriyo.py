@@ -321,6 +321,35 @@ def gate_on_the_page():
     save(image, "gui/book/the_gate.png")
 
 
+# Money
+
+def mon():
+    """An old coin that has been in the ground, or in somebody's sleeve, for a very long time."""
+    rng = random.Random(6)
+    bronze, green, ink = (150, 112, 62), (92, 122, 98), (74, 52, 34)
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    for y in range(16):
+        for x in range(16):
+            away = math.hypot(x - 7.5, y - 7.5)
+            across = max(abs(x - 7.5), abs(y - 7.5))
+            if away > 7.1 or across < 2:
+                continue
+            # Light comes from the top left. The rim and the edge around the hole stand out.
+            light = (15 - x - y) / 15
+            color = mix(bronze, green, min(1, max(0, 0.25 + 0.3 * math.sin(x * 0.9 + 2) * math.sin(y * 0.7) + rng.uniform(-0.12, 0.12))))
+            if away > 5.9:
+                color = shade(color, 26 + 34 * light)
+            elif across < 3:
+                color = shade(color, 14 - 30 * light)
+            else:
+                color = shade(color, -16 + 10 * light)
+            image.putpixel((x, y), (*color, 255))
+    # Four signs that nobody can read anymore
+    for x, y in ((7, 2), (8, 2), (7, 3), (7, 12), (8, 13), (8, 12), (2, 7), (3, 8), (2, 8), (12, 7), (13, 7), (13, 8)):
+        image.putpixel((x, y), (*ink, 255))
+    save(image, "item/mon.png")
+
+
 if __name__ == "__main__":
     paper_lantern("white", (255, 236, 196), (150, 38, 30))
     paper_lantern("red", (236, 74, 48), (54, 14, 12))
@@ -332,3 +361,4 @@ if __name__ == "__main__":
     dishes()
     paper_fish()
     gate_on_the_page()
+    mon()

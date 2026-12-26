@@ -54,11 +54,17 @@ public final class Dreams {
     public static final class Nights {
         private final List<UUID> asked = new ArrayList<>();
         private long lastEvening = -1;
-        private boolean dreamt;
+        private boolean isAsleep;
+        private boolean hasDreamt;
 
         /** The spirits that have asked for a place beside the bed. */
         public List<UUID> asked() {
             return Collections.unmodifiableList(asked);
+        }
+
+        /** Whether they have seen a machine tonight. */
+        public boolean hasDreamt() {
+            return hasDreamt;
         }
     }
 
@@ -73,11 +79,14 @@ public final class Dreams {
     public static void tick(ServerPlayer player) {
         var nights = player.getData(ModAttachments.NIGHTS);
         if (!player.isSleeping()) {
-            nights.dreamt = false;
+            nights.isAsleep = nights.hasDreamt = false;
             if (player.tickCount % TICKS_BETWEEN_REMINDERS == 0) askForANight(player, nights);
-        } else if (player.isSleepingLongEnough() && !nights.dreamt) {
-            nights.dreamt = true;
-            player.getSleepingPos().flatMap(bed -> nearestUnknown(player, bed)).ifPresent(gear -> show(player, gear));
+        } else if (player.isSleepingLongEnough() && !nights.isAsleep) {
+            nights.isAsleep = true;
+            player.getSleepingPos().flatMap(bed -> nearestUnknown(player, bed)).ifPresent(gear -> {
+                nights.hasDreamt = true;
+                show(player, gear);
+            });
         }
     }
 

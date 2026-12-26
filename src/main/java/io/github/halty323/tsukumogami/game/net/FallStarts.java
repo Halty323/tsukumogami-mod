@@ -35,7 +35,7 @@ public record FallStarts(Falling.Kind kind, int seconds, long seed, List<String>
             case FIRST -> Optional.of(FallTimeline.first(seconds, seed, heard));
             case LATER -> Optional.of(FallTimeline.later(seed));
             case HOME -> Optional.of(FallTimeline.home());
-            case BLACK -> Optional.empty();
+            case BLACK, SUDDEN -> Optional.empty();
         };
     }
 

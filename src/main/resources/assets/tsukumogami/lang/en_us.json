@@ -466,6 +466,8 @@
   "tsukumogami.writing.diary": "From a diary",
   "tsukumogami.writing.drawing": "A child's drawing",
   "tsukumogami.writing.picture": "A drawing: %s",
+  "item.tsukumogami.mon": "Old Mon",
+  "item.tsukumogami.mon.note": "It's cold.",
   "item.tsukumogami.wooden_gear": "Wooden Gear",
   "item.tsukumogami.coil_spring": "Coil Spring",
   "tsukumogami.machine.no_spirit": "Only gear with a spirit can be upgraded here.",

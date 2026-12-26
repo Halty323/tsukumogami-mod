@@ -114,7 +114,9 @@ public final class FallView {
     static void register(RegisterClientPayloadHandlersEvent event) {
         event.register(FallStarts.TYPE, (starts, context) -> {
             if (way != null) way.sounds.stop();
-            if (Minecraft.getInstance().player != null) way = new Way(starts, Minecraft.getInstance().player);
+            if (Minecraft.getInstance().player == null) return;
+            way = new Way(starts, Minecraft.getInstance().player);
+            if (starts.kind() == Kind.SUDDEN) BLACK.set(1);
         });
     }
 
@@ -167,7 +169,7 @@ public final class FallView {
         way.go(Phase.SHOWS);
         ClientPacketDistributor.sendToServer(new FallNews(FallNews.What.READY));
         if (way.isDown()) way.sounds.start();
-        if (way.starts.kind() == Kind.BLACK) isSeen();
+        if (way.starts.timeline().isEmpty()) isSeen();
     }
 
     private static void show(Minecraft minecraft, LocalPlayer player) {

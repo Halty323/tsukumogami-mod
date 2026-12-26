@@ -19,6 +19,7 @@ import io.github.halty323.tsukumogami.game.book.Thoughts;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
 import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
+import io.github.halty323.tsukumogami.game.kakuriyo.TakenAway;
 import io.github.halty323.tsukumogami.game.kakuriyo.Visits;
 import io.github.halty323.tsukumogami.game.power.Charmed;
 import io.github.halty323.tsukumogami.game.power.HeldBack;
@@ -295,6 +296,10 @@ public final class ModAttachments {
     /** The player's way through the dark. Not saved. */
     public static final Supplier<AttachmentType<Optional<Falling>>> FALLING = ATTACHMENTS.register("falling",
             () -> AttachmentType.<Optional<Falling>>builder(() -> Optional.empty()).build());
+
+    /** The room where the player has woken up. Not saved. */
+    public static final Supplier<AttachmentType<Optional<TakenAway>>> TAKEN_AWAY = ATTACHMENTS.register("taken_away",
+            () -> AttachmentType.<Optional<TakenAway>>builder(() -> Optional.empty()).build());
 
     /** When a spirit has last said something that shouldn't come again too soon: the day for words at a well, or else game time. Not saved. */
     public static final Supplier<AttachmentType<Map<LineUse, Long>>> LAST_SAID = ATTACHMENTS.register("last_said",

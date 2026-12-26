@@ -25,6 +25,7 @@ import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.kakuriyo.City;
 import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
+import io.github.halty323.tsukumogami.game.kakuriyo.TakenAway;
 import io.github.halty323.tsukumogami.game.machine.MachinePranks;
 import io.github.halty323.tsukumogami.game.machine.Place;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
@@ -92,6 +93,7 @@ final class ModCommands {
         var kakuriyo = Commands.literal("kakuriyo")
                 .then(Commands.literal("enter").executes(c -> trigger(c.getSource(), player -> Kakuriyo.enter(player, Optional.empty()))))
                 .then(Commands.literal("leave").executes(c -> trigger(c.getSource(), Kakuriyo::goHome)))
+                .then(Commands.literal("taken").executes(c -> trigger(c.getSource(), TakenAway::take)))
                 .then(Commands.literal("first").executes(c -> {
                     Kakuriyo.forget(c.getSource().getPlayerOrException());
                     return 1;

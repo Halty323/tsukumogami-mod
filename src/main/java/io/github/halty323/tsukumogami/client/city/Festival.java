@@ -2,7 +2,9 @@ package io.github.halty323.tsukumogami.client.city;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.client.Stage;
+import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
+import io.github.halty323.tsukumogami.game.kakuriyo.Visits;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -56,7 +58,8 @@ final class Festival {
     static void onTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (player == null || !Kakuriyo.isIn(player) || Stage.isWatching()) {
+        if (player == null || !Kakuriyo.isIn(player) || Stage.isWatching()
+                || player.getData(ModAttachments.KAKURIYO).state() == Visits.State.TAKEN) {
             isPlaying = false;
             stillTicks = movedTicks = 0;
             return;

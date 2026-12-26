@@ -127,16 +127,16 @@ def fall_gate():
 def taken_room():
     """The room from the way down, closed on all sides, with a lantern on the floor."""
     b = Blocks()
-    b.fill(0, 0, 0, 6, 0, 7, "dark_oak_planks")
-    b.fill(1, 0, 1, 5, 0, 6, mats)
-    paper_walls(b, 1, 1, 5, 6, 4, ("north", "south"))
-    b.fill(0, 4, 0, 6, 4, 7, "dark_oak_planks")
-    b.fill(1, 1, 1, 5, 3, 6, "air")
-    for z in (0, 7):
+    b.fill(0, 0, 0, 6, 0, 9, "dark_oak_planks")
+    b.fill(1, 0, 1, 5, 0, 8, mats)
+    paper_walls(b, 1, 1, 5, 8, 4, ("north", "south"))
+    b.fill(0, 4, 0, 6, 4, 9, "dark_oak_planks")
+    b.fill(1, 1, 1, 5, 3, 8, "air")
+    for z in (0, 9):
         b.fill(1, 4, z, 5, 4, z, f"{DARK_WOOD}[axis=x]")
     b.put(4, 1, 2, f"{LANTERN}[paper=white]")
     b.put(3, 1, 2, HOODED_ONE)
-    b.put(3, 1, 5, PLAYER)
+    b.put(3, 1, 7, PLAYER)
     return b
 
 
@@ -158,6 +158,8 @@ ROTATIONS = {0: "none", 90: "clockwise_90", 180: "180", 270: "counterclockwise_9
 
 def places():
     """The name of a structure file, where the point 0 0 0 of its building ends up, and how far it's turned around that."""
+    # Whoever is taken there waits for it, so it comes first.
+    yield "taken_room", 0, GROUND, 400, 0
     for turn in ROTATIONS:
         yield "square", 0, GROUND - 1, MIDDLE, turn
     yield "return_well", WELL[0], GROUND, WELL[1], 0
@@ -186,7 +188,6 @@ def places():
         yield f"street_houses_{part}", -far - 15, GROUND, MIDDLE, 0
     for i, part in enumerate((1, 2, 3, 3)):
         yield f"street_houses_{part}", 0, GROUND, MIDDLE + FRONT + 16 * i, 90
-    yield "taken_room", 0, GROUND, 400, 0
 
 
 def lowest(building, turn):
