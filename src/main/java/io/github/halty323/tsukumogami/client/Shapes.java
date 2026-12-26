@@ -75,6 +75,14 @@ final class Shapes {
             return new Uv(sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1());
         }
 
+        float middleU() {
+            return (u0 + u1) / 2;
+        }
+
+        float middleV() {
+            return (v0 + v1) / 2;
+        }
+
         /** Only the left and upper part of it. */
         Uv part(float width, float height) {
             return new Uv(u0, v0, u0 + (u1 - u0) * width, v0 + (v1 - v0) * height);
@@ -89,26 +97,31 @@ final class Shapes {
      * @param up     from there to the upper left one
      */
     static void quad(PoseStack.Pose pose, VertexConsumer buffer, Vector3f corner, Vector3f right, Vector3f up, Uv uv, int color, int light) {
+        quad(pose, buffer, corner, right, up, uv, color, light, OverlayTexture.NO_OVERLAY);
+    }
+
+    /** @param overlay turns those red who have just been hurt */
+    static void quad(PoseStack.Pose pose, VertexConsumer buffer, Vector3f corner, Vector3f right, Vector3f up, Uv uv, int color, int light, int overlay) {
         var normal = pose.transformNormal(right.cross(up, new Vector3f()).normalize(), new Vector3f());
-        vertex(pose, buffer, corner, uv.u0, uv.v1, color, light, normal);
-        vertex(pose, buffer, corner.add(right, new Vector3f()), uv.u1, uv.v1, color, light, normal);
-        vertex(pose, buffer, corner.add(right, new Vector3f()).add(up), uv.u1, uv.v0, color, light, normal);
-        vertex(pose, buffer, corner.add(up, new Vector3f()), uv.u0, uv.v0, color, light, normal);
+        vertex(pose, buffer, corner, uv.u0, uv.v1, color, light, overlay, normal);
+        vertex(pose, buffer, corner.add(right, new Vector3f()), uv.u1, uv.v1, color, light, overlay, normal);
+        vertex(pose, buffer, corner.add(right, new Vector3f()).add(up), uv.u1, uv.v0, color, light, overlay, normal);
+        vertex(pose, buffer, corner.add(up, new Vector3f()), uv.u0, uv.v0, color, light, overlay, normal);
     }
 
     /** A picture with any four corners: lower left, lower right, upper right, upper left. */
     static void face(PoseStack.Pose pose, VertexConsumer buffer, Vector3f lowLeft, Vector3f lowRight, Vector3f highRight, Vector3f highLeft,
                      Uv uv, int color, int lightLeft, int lightRight) {
         var normal = pose.transformNormal(lowRight.sub(lowLeft, new Vector3f()).cross(highLeft.sub(lowLeft, new Vector3f())).normalize(), new Vector3f());
-        vertex(pose, buffer, lowLeft, uv.u0, uv.v1, color, lightLeft, normal);
-        vertex(pose, buffer, lowRight, uv.u1, uv.v1, color, lightRight, normal);
-        vertex(pose, buffer, highRight, uv.u1, uv.v0, color, lightRight, normal);
-        vertex(pose, buffer, highLeft, uv.u0, uv.v0, color, lightLeft, normal);
+        vertex(pose, buffer, lowLeft, uv.u0, uv.v1, color, lightLeft, OverlayTexture.NO_OVERLAY, normal);
+        vertex(pose, buffer, lowRight, uv.u1, uv.v1, color, lightRight, OverlayTexture.NO_OVERLAY, normal);
+        vertex(pose, buffer, highRight, uv.u1, uv.v0, color, lightRight, OverlayTexture.NO_OVERLAY, normal);
+        vertex(pose, buffer, highLeft, uv.u0, uv.v0, color, lightLeft, OverlayTexture.NO_OVERLAY, normal);
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, float u, float v, int color, int light, Vector3f normal) {
+    private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, Vector3f at, float u, float v, int color, int light, int overlay, Vector3f normal) {
         var place = pose.pose().transformPosition(at, new Vector3f());
-        buffer.addVertex(place.x(), place.y(), place.z(), color, u, v, OverlayTexture.NO_OVERLAY, light, normal.x(), normal.y(), normal.z());
+        buffer.addVertex(place.x(), place.y(), place.z(), color, u, v, overlay, light, normal.x(), normal.y(), normal.z());
     }
 
     /** One side of a block, a little in front of it. The block starts at {@code x}, {@code y}, {@code z}. */

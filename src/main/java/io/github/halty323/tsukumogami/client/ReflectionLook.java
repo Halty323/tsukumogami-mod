@@ -12,24 +12,24 @@ import net.minecraft.util.Mth;
 
 /** What the reflection looks like at each moment: how it climbs out, what is wrong with it, how it breaks and how it leaves. */
 final class ReflectionLook extends ReflectionModel.Body {
-    /** Nearly right. The more expensive the thing, the more of these. */
-    enum Oddity { EYES_APART, LONG_ARMS, WIDE_SMILE, BLINKS_ONE_BY_ONE, HEAD_STAYS, LATE_STEPS }
+    /** Apart from the face, it's nearly right. The more expensive the thing, the more of these. */
+    enum Oddity { LONG_ARMS, HEAD_STAYS, LATE_STEPS }
 
     enum Skin { WHOLE, SILVER, GROWING, IN_PIECES }
 
-    private static final List<Oddity> SEEN_AT_ONCE = List.of(Oddity.EYES_APART, Oddity.LONG_ARMS, Oddity.WIDE_SMILE);
     private static final float LONG_ARM = 1.28F;
     private static final int TICKS_PER_CREATURE = 9;
     private static final int GROWS_AT = DuelPicture.CHANGES_AT + 3 * TICKS_PER_CREATURE;
     private static final int STANDS_AT = DuelPicture.CHANGES_AT + 4;
-    private static final int BLINK_TICKS = 5;
-    private static final int TICKS_BETWEEN_BLINKS = 64;
     /** Behind it, when it has come out completely. */
     static final float GLASS_BEHIND = 0.42F;
     static final float GLASS_Y = 1.24F;
     private static final float FLAT = 0.05F;
     /** As long as it's only a picture. */
     private static final float IN_GLASS = 0.3F;
+    private static final int TINT_IN_GLASS = 0xFFB4C6DA;
+    /** Between the skin that grows and the silver there is no straight line. */
+    static final float UNEVEN = 0.07F;
 
     Set<Oddity> oddities = EnumSet.noneOf(Oddity.class);
     Skin made = Skin.WHOLE;
@@ -38,10 +38,10 @@ final class ReflectionLook extends ReflectionModel.Body {
     float cracked;
     /** For how many ticks it has been in pieces. */
     float inPieces;
-    float smile;
-    float fright;
-    float blinksRight;
-    float blinksLeft;
+    /** How much of its face is gone. */
+    float blank;
+    /** How far its head has torn open where the face was. */
+    float open;
     float glow;
     /** When it's dark, only its eyes shine. */
     float eyes;
@@ -73,10 +73,8 @@ final class ReflectionLook extends ReflectionModel.Body {
         grown = 1;
         cracked = 0;
         inPieces = 0;
-        smile = 0;
-        fright = 0;
-        blinksRight = 0;
-        blinksLeft = 0;
+        blank = 0;
+        open = 0;
         glow = 0;
         eyes = 0;
         pitch = 0;
@@ -96,15 +94,20 @@ final class ReflectionLook extends ReflectionModel.Body {
 
     /** Always the same for one reflection. */
     static Set<Oddity> odditiesOf(CursedReflection reflection) {
-        var random = new Random(reflection.getUUID().getLeastSignificantBits());
         var all = new ArrayList<>(List.of(Oddity.values()));
-        Collections.shuffle(all, random);
-        var first = SEEN_AT_ONCE.get(random.nextInt(SEEN_AT_ONCE.size()));
-        all.remove(first);
-        all.addFirst(first);
+        Collections.shuffle(all, new Random(reflection.getUUID().getLeastSignificantBits()));
         var some = EnumSet.noneOf(Oddity.class);
         some.addAll(all.subList(0, Math.clamp(reflection.picture().oddities(), 0, all.size())));
         return some;
+    }
+
+    @Override
+    boolean isHeadless() {
+        return made == Skin.WHOLE && blank > 0;
+    }
+
+    int tint() {
+        return out == 0 ? TINT_IN_GLASS : -1;
     }
 
     /** Runs from 0 to 1 between two moments, slower at both ends. */
@@ -123,7 +126,7 @@ final class ReflectionLook extends ReflectionModel.Body {
         glass = spring(time, 2, 28) * (1 - ease(time, 212, 230));
         glassAway = ease(time, 0, 26);
         glassGlow = 0.9F * ease(time, DuelPicture.LIGHTS_OUT_AT, 86);
-        smile = ease(time, DuelPicture.SMILES_AT, DuelPicture.SMILES_AT + 14);
+        blank = ease(time, DuelPicture.FACE_GOES_AT, DuelPicture.FACE_GOES_AT + 14);
         touch(-0.31F, 0.07F, time - DuelPicture.HAND_AT);
         touch(0.31F, 0.07F, time - DuelPicture.HAND_AT - 9);
         touch(0, 0, time - DuelPicture.CLIMBS_OUT_AT);
@@ -194,18 +197,22 @@ final class ReflectionLook extends ReflectionModel.Body {
         width = Mth.lerp(changed, 1.35F, 1);
         armLength = Mth.lerp(changed, 1.6F, 1);
         shakes = 0.6F * (1 - changed);
-        smile = 0;
-        beNearlyRight(time, ease(time, DuelPicture.IS_YOU_AT - 6, DuelPicture.IS_YOU_AT));
+        beNearlyRight(ease(time, DuelPicture.IS_YOU_AT - 6, DuelPicture.IS_YOU_AT));
         // It wants to know who you are.
-        headRoll = 0.42F * ease(time, DuelPicture.SPEAKS_AT - 2, DuelPicture.SPEAKS_AT + 8) * (1 - ease(time, 236, 244));
-        smile = Math.max(smile, 0.45F * ease(time, DuelPicture.SPEAKS_AT + 2, DuelPicture.SPEAKS_AT + 12));
+        headRoll = 0.42F * ease(time, DuelPicture.SPEAKS_AT - 2, DuelPicture.SPEAKS_AT + 8) * (1 - ease(time, DuelPicture.SCREAMS_AT + 14, DuelPicture.SCREAMS_AT + 22));
+        float screams = ease(time, DuelPicture.SCREAMS_AT, DuelPicture.SCREAMS_AT + 8);
+        open = screams * (1 + 0.05F * Mth.sin(time * 2.9F));
+        shakes += 1.6F * screams;
     }
 
     /** @param skipped whether it had to hurry, because nobody has watched it climb out */
     void fight(float time, boolean skipped, CursedReflection reflection, float partialTicks) {
-        beNearlyRight(time, 1);
+        beNearlyRight(1);
         switch (reflection.move()) {
-            case RAISES_ITS_ARM -> raised = ease(reflection.progressOfMove(partialTicks), 0, 0.7F);
+            case RAISES_ITS_ARM -> {
+                raised = ease(reflection.progressOfMove(partialTicks), 0, 0.7F);
+                open = 1;
+            }
             case BLOCKS -> guards = ease(reflection.progressOfMove(partialTicks), 0, 0.5F);
             case NOTHING -> {}
         }
@@ -221,9 +228,9 @@ final class ReflectionLook extends ReflectionModel.Body {
     }
 
     void shatters(float time) {
-        beNearlyRight(0, 1);
-        smile = 0;
-        fright = 1;
+        beNearlyRight(1);
+        // The last thing you see of it is your own face.
+        blank = 1 - ease(time, 2, 14);
         cracked = Math.clamp(time / (DuelPicture.SHATTER_TICKS - 4), 0, 1);
         shakes = 0.3F + 0.9F * cracked;
         headRoll = 0.15F * Mth.sin(time * 0.5F);
@@ -235,7 +242,7 @@ final class ReflectionLook extends ReflectionModel.Body {
     }
 
     void leaves(float time) {
-        beNearlyRight(time, 1);
+        beNearlyRight(1);
         bows = ease(time, 3, 14) * (1 - ease(time, 24, 32));
         glass = spring(time, 8, 26) * (1 - ease(time, 52, 66));
         glassAway = 1 - ease(time, 54, 68);
@@ -250,17 +257,9 @@ final class ReflectionLook extends ReflectionModel.Body {
         isThere = time < 54;
     }
 
-    private void beNearlyRight(float time, float part) {
+    private void beNearlyRight(float part) {
+        blank = 1;
         if (oddities.contains(Oddity.LONG_ARMS)) armLength = Mth.lerp(part, armLength, LONG_ARM);
-        if (oddities.contains(Oddity.WIDE_SMILE)) smile = part;
-        float late = oddities.contains(Oddity.BLINKS_ONE_BY_ONE) ? 11 : 0;
-        blinksRight = blinks(time);
-        blinksLeft = blinks(time - late);
-    }
-
-    private static float blinks(float time) {
-        float since = Mth.positiveModulo(time - 30, TICKS_BETWEEN_BLINKS);
-        return since < BLINK_TICKS ? 1 : 0;
     }
 
     /** The feet stay where they are for too long, and then they hurry. */
