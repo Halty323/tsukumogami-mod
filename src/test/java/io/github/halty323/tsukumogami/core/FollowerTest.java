@@ -243,6 +243,16 @@ class FollowerTest {
         assertEquals(List.of(Ending.STEPPED_ASIDE), walk.endings());
     }
 
+    @Test void standingAtTheWallIsEnoughInANarrowTunnel() {
+        for (boolean isNarrow : new boolean[] {false, true}) {
+            var walk = new Walk().north(10 * SECOND);
+            walk.isNarrow = isNarrow;
+            for (int i = 0; i < 5; i++) walk.tick(0.2, 0);
+            walk.stand(5 * SECOND);
+            assertEquals(isNarrow ? 1 : 0, walk.all(Event.Passes.class).size(), "narrow: " + isNarrow);
+        }
+    }
+
     @Test void nobodyIsThereAnymoreWhileItPasses() {
         var walk = stepAside(new Walk().north(10 * SECOND));
         walk.view = SOUTH;

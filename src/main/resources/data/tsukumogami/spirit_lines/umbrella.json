@@ -160,6 +160,20 @@
     { "use": "with_rival", "text": "{score}. Chin up, {name}. That's how you catch the rain.", "stand_in": true },
     { "use": "rematch", "text": "Best of three! Best of THREE, {name}! Best of nine!", "stand_in": true },
     { "use": "rematch", "text": "My foot slipped! I've only got the one! Again, {name}!", "stand_in": true },
-    { "use": "rematch", "text": "I'm not crying, {name}. That's rain. INDOOR rain. Once more!", "stand_in": true }
+    { "use": "rematch", "text": "I'm not crying, {name}. That's rain. INDOOR rain. Once more!", "stand_in": true },
+    { "use": "dont_turn", "text": "Don't turn around. Please, please don't turn around.", "stand_in": true },
+    { "use": "dont_turn", "text": "I've shut my eye. Shut yours if you like, but don't turn around.", "stand_in": true },
+    { "use": "dont_turn", "text": "Somebody is under my edge again. Don't turn around.", "stand_in": true },
+    { "use": "let_it_pass", "text": "It wants to go past. Step aside for it and stand very still.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Let it pass, please. A step to the side. And then don't move.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Two people don't fit under here. Go to the side, stand still, and let it pass.", "stand_in": true },
+    { "use": "it_passed", "text": "Is it gone? Is it really gone? Oh, good. My leg hurts.", "stand_in": true },
+    { "use": "it_passed", "text": "It nodded. I think it nodded. Let's go home.", "stand_in": true },
+    { "use": "it_passed", "text": "I didn't look. I opened my eye just once. I didn't look.", "stand_in": true },
+    { "use": "it_passed", "text": "You were so brave. I was so folded.", "stand_in": true },
+    { "use": "nothing_happened", "text": "What? No. Nothing.", "stand_in": true },
+    { "use": "nothing_happened", "text": "I had my eye shut. The whole time. For no reason.", "stand_in": true },
+    { "use": "nothing_happened", "text": "Nobody was there. Nobody at all. Is it going to rain?", "stand_in": true },
+    { "use": "nothing_happened", "text": "I don't know what you mean. Hold me a little tighter, though.", "stand_in": true }
   ]
 }

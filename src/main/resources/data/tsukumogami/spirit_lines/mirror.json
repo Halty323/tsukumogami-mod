@@ -160,6 +160,20 @@
     { "use": "with_rival", "text": "Let the room reflect on this: {score}. I know I will, {name}.", "stand_in": true },
     { "use": "rematch", "text": "That was a distorted picture of my abilities. Again, {name}.", "stand_in": true },
     { "use": "rematch", "text": "I let {name} win so I could watch. I've watched. Again.", "stand_in": true },
-    { "use": "rematch", "text": "{name} is ahead? From my side, it's the other way around. Once more.", "stand_in": true }
+    { "use": "rematch", "text": "{name} is ahead? From my side, it's the other way around. Once more.", "stand_in": true },
+    { "use": "dont_turn", "text": "Don't turn around. I'm facing backwards. One of us is enough.", "stand_in": true },
+    { "use": "dont_turn", "text": "I can see it very well from here. Don't turn around.", "stand_in": true },
+    { "use": "dont_turn", "text": "Whatever you do, don't turn around. I never say that without a reason.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Let it pass. One step to the side, and stand still.", "stand_in": true },
+    { "use": "let_it_pass", "text": "It walks where you walk. So get out of the way, stand still, and let it pass.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Step aside. Don't move. It has somewhere to be, and you're in front of it.", "stand_in": true },
+    { "use": "it_passed", "text": "Gone. It looked into me on its way. I showed it the ceiling.", "stand_in": true },
+    { "use": "it_passed", "text": "How polite you can be. I wouldn't have thought so.", "stand_in": true },
+    { "use": "it_passed", "text": "It doesn't look like anything from the front, either.", "stand_in": true },
+    { "use": "it_passed", "text": "I'll keep what I saw to myself. You're welcome.", "stand_in": true },
+    { "use": "nothing_happened", "text": "What? No. Nothing.", "stand_in": true },
+    { "use": "nothing_happened", "text": "I only show what's there. There was nothing there. Draw your own conclusions.", "stand_in": true },
+    { "use": "nothing_happened", "text": "You blinked. That's all. It was a long one.", "stand_in": true },
+    { "use": "nothing_happened", "text": "I never lie. Ask me something else.", "stand_in": true }
   ]
 }

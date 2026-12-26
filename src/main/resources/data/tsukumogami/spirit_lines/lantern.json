@@ -165,6 +165,20 @@
     { "use": "with_rival", "text": "It's {score}. I'd call it close, {name}, but I can see quite far.", "stand_in": true },
     { "use": "rematch", "text": "That was in the dark. It doesn't count in the dark. Again, {name}!", "stand_in": true },
     { "use": "rematch", "text": "I was dazzled. By myself. It happens. Once more, {name}.", "stand_in": true },
-    { "use": "rematch", "text": "{name} had the wind behind them. There's no wind in here? THAT'S WHAT'S SO SUSPICIOUS.", "stand_in": true }
+    { "use": "rematch", "text": "{name} had the wind behind them. There's no wind in here? THAT'S WHAT'S SO SUSPICIOUS.", "stand_in": true },
+    { "use": "dont_turn", "text": "Don't turn around. I can see it, so you don't have to.", "stand_in": true },
+    { "use": "dont_turn", "text": "Keep walking, and don't turn around. I didn't let those lights go out. Something did.", "stand_in": true },
+    { "use": "dont_turn", "text": "Please don't turn around. Look at me. Only at me.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Let it pass. Step out of its way and stand still.", "stand_in": true },
+    { "use": "let_it_pass", "text": "It only wants to get past. Go to the side, stand still, and let it.", "stand_in": true },
+    { "use": "let_it_pass", "text": "To the side. Then don't move. Let it pass, and I'll stay lit, I promise.", "stand_in": true },
+    { "use": "it_passed", "text": "It's gone. I counted the steps. All of them.", "stand_in": true },
+    { "use": "it_passed", "text": "...You can breathe. I'll have to learn it again, too.", "stand_in": true },
+    { "use": "it_passed", "text": "I stayed lit. Did you see? I stayed lit the whole time.", "stand_in": true },
+    { "use": "it_passed", "text": "That went well. Let's never do it again.", "stand_in": true },
+    { "use": "nothing_happened", "text": "What? No. Nothing.", "stand_in": true },
+    { "use": "nothing_happened", "text": "The lights? The lights were on. Weren't they on?", "stand_in": true },
+    { "use": "nothing_happened", "text": "I didn't see anything. I'm a lantern. I'd have seen it.", "stand_in": true },
+    { "use": "nothing_happened", "text": "You look pale. Must be my light.", "stand_in": true }
   ]
 }

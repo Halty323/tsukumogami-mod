@@ -97,6 +97,8 @@ public final class Follower {
     private static final double WAY_AHEAD = 15;
     private static final double LOOKED_AT = 50;
     private static final double ASIDE = 1.5;
+    /** Where there's no room for more, standing at the wall is enough. */
+    private static final double ASIDE_WHERE_IT_IS_NARROW = 0.65;
 
     private final Trail trail;
     private final Sight sight;
@@ -128,6 +130,11 @@ public final class Follower {
     /** The player gets to other lights. */
     public void see(List<Light> around) {
         lights = List.copyOf(around);
+    }
+
+    /** How many lights could go out if the player walked on. */
+    public int lightsBehind(Walker walker) {
+        return (int) lights.stream().filter(isBehind(walker)).count();
     }
 
     /** Runs 20 times per second. */
@@ -301,9 +308,10 @@ public final class Follower {
 
     /** @return how many blocks ago the player left their own way to the side, or -1 */
     private double whereTheyLeft(Walker walker) {
+        double enough = walker.narrow() ? ASIDE_WHERE_IT_IS_NARROW : ASIDE - 0.05;
         double farthest = 0;
         double found = -1;
-        for (double blocks = ASIDE; blocks <= 5; blocks += 0.25) {
+        for (double blocks = enough; blocks <= 5; blocks += 0.25) {
             var left = trail.at(blocks);
             var before = trail.at(blocks + 2);
             double dx = left.x() - before.x();
@@ -315,7 +323,7 @@ public final class Follower {
             double aside = Math.abs(x * dz - z * dx) / length;
             double ahead = (x * dx + z * dz) / length;
             // Whoever only walks around a bend gets ahead, too.
-            if (aside < ASIDE - 0.05 || Math.abs(ahead) > aside * 1.2 || aside <= farthest) continue;
+            if (aside < enough || Math.abs(ahead) > aside * 1.2 || aside <= farthest) continue;
             farthest = aside;
             found = blocks;
         }

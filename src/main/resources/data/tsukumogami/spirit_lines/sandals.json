@@ -160,6 +160,20 @@
     { "use": "with_rival", "text": "Who's counting? WE'RE counting! {score}, {name}!", "stand_in": true },
     { "use": "rematch", "text": "We went easy on {name}! Left went easy! Right had a stone in him! AGAIN!", "stand_in": true },
     { "use": "rematch", "text": "Double or nothing, {name}! We're already double!", "stand_in": true },
-    { "use": "rematch", "text": "New race! New rules! First rule: {name} hops!", "stand_in": true }
+    { "use": "rematch", "text": "New race! New rules! First rule: {name} hops!", "stand_in": true },
+    { "use": "dont_turn", "text": "Don't turn around. We're four feet now, and only two are yours.", "stand_in": true },
+    { "use": "dont_turn", "text": "Keep walking. Don't turn around. Left has counted the steps, and there are too many.", "stand_in": true },
+    { "use": "dont_turn", "text": "Somebody walks in our steps. Don't turn around.", "stand_in": true },
+    { "use": "let_it_pass", "text": "We're too slow for it. Go to the side, stand still, and let it pass.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Let it pass! To the side, then stop. For once, stop!", "stand_in": true },
+    { "use": "let_it_pass", "text": "Step aside and don't move. It'll walk on. They always walk on.", "stand_in": true },
+    { "use": "it_passed", "text": "It has a longer stride than you. Left says so. Don't ask.", "stand_in": true },
+    { "use": "it_passed", "text": "It's ahead of us now. Let's not catch up.", "stand_in": true },
+    { "use": "it_passed", "text": "We make way for nobody. Except for that. We always make way for that.", "stand_in": true },
+    { "use": "it_passed", "text": "Can we stand here a little longer? We never say that.", "stand_in": true },
+    { "use": "nothing_happened", "text": "What? No. Nothing.", "stand_in": true },
+    { "use": "nothing_happened", "text": "We were only walking. The two of us. And you. That's all of us.", "stand_in": true },
+    { "use": "nothing_happened", "text": "Left fell asleep. That's why it was so quiet.", "stand_in": true },
+    { "use": "nothing_happened", "text": "Footsteps? Those were ours. All of them. Yes.", "stand_in": true }
   ]
 }

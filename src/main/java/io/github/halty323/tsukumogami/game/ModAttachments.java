@@ -24,6 +24,8 @@ import io.github.halty323.tsukumogami.game.power.PowerState;
 import io.github.halty323.tsukumogami.game.power.call.Dance;
 import io.github.halty323.tsukumogami.game.power.call.Journey;
 import io.github.halty323.tsukumogami.game.power.call.RunningCall;
+import io.github.halty323.tsukumogami.game.terror.Followed;
+import io.github.halty323.tsukumogami.game.terror.Terror;
 import io.github.halty323.tsukumogami.game.upgrade.Clockwork;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -32,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -258,6 +261,18 @@ public final class ModAttachments {
     /** What the player's own spirits have said last. Not saved. */
     public static final Supplier<AttachmentType<List<String>>> HEARD = ATTACHMENTS.register("heard",
             () -> AttachmentType.<List<String>>builder(() -> new ArrayList<>()).build());
+
+    /** What will terrify the player as soon as there's a good moment. */
+    public static final Supplier<AttachmentType<Optional<Terror.Waiting>>> WAITING_TERROR = ATTACHMENTS.register("waiting_terror",
+            () -> AttachmentType.<Optional<Terror.Waiting>>builder(() -> Optional.empty()).serialize(Terror.Waiting.CODEC).copyOnDeath().build());
+
+    /** Where the player has just walked, and who walks behind them. Not saved. */
+    public static final Supplier<AttachmentType<Followed>> FOLLOWED = ATTACHMENTS.register("followed",
+            () -> AttachmentType.builder(() -> new Followed()).build());
+
+    /** Game time. Since then, the living book has something on its mind that it says in the evening. */
+    public static final Supplier<AttachmentType<Optional<Long>>> BOOK_KNOWS_SINCE = ATTACHMENTS.register("book_knows_since",
+            () -> AttachmentType.<Optional<Long>>builder(() -> Optional.empty()).serialize(Codec.LONG.optionalFieldOf("since")).copyOnDeath().build());
 
     /** Whether the player has seen how their reflection climbs out of a mirror. */
     public static final Supplier<AttachmentType<Boolean>> KNOWS_REFLECTION = ATTACHMENTS.register("knows_reflection",

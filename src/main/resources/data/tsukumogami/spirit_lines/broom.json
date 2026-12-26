@@ -162,6 +162,20 @@
     { "use": "with_rival", "text": "{score}. You carry like you're carrying a grudge, {name}. Slowly.", "stand_in": true },
     { "use": "rematch", "text": "Again. From zero. And this time I'm checking {name}'s pockets.", "stand_in": true },
     { "use": "rematch", "text": "{name}'s pile was leaning. A leaning pile doesn't count. Again!", "stand_in": true },
-    { "use": "rematch", "text": "Fine. One more round, {name}. I'll clean up this result, too.", "stand_in": true }
+    { "use": "rematch", "text": "Fine. One more round, {name}. I'll clean up this result, too.", "stand_in": true },
+    { "use": "dont_turn", "text": "Don't turn around. Those footprints behind us aren't yours.", "stand_in": true },
+    { "use": "dont_turn", "text": "Eyes in front. Don't you dare turn around.", "stand_in": true },
+    { "use": "dont_turn", "text": "Do NOT turn around. I'm not joking. When do I ever joke?", "stand_in": true },
+    { "use": "let_it_pass", "text": "You're in the way. Go to the side, stand still, and let it pass.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Off the path. Stand still. It'll go right by.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Make room! To the wall, quiet, and let it pass.", "stand_in": true },
+    { "use": "it_passed", "text": "Well. It wiped its feet, at least.", "stand_in": true },
+    { "use": "it_passed", "text": "Gone. And it left no dirt. That's what bothers me.", "stand_in": true },
+    { "use": "it_passed", "text": "Good manners get you far. Mostly away from things like that.", "stand_in": true },
+    { "use": "it_passed", "text": "I'm not shaking. I'm sweeping. In place.", "stand_in": true },
+    { "use": "nothing_happened", "text": "What? No. Nothing.", "stand_in": true },
+    { "use": "nothing_happened", "text": "Nothing was there. I'd have had to clean it up.", "stand_in": true },
+    { "use": "nothing_happened", "text": "You tripped over your own feet. Let's say it like that.", "stand_in": true },
+    { "use": "nothing_happened", "text": "Ask me about something useful. Dust, for example.", "stand_in": true }
   ]
 }

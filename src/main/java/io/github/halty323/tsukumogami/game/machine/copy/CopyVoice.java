@@ -14,6 +14,7 @@ import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
 import io.github.halty323.tsukumogami.game.prank.SwapWithFood;
+import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -31,7 +32,7 @@ public final class CopyVoice {
     /** Letters that are the wrong way round. */
     private static final Style MIRRORED = Style.EMPTY.withFont(new FontDescription.Resource(Tsukumogami.id("mirrored")));
     private static final int ANSWERS_ONE_IN = 3;
-    private static final int TICKS_TOO_LATE = 45;
+    public static final int TICKS_TOO_LATE = 45;
     private static final int TICKS_OF_SILENCE = 2_400;
     private static final int REFUSES_TICKS = 60;
     private static final int TICKS_BETWEEN_GLIMPSES = 5 * 60 * 60 * 20;
@@ -66,7 +67,7 @@ public final class CopyVoice {
             RefuseSwing.endIfOver(stack, now);
             if (!ServerConfig.isDuelEnabled()) CopyMark.fade(stack, now);
         }
-        if (now % TICKS_PER_LOOK == 0 && rng.nextInt(TICKS_BETWEEN_GLIMPSES / TICKS_PER_LOOK) == 0) showWhoDied(player, echoes, rng);
+        if (!FollowerScene.isRunning(player) && now % TICKS_PER_LOOK == 0 && rng.nextInt(TICKS_BETWEEN_GLIMPSES / TICKS_PER_LOOK) == 0) showWhoDied(player, echoes, rng);
     }
 
     /** A spirit of this player has said something. */
@@ -77,6 +78,14 @@ public final class CopyVoice {
         player.setData(ModAttachments.ECHO_QUIET_UNTIL, now + TICKS_OF_SILENCE);
         var name = echoes.get(rng.nextInt(echoes.size())).getHoverName().getString();
         Speech.echoLater(player, mirrored(name), Echo.of(text, rng), TICKS_TOO_LATE);
+    }
+
+    /** While somebody walks behind the player, a spirit tells them not to turn around. This one wants to see it. */
+    public static void whisperBack(ServerPlayer player, RandomGenerator rng) {
+        var echoes = carriedBy(player);
+        if (echoes.isEmpty()) return;
+        var name = echoes.get(rng.nextInt(echoes.size())).getHoverName().getString();
+        Speech.whisper(player, mirrored(name), mirrored("Turn around."));
     }
 
     /** @return false when it can't do anything right now */

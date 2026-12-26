@@ -160,6 +160,20 @@
     { "use": "with_rival", "text": "Drum roll, please. {score}! Oh, {name}. That was a very sad trombone.", "stand_in": true },
     { "use": "rematch", "text": "That was the rehearsal. NOW comes the concert, {name}.", "stand_in": true },
     { "use": "rematch", "text": "The second movement is always faster. From the top, {name}!", "stand_in": true },
-    { "use": "rematch", "text": "A loss! In B flat! Again, {name}, before I start liking it.", "stand_in": true }
+    { "use": "rematch", "text": "A loss! In B flat! Again, {name}, before I start liking it.", "stand_in": true },
+    { "use": "dont_turn", "text": "Don't turn around. Somebody back there is keeping time with you.", "stand_in": true },
+    { "use": "dont_turn", "text": "Do you hear the second pair of feet? Don't turn around. Keep the beat.", "stand_in": true },
+    { "use": "dont_turn", "text": "Not a sound. And don't turn around, not even for applause.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Let it pass. Step to the side, and rest. A long rest.", "stand_in": true },
+    { "use": "let_it_pass", "text": "It wants the lead. Step aside, stand still, and let it pass.", "stand_in": true },
+    { "use": "let_it_pass", "text": "Off the stage, dear. To the side, quite still, and let it pass.", "stand_in": true },
+    { "use": "it_passed", "text": "And the footsteps fade. What an ending. I hated it.", "stand_in": true },
+    { "use": "it_passed", "text": "It was half a beat behind the whole time. Amateur. Thank heavens.", "stand_in": true },
+    { "use": "it_passed", "text": "I've played for ghosts with worse manners. You can move now.", "stand_in": true },
+    { "use": "it_passed", "text": "My strings are all out of tune. I wonder why.", "stand_in": true },
+    { "use": "nothing_happened", "text": "What? No. Nothing.", "stand_in": true },
+    { "use": "nothing_happened", "text": "That was a rest. In the music. A very dark rest.", "stand_in": true },
+    { "use": "nothing_happened", "text": "I heard nothing, and I hear everything. Strange, isn't it?", "stand_in": true },
+    { "use": "nothing_happened", "text": "Shall I play something cheerful? Loudly?", "stand_in": true }
   ]
 }
