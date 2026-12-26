@@ -7,6 +7,7 @@ import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.machine.copy.ReflectionDuel;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.duet.Duets;
+import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import io.github.halty323.tsukumogami.game.upgrade.ArmorUpgrades;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +45,8 @@ public final class ModPayloads {
                 .playToClient(PlaceContents.TYPE, PlaceContents.CODEC)
                 .playToClient(PlaqueNews.TYPE, PlaqueNews.CODEC)
                 .playToClient(Glimpse.TYPE, Glimpse.CODEC)
+                .playToClient(FollowerNear.TYPE, FollowerNear.CODEC)
+                .playToServer(LookedBack.TYPE, LookedBack.CODEC, (looked, context) -> FollowerScene.isSeen((ServerPlayer) context.player()))
                 .playToClient(DuelOffer.TYPE, DuelOffer.CODEC)
                 .playToServer(DuelAnswer.TYPE, DuelAnswer.CODEC, (answer, context) -> ReflectionDuel.accept((ServerPlayer) context.player(), answer))
                 .playToServer(SkipScene.TYPE, SkipScene.CODEC, (skip, context) ->

@@ -163,6 +163,11 @@ public final class Follower {
         return isBehind() ? over(Ending.LOOKED_BACK, new ArrayList<>()) : List.of();
     }
 
+    /** Where it is now. */
+    public Trail.Place place() {
+        return phase == Phase.LEAVES && !route.isEmpty() ? route.peek() : trail.at(gap);
+    }
+
     private boolean isBehind() {
         return phase == Phase.FOLLOWS || phase == Phase.STANDS || phase == Phase.LEAVES;
     }
@@ -289,7 +294,7 @@ public final class Follower {
     // What the player does about it
 
     private boolean isLookedAt(Walker walker) {
-        var place = phase == Phase.LEAVES && !route.isEmpty() ? route.peek() : trail.at(gap);
+        var place = place();
         boolean isSeen = between(walker.viewYaw(), yaw(place.x() - walker.x(), place.z() - walker.z())) < LOOKED_AT
                 && sight.isClear(place.x(), place.y(), place.z());
         ticksSeen = isSeen ? ticksSeen + 1 : 0;
@@ -344,7 +349,7 @@ public final class Follower {
 
     // Directions
 
-    private static double yaw(double dx, double dz) {
+    static double yaw(double dx, double dz) {
         return Math.toDegrees(Math.atan2(-dx, dz));
     }
 

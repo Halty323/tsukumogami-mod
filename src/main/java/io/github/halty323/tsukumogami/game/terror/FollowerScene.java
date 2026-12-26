@@ -8,6 +8,7 @@ import io.github.halty323.tsukumogami.core.Follower.Event;
 import io.github.halty323.tsukumogami.core.Follower.Walker;
 import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.Memory;
+import io.github.halty323.tsukumogami.core.OwnBack;
 import io.github.halty323.tsukumogami.core.Ritual;
 import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
@@ -20,6 +21,8 @@ import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.growth.Rituals;
 import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
+import io.github.halty323.tsukumogami.game.net.FollowerNear;
+import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -57,10 +60,7 @@ public final class FollowerScene {
     // Afterwards
     private static final int TICKS_UNTIL_RELIEF = 10 * SECOND;
     private static final int TICKS_UNTIL_ALL_IS_LIT = 10 * SECOND;
-    /** From looking back until it's black, and until the player can see again. */
-    public static final int SEEN_TICKS = 25;
-    public static final int BLACK_TICKS = 30;
-    private static final int LIT_BEHIND_THE_BLACK = SEEN_TICKS + BLACK_TICKS / 2;
+    private static final int LIT_BEHIND_THE_BLACK = OwnBack.SEEN_TICKS + OwnBack.BLACK_TICKS / 2;
     private static final int KEEPS_QUIET_TICKS = 10 * 60 * SECOND;
     private static final int TICKS_TO_ANSWER = 30;
     private static final int MOOD_GAIN = 10;
@@ -168,7 +168,13 @@ public final class FollowerScene {
         of(player).ifPresent(FollowerScene::end);
     }
 
+    /** The player's game says that they look at whoever is behind them. */
+    public static void isSeen(ServerPlayer player) {
+        of(player).ifPresent(scene -> scene.follower.lookedBack().forEach(scene::happen));
+    }
+
     private void end() {
+        tell(FollowerNear.State.GONE, player.position());
         lights.allComeBack();
         calmDown();
         player.getData(ModAttachments.FOLLOWED).scene = null;
@@ -245,7 +251,10 @@ public final class FollowerScene {
             case Event.LightOut light -> lights.goOut(BlockPos.of(light.pos()));
             case Event.Whisper whisper -> whisper(whisper.number());
             case Event.Step step -> step(new Vec3(step.x(), step.y(), step.z()));
-            case Event.Passes passes -> isPassing = true;
+            case Event.Passes passes -> {
+                isPassing = true;
+                tell(FollowerNear.State.GONE, player.position());
+            }
             case Event.Over over -> isOver(over.ending());
         }
     }
@@ -275,12 +284,17 @@ public final class FollowerScene {
         lastStep = far;
         if (ground.isEmpty()) return;
         var at = ground.get();
+        if (!isPassing) tell(FollowerNear.State.BEHIND, at);
         var under = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
         var sounds = under.getSounds(level);
         var heard = LOUDNESS_NEAR + (LOUDNESS_FAR - LOUDNESS_NEAR) * Math.clamp(far / FAR, 0, 1);
         float volume = (float) (heard / Math.max(0.2, 1 - at.distanceTo(player.getEyePosition()) / HEARING));
         sounds.stepSound().ifPresent(sound -> player.connection.send(new ClientboundSoundPacket(sound, SoundSource.PLAYERS, at.x, at.y, at.z,
                 Math.min(1, volume) * sounds.volume(), PITCH * sounds.pitch(), RNG.nextLong())));
+    }
+
+    private void tell(FollowerNear.State state, Vec3 place) {
+        ModPayloads.send(player, new FollowerNear(state, place));
     }
 
     /** The floor at this place, or nothing inside a wall. */
@@ -307,8 +321,15 @@ public final class FollowerScene {
                 for (var stack : SpiritItems.carriedBy(player)) SpiritItems.update(stack, spirit -> spirit.withMood(spirit.mood() + MOOD_GAIN));
                 praise();
             }
-            case WALKED_ON -> calmDown();
-            case LOOKED_BACK -> {}
+            case WALKED_ON -> {
+                calmDown();
+                tell(FollowerNear.State.GONE, player.position());
+            }
+            case LOOKED_BACK -> {
+                var place = follower.place();
+                var wanted = new Vec3(place.x(), place.y(), place.z());
+                tell(FollowerNear.State.SEEN, ground(wanted).orElse(wanted));
+            }
         }
     }
 
@@ -330,7 +351,7 @@ public final class FollowerScene {
                     lights.allComeBack();
                     calmDown();
                 }
-                if (ticksSinceEnding < SEEN_TICKS + BLACK_TICKS + SECOND) return;
+                if (ticksSinceEnding < OwnBack.SEEN_TICKS + OwnBack.BLACK_TICKS + SECOND) return;
                 player.getData(ModAttachments.FOLLOWED).keepsQuietUntil = level.getGameTime() + KEEPS_QUIET_TICKS;
                 end();
             }

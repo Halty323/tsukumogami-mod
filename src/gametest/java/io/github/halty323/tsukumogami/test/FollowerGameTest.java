@@ -83,6 +83,7 @@ final class FollowerGameTest {
         tests.put("follower_switch_is_respected", atNight(FollowerGameTest::switchIsRespected));
         tests.put("follower_stare_still_happens", atNight(FollowerGameTest::stareStillHappens));
         tests.put("follower_looking_back_ends_it", atNight(FollowerGameTest::lookingBackEndsIt));
+        tests.put("follower_is_seen_by_the_camera", atNight(FollowerGameTest::theGameSeesItFirst));
         tests.put("follower_nobody_wants_to_talk_about_it", atNight(FollowerGameTest::nobodyWantsToTalkAboutIt));
     }
 
@@ -536,6 +537,21 @@ final class FollowerGameTest {
         walk.stand(2 * SECOND);
         walk.isOver("looking back");
         walk.helper.assertTrue(walk.steps(walk.player).size() <= steps + 2, "it walks on");
+    }
+
+    /** Their game says so as soon as it's on the screen, also when only the camera looks back. */
+    private static void theGameSeesItFirst(Walk walk) {
+        walk.begin().stand(3 * SECOND);
+        FollowerScene.isSeen(walk.player);
+        walk.stand(2 * SECOND);
+        walk.helper.assertTrue(FollowerScene.isRunning(walk.player), "it's over before anybody was there");
+        walk.north(6 * SECOND);
+        int steps = walk.steps(walk.player).size();
+        walk.helper.assertTrue(steps > 0, "nobody walks behind the player");
+        FollowerScene.isSeen(walk.player);
+        walk.north(5 * SECOND);
+        walk.isOver("a camera that looks back");
+        walk.helper.assertValueEqual(walk.steps(walk.player).size(), steps, "steps");
     }
 
     private static void nobodyWantsToTalkAboutIt(Walk walk) {
