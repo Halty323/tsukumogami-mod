@@ -71,7 +71,7 @@ def gate():
             if not seam and not frame and y % 2 == 0:
                 b.put(x, y, 1, "polished_blackstone_button[face=wall,facing=south]")
     for x, y in ((-1, 4), (1, 4)):
-        b.put(x, y, 1, "gold_block" if False else "tripwire_hook[facing=south]")
+        b.put(x, y, 1, "tripwire_hook[facing=south]")
     for x in (-4, -2, 2, 4):
         b.put(x, top - 4, 1, "waxed_cut_copper_stairs[facing=north,half=top]")
         b.put(x, 1, 1, "waxed_cut_copper_stairs[facing=north]")
@@ -114,7 +114,7 @@ def wall():
         b.fill(x, 0, 1, x, 0, 3, "stone_bricks" if x % 5 else "cracked_stone_bricks")
         b.fill(x, 1, 1, x, 1, 3, "polished_andesite" if (x // 2) % 2 else "andesite")
         for y in range(2, 9):
-            b.put(x, y, 2, "smooth_sandstone" if y % 2 else WHITE)
+            b.put(x, y, 2, WHITE)
             b.put(x, y, 1, "air")
             b.put(x, y, 3, "air")
         b.put(x, 9, 2, f"{WOOD}[axis=x]")
@@ -141,7 +141,6 @@ def roofs():
     x1, z0, z1 = 47, -22, 22
     heights = curve(23, 1.0, 3.0)
     y = 7
-    only = lambda x: x >= 0  # noqa: E731
     # The hall: pillars and light behind paper
     for x in range(0, x1 - 8):
         for z in (z0 + 8, z1 - 8):
@@ -160,19 +159,19 @@ def roofs():
             b.put(x1 - 7, y - 1, z, f"{WOOD}[axis=x]")
             b.put(x1 - 7, y - 2, z, f"{LANTERN}[hanging=true,paper=red]")
     under_the_eaves(b, 0, z0 + 1, x1 - 1, z1 - 1, y, (-1, z0 + 8, x1 - 8, z1 - 8))
-    up = roof(b, -x1, z0, x1, z1, y + 1, heights, 12, only=only)
+    up = roof(b, -x1, z0, x1, z1, y + 1, heights, 12, only=lambda x: x >= 0)
     top = y + 1 + up + 1
     ridge_from(b, 0, x1 - 12, top)
     # Light on the slopes, as if there were a festival behind the wall, too
-    for x in range(2, x1 - 2, 6):
+    for x in range(2, x1 - 2, 5):
         for z in (z0 - 1, z1 + 1):
             b.put(x, y, z, GLOW % 15)
-        for row in (5, 11, 17):
+        for row in (3, 8, 13, 18):
             for z, side in ((z0 + row, -1), (z1 - row, 1)):
                 if x < x1 - row:
                     place = y + 1 + heights[row] // 2 + 3
                     if b.is_free(x, place, z):
-                        b.put(x, place, z, GLOW % (11 if row == 5 else 9))
+                        b.put(x, place, z, GLOW % (15 if row < 17 else 13))
     return b
 
 

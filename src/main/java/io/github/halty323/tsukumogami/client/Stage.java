@@ -82,7 +82,7 @@ public final class Stage {
         SCENES.add(scene);
     }
 
-    private static boolean isWatching() {
+    public static boolean isWatching() {
         var player = Minecraft.getInstance().player;
         return player != null && SCENES.stream().anyMatch(scene -> scene.isWatchedBy(player));
     }

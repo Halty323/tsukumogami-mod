@@ -71,6 +71,7 @@ final class GameTests {
         ReflectionDuelTest.addTo(TESTS);
         FollowerGameTest.addTo(TESTS);
         KakuriyoGameTest.addTo(TESTS);
+        CityGameTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

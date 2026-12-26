@@ -43,7 +43,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class Kakuriyo {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Tsukumogami.id("kakuriyo"));
     /** On the square, looking at the great gate. */
-    static final BlockPos LANDING = new BlockPos(0, 64, 0);
+    public static final BlockPos LANDING = new BlockPos(0, 64, 0);
     private static final float TO_THE_GATE = 180;
     /** The shaft is two blocks wide, and its rim one more on each side. */
     private static final int RIM = 2;
@@ -80,6 +80,7 @@ public final class Kakuriyo {
         letGo(player);
         var visits = player.getData(ModAttachments.KAKURIYO).through(well);
         player.setData(ModAttachments.KAKURIYO, visits);
+        City.prepare(level(player));
         Falling.down(player, visits.hasBeenThere() ? Falling.Kind.LATER : Falling.Kind.FIRST, () -> land(player));
         return true;
     }
@@ -106,17 +107,28 @@ public final class Kakuriyo {
 
     /** Suddenly, they stand there. */
     private static void land(ServerPlayer player) {
-        var level = level(player);
-        // Somebody may have replaced the square, and forgotten the ground.
-        if (level.getBlockState(LANDING.below()).getCollisionShape(level, LANDING.below()).isEmpty()) {
-            level.setBlock(LANDING.below(), Blocks.POLISHED_ANDESITE.defaultBlockState(), 2);
-        }
-        var feet = Vec3.atBottomCenterOf(LANDING);
-        player.teleportTo(level, feet.x, feet.y, feet.z, Set.of(), TO_THE_GATE, 0, false);
+        var square = onTheSquare(player);
+        player.teleportTo(square.newLevel(), square.position().x, square.position().y, square.position().z, Set.of(), square.yRot(), 0, false);
         player.resetFallDistance();
         player.setData(ModAttachments.KAKURIYO, player.getData(ModAttachments.KAKURIYO).arrived());
         CityTalk.arrive(player);
         Praise.give(player, "kakuriyo");
+    }
+
+    private static TeleportTransition onTheSquare(ServerPlayer player) {
+        var level = level(player);
+        City.finish(level);
+        // Somebody may have replaced the square, and forgotten the ground.
+        if (level.getBlockState(LANDING.below()).getCollisionShape(level, LANDING.below()).isEmpty()) {
+            level.setBlock(LANDING.below(), Blocks.POLISHED_ANDESITE.defaultBlockState(), 2);
+        }
+        return new TeleportTransition(level, Vec3.atBottomCenterOf(LANDING), Vec3.ZERO, TO_THE_GATE, 0, TeleportTransition.DO_NOTHING);
+    }
+
+    /** Whoever climbs over the houses finds out that there is nothing behind them, and stands where they came from. */
+    static void backToTheSquare(ServerPlayer player) {
+        letGo(player);
+        Falling.start(player, Falling.Kind.BLACK, () -> onTheSquare(player), () -> {});
     }
 
     /**
@@ -203,7 +215,9 @@ public final class Kakuriyo {
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % SECOND == 0 && !Falling.isRunning(player)) findOut(player);
+        if (!(event.getEntity() instanceof ServerPlayer player) || Falling.isRunning(player)) return;
+        if (player.tickCount % SECOND == 0) findOut(player);
+        if (isIn(player) && player.getData(ModAttachments.KAKURIYO).state() == State.THERE && player.isAlive()) City.watch(player);
     }
 
     /** The game may have stopped in the middle of the way, and somebody may have come or gone in another way. */

@@ -4,12 +4,15 @@
 Run it from anywhere: python3 tools/city/build.py [name ...]
 It overwrites every file it builds, so don't run it once you have saved your own building under the same name.
 """
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "ruins"))
 
+import palace  # noqa: E402
+import town  # noqa: E402
 from template import Blocks  # noqa: E402
 
 FOLDER = ROOT / "src/main/resources/data/tsukumogami/structure/city"
@@ -137,14 +140,95 @@ def taken_room():
     return b
 
 
+# Where everything is
+
+MAP = ROOT / "src/main/resources/data/tsukumogami/city/square.json"
+#: A city with a higher number is built again in worlds that have an older one.
+VERSION = 1
+#: The top of the ground is one block higher.
+GROUND = 63
+#: The middle of the square. Players land north of it, at 0 64 0, and look at the gate. core/Streets.java has to know it, too.
+MIDDLE = 10
+#: The front of the houses around the square, seen from its middle.
+FRONT = town.HALF + 1
+GATE = MIDDLE - town.HALF - 2
+WELL = (14, -23)
+ROTATIONS = {0: "none", 90: "clockwise_90", 180: "180", 270: "counterclockwise_90"}
+
+
+def places():
+    """The name of a structure file, where the point 0 0 0 of its building ends up, and how far it's turned around that."""
+    for turn in ROTATIONS:
+        yield "square", 0, GROUND - 1, MIDDLE, turn
+    yield "return_well", WELL[0], GROUND, WELL[1], 0
+    yield "tower", 0, GROUND + 1, MIDDLE, 0
+    # Behind the gate, one hall is larger than the other.
+    for x, y, z in ((0, 78, -72), (-62, 90, -104), (62, 90, -104), (0, 142, -132)):
+        yield "roofs", x, y, z, 0
+        yield "roofs", x, y, z, 180
+    for i in range(3):
+        yield "wall", 10 + 16 * i, GROUND, GATE - 2, 0
+        yield "wall", -25 - 16 * i, GROUND, GATE - 2, 0
+    yield "gate", 0, GROUND + 1, GATE, 0
+    # Stalls along the avenues, two of each kind. The one to the gate stays empty, so that nothing hides it.
+    for i, (x, z, turn) in enumerate(((-11, 18, 270), (11, 14, 90), (14, -11, 0), (-18, -11, 0), (18, 11, 180), (-14, 11, 180),
+                                      (23, -11, 0), (-27, -11, 0), (27, 11, 180), (-23, 11, 180), (-11, 27, 270), (11, 23, 90))):
+        yield f"stall_{(i + i // 6) % 6 + 1}", x, GROUND + 1, MIDDLE + z, turn
+    # Houses around the square, with a gap for each street
+    for along in (-43, -27, 12, 28):
+        yield "square_houses", FRONT, GROUND, MIDDLE + along, 90
+        yield "square_houses", -FRONT, GROUND, MIDDLE + along + 15, 270
+        yield "square_houses", along + 15, GROUND, MIDDLE + FRONT, 180
+    # Three streets. Their last part is there twice, so nobody sees where it ends.
+    for i, part in enumerate((1, 2, 2)):
+        far = FRONT + 16 * i
+        yield f"street_houses_{part}", far, GROUND, MIDDLE, 0
+        yield f"street_houses_{part}", -far - 15, GROUND, MIDDLE, 0
+    for i, part in enumerate((1, 2, 3, 3)):
+        yield f"street_houses_{part}", 0, GROUND, MIDDLE + FRONT + 16 * i, 90
+    yield "taken_room", 0, GROUND, 400, 0
+
+
+def lowest(building, turn):
+    """The lowest corner after turning it, seen from its point 0 0 0."""
+    turned = {0: lambda x, z: (x, z), 90: lambda x, z: (-z, x), 180: lambda x, z: (-x, -z), 270: lambda x, z: (z, -x)}[turn]
+    corners = [turned(x, z) for x, _, z in building.blocks]
+    return min(x for x, _ in corners), min(y for _, y, _ in building.blocks), min(z for _, z in corners)
+
+
+def draw_map():
+    buildings = {name: build() for name, build in PIECES.items()}
+    parts = []
+    for name, *point, turn in places():
+        at = [p + low for p, low in zip(point, lowest(buildings[name], turn))]
+        parts.append({"part": f"tsukumogami:city/{name}", "at": at, "rotation": ROTATIONS[turn]})
+    MAP.parent.mkdir(parents=True, exist_ok=True)
+    lines = ",\n".join("    " + json.dumps(part) for part in parts)
+    x, z = WELL
+    shaft = json.dumps({"from": [x + 1, GROUND - 12, z + 1], "to": [x + 2, GROUND - 4, z + 2]})
+    MAP.write_text(f'{{\n  "stand_in": true,\n  "version": {VERSION},\n  "way_home": {shaft},\n  "parts": [\n{lines}\n  ]\n}}\n')
+
+
 PIECES = {
     **{f"room_{number}": lambda number=number: room(number) for number in range(1, 5)},
     "fall_lantern": fall_lantern,
     "fall_door": fall_door,
     "fall_gate": fall_gate,
     "taken_room": taken_room,
+    "gate": palace.gate,
+    "wall": palace.wall,
+    "roofs": palace.roofs,
+    "square": town.square,
+    "tower": town.tower,
+    **{f"stall_{number}": getattr(town, f"stall_{number}") for number in range(1, 7)},
+    "square_houses": town.square_houses,
+    "street_houses_1": lambda: town.street(1, 2),
+    "street_houses_2": lambda: town.street(2, 1),
+    "street_houses_3": lambda: town.street(3, 0),
+    "return_well": town.return_well,
 }
 
 if __name__ == "__main__":
     for piece in sys.argv[1:] or PIECES:
         PIECES[piece]().save(FOLDER / f"{piece}.nbt")
+    draw_map()

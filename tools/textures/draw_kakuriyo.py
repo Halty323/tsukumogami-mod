@@ -185,6 +185,84 @@ def giant_hand():
     outline((104, 192), [sleeve], lambda x, y: math.sin(x * 0.35 + y * 0.03) ** 3 if y < 108 else 0, "giant_hand", lambda x, y: 1, [palm, *fingers])
 
 
+# Food. One picture for all of it, in cells of 16 pixels.
+
+LACQUER, INSIDE, NOODLES, TRAY = (0, 0), (1, 0), (2, 0), (3, 0)
+CHINA, MEAT, LEEK, APPLE = (0, 1), (1, 1), (2, 1), (3, 1)
+BAMBOO, BUN, RICE, NORI = (0, 2), (1, 2), (2, 2), (3, 2)
+CAKE, CRUMBS, EGG, CUP = (0, 3), (1, 3), (2, 3), (3, 3)
+
+
+def dishes():
+    image = Image.new("RGBA", (64, 64), CLEAR)
+    rng = random.Random(9)
+
+    def cell(place, color):
+        for y in range(16):
+            for x in range(16):
+                image.putpixel((place[0] * 16 + x, place[1] * 16 + y), (*color(x, y), 255))
+
+    def rough(color, by):
+        return lambda x, y: shade(color, rng.uniform(-by, by))
+
+    gold = (214, 168, 74)
+    cell(LACQUER, lambda x, y: gold if y == 1 or (x * 5 + y * 3) % 23 == 0 else shade((150, 26, 22), 10 - 5 * y))
+    cell(INSIDE, lambda x, y: shade((52, 18, 16), 8 - y))
+    broth = (150, 92, 40)
+    cell(NOODLES, lambda x, y: broth if math.sin(x * 0.9 + 2.2 * math.sin(y * 0.55)) < -0.55 else shade((238, 208, 134), 18 * math.sin(x * 1.8 + 4.4 * math.sin(y * 0.55))))
+    cell(TRAY, lambda x, y: shade((92, 58, 34), 9 * math.sin(y * 1.9 + 0.7 * math.sin(x * 0.3)) + rng.uniform(-4, 4)))
+    cell(CHINA, lambda x, y: (62, 88, 150) if y == 0 or (y == 3 and x % 4 < 2) else shade((226, 226, 218), rng.uniform(-5, 3) - y))
+    cell(MEAT, lambda x, y: shade((132, 66, 28), 26 if (x + 2 * y) % 7 == 0 else -22 if (x * y) % 5 == 4 else rng.uniform(-9, 9)))
+    cell(LEEK, lambda x, y: shade((156, 188, 92), 30 if x % 3 == 0 else rng.uniform(-10, 10)))
+    cell(APPLE, lambda x, y: (255, 190, 176) if (x % 4, y % 4) == (1, 1) else shade((192, 20, 24), 22 - 14 * (y % 4)))
+    cell(BAMBOO, lambda x, y: shade((206, 168, 104), -34 if y % 4 == 3 else 10 * ((x // 2 + y // 4) % 2) - 4 * (x % 2)))
+    cell(BUN, lambda x, y: shade((244, 236, 222), -16 if (x % 4 in (0, 3)) and y % 3 == 0 else rng.uniform(-3, 3)))
+    cell(RICE, lambda x, y: shade((246, 246, 238), -20 if (x * 7 + y * 11) % 6 == 0 else rng.uniform(-4, 4)))
+    cell(NORI, rough((26, 38, 30), 6))
+    cell(CAKE, lambda x, y: shade((206, 132, 56), 26 if (x + y) % 4 == 0 else -18 if (x - y) % 4 == 0 else rng.uniform(-5, 5)))
+    cell(CRUMBS, lambda x, y: (196, 134, 66) if rng.random() < 0.05 else shade((232, 226, 208), rng.uniform(-5, 3)))
+
+    def egg(x, y):
+        if x < 8:  # half an egg
+            away = math.hypot(x % 4 - 1.5, y % 4 - 1.5)
+            return (242, 150, 36) if away < 1.2 else (250, 246, 236)
+        return (232, 110, 140) if (x + y) % 4 == 1 and 0 < x % 4 < 3 else (250, 244, 240)  # fish cake with a swirl
+
+    cell(EGG, egg)
+    cell(CUP, lambda x, y: (52, 74, 132) if y in (0, 1) or (x + (y // 2) * 2) % 5 == 0 and y > 4 else shade((214, 220, 214), rng.uniform(-5, 3)))
+    save(image, "block/dishes.png")
+
+
+def paper_fish():
+    """Three fish made of folded paper swim in circles, seen from above. Sixteen pictures below each other."""
+    frames, size = 16, 32
+    image = Image.new("RGBA", (size, size * frames), CLEAR)
+    red, white, gold = (222, 58, 40), (246, 240, 232), (240, 150, 40)
+    for frame in range(frames):
+        turn = math.tau * frame / frames
+        for middle_x, middle_y, radius, start, way, color, spots in ((11, 12, 7, 0.4, 1, red, red), (21, 20, 7.5, 2.6, -1, white, red), (13, 24, 4, 4.4, 1, gold, gold)):
+            angle = start + way * turn
+            x, y = middle_x + radius * math.cos(angle), middle_y + radius * math.sin(angle)
+            ahead = angle + way * math.pi / 2
+            wag = 0.35 * math.sin(turn * 4 + start)
+            for step in range(-14, 15):
+                along = step / 4
+                bend = ahead + (wag * max(0, -along) / 3)
+                px, py = x + along * math.cos(bend), y + along * math.sin(bend)
+                wide = 1.35 * math.sqrt(max(0, 1 - (max(along, -1.6) / 3.4) ** 2)) if along > -1.8 else 0.4 + 0.75 * (-1.8 - along)
+                for side in range(-6, 7):
+                    off = side / 4
+                    if abs(off) > wide:
+                        continue
+                    qx, qy = round(px - off * math.sin(bend)), round(py + off * math.cos(bend))
+                    if 0 <= qx < size and 0 <= qy < size:
+                        fold = 24 if off > 0.1 else -14
+                        inside = spots if along > 0.6 and abs(off) < 0.9 else color
+                        image.putpixel((qx, frame * size + qy), (*shade(inside, fold), 255))
+    save(image, "block/paper_fish.png")
+    (ASSETS / "block/paper_fish.png.mcmeta").write_text('{"animation": {"frametime": 5}}\n')
+
+
 if __name__ == "__main__":
     paper_lantern("white", (255, 236, 196), (150, 38, 30))
     paper_lantern("red", (236, 74, 48), (54, 14, 12))
@@ -193,3 +271,5 @@ if __name__ == "__main__":
     hooded()
     giant()
     giant_hand()
+    dishes()
+    paper_fish()

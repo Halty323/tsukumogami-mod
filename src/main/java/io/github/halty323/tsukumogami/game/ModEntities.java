@@ -1,6 +1,7 @@
 package io.github.halty323.tsukumogami.game;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.game.kakuriyo.CitySeat;
 import io.github.halty323.tsukumogami.game.machine.copy.CursedReflection;
 import io.github.halty323.tsukumogami.game.machine.copy.DuelPicture;
 import io.github.halty323.tsukumogami.game.machine.copy.Runaway;
@@ -40,6 +41,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<CursedReflection>> CURSED_REFLECTION = ENTITIES.registerEntityType("cursed_reflection",
             CursedReflection::new, MobCategory.MISC, type -> type.noSave().noSummon().noLootTable().sized(0.6F, 1.8F).eyeHeight(1.62F)
                     .clientTrackingRange(10).updateInterval(2));
+
+    /** It has to be saved, because Minecraft lets nobody ride what isn't. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CitySeat>> CITY_SEAT = ENTITIES.registerEntityType("city_seat",
+            CitySeat::new, MobCategory.MISC, type -> type.noSummon().noLootTable().fireImmune().sized(0.25F, 0.1F).passengerAttachments(0)
+                    .clientTrackingRange(8).updateInterval(20));
 
     public static final DeferredRegister<EntityDataSerializer<?>> DATA = DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, Tsukumogami.ID);
 

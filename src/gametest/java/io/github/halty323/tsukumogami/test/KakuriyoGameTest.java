@@ -77,7 +77,7 @@ final class KakuriyoGameTest {
     }
 
     /** A player at a well far above the ground, with a pickaxe that trusts them. */
-    private static final class Trip {
+    static final class Trip {
         final GameTestHelper helper;
         final ServerPlayer player;
         final ServerLevel level;
@@ -167,7 +167,7 @@ final class KakuriyoGameTest {
         }
     }
 
-    private static Consumer<GameTestHelper> atDusk(Consumer<Trip> test) {
+    static Consumer<GameTestHelper> atDusk(Consumer<Trip> test) {
         return withPlayer((helper, player) -> {
             var level = helper.getLevel();
             long gameTime = level.getGameTime();

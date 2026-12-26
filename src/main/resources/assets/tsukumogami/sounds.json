@@ -43,5 +43,41 @@
         "type": "event"
       }
     ]
+  },
+  "festival_drum": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.basedrum",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_rim": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_bell": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.cow_bell",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_flute": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event"
+      }
+    ]
   }
 }

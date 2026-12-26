@@ -23,6 +23,7 @@ import io.github.halty323.tsukumogami.game.gear.GearItem;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.gear.GearMaterials;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
+import io.github.halty323.tsukumogami.game.kakuriyo.City;
 import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.machine.MachinePranks;
 import io.github.halty323.tsukumogami.game.machine.Place;
@@ -93,6 +94,12 @@ final class ModCommands {
                 .then(Commands.literal("leave").executes(c -> trigger(c.getSource(), Kakuriyo::goHome)))
                 .then(Commands.literal("first").executes(c -> {
                     Kakuriyo.forget(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("rebuild").executes(c -> {
+                    var level = c.getSource().getServer().getLevel(Kakuriyo.LEVEL);
+                    if (level == null) return 0;
+                    City.buildAgain(level);
                     return 1;
                 }));
         dispatcher.register(Commands.literal("tsukumogami")
