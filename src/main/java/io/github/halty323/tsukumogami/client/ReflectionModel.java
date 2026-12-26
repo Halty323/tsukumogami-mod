@@ -34,6 +34,11 @@ final class ReflectionModel extends PlayerModel {
         /** A bow, deeper than anybody bows. */
         float bows;
 
+        /** Whether something else draws the head. A model can't open one. */
+        boolean isHeadless() {
+            return false;
+        }
+
         void beLikeAPlayer() {
             armLength = 1;
             legLength = 1;
@@ -49,8 +54,11 @@ final class ReflectionModel extends PlayerModel {
         }
     }
 
-    ReflectionModel(ModelPart root, boolean slim) {
+    private final boolean isArmor;
+
+    ReflectionModel(ModelPart root, boolean slim, boolean isArmor) {
         super(root, slim);
+        this.isArmor = isArmor;
     }
 
     @Override
@@ -58,6 +66,7 @@ final class ReflectionModel extends PlayerModel {
         super.setupAnim(state);
         if (!(state instanceof Body body)) return;
         head.visible = !body.isOnlyArms;
+        head.skipDraw = hat.skipDraw = body.isHeadless() && !isArmor;
         this.body.visible = !body.isOnlyArms;
         rightLeg.visible = !body.isOnlyArms;
         leftLeg.visible = !body.isOnlyArms;

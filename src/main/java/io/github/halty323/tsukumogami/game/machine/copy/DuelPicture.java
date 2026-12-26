@@ -39,15 +39,16 @@ public record DuelPicture(Phase phase, long since, UUID challenger, BlockPos mir
     }
 
     // When something happens in the scene, in ticks.
-    public static final int SCENE_TICKS = 250;
+    public static final int SCENE_TICKS = 264;
     public static final int STOPS_MOVING_AT = 48;
-    public static final int SMILES_AT = 56;
+    public static final int FACE_GOES_AT = 52;
     public static final int LIGHTS_OUT_AT = 66;
     public static final int HAND_AT = 92;
     public static final int CLIMBS_OUT_AT = 116;
     public static final int CHANGES_AT = 138;
     public static final int IS_YOU_AT = 192;
     public static final int SPEAKS_AT = 198;
+    public static final int SCREAMS_AT = 238;
     /** Without the scene it only takes a moment. */
     public static final int SHORT_TICKS = 24;
     public static final int SHATTER_TICKS = 34;

@@ -149,7 +149,7 @@ final class MirrorScene {
     }
 
     private static float darknessOfScene(float time) {
-        return ReflectionLook.ease(time, DuelPicture.LIGHTS_OUT_AT, DuelPicture.HAND_AT - 6) * (1 - ReflectionLook.ease(time, 212, 236));
+        return ReflectionLook.ease(time, DuelPicture.LIGHTS_OUT_AT, DuelPicture.HAND_AT - 6) * (1 - ReflectionLook.ease(time, DuelPicture.SCREAMS_AT + 6, DuelPicture.SCENE_TICKS));
     }
 
     /** Whose view follows the scene. Friends in the room only stand in the dark. */
@@ -197,19 +197,20 @@ final class MirrorScene {
         float pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
         // At first the player can still look around a little, and sees their reflection do the same.
         float follows = ReflectionLook.ease(time, 0, 22) * (0.8F + 0.2F * ReflectionLook.ease(time, 40, DuelPicture.STOPS_MOVING_AT))
-                * (1 - ReflectionLook.ease(time, 236, DuelPicture.SCENE_TICKS));
+                * (1 - ReflectionLook.ease(time, DuelPicture.SCREAMS_AT + 14, DuelPicture.SCENE_TICKS));
         float shaking = shaking(time);
         event.setYaw(event.getYaw() + Mth.wrapDegrees(yaw - event.getYaw()) * follows + shaking * Mth.sin(time * 2.9F));
         event.setPitch(Mth.lerp(follows, event.getPitch(), pitch) + shaking * Mth.sin(time * 3.7F + 1));
-        event.setRoll(event.getRoll() + 5 * ReflectionLook.ease(time, DuelPicture.SPEAKS_AT - 2, DuelPicture.SPEAKS_AT + 8) * (1 - ReflectionLook.ease(time, 234, 246)));
+        event.setRoll(event.getRoll() + 5 * ReflectionLook.ease(time, DuelPicture.SPEAKS_AT - 2, DuelPicture.SPEAKS_AT + 8) * (1 - ReflectionLook.ease(time, DuelPicture.SCREAMS_AT + 14, DuelPicture.SCENE_TICKS)));
     }
 
-    /** When something hits the glass, and when it falls on the floor. */
+    /** When something hits the glass, when it falls on the floor, and when it screams. */
     private static float shaking(float time) {
         float most = 0;
         for (int hit : new int[] {DuelPicture.HAND_AT, DuelPicture.HAND_AT + 9, DuelPicture.CLIMBS_OUT_AT + 14}) {
             if (time >= hit) most = Math.max(most, 0.7F * (float) Math.exp(-0.35F * (time - hit)));
         }
+        if (time >= DuelPicture.SCREAMS_AT) most = 1.1F * (float) Math.exp(-0.12F * (time - DuelPicture.SCREAMS_AT));
         return most;
     }
 
@@ -223,7 +224,9 @@ final class MirrorScene {
         // Slowly closer, all the time.
         needed *= 1 - 0.08F * Math.clamp(time / 190, 0, 1);
         needed *= Mth.lerp(ReflectionLook.ease(time, DuelPicture.IS_YOU_AT, DuelPicture.SPEAKS_AT + 6), 1, 0.7F);
-        float follows = ReflectionLook.ease(time, 4, 40) * (1 - ReflectionLook.ease(time, 234, DuelPicture.SCENE_TICKS));
+        // Suddenly it's right in front of you.
+        needed *= Mth.lerp(ReflectionLook.ease(time, DuelPicture.SCREAMS_AT, DuelPicture.SCREAMS_AT + 4), 1, 0.7F);
+        float follows = ReflectionLook.ease(time, 4, 40) * (1 - ReflectionLook.ease(time, DuelPicture.SCREAMS_AT + 12, DuelPicture.SCENE_TICKS));
         event.setFOV(Mth.lerp(follows, event.getFOV(), Math.clamp(needed, NARROWEST, event.getFOV())));
     }
 
@@ -287,7 +290,7 @@ final class MirrorScene {
         // Just before something touches the glass there's nothing at all.
         float nothing = 0.8F * ReflectionLook.ease(time, 78, 86) * (1 - ReflectionLook.ease(time, DuelPicture.HAND_AT - 1, DuelPicture.HAND_AT + 1));
         if (nothing > 0) graphics.fill(0, 0, width, height, ARGB.color(nothing, BLACK));
-        float bars = ReflectionLook.ease(time, 0, 20) * (1 - ReflectionLook.ease(time, 236, 248));
+        float bars = ReflectionLook.ease(time, 0, 20) * (1 - ReflectionLook.ease(time, DuelPicture.SCREAMS_AT + 12, DuelPicture.SCENE_TICKS - 2));
         int bar = Math.round(BAR * height * bars);
         graphics.fill(0, 0, width, bar, 0xFF000000);
         graphics.fill(0, height - bar, width, height, 0xFF000000);
@@ -374,6 +377,12 @@ final class MirrorScene {
             case DuelPicture.CHANGES_AT + 27, DuelPicture.CHANGES_AT + 38 -> play(SoundEvents.WARDEN_HEARTBEAT, at, 1.6F, 0.8F);
             case DuelPicture.IS_YOU_AT -> play(SoundEvents.WARDEN_HEARTBEAT, at, 1.8F, 0.6F);
             case DuelPicture.SPEAKS_AT -> play(SoundEvents.AMETHYST_BLOCK_RESONATE, at, 1.5F, 0.5F);
+            case DuelPicture.SCREAMS_AT - 1 -> play(SoundEvents.SHEEP_SHEAR, at, 1.5F, 0.5F);
+            case DuelPicture.SCREAMS_AT + 1 -> {
+                play(SoundEvents.ENDERMAN_SCREAM, at, 1.2F, 0.5F);
+                play(SoundEvents.GHAST_SCREAM, at, 0.8F, 0.5F);
+                play(SoundEvents.ELDER_GUARDIAN_CURSE, at, 1, 0.6F);
+            }
             default -> {}
         }
         var creatures = reflection.picture().creatures();

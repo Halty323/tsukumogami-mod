@@ -221,7 +221,8 @@ public final class CursedReflection extends PlayerFigure implements Enemy {
                 if (ticksUntilBlow == 0 && reaches(enemy)) {
                     turnTo(enemy, TURNS);
                     start(Move.RAISES_ITS_ARM, TICKS_TO_RAISE_ARM);
-                    playSound(SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.8F, 0.6F);
+                    playSound(SoundEvents.SHEEP_SHEAR, 0.7F, 0.6F);
+                    playSound(SoundEvents.ENDERMAN_SCREAM, 0.6F, 0.55F + 0.2F * random.nextFloat());
                 } else if (distanceTo(enemy) > COMES_AS_CLOSE_AS) {
                     xxa = 0;
                     walkTo(enemy.position(), SPEED);

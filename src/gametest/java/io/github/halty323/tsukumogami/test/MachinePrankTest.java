@@ -99,8 +99,13 @@ final class MachinePrankTest {
             stage.player.setData(ModAttachments.MISCHIEF, new MischiefState(2, 5_000, 5_000, 5_000));
             Mischief.tick(stage.player);
             stage.equal(stage.player.getData(ModAttachments.MISCHIEF).prankIn(), 1L, "timer with " + spirits + " spirits in the pockets");
-            Mischief.tick(stage.player);
-            long next = stage.player.getData(ModAttachments.MISCHIEF).prankIn();
+            long next = 0;
+            // Sometimes it has an idea that isn't possible here, and tries again a minute later.
+            for (int i = 0; i < 20 && next < 30 * 1_200; i++) {
+                stage.player.setData(ModAttachments.MISCHIEF, new MischiefState(1, 5_000, 5_000, 5_000));
+                Mischief.tick(stage.player);
+                next = stage.player.getData(ModAttachments.MISCHIEF).prankIn();
+            }
             stage.helper.assertTrue(next >= 30 * 1_200, "the next prank comes in " + next + " ticks, with " + spirits + " spirits in the pockets");
         }
     }
