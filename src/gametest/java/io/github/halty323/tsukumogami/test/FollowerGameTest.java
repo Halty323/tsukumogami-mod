@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -286,6 +287,7 @@ final class FollowerGameTest {
         disturbances.put("water", () -> {
             for (int side = 0; side < 2; side++) walk.level.setBlock(BlockPos.containing(walk.place()).above(side), Blocks.WATER.defaultBlockState(), 2 | 16);
         });
+        disturbances.put("a ritual", () -> player.setData(ModAttachments.RITUAL_PROGRESS, Map.of(UUID.randomUUID(), 1)));
         disturbances.put("creative mode", () -> player.setGameMode(GameType.CREATIVE));
         disturbances.put("spectator mode", () -> player.setGameMode(GameType.SPECTATOR));
         disturbances.put("a teleport", () -> walk.z -= 12);
@@ -305,6 +307,7 @@ final class FollowerGameTest {
             walk.isOver(name);
             player.setGameMode(GameType.SURVIVAL);
             player.setData(ModAttachments.LAST_HURT, -1_000_000L);
+            player.removeData(ModAttachments.RITUAL_PROGRESS);
             walk.level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40)).forEach(Mob::discard);
             for (int side = 0; side < 2; side++) walk.level.setBlock(BlockPos.containing(walk.place()).above(side), Blocks.AIR.defaultBlockState(), 2 | 16);
         });

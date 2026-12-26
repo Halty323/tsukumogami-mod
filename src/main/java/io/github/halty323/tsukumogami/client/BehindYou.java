@@ -15,7 +15,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -310,7 +310,9 @@ final class BehindYou {
     }
 
     private static void beat() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.WARDEN_HEARTBEAT, 0.8F, 1));
+        // The warden's, but the subtitles don't say so.
+        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(Tsukumogami.id("heartbeat"), SoundSource.AMBIENT, 1, 0.8F,
+                RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
     }
 
     // The black moment

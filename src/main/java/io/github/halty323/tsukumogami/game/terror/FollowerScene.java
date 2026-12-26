@@ -197,7 +197,7 @@ public final class FollowerScene {
 
     /** Whoever has to run or fight doesn't need this as well. */
     private boolean isDisturbed() {
-        return player.level() != level || player.getData(ModAttachments.LAST_HURT) >= start || !player.gameMode.isSurvival() || player.isPassenger() || player.isSleeping()
+        return player.level() != level || player.getData(ModAttachments.LAST_HURT) >= start || !player.gameMode.isSurvival() || player.isPassenger() || FittingPlace.isBusy(player)
                 || player.isInWater() || player.isInLava() || player.isFallFlying() || player.position().distanceTo(before) > 8
                 || time % 5 == 0 && FittingPlace.isMonsterComing(player, TOO_CLOSE);
     }

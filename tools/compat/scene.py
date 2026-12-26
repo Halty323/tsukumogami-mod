@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all thirteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all fourteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import json, pathlib, sys
 steps = {'start': []}
@@ -254,6 +254,14 @@ server('gamemode survival Tester', 'item replace entity Tester weapon.mainhand w
 do('wait 14', 'use', 'wait 25', 'mouse 489 457', 'click', 'wait 165'); shot('13-reflection', 0)
 server('setblock 25 100 27 air', 'tick freeze', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
 
+# 14. A long way in the dark, and what is there after turning around
+begin('14')
+server('time set midnight', 'fill 28 159 2 32 163 60 deepslate_bricks hollow', *[f'setblock {29 + i % 2 * 2} 161 {4 + i * 5} wall_torch[facing={"west" if i % 2 else "east"}]' for i in range(11)])
+do(f'item player/0 {item("lantern", 40)}'); stand_at(30.5, 160, 4.5, 0)
+server('gamemode survival Tester', 'tick unfreeze'); do('wait 20', 'hold w', 'wait 80', 'release w', 'server execute as Tester run tsukumogami trigger follower')
+do('wait 150'); shot('14-dark'); do('turn 180 10', 'wait 18', 'shot 14-behind', 'wait 80'); shot('14-lit')
+server('tick freeze', 'gamemode creative Tester', 'clear Tester', 'fill 28 159 2 32 163 60 air', 'time set noon'); do('gametime 1000')
+
 # Frame times with 20 items in frames and 10 full suits, first Minecraft's, then ours, twice
 begin('speed')
 server('kill @e[type=!player]', 'fill 4 100 9 16 104 9 stone_bricks', 'tick rate 20', 'tick unfreeze')
@@ -328,5 +336,5 @@ server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_f
 
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13']
+chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13', '14']
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

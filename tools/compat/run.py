@@ -20,6 +20,7 @@ a.add_argument('--profile', action='store_true', help='records a Java flight rec
 a.add_argument('--size', default='1280x720')
 a.add_argument('--world', help='folder of a world to open a copy of, instead of a new one')
 a.add_argument('--chat', action='store_true', help='shows the chat in the pictures')
+a.add_argument('--subtitles', action='store_true', help='shows what could be heard. The sound itself goes nowhere')
 a.add_argument('--gui', type=int, default=2, help='size of the interface, like "GUI Scale" in the settings')
 a.add_argument('--player', default='Tester', help='name of the player, to join a server with two clients')
 a.add_argument('--threads', default='2', help='processor threads for the software renderer')
@@ -35,7 +36,7 @@ for mod in filter(None, a.mods.split(',')): shutil.copy(home / 'mods' / mod, run
     if (home / 'client/versions/26.4.1/version.json').exists() else 'lang:en_us',
     'enableVsync:false', 'maxFps:260', 'inactivityFpsLimit:"afk"', 'pauseOnLostFocus:false', f'guiScale:{a.gui}',
     'renderDistance:6', 'simulationDistance:5', 'renderClouds:"false"', 'tutorialStep:none', 'onboardAccessibility:false',
-    'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'narrator:0', 'bobView:false', 'soundCategory_master:0.0',
+    'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'narrator:0', 'bobView:false', f'showSubtitles:{str(a.subtitles).lower()}', f'soundCategory_master:{1.0 if a.subtitles else 0.0}',
     f'chatVisibility:{0 if a.chat else 2}', 'operatorItemsTab:true', 'telemetryOptInExtra:false', 'musicToast:"never"']) + '\n')
 (run / 'config').mkdir()
 (run / 'config/fml.toml').write_text('[dependencyOverrides]\n' + ''.join(
@@ -60,7 +61,7 @@ command = ['/usr/lib/jvm/java-25-openjdk-amd64/bin/java', '-Xmx3G', f'-Dtsukumog
            '-Drenderpearl.vulkan.allowcpudevice=true',
            *(['-XX:StartFlightRecording=settings=profile,filename=run.jfr'] if a.profile else []),
            *map(fill, launch['jvm']), launch['main'], *map(fill, launch['game']), '--graphicsBackend', a.backend.upper(), '--width', a.size.split('x')[0], '--height', a.size.split('x')[1]]
-env = dict(os.environ, LP_NUM_THREADS=a.threads, SDL_VIDEODRIVER='x11', SDL_VIDEO_FORCE_EGL='1', LIBGL_ALWAYS_SOFTWARE='1',
+env = dict(os.environ, ALSOFT_DRIVERS='null', LP_NUM_THREADS=a.threads, SDL_VIDEODRIVER='x11', SDL_VIDEO_FORCE_EGL='1', LIBGL_ALWAYS_SOFTWARE='1',
            VK_DRIVER_FILES='/usr/share/vulkan/icd.d/lvp_icd.json')
 log = open(run / 'console.log', 'w')
 game = subprocess.Popen(['xvfb-run', '-a', '-s', f'-screen 0 {a.size}x24', *command], cwd=run, env=env, stdout=log,

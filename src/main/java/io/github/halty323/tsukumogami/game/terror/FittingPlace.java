@@ -48,14 +48,18 @@ public final class FittingPlace {
         if (FollowerScene.isRunning(player)) return Optional.of(Missing.RUNNING);
         if (!player.gameMode.isSurvival()) return Optional.of(Missing.WRONG_GAME_MODE);
         if (whoCouldWhisper(player).isEmpty()) return Optional.of(Missing.NO_SPIRIT);
-        if (Pranks.isBadMoment(player) || player.isSleeping() || ReflectionDuel.of(player).isPresent()
-                || !player.getData(ModAttachments.RITUAL_PROGRESS).isEmpty()) return Optional.of(Missing.BUSY);
+        if (Pranks.isBadMoment(player) || isBusy(player)) return Optional.of(Missing.BUSY);
         if (!player.onGround() || player.isPassenger() || player.isInWater()) return Optional.of(Missing.NOT_ON_THE_GROUND);
         if (!isDark(player)) return Optional.of(Missing.TOO_BRIGHT);
         if (player.getData(ModAttachments.FOLLOWED).trail().length() < SHORTEST_WALK) return Optional.of(Missing.TOO_SHORT_A_WALK);
         if (isMonsterWithin(player, FAR_FROM_MONSTERS)) return Optional.of(Missing.MONSTERS);
         if (FollowerScene.lightsBehind(player) < FEWEST_LIGHTS) return Optional.of(Missing.TOO_FEW_LIGHTS);
         return Optional.empty();
+    }
+
+    /** With something that is a scene of its own. */
+    static boolean isBusy(ServerPlayer player) {
+        return player.isSleeping() || ReflectionDuel.of(player).isPresent() || !player.getData(ModAttachments.RITUAL_PROGRESS).isEmpty();
     }
 
     private static boolean isDark(ServerPlayer player) {
