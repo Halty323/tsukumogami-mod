@@ -239,20 +239,18 @@ final class Passers {
             pose.translate(pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F);
             pose.scale(-1, -1, 1);
             pose.translate(0, -1.501F, 0);
-            collector.submitModel(hooded, somebody(spot.passing(), height, tick), pose, RenderTypes.entityCutout(HoodedModel.TEXTURE), LightCoordsUtil.FULL_BRIGHT,
+            collector.submitModel(hooded, somebody(spot.passing(), height), pose, RenderTypes.entityCutout(HoodedModel.TEXTURE), LightCoordsUtil.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, WARM_CLOTH, null, 0);
             pose.popPose();
         });
     }
 
     /** They look away. Only the last one has begun to turn. */
-    private static HoodedModel.State somebody(Passing passing, float height, float tick) {
+    private static HoodedModel.State somebody(Passing passing, float height) {
         var state = new HoodedModel.State();
-        state.ageInTicks = tick;
-        state.xRot = 6;
         if (passing.what().number() == FallTimeline.ROOMS) {
             float part = Math.clamp((height - TURNS_FROM) / (TURNS_UNTIL - TURNS_FROM), 0, 1);
-            state.yRot = TURNS * part * part * (3 - 2 * part);
+            state.headRot = TURNS * part * part * (3 - 2 * part);
         }
         return state;
     }
