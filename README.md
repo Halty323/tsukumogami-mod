@@ -12,6 +12,8 @@ Milestone 4, "Spirit powers, ruins and duets", has six kinds of spirits with str
 
 Milestone 5, "Spirit machines", has a big furnace and a pounder for everybody. Spirits take a seat in your base: they sort your chests, run farms and copy your diamonds. What the mirror copies is cursed, until you beat your own reflection.
 
+Milestone 6, "Don't turn around", adds one more very rare scare. It works best if you don't know more about it.
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".

@@ -126,6 +126,8 @@ final class BehindYou {
     private static @Nullable Figure shown;
     private static @Nullable OwnBack back;
     private static boolean isSeen;
+    /** Black before its time, because the player would have seen its face. */
+    private static boolean isTooSoon;
     private static int ticks;
     /** Between 0 and 1. */
     private static float black;
@@ -263,11 +265,12 @@ final class BehindYou {
 
     private static void isSeen() {
         isSeen = true;
+        isTooSoon = false;
         near = null;
         ticks = 0;
     }
 
-    /** Whoever walks around it to see its face sees nothing at all. */
+    /** Whoever walks around it to see its face sees nothing at all, until the lights are back. */
     private static void hideItsFace(View view, float partialTicks) {
         if (shown == null) return;
         double dx = view.camera.x - shown.getX();
@@ -275,7 +278,7 @@ final class BehindYou {
         if (back.hidesItsFace(ticks + partialTicks, dx, dz)) return;
         if (ticks < OwnBack.SEEN_TICKS) {
             beat();
-            ticks = OwnBack.SEEN_TICKS;
+            isTooSoon = true;
         }
         black = blackBefore = strength();
         disappear();
@@ -295,9 +298,9 @@ final class BehindYou {
         if (isSeen) {
             ticks++;
             if (shown != null) turnItsHead(player);
-            if (ticks == OwnBack.SEEN_TICKS) beat();
+            if (ticks == OwnBack.SEEN_TICKS && !isTooSoon) beat();
         }
-        boolean isBlack = isSeen && ticks >= OwnBack.SEEN_TICKS;
+        boolean isBlack = isSeen && (isTooSoon || ticks >= OwnBack.SEEN_TICKS);
         black = isBlack ? Math.min(strength(), black + FADES_IN) : Math.max(0, black - FADES_OUT);
         if (isBlack && blackBefore >= strength()) disappear();
         if (ticks >= OwnBack.SEEN_TICKS + OwnBack.BLACK_TICKS) isSeen = false;
