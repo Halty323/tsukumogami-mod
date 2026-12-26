@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.Duet;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ServerConfig;
 import io.github.halty323.tsukumogami.game.Speech;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import io.github.halty323.tsukumogami.game.power.Targets;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import java.util.random.RandomGenerator;
@@ -32,7 +33,7 @@ public final class Duets {
      * @return whether two spirits do something now
      */
     public static boolean start(ServerPlayer player, boolean atOnce) {
-        if (!player.isAlive() || player.isSpectator()) return false;
+        if (!player.isAlive() || player.isSpectator() || Falling.isHelpless(player)) return false;
         if (!ServerConfig.isEnabled(ServerConfig.Power.DUETS)) return Calls.tell(player, "switched_off");
         var found = Partners.of(player);
         if (found.isEmpty()) return Calls.tell(player, "no_friends");

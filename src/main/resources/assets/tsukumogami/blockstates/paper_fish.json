@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "tsukumogami:block/paper_fish"
+      },
+      {
+        "model": "tsukumogami:block/paper_fish",
+        "y": 90
+      },
+      {
+        "model": "tsukumogami:block/paper_fish",
+        "y": 180
+      },
+      {
+        "model": "tsukumogami:block/paper_fish",
+        "y": 270
+      }
+    ]
+  }
+}

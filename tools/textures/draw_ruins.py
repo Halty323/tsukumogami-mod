@@ -218,9 +218,49 @@ def the_well():
     save(page.image, "gui/writing/the_well.png")
 
 
+def two_wells():
+    """One in the evening, and one below it, where it's night."""
+    page = Crayon(120, 80, 23)
+    stone, wood, black, red, sun = (124, 122, 124), (124, 84, 52), (26, 22, 28), (196, 58, 44), (236, 128, 44)
+    # The ground is a line through the whole page, and under it, everything is dark.
+    under = lambda x, y: y > 42 + 1.5 * math.sin(x / 9)
+    for slope, gap in ((0.25, 1.5), (-0.3, 1.8)):
+        page.scribble(lambda x, y: under(x, y) and not (((x - 88) / 24) ** 2 + ((y - 66) / 17) ** 2 < 1), (4, 40, 116, 78), (44, 42, 72), gap, slope)
+    page.line(4, 42, 115, 42, (94, 120, 74), 2)
+    # The sun is half gone.
+    page.scribble(lambda x, y: math.hypot(x - 98, y - 41) < 12 and y < 41, (84, 26, 112, 41), sun, 1.2)
+    for angle in (200, 225, 250, 275, 300, 325):
+        a = math.radians(angle)
+        page.line(98 + 14 * math.cos(a), 41 + 14 * math.sin(a), 98 + 20 * math.cos(a), 41 + 20 * math.sin(a), sun)
+
+    def well(x, y, roof):
+        page.scribble(lambda px, py: ((px - x) / 10) ** 2 + ((py - y) / 3.4) ** 2 < 1, (x - 11, y - 4, x + 11, y + 4), black, 0.9, 0.2)
+        page.circle(x, y, 11, 4, stone, 2)
+        page.path([(x - 11, y + 1), (x - 10, y + 10), (x + 10, y + 10), (x + 11, y + 1)], stone, 2)
+        page.line(x - 10, y - 1, x - 10, y - 15, roof, 2)
+        page.line(x + 10, y - 1, x + 10, y - 15, roof, 2)
+        page.line(x - 15, y - 15, x + 15, y - 15, roof, 2)
+
+    well(30, 32, wood)
+    well(88, 68, red)
+    # The way between them, gone over many times
+    page.path([(30, 43), (31, 54), (40, 63), (54, 70), (70, 72), (77, 68)], black, 2, 1.2)
+    # Two lights
+    for x in (70, 106):
+        page.scribble(lambda px, py: math.hypot(px - x, py - 57) < 3.6, (x - 4, 53, x + 4, 61), (246, 200, 84), 0.8)
+        page.circle(x, 57, 4, 4, red)
+    # Stars, and somebody small
+    for x, y in ((12, 52), (24, 70), (48, 52), (58, 60), (10, 66), (112, 50)):
+        page.line(x - 1, y, x + 1, y, (236, 226, 180))
+        page.line(x, y - 1, x, y + 1, (236, 226, 180))
+    page.person(56, 42, 18, red, black)
+    save(page.image, "gui/writing/two_wells.png")
+
+
 if __name__ == "__main__":
     torn_page()
     marker(1)
     marker(2)
     our_house()
     the_well()
+    two_wells()

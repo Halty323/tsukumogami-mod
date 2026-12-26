@@ -14,10 +14,12 @@ Milestone 5, "Spirit machines", has a big furnace and a pounder for everybody. S
 
 Milestone 6, "Don't turn around", adds one more very rare scare. It works best if you don't know more about it.
 
+Version 0.12.0 hides something new. The game never tells you what it is or how to find it. There are hints in the abandoned farmhouses, and your spirits know more than they say. If you give up, read the [spoiler](#spoiler-what-is-hidden).
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.11.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.12.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world and look for an abandoned farmhouse. After your first night, the old notebook lies in your things. Its first page shows the way.
 5. To try things without searching, allow commands and run `/tsukumogami give lantern`. The six old things are also in the creative inventory under "Tools & Utilities". For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
@@ -320,6 +322,43 @@ The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or s
 
 The switch `enabled` is also for the creatures that you sometimes see at the edge of your view while you carry a cursed copy.
 
+`kakuriyo` belongs to something that you should find out by yourself. The [spoiler](#spoiler-what-is-hidden) explains it.
+
+## Spoiler: what is hidden
+
+<details>
+<summary>This spoils the biggest secret of the mod. Click only if you've given up, or if you build it.</summary>
+
+Kakuriyo, the hidden world, lies at the bottom of some dry wells.
+
+**The way in.** Find an abandoned farmhouse with a dry well. Come back at dusk, when the sun is almost gone, and carry a spirit that is devoted to you. Its mood has to be as good as it gets. Then jump. During the day, with another mood, or without a spirit, the well is only a hole with hay in it. Spirits whisper beside the well when something is missing. Once you have been there, the well also lets you in for the rest of the night.
+
+**The way down.** The first time takes 90 seconds. Nothing can hurt you, nothing gets lost, and nobody can skip it. After that, it takes about 12 seconds, and you can hold the use key to skip it. Everybody falls alone. Friends meet on the square.
+
+**The way home.** There's a well on the square, to the right of the great gate, with a light above it. Climb in, and you come out of the well that you jumped into. If you die down there, you wake up in your bed with all your things.
+
+**The square.** For now, the city is a square with a festival and nobody in it. All streets lead back. Nobody can break or build anything there, except in creative mode. The palace gate stays closed until a later version.
+
+**In the night.** Once you have been to a farm, one in 25 nights ends in another room, but only once, and only until you have found the way by yourself. It takes about ten seconds and leaves a coin behind.
+
+Settings in `kakuriyo`:
+
+- `enabled`: when it's off, wells are only holes. Whoever is down there already still finds the way home.
+- `first_fall_seconds`: how long the first time takes, from 10 to 120 seconds.
+- `taken_away`: one in so many nights ends somewhere else. 0 is never.
+
+Minecraft's accessibility settings "Darkness Pulsing" and "Distortion Effects" count here, too.
+
+| Command | What it does |
+| --- | --- |
+| `/tsukumogami kakuriyo enter` | Starts the way down now, wherever you are. |
+| `/tsukumogami kakuriyo leave` | Brings you home. |
+| `/tsukumogami kakuriyo first` | Makes your next way down the long one again. |
+| `/tsukumogami kakuriyo taken` | Ends this night somewhere else. |
+| `/tsukumogami kakuriyo rebuild` | Builds the city again, after you have changed its files. |
+
+</details>
+
 ## Replace the stand-ins
 
 Every picture and every line in this list was generated and only fills the gap until the human-made art and writing for the release. Files with stand-in lines say `"stand_in": true` at the top. The mod ignores that entry, so take it out when a file is finished, and search for it to see what is left. All paths start in `src/main/resources`.
@@ -332,13 +371,16 @@ Every picture and every line in this list was generated and only fills the gap u
 | Lines of the living book | `data/tsukumogami/spirit_lines/book.json` and `book_conversations.json` |
 | Chapters of the living book | `data/tsukumogami/book`, see [Write for the book](#write-for-the-book) |
 | Letters, diaries and drawings | `data/tsukumogami/writings`, their pictures in `assets/tsukumogami/textures/gui/writing` |
-| Buildings | `data/tsukumogami/structure/ruin`, see [Replace a building](#replace-a-building) |
+| Buildings | `data/tsukumogami/structure/ruin` and `structure/city`, see [Replace a building](#replace-a-building) |
 | Fortunes, three for each ritual | `data/tsukumogami/fortunes` |
 | Pictures of upgrades, gears and springs | `assets/tsukumogami/textures/item` |
 | Pictures of the upgrading core and tofu | `assets/tsukumogami/textures/block` |
 | Pages, covers and eye of the living book, tea cup, flying light | `assets/tsukumogami/textures/gui` |
 | Pictures of the machines, the yorishiro and the ema | `assets/tsukumogami/textures/block` |
 | Paper cranes, people and fox, rope, and everything about the reflection | `assets/tsukumogami/textures/entity` |
+| Somebody in a hood, somebody very large, and their hand | `hooded.png`, `giant.png` and `giant_hand.png` in `assets/tsukumogami/textures/entity`. Whoever draws the hooded one must not give them a face |
+| Paper lanterns, paper walls, dishes and paper fish | `assets/tsukumogami/textures/block` |
+| Whispers of nobody | `tsukumogami.kakuriyo.whisper.1` and so on in `assets/tsukumogami/lang/en_us.json` |
 | Lights that have gone out | `burnt_out_torch.png` and `burnt_out_lantern.png` in `assets/tsukumogami/textures/block` |
 | Small pictures on the ema | `assets/tsukumogami/textures/gui/sprites/plaque` |
 | Mirror writing | `assets/tsukumogami/textures/font/mirrored.png` |
@@ -497,6 +539,21 @@ The game itself makes some blocks old, with moss, cracks and cobwebs. `data/tsuk
 
 `tools/ruins/build.py` built the stand-ins. It overwrites your files, so don't run it for a building that you have replaced. To make ruins rarer, raise `spacing` in `data/tsukumogami/worldgen/structure_set/ruins.json`: the size of the area with one ruin, in chunks.
 
+### Replace a part of the city
+
+This part contains spoilers, too. `data/tsukumogami/city/square.json` says where each part of the city stands and how it's turned. The parts are structure files in `data/tsukumogami/structure/city`.
+
+1. Rebuild a part the same way as a ruin, or add new ones to `square.json`. `at` is the lowest corner of the part after turning it.
+2. Copy the files into the mod, or into a data pack, and run `/reload` and `/tsukumogami kakuriyo rebuild`. Whatever somebody has built in the city goes away.
+3. Before a release, raise `version` in `square.json`. Then worlds with an older city build the new one by themselves.
+
+- `way_home` in `square.json` is the box in the well where players climb home. Move it when you move the well.
+- Players land at 0 64 0 and look north. Leave that place free.
+- In `taken_room`, a light block of level 1 is where the player stands, and one of level 0 is where somebody sits.
+- `room_1` to `room_4`, `fall_lantern`, `fall_door` and `fall_gate` stick out of the walls on the way down.
+
+`tools/city/build.py` built the stand-ins and `square.json`. It overwrites your files.
+
 ## Change the machines
 
 What the upgrading machines look like is in `src/main/resources/tsukumogami/machine_looks.json`. Every spirit picks one theme and one shape, and then one block for each part.
@@ -556,7 +613,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 
 ### Check it with other mods
 
-This builds a test scene in the real game, takes the same 54 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
+This builds a test scene in the real game, takes the same 60 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
 
 1. Set `COMPAT_HOME` to an empty folder, and install the NeoForge client into its `client` folder: `java -jar neoforge-26.4.1.5-beta-installer.jar --installClient $COMPAT_HOME/client`. The installer wants a `launcher_profiles.json` there with `{"profiles":{}}`.
 2. Run `python3 tools/compat/fetch.py`, then `curl --parallel --create-dirs -K /tmp/fetch.cfg`. This downloads the rest of the game.

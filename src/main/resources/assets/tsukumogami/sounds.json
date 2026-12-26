@@ -7,5 +7,77 @@
         "type": "event"
       }
     ]
+  },
+  "whispers": {
+    "subtitle": "tsukumogami.subtitles.whispers",
+    "sounds": [
+      {
+        "name": "minecraft:ambient.soul_sand_valley.additions",
+        "type": "event"
+      }
+    ]
+  },
+  "breath": {
+    "subtitle": "tsukumogami.subtitles.whispers",
+    "sounds": [
+      {
+        "name": "minecraft:particle.soul_escape",
+        "type": "event"
+      }
+    ]
+  },
+  "something_large": {
+    "subtitle": "tsukumogami.subtitles.something_large",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "something_larger": {
+    "subtitle": "tsukumogami.subtitles.something_large",
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient_land",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_drum": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.basedrum",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_rim": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_bell": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.cow_bell",
+        "type": "event"
+      }
+    ]
+  },
+  "festival_flute": {
+    "subtitle": "tsukumogami.subtitles.festival",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event"
+      }
+    ]
   }
 }

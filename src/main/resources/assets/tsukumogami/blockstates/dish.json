@@ -1,0 +1,112 @@
+{
+  "variants": {
+    "full_in=0,meal=noodles": {
+      "model": "tsukumogami:block/dish_noodles"
+    },
+    "full_in=1,meal=noodles": {
+      "model": "tsukumogami:block/dish_noodles_empty"
+    },
+    "full_in=2,meal=noodles": {
+      "model": "tsukumogami:block/dish_noodles_empty"
+    },
+    "full_in=3,meal=noodles": {
+      "model": "tsukumogami:block/dish_noodles_empty"
+    },
+    "full_in=4,meal=noodles": {
+      "model": "tsukumogami:block/dish_noodles_empty"
+    },
+    "full_in=5,meal=noodles": {
+      "model": "tsukumogami:block/dish_noodles_empty"
+    },
+    "full_in=0,meal=skewers": {
+      "model": "tsukumogami:block/dish_skewers"
+    },
+    "full_in=1,meal=skewers": {
+      "model": "tsukumogami:block/dish_skewers_empty"
+    },
+    "full_in=2,meal=skewers": {
+      "model": "tsukumogami:block/dish_skewers_empty"
+    },
+    "full_in=3,meal=skewers": {
+      "model": "tsukumogami:block/dish_skewers_empty"
+    },
+    "full_in=4,meal=skewers": {
+      "model": "tsukumogami:block/dish_skewers_empty"
+    },
+    "full_in=5,meal=skewers": {
+      "model": "tsukumogami:block/dish_skewers_empty"
+    },
+    "full_in=0,meal=sweets": {
+      "model": "tsukumogami:block/dish_sweets"
+    },
+    "full_in=1,meal=sweets": {
+      "model": "tsukumogami:block/dish_sweets_empty"
+    },
+    "full_in=2,meal=sweets": {
+      "model": "tsukumogami:block/dish_sweets_empty"
+    },
+    "full_in=3,meal=sweets": {
+      "model": "tsukumogami:block/dish_sweets_empty"
+    },
+    "full_in=4,meal=sweets": {
+      "model": "tsukumogami:block/dish_sweets_empty"
+    },
+    "full_in=5,meal=sweets": {
+      "model": "tsukumogami:block/dish_sweets_empty"
+    },
+    "full_in=0,meal=dumplings": {
+      "model": "tsukumogami:block/dish_dumplings"
+    },
+    "full_in=1,meal=dumplings": {
+      "model": "tsukumogami:block/dish_dumplings_empty"
+    },
+    "full_in=2,meal=dumplings": {
+      "model": "tsukumogami:block/dish_dumplings_empty"
+    },
+    "full_in=3,meal=dumplings": {
+      "model": "tsukumogami:block/dish_dumplings_empty"
+    },
+    "full_in=4,meal=dumplings": {
+      "model": "tsukumogami:block/dish_dumplings_empty"
+    },
+    "full_in=5,meal=dumplings": {
+      "model": "tsukumogami:block/dish_dumplings_empty"
+    },
+    "full_in=0,meal=rice_balls": {
+      "model": "tsukumogami:block/dish_rice_balls"
+    },
+    "full_in=1,meal=rice_balls": {
+      "model": "tsukumogami:block/dish_rice_balls_empty"
+    },
+    "full_in=2,meal=rice_balls": {
+      "model": "tsukumogami:block/dish_rice_balls_empty"
+    },
+    "full_in=3,meal=rice_balls": {
+      "model": "tsukumogami:block/dish_rice_balls_empty"
+    },
+    "full_in=4,meal=rice_balls": {
+      "model": "tsukumogami:block/dish_rice_balls_empty"
+    },
+    "full_in=5,meal=rice_balls": {
+      "model": "tsukumogami:block/dish_rice_balls_empty"
+    },
+    "full_in=0,meal=fish": {
+      "model": "tsukumogami:block/dish_fish"
+    },
+    "full_in=1,meal=fish": {
+      "model": "tsukumogami:block/dish_fish_empty"
+    },
+    "full_in=2,meal=fish": {
+      "model": "tsukumogami:block/dish_fish_empty"
+    },
+    "full_in=3,meal=fish": {
+      "model": "tsukumogami:block/dish_fish_empty"
+    },
+    "full_in=4,meal=fish": {
+      "model": "tsukumogami:block/dish_fish_empty"
+    },
+    "full_in=5,meal=fish": {
+      "model": "tsukumogami:block/dish_fish_empty"
+    }
+  }
+}

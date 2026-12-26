@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class Ruins {
     public static final TagKey<Structure> TAG = TagKey.create(Registries.STRUCTURE, Tsukumogami.id("ruin"));
     private static final Identifier WELL = Tsukumogami.id("ruin/well");
+    private static final Identifier WELL_SHAFT = Tsukumogami.id("ruin/well_shaft");
     /** Lanterns don't want to be here. */
     static final int WELL_RADIUS = 8;
     private static final int SECOND = 20;
@@ -58,17 +60,29 @@ public final class Ruins {
     }
 
     static boolean isNearWell(ServerLevel level, BlockPos pos) {
+        return farmWithWellNear(level, pos).isPresent();
+    }
+
+    /** The way down in the well that somebody stands next to or is in. */
+    public static Optional<BoundingBox> shaftNear(ServerLevel level, BlockPos pos) {
+        return farmWithWellNear(level, pos).flatMap(farm -> farm.getPieces().stream().filter(piece -> isPart(piece, WELL_SHAFT)).findFirst())
+                .map(StructurePiece::getBoundingBox);
+    }
+
+    private static Optional<StructureStart> farmWithWellNear(ServerLevel level, BlockPos pos) {
         var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         var starts = level.structureManager().startsForStructure(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()),
                 structure -> structures.wrapAsHolder(structure).is(TAG));
-        for (var start : starts) {
-            for (var piece : start.getPieces()) if (isWell(piece) && piece.getBoundingBox().getCenter().closerThan(pos, WELL_RADIUS + 1)) return true;
-        }
-        return false;
+        for (var start : starts) for (var piece : start.getPieces()) if (isAtWell(piece, pos)) return Optional.of(start);
+        return Optional.empty();
     }
 
-    private static boolean isWell(StructurePiece piece) {
-        return piece instanceof PoolElementStructurePiece part && part.getElement() instanceof SinglePoolElement single && single.getTemplateLocation().equals(WELL);
+    private static boolean isAtWell(StructurePiece piece, BlockPos pos) {
+        return isPart(piece, WELL) && piece.getBoundingBox().getCenter().closerThan(pos, WELL_RADIUS + 1) || isPart(piece, WELL_SHAFT) && piece.getBoundingBox().isInside(pos);
+    }
+
+    private static boolean isPart(StructurePiece piece, Identifier template) {
+        return piece instanceof PoolElementStructurePiece part && part.getElement() instanceof SinglePoolElement single && single.getTemplateLocation().equals(template);
     }
 
     /** Every lantern goes out here. Ask it why, and it will talk about something else. */

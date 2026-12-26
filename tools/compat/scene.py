@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all fourteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all fifteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import json, pathlib, sys
 steps = {'start': []}
@@ -251,7 +251,7 @@ server('setblock 22 100 25 chest[facing=south]', 'item replace block 22 100 25 c
 plaque(22, 26, '{action:{id:"copy"},target:{id:"one_item",fields:[["minecraft:diamond"]]},' + always + '}')
 stand_at(25.5, 100, 29.6, 180, 32); server('tick unfreeze'); do('wait 25', 'open 22,100,26'); shot('13-copy', 25); do('close')
 server('gamemode survival Tester', 'item replace entity Tester weapon.mainhand with diamond_sword[tsukumogami:copy={state:"cursed",creatures:["minecraft:cow","minecraft:spider"]}]')
-do('wait 14', 'use', 'wait 25', 'mouse 489 457', 'click', 'wait 165'); shot('13-reflection', 0)
+do('wait 14', 'use', 'wait 25', 'mouse 489 457', 'wait 3', 'click', 'wait 165'); shot('13-reflection', 0)
 server('setblock 25 100 27 air', 'tick freeze', 'gamemode creative Tester', 'clear Tester'); do('gametime 1000')
 
 # 14. A long way in the dark, and what is there after turning around
@@ -334,7 +334,19 @@ server('tp Tester 38.5 100 22.5 0 0'); shot('world-room', 30)
 server('tp Tester 46.5 101 19.5 270 0'); shot('world-tank', 30)
 server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_feedback true'); do('wait 20')
 
+# 15. The way down to Kakuriyo, which takes 90 seconds, the square, and the way home. SPOILERS
+begin('15')
+server('tick unfreeze', 'clear Tester')
+stand_at(8, 100, 20, 180)
+do('wait 20', 'player tsukumogami kakuriyo first', 'player tsukumogami kakuriyo enter', 'wait 60')
+for i, ticks in enumerate([340, 420, 480], 1): shot(f'15-fall-{i}', ticks)
+shot('15-square', 700)
+server('execute as Tester at @s run tp @s 15.5 64 -14.5 180 15'); shot('15-return-well', 60)
+do('player tsukumogami kakuriyo leave'); shot('15-way-home', 45)
+do('wait 160')
+server('tick freeze')
+
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13', '14']
+chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13', '14', '15']
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

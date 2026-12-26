@@ -6,6 +6,7 @@ import io.github.halty323.tsukumogami.core.Album;
 import io.github.halty323.tsukumogami.core.Bonds;
 import io.github.halty323.tsukumogami.core.BookProgress;
 import io.github.halty323.tsukumogami.core.Duet;
+import io.github.halty323.tsukumogami.core.LineUse;
 import io.github.halty323.tsukumogami.core.MischiefScheduler;
 import io.github.halty323.tsukumogami.core.MischiefState;
 import io.github.halty323.tsukumogami.core.Notes;
@@ -17,6 +18,9 @@ import io.github.halty323.tsukumogami.game.book.Reading;
 import io.github.halty323.tsukumogami.game.book.Thoughts;
 import io.github.halty323.tsukumogami.game.growth.GrowthTracker;
 import io.github.halty323.tsukumogami.game.growth.WaterfallRitual;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
+import io.github.halty323.tsukumogami.game.kakuriyo.TakenAway;
+import io.github.halty323.tsukumogami.game.kakuriyo.Visits;
 import io.github.halty323.tsukumogami.game.power.Charmed;
 import io.github.halty323.tsukumogami.game.power.HeldBack;
 import io.github.halty323.tsukumogami.game.power.PlacedOres;
@@ -258,9 +262,12 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<List<Speech.Pending>>> SPEECH = ATTACHMENTS.register("speech",
             () -> AttachmentType.<List<Speech.Pending>>builder(() -> new ArrayList<>()).build());
 
-    /** What the player's own spirits have said last. Not saved. */
+    /** What the player's own spirits have said last. */
     public static final Supplier<AttachmentType<List<String>>> HEARD = ATTACHMENTS.register("heard",
-            () -> AttachmentType.<List<String>>builder(() -> new ArrayList<>()).build());
+            () -> AttachmentType.<List<String>>builder(() -> new ArrayList<>())
+                    .serialize(Codec.STRING.listOf().<List<String>>xmap(ArrayList::new, List::copyOf).fieldOf("lines"), lines -> !lines.isEmpty())
+                    .copyOnDeath()
+                    .build());
 
     /** What will terrify the player as soon as there's a good moment. */
     public static final Supplier<AttachmentType<Optional<Terror.Waiting>>> WAITING_TERROR = ATTACHMENTS.register("waiting_terror",
@@ -277,6 +284,30 @@ public final class ModAttachments {
     /** Whether the player has seen how their reflection climbs out of a mirror. */
     public static final Supplier<AttachmentType<Boolean>> KNOWS_REFLECTION = ATTACHMENTS.register("knows_reflection",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("knows")).copyOnDeath().build());
+
+    /** Whether the player is in Kakuriyo, and how often they have been there. Their own game shows it. */
+    public static final Supplier<AttachmentType<Visits>> KAKURIYO = ATTACHMENTS.register("kakuriyo",
+            () -> AttachmentType.builder(() -> Visits.NONE)
+                    .serialize(Visits.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, player) -> holder == player, ByteBufCodecs.fromCodecTrusted(Visits.CODEC.codec()))
+                    .build());
+
+    /** The player's way through the dark. Not saved. */
+    public static final Supplier<AttachmentType<Optional<Falling>>> FALLING = ATTACHMENTS.register("falling",
+            () -> AttachmentType.<Optional<Falling>>builder(() -> Optional.empty()).build());
+
+    /** The room where the player has woken up. Not saved. */
+    public static final Supplier<AttachmentType<Optional<TakenAway>>> TAKEN_AWAY = ATTACHMENTS.register("taken_away",
+            () -> AttachmentType.<Optional<TakenAway>>builder(() -> Optional.empty()).build());
+
+    /** When a spirit has last said something that shouldn't come again too soon: the day for words at a well, or else game time. Not saved. */
+    public static final Supplier<AttachmentType<Map<LineUse, Long>>> LAST_SAID = ATTACHMENTS.register("last_said",
+            () -> AttachmentType.<Map<LineUse, Long>>builder(() -> new HashMap<>()).build());
+
+    /** Game time. The way back from Kakuriyo, until the living book has said something about it in the evening. */
+    public static final Supplier<AttachmentType<Optional<Long>>> BOOK_WAS_THERE_SINCE = ATTACHMENTS.register("book_was_there_since",
+            () -> AttachmentType.<Optional<Long>>builder(() -> Optional.empty()).serialize(Codec.LONG.optionalFieldOf("since")).copyOnDeath().build());
 
     private ModAttachments() {}
 }

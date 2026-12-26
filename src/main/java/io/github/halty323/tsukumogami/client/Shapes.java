@@ -30,14 +30,14 @@ import org.joml.Vector3f;
 
 /** Draws the moving parts of machines: block models at any place and angle, and single pictures. */
 @EventBusSubscriber(modid = Tsukumogami.ID, value = Dist.CLIENT)
-final class Shapes {
+public final class Shapes {
     static final int[] NO_TINT = new int[0];
     private static final long ALWAYS_THE_SAME_LOOK = 42;
     /** Parts that are no blocks, by the names of their files in {@code models/block}. */
     private static final Map<String, StandaloneModelKey<BlockStateModelPart>> PARTS = new HashMap<>();
 
     static {
-        for (var name : List.of("pounder_hammer")) PARTS.put(name, new StandaloneModelKey<>(() -> Tsukumogami.ID + " " + name));
+        for (var name : List.of("pounder_hammer", "rolling_cup")) PARTS.put(name, new StandaloneModelKey<>(() -> Tsukumogami.ID + " " + name));
     }
 
     private Shapes() {}
@@ -47,7 +47,7 @@ final class Shapes {
         PARTS.forEach((name, key) -> event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(Tsukumogami.id("block/" + name))));
     }
 
-    static void submitPart(SubmitNodeCollector collector, PoseStack pose, String name, int light) {
+    public static void submitPart(SubmitNodeCollector collector, PoseStack pose, String name, int light) {
         submit(collector, pose, List.of(Minecraft.getInstance().getModelManager().getStandaloneModel(PARTS.get(name))), light);
     }
 

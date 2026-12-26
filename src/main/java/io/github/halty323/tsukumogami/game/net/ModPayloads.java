@@ -4,6 +4,7 @@ import io.github.halty323.tsukumogami.Tsukumogami;
 import io.github.halty323.tsukumogami.game.book.BookContents;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.book.Steps;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import io.github.halty323.tsukumogami.game.machine.copy.ReflectionDuel;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.duet.Duets;
@@ -47,6 +48,8 @@ public final class ModPayloads {
                 .playToClient(Glimpse.TYPE, Glimpse.CODEC)
                 .playToClient(FollowerNear.TYPE, FollowerNear.CODEC)
                 .playToServer(LookedBack.TYPE, LookedBack.CODEC, (looked, context) -> FollowerScene.isSeen((ServerPlayer) context.player()))
+                .playToClient(FallStarts.TYPE, FallStarts.CODEC)
+                .playToServer(FallNews.TYPE, FallNews.CODEC, (news, context) -> Falling.hear((ServerPlayer) context.player(), news))
                 .playToClient(DuelOffer.TYPE, DuelOffer.CODEC)
                 .playToServer(DuelAnswer.TYPE, DuelAnswer.CODEC, (answer, context) -> ReflectionDuel.accept((ServerPlayer) context.player(), answer))
                 .playToServer(SkipScene.TYPE, SkipScene.CODEC, (skip, context) ->

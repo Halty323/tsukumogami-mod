@@ -1,0 +1,6 @@
+{
+  "parent": "tsukumogami:block/paper_lantern_hanging",
+  "textures": {
+    "lantern": "tsukumogami:block/paper_lantern_white"
+  }
+}

@@ -22,6 +22,7 @@ a.add_argument('--world', help='folder of a world to open a copy of, instead of 
 a.add_argument('--chat', action='store_true', help='shows the chat in the pictures')
 a.add_argument('--subtitles', action='store_true', help='shows what could be heard. The sound itself goes nowhere')
 a.add_argument('--gui', type=int, default=2, help='size of the interface, like "GUI Scale" in the settings')
+a.add_argument('--view', type=int, default=6, help='how many chunks far the player can see')
 a.add_argument('--player', default='Tester', help='name of the player, to join a server with two clients')
 a.add_argument('--threads', default='2', help='processor threads for the software renderer')
 a = a.parse_args()
@@ -35,7 +36,7 @@ for mod in filter(None, a.mods.split(',')): shutil.copy(home / 'mods' / mod, run
     'version:' + str(json.load(open(home / 'client/versions/26.4.1/version.json'))['world_version'])
     if (home / 'client/versions/26.4.1/version.json').exists() else 'lang:en_us',
     'enableVsync:false', 'maxFps:260', 'inactivityFpsLimit:"afk"', 'pauseOnLostFocus:false', f'guiScale:{a.gui}',
-    'renderDistance:6', 'simulationDistance:5', 'renderClouds:"false"', 'tutorialStep:none', 'onboardAccessibility:false',
+    f'renderDistance:{a.view}', 'simulationDistance:5', 'renderClouds:"false"', 'tutorialStep:none', 'onboardAccessibility:false',
     'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'narrator:0', 'bobView:false', f'showSubtitles:{str(a.subtitles).lower()}', f'soundCategory_master:{1.0 if a.subtitles else 0.0}',
     f'chatVisibility:{0 if a.chat else 2}', 'operatorItemsTab:true', 'telemetryOptInExtra:false', 'musicToast:"never"']) + '\n')
 (run / 'config').mkdir()

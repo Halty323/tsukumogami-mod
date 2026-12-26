@@ -10,6 +10,7 @@ import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
 import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.gear.GearItem;
+import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
@@ -40,7 +41,7 @@ public final class Calls {
      * @return whether a spirit does something now
      */
     public static boolean call(ServerPlayer player, boolean atOnce) {
-        if (!player.isAlive() || player.isSpectator()) return false;
+        if (!player.isAlive() || player.isSpectator() || Falling.isHelpless(player)) return false;
         if (!ServerConfig.isEnabled(ServerConfig.Power.CALLS)) return tell(player, "switched_off");
         var held = player.getMainHandItem();
         if (!(held.getItem() instanceof GearItem) && SpiritItems.spiritOf(held).filter(spirit -> Call.of(spirit.kind()).isPresent()).isPresent()) {

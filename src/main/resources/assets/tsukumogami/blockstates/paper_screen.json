@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "tsukumogami:block/paper_screen_dark"
+    },
+    "lit=true": {
+      "model": "tsukumogami:block/paper_screen_lit"
+    }
+  }
+}

@@ -192,6 +192,46 @@ final class Pictures {
         }
     }
 
+    /** Somebody counts. In Japan, five strokes make the sign for "right", and every stroke is one more time. */
+    record Tally(int count) implements Element {
+        /** Each stroke: from where to where, in the order in which it's written. */
+        private static final int[][] STROKES = {{1, 0, 8, 0}, {5, 0, 5, 8}, {5, 4, 8, 4}, {2, 4, 2, 8}, {0, 8, 9, 8}};
+        private static final int CELL = 14;
+        private static final int PER_ROW = Paper.TEXT_WIDTH / CELL;
+        private static final int MOST = 3 * PER_ROW * STROKES.length;
+        private static final int DRY_RED = 0xFF5C2420;
+
+        private int signs() {
+            return Mth.positiveCeilDiv(Math.min(count, MOST), STROKES.length);
+        }
+
+        @Override
+        public int height() {
+            return Mth.positiveCeilDiv(signs(), PER_ROW) * CELL;
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor graphics, int x, int y) {
+            int left = x + (Paper.TEXT_WIDTH - Math.min(signs(), PER_ROW) * CELL) / 2;
+            for (int i = 0; i < Math.min(count, MOST); i++) {
+                int sign = i / STROKES.length;
+                var stroke = STROKES[i % STROKES.length];
+                // The hand isn't steady, but it always writes the same.
+                int shakeX = (i * 7 + sign * 3) % 3 - 1;
+                int shakeY = (i * 5 + sign) % 2;
+                int fromX = left + sign % PER_ROW * CELL + stroke[0] + (stroke[1] == stroke[3] ? shakeX : 0);
+                int fromY = y + sign / PER_ROW * CELL + stroke[1] + (stroke[0] == stroke[2] ? shakeY : 0);
+                boolean isFlat = stroke[1] == stroke[3];
+                graphics.fill(fromX, fromY, fromX + (isFlat ? stroke[2] - stroke[0] + 1 : 1), fromY + (isFlat ? 1 : stroke[3] - stroke[1] + 1), DRY_RED);
+            }
+        }
+
+        @Override
+        public Component spoken() {
+            return Component.translatable("tsukumogami.book.tally", count);
+        }
+    }
+
     /** On a scrap of paper that somebody has put between the pages. */
     record Drawing(Identifier texture, String title) implements Element {
         static final int WIDTH = 120;

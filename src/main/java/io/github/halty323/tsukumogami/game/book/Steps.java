@@ -116,13 +116,21 @@ public final class Steps extends SimpleCriterionTrigger<Steps.Did> {
         return wanted;
     }
 
+    public static boolean hasDone(ServerPlayer player, Step step) {
+        return hasDone(player, step.id());
+    }
+
+    private static boolean hasDone(ServerPlayer player, String advancement) {
+        var holder = player.level().getServer().getAdvancements().get(Identifier.parse(advancement));
+        return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
     /** Players' games only know the advancements that they can see, so they get our own list. */
     public static void updateProgress(ServerPlayer player) {
         var before = player.getData(ModAttachments.BOOK_PROGRESS);
         var done = new HashSet<String>();
         for (var id : wanted()) {
-            var advancement = player.level().getServer().getAdvancements().get(Identifier.parse(id));
-            if (advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone()) done.add(id);
+            if (hasDone(player, id)) done.add(id);
         }
         var after = before.withDone(done);
         if (!after.equals(before)) player.setData(ModAttachments.BOOK_PROGRESS, after);

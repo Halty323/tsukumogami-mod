@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "tsukumogami:block/dishes",
+    "particle": "tsukumogami:block/dishes"
+  },
+  "elements": [
+    {
+      "from": [
+        2.6,
+        0.0,
+        3.6
+      ],
+      "to": [
+        13.4,
+        0.3,
+        12.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            12.5,
+            7.2,
+            12.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            12.5,
+            7.2,
+            12.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            12.5,
+            6.7,
+            12.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            12.5,
+            6.7,
+            12.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            12.5,
+            7.2,
+            14.7
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            12.5,
+            7.2,
+            14.7
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

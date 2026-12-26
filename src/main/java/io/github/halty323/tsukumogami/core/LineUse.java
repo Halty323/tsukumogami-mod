@@ -87,6 +87,21 @@ public enum LineUse {
     /** When the player has turned around, and asks afterwards what that was. */
     NOTHING_HAPPENED,
 
+    /** At a dry well by day, by a spirit that trusts the player. It must not say what the well is. */
+    WELL_BY_DAY,
+    /** At a dry well at dusk, by a spirit that doesn't trust the player enough. */
+    WELL_NOT_WITH_YOU,
+    /** At a dry well at dusk, by one that does. */
+    WELL_NOW,
+    /** On the way down, when they should have landed long ago. */
+    TOO_DEEP,
+    /** In Kakuriyo, now and then. It never explains anything. */
+    IN_KAKURIYO,
+    /** In Kakuriyo, after the player has tried to break something. */
+    PLEASE_DONT_BREAK,
+    /** After the way back. */
+    BACK_HOME,
+
     // Only for the living book.
 
     /** On the first morning, when it lies in the player's things. */
@@ -101,6 +116,10 @@ public enum LineUse {
     BOOK_DRAWS,
     /** On the evening after somebody has walked behind the player. It doesn't explain anything. */
     BOOK_KNOWS,
+    /** In Kakuriyo, once per visit. It has been afraid of that page for a long time, and doesn't say why. */
+    BOOK_IN_KAKURIYO,
+    /** On the evening after the way back. */
+    BOOK_AFTER_KAKURIYO,
     /** After something was taken from a house where the fire still burned. */
     BOOK_WARM_HOUSE;
 
