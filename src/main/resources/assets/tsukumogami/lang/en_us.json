@@ -715,6 +715,8 @@
   "tsukumogami.pounding": "Pounding",
   "tsukumogami.pounding.chance": "In %s%% of all blows",
   "tsukumogami.book.locked": "Nobody can read this yet.",
+  "tsukumogami.book.gate": "A great gate. It's closed",
+  "tsukumogami.book.tally": "%s strokes in somebody else's handwriting",
   "tsukumogami.book.compass": "Abandoned farms",
   "tsukumogami.book.compass.none": "There's none nearby. Travel a few hundred blocks and look here again.",
   "tsukumogami.book.compass.silent": "Only your own living book can smell the way to a farm. It wakes up after you sleep.",

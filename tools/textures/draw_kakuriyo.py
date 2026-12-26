@@ -263,6 +263,64 @@ def paper_fish():
     (ASSETS / "block/paper_fish.png.mcmeta").write_text('{"animation": {"frametime": 5}}\n')
 
 
+def gate_on_the_page():
+    """Ink that has soaked into the page without a name. Nobody drew it."""
+    width, height = 120, 80
+    rng = random.Random(41)
+    ink = Image.new("L", (width * 4, height * 4), 0)
+    draw = ImageDraw.Draw(ink)
+
+    def curve(x0, x1, y, rise, thick, dark):
+        """A line of a roof: its ends turn up."""
+        middle, half = (x0 + x1) / 2, (x1 - x0) / 2
+        points = [(4 * (middle + half * t), 4 * (y - rise * abs(t) ** 3)) for t in [i / 20 - 1 for i in range(41)]]
+        draw.line(points, fill=dark, width=thick, joint="curve")
+
+    def roof(x, y, wide, high, dark, lines=True):
+        body = [(4 * (x + wide * t), 4 * (y - 2.5 * abs(t) ** 3)) for t in [i / 20 - 1 for i in range(41)]]
+        top = [(4 * (x + wide * 0.55 * t), 4 * (y - high)) for t in (1, -1)]
+        draw.polygon(body + top, fill=dark)
+        if lines:
+            for t in range(-9, 10):
+                draw.line([4 * (x + wide * 0.09 * t), 4 * (y - 1), 4 * (x + wide * 0.055 * t), 4 * (y - high + 1)], fill=max(0, dark - 60), width=2)
+        curve(x - wide * 0.6, x + wide * 0.6, y - high, 1.5, 7, min(255, dark + 50))
+
+    # Halls behind each other get paler.
+    for x, y, wide, high, dark in ((60, 20, 26, 9, 60), (24, 32, 27, 10, 84), (96, 32, 27, 10, 84), (60, 34, 42, 14, 120)):
+        roof(x, y, wide, high, dark)
+    # The wall
+    draw.rectangle((0, 4 * 50, 4 * width, 4 * 51), fill=150)
+    curve(-6, 126, 49, 0, 10, 190)
+    draw.line((0, 4 * 65, 4 * width, 4 * 65), fill=170, width=5)
+    # The gate, blackest of all
+    draw.rectangle((4 * 36, 4 * 44, 4 * 84, 4 * 66), fill=0)
+    for x in (37, 46, 74, 83):
+        draw.line((4 * x, 4 * 44, 4 * x, 4 * 66), fill=235, width=9)
+    draw.rectangle((4 * 48, 4 * 48, 4 * 59.4, 4 * 65), fill=185)
+    draw.rectangle((4 * 60.6, 4 * 48, 4 * 72, 4 * 65), fill=185)
+    draw.line((4 * 34, 4 * 46.5, 4 * 86, 4 * 46.5), fill=235, width=7)
+    roof(60, 44, 34, 13, 225)
+    # Steps, and the empty square in front
+    for y, x0, x1 in ((67.5, 34, 86), (69.5, 30, 90)):
+        draw.line((4 * x0, 4 * y, 4 * x1, 4 * y), fill=130, width=4)
+    for _ in range(46):
+        x, y = rng.uniform(4, 116), rng.uniform(71, 78)
+        draw.line((4 * x, 4 * y, 4 * (x + rng.uniform(1, 4)), 4 * y), fill=rng.randrange(30, 90), width=3)
+    ink = ink.filter(ImageFilter.GaussianBlur(1.6)).resize((width, height), Image.LANCZOS)
+    image = Image.new("RGBA", (width, height), CLEAR)
+    for y in range(height):
+        for x in range(width):
+            rim = min(1, min(x, width - 1 - x) / 14, min(y + 4, height - 1 - y) / 8)
+            strength = ink.getpixel((x, y)) * rim * rng.uniform(0.82, 1)
+            image.putpixel((x, y), (36, 28, 34, round(min(255, strength))))
+    # Two lanterns are the only thing with a colour.
+    for middle in (41.5, 78.5):
+        for y in range(50, 55):
+            for x in range(int(middle - 1.5), int(middle + 2.5)):
+                image.putpixel((x, y), (186, 44, 34, 235))
+    save(image, "gui/book/the_gate.png")
+
+
 if __name__ == "__main__":
     paper_lantern("white", (255, 236, 196), (150, 38, 30))
     paper_lantern("red", (236, 74, 48), (54, 14, 12))
@@ -273,3 +331,4 @@ if __name__ == "__main__":
     giant_hand()
     dishes()
     paper_fish()
+    gate_on_the_page()

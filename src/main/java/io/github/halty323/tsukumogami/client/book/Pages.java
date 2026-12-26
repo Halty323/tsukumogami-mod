@@ -132,7 +132,12 @@ final class Pages {
                 if (!known.isEmpty()) return true;
                 writer.text(Component.translatable("tsukumogami.book.writings.none"), Paper.INK);
             }
-            case BLANK -> {}
+            case BLANK -> {
+                int visits = player.getData(ModAttachments.KAKURIYO).count();
+                if (visits == 0) return false;
+                writer.add(new Pictures.Drawing(Tsukumogami.id("textures/gui/book/the_gate.png"), Component.translatable("tsukumogami.book.gate").getString()));
+                writer.add(new Pictures.Tally(visits));
+            }
         }
         return false;
     }

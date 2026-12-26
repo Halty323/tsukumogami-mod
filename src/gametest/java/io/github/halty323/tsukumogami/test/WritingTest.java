@@ -42,7 +42,7 @@ final class WritingTest {
 
     private static void newWritingsComeFirst(GameTestHelper helper, ServerPlayer player) {
         LivingBook.arrive(player);
-        helper.assertValueEqual(all().size(), 6, "stand-ins");
+        helper.assertValueEqual(all().size(), 9, "stand-ins");
         // Somebody has already read the second one to them.
         player.setData(ModAttachments.WRITINGS, List.of(all().get(1)));
         hold(player, 3);
