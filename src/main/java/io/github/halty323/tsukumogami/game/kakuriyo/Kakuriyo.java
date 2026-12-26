@@ -9,6 +9,7 @@ import io.github.halty323.tsukumogami.game.power.SafePlace;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -45,6 +46,7 @@ public final class Kakuriyo {
     /** On the square, looking at the great gate. */
     public static final BlockPos LANDING = new BlockPos(0, 64, 0);
     private static final float TO_THE_GATE = 180;
+    private static final List<Integer> STEPS_ASIDE = List.of(0, 2, -2, 4, -4);
     /** The shaft is two blocks wide, and its rim one more on each side. */
     private static final int RIM = 2;
     private static final int BESIDE_WELL = 6;
@@ -126,7 +128,13 @@ public final class Kakuriyo {
         if (level.getBlockState(LANDING.below()).getCollisionShape(level, LANDING.below()).isEmpty()) {
             level.setBlock(LANDING.below(), Blocks.POLISHED_ANDESITE.defaultBlockState(), 2);
         }
-        return new TeleportTransition(level, Vec3.atBottomCenterOf(LANDING), Vec3.ZERO, TO_THE_GATE, 0, TeleportTransition.DO_NOTHING);
+        return new TeleportTransition(level, Vec3.atBottomCenterOf(LANDING.offset(freeStep(level, player), 0, 0)), Vec3.ZERO, TO_THE_GATE, 0, TeleportTransition.DO_NOTHING);
+    }
+
+    /** Friends stand next to each other, and not inside each other. */
+    private static int freeStep(ServerLevel level, ServerPlayer player) {
+        return STEPS_ASIDE.stream().filter(step -> level.players().stream().noneMatch(other -> other != player
+                && other.position().closerThan(Vec3.atBottomCenterOf(LANDING.offset(step, 0, 0)), 1))).findFirst().orElse(0);
     }
 
     /** Whoever climbs over the houses finds out that there is nothing behind them, and stands where they came from. */

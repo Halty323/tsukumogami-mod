@@ -17,6 +17,7 @@ import io.github.halty323.tsukumogami.game.net.FallNews;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -74,6 +75,7 @@ final class KakuriyoGameTest {
         tests.put("kakuriyo_nothing_can_be_used_while_falling", atDusk(KakuriyoGameTest::nothingCanBeUsedWhileFalling));
         tests.put("kakuriyo_skip_only_for_those_who_know", atDusk(KakuriyoGameTest::skipOnlyForThoseWhoKnow));
         tests.put("kakuriyo_two_players_do_not_meet_in_the_dark", atDusk(KakuriyoGameTest::twoPlayersDoNotMeetInTheDark));
+        tests.put("kakuriyo_friends_stand_next_to_each_other", atDusk(KakuriyoGameTest::friendsStandNextToEachOther));
     }
 
     /** A player at a well far above the ground, with a pickaxe that trusts them. */
@@ -393,6 +395,20 @@ final class KakuriyoGameTest {
     }
 
     @SuppressWarnings("removal")
+    private static void friendsStandNextToEachOther(Trip trip) {
+        var friend = trip.helper.makeMockServerPlayerInLevel();
+        try {
+            var kakuriyo = trip.level.getServer().getLevel(Kakuriyo.LEVEL);
+            var there = Vec3.atBottomCenterOf(Kakuriyo.LANDING);
+            friend.teleportTo(kakuriyo, there.x, there.y, there.z, Set.of(), 0, 0, false);
+            trip.stand();
+            double apart = trip.player.position().distanceTo(friend.position());
+            trip.helper.assertTrue(apart > 1 && apart < 5, "They stand " + apart + " blocks apart");
+        } finally {
+            trip.level.getServer().getPlayerList().remove(friend);
+        }
+    }
+
     private static void twoPlayersDoNotMeetInTheDark(Trip trip) {
         var other = trip.helper.makeMockServerPlayerInLevel();
         try {

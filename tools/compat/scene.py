@@ -1,6 +1,6 @@
 """Writes the scene that every setup is compared on: scene.py [part...] > pictures.scene
 
-Without parts it's all fourteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
+Without parts it's all fifteen parts with pictures. "speed" compares our gear with Minecraft's iron gear, and "world" builds
 a world to walk through on a real computer. It lands in saves/compat of the run."""
 import json, pathlib, sys
 steps = {'start': []}
@@ -334,7 +334,19 @@ server('tp Tester 38.5 100 22.5 0 0'); shot('world-room', 30)
 server('tp Tester 46.5 101 19.5 270 0'); shot('world-tank', 30)
 server('clear Tester', 'tp Tester 10.5 100 20.5 180 0', 'gamerule send_command_feedback true'); do('wait 20')
 
+# 15. The way down to Kakuriyo, which takes 90 seconds, the square, and the way home. SPOILERS
+begin('15')
+server('tick unfreeze', 'clear Tester')
+stand_at(8, 100, 20, 180)
+do('wait 20', 'player tsukumogami kakuriyo first', 'player tsukumogami kakuriyo enter', 'wait 60')
+for name, ticks in [('lanterns', 340), ('rooms', 420), ('deep', 480), ('end', 440)]: shot('15-fall-' + name, ticks)
+shot('15-square', 260)
+server('execute as Tester at @s run tp @s 15.5 64 -14.5 180 15'); shot('15-return-well', 60)
+do('player tsukumogami kakuriyo leave'); shot('15-way-home', 45)
+do('wait 160')
+server('tick freeze')
+
 begin('end')
 do('quit')
-chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13', '14']
+chosen = sys.argv[1:] or [*'123456789', '10', '11', '12', '13', '14', '15']
 print('\n'.join(line for name in ['start', *chosen, 'end'] for line in steps[name]))

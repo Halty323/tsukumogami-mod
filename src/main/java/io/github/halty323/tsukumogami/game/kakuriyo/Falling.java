@@ -147,12 +147,13 @@ public final class Falling {
     /** What the player's game has to say. On their first way down, nobody can get out sooner. */
     public static void hear(ServerPlayer player, FallNews news) {
         of(player).ifPresent(falling -> {
-            if (falling.phase == Phase.LOADING && news.what() == FallNews.What.READY) falling.isReady = true;
-            if (falling.phase == Phase.MOVING && news.what() == FallNews.What.SEEN) {
-                falling.isSeen = true;
-                // Those who know it can skip it.
-                if (falling.kind == Kind.LATER) falling.ticks = Math.max(falling.ticks, falling.length());
-            }
+            if (falling.phase == Phase.GETTING_DARK) return;
+            falling.isReady = true;
+            if (news.what() != FallNews.What.SEEN) return;
+            // When there's nothing to see, both arrive at once.
+            falling.isSeen = true;
+            // Those who know it can skip it.
+            if (falling.kind == Kind.LATER && falling.phase == Phase.MOVING) falling.ticks = Math.max(falling.ticks, falling.length());
         });
     }
 
