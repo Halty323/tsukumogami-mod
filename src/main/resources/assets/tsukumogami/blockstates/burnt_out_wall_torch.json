@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "tsukumogami:block/burnt_out_wall_torch"
+    },
+    "facing=north": {
+      "model": "tsukumogami:block/burnt_out_wall_torch",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "tsukumogami:block/burnt_out_wall_torch",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "tsukumogami:block/burnt_out_wall_torch",
+      "y": 180
+    }
+  }
+}

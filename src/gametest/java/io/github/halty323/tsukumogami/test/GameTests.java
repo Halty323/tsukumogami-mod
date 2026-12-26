@@ -69,6 +69,7 @@ final class GameTests {
         MirrorTest.addTo(TESTS);
         CopyTest.addTo(TESTS);
         ReflectionDuelTest.addTo(TESTS);
+        FollowerGameTest.addTo(TESTS);
     }
 
     /** Most tests are over at once. Some wait until lava has flowed. */

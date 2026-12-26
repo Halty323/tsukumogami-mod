@@ -78,6 +78,15 @@ public enum LineUse {
     /** Only for lanterns, near an old well. */
     WENT_OUT,
 
+    /** While somebody walks behind the player. It has to be clear that they must not turn around. */
+    DONT_TURN,
+    /** A little later: that they can step aside, stand still, and let it go past. */
+    LET_IT_PASS,
+    /** After it has gone past. */
+    IT_PASSED,
+    /** When the player has turned around, and asks afterwards what that was. */
+    NOTHING_HAPPENED,
+
     // Only for the living book.
 
     /** On the first morning, when it lies in the player's things. */
@@ -90,6 +99,8 @@ public enum LineUse {
     BOOK_SCENE,
     /** After it has painted a moustache on a portrait in the album. */
     BOOK_DRAWS,
+    /** On the evening after somebody has walked behind the player. It doesn't explain anything. */
+    BOOK_KNOWS,
     /** After something was taken from a house where the fire still burned. */
     BOOK_WARM_HOUSE;
 

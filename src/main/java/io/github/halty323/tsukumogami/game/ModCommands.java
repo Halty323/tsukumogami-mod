@@ -27,6 +27,8 @@ import io.github.halty323.tsukumogami.game.machine.MachinePranks;
 import io.github.halty323.tsukumogami.game.machine.Place;
 import io.github.halty323.tsukumogami.game.power.call.Calls;
 import io.github.halty323.tsukumogami.game.power.duet.Duets;
+import io.github.halty323.tsukumogami.game.terror.FollowerScene;
+import io.github.halty323.tsukumogami.game.terror.Terror;
 import io.github.halty323.tsukumogami.game.upgrade.Dreams;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +66,7 @@ final class ModCommands {
             trigger.then(Commands.literal(Codecs.lowerCase(kind)).executes(c -> trigger(c.getSource(), player -> Mischief.run(player, kind, RNG))));
         }
         trigger.then(Commands.literal("stare").executes(c -> trigger(c.getSource(), player -> Terror.stare(player, RNG))));
+        trigger.then(Commands.literal("follower").executes(c -> follower(c.getSource())));
         for (var trick : MachinePranks.Trick.values()) {
             trigger.then(Commands.literal(Codecs.lowerCase(trick)).executes(c -> trigger(c.getSource(),
                     player -> Place.seatsOf(player).stream().findFirst().filter(seat -> MachinePranks.run(player, seat, trick, RNG)).isPresent())));
@@ -259,6 +262,13 @@ final class ModCommands {
         int pairs = BondKeeper.make(source.getPlayerOrException(), rivals);
         if (pairs == 0) source.sendFailure(Component.translatable("tsukumogami.command.needs_two"));
         return pairs;
+    }
+
+    /** Says what is missing, because there are many conditions. */
+    private static int follower(CommandSourceStack source) throws CommandSyntaxException {
+        var missing = FollowerScene.start(source.getPlayerOrException());
+        missing.ifPresent(one -> source.sendFailure(one.text()));
+        return missing.isEmpty() ? 1 : 0;
     }
 
     private static int trigger(CommandSourceStack source, Predicate<ServerPlayer> event) throws CommandSyntaxException {

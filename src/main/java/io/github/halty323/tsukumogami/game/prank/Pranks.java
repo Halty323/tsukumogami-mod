@@ -5,6 +5,7 @@ import io.github.halty323.tsukumogami.game.Mischief;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.SpiritItems;
+import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +41,7 @@ public final class Pranks {
                 || player.fallDistance > 1
                 || player.isFallFlying()
                 || player.isInLava()
-                || player.getHealth() < THREE_HEARTS;
+                || player.getHealth() < THREE_HEARTS
+                || FollowerScene.isRunning(player);
     }
 }

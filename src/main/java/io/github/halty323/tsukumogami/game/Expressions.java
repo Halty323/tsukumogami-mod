@@ -29,7 +29,7 @@ public final class Expressions {
         set(spirit, new Expression(Expression.Type.SCARED, now + TICKS_TO_NOTICE, ticks));
     }
 
-    static void set(ItemStack stack, Expression expression) {
+    public static void set(ItemStack stack, Expression expression) {
         stack.set(ModComponents.EXPRESSION.get(), expression);
     }
 }

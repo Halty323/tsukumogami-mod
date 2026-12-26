@@ -1,0 +1,11 @@
+{
+  "heartbeat": {
+    "subtitle": "tsukumogami.subtitles.heartbeat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event"
+      }
+    ]
+  }
+}

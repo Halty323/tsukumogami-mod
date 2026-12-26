@@ -19,6 +19,8 @@ import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
 import io.github.halty323.tsukumogami.game.prank.Pranks;
 import io.github.halty323.tsukumogami.game.prank.RefuseSwing;
 import io.github.halty323.tsukumogami.game.prank.RenameItself;
+import io.github.halty323.tsukumogami.game.terror.FollowerScene;
+import io.github.halty323.tsukumogami.game.terror.Terror;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -48,13 +50,15 @@ public final class Mischief {
         }
         CopyVoice.tick(player, RNG);
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
+        int awake = SpiritItems.awakeCarriedBy(player).size();
+        Terror.tick(player, awake, RNG);
+        // All clocks stand still then.
+        if (FollowerScene.isRunning(player)) return;
         Speech.sayWhatIsDue(player);
         Thoughts.sulkIfTeased(player, RNG);
-        int awake = SpiritItems.awakeCarriedBy(player).size();
         // One that sits at home counts, too, and so does the echo in a copy, but only when there's no other. So neither a machine nor a mirror
         // ever makes anything happen more often.
         runTimers(player, awake == 0 && (!Place.seatsOf(player).isEmpty() || !CopyVoice.carriedBy(player).isEmpty()) ? 1 : awake);
-        Terror.tick(player, awake, RNG);
     }
 
     private static void wakeNewSpirits(ServerPlayer player) {
@@ -135,6 +139,7 @@ public final class Mischief {
 
     /** @return false when it can't happen right now */
     public static boolean run(ServerPlayer player, MischiefKind kind, RandomGenerator rng) {
+        if (FollowerScene.isRunning(player)) return false;
         var company = company(player, kind);
         var echoes = kind == MischiefKind.PRANK ? CopyVoice.carriedBy(player) : List.<ItemStack>of();
         if (!echoes.isEmpty() && !Pranks.isBadMoment(player) && rng.nextInt(company.size() + 1) == 0) {

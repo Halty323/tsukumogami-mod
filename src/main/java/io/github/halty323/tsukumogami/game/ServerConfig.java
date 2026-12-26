@@ -73,6 +73,7 @@ public final class ServerConfig {
     private static final ModConfigSpec.IntValue MAX_MINUTES;
     private static final ModConfigSpec.BooleanValue TERROR;
     private static final ModConfigSpec.IntValue TERROR_HOURS;
+    private static final ModConfigSpec.BooleanValue FOLLOWER;
     public static final ModConfigSpec SPEC;
 
     static {
@@ -90,6 +91,7 @@ public final class ServerConfig {
         TERROR = builder.define("enabled", true);
         TERROR_HOURS = builder.comment("Real hours between two events on average. It's pure chance, so it can also be much sooner or later")
                 .defineInRange("average_hours", 30, 1, 10_000);
+        FOLLOWER = builder.comment("Whether one of them can be the one on a dark way with lights. Without it, only the others happen").define("follower", true);
         builder.pop();
         builder.comment("What spirits in tools and armor do for the player").push("powers");
         for (var power : Power.values()) {
@@ -250,7 +252,15 @@ public final class ServerConfig {
         return TERROR.get();
     }
 
-    static long ticksBetweenTerror() {
+    public static ModConfigSpec.BooleanValue followerSwitch() {
+        return FOLLOWER;
+    }
+
+    public static boolean isFollowerEnabled() {
+        return FOLLOWER.get();
+    }
+
+    public static long ticksBetweenTerror() {
         return TERROR_HOURS.get() * 60 * TICKS_PER_MINUTE;
     }
 

@@ -7,6 +7,7 @@ import io.github.halty323.tsukumogami.core.Spirit;
 import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
+import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
@@ -33,10 +34,20 @@ public final class Speech {
     }
 
     private static void say(ServerPlayer player, Component speaker, String text, boolean isEcho) {
+        if (FollowerScene.isRunning(player)) {
+            // Nobody dares to. It isn't forgotten, though.
+            player.getData(ModAttachments.SPEECH).add(new Pending(speaker, text, player.level().getGameTime(), isEcho));
+            return;
+        }
         player.sendSystemMessage(Component.literal("<").append(speaker).append("> " + text));
         if (isEcho) return;
         remember(player, text);
         CopyVoice.hear(player, text, RandomGenerator.getDefault());
+    }
+
+    /** So quietly that nobody repeats it, and also when everybody else is silent. It looks like a message from another player. */
+    public static void whisper(ServerPlayer player, Component speaker, Component text) {
+        player.sendSystemMessage(Component.translatable("commands.message.display.incoming", speaker, text).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 
     /** Something in a mirror may say it once more. */

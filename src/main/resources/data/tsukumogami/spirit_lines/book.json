@@ -70,6 +70,9 @@
     { "use": "book_scene", "text": "There's one more line under your name. I'm keeping it free.", "friendship": ["family"], "stand_in": true },
     { "use": "book_warm_house", "text": "The fire was still burning. Did you notice? We don't have to talk about it. I've written it down, very small.", "stand_in": true },
     { "use": "book_warm_house", "text": "Somebody cooked for us and then changed their mind. Keep what you took. Say thank you, though. Out loud. Now.", "stand_in": true },
-    { "use": "book_warm_house", "text": "One thing per guest. You knew that, didn't you? No? Then you're lucky. That's what the house is for.", "stand_in": true }
+    { "use": "book_warm_house", "text": "One thing per guest. You knew that, didn't you? No? Then you're lucky. That's what the house is for.", "stand_in": true },
+    { "use": "book_knows", "text": "You walk differently today. No, don't tell me. I have a page for that, and it's staying shut.", "stand_in": true },
+    { "use": "book_knows", "text": "I've left half a page empty. For last time. We both know which time. Good evening.", "stand_in": true },
+    { "use": "book_knows", "text": "A question, purely for my records: did you hear it stop? ...Never mind. Good evening.", "stand_in": true }
   ]
 }

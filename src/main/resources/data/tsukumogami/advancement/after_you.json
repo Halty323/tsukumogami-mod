@@ -1,0 +1,21 @@
+{
+  "parent": "tsukumogami:spirit",
+  "display": {
+    "icon": {
+      "id": "minecraft:torch"
+    },
+    "title": {
+      "translate": "advancements.tsukumogami.after_you.title"
+    },
+    "description": {
+      "translate": "advancements.tsukumogami.after_you.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "passed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

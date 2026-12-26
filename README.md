@@ -12,10 +12,12 @@ Milestone 4, "Spirit powers, ruins and duets", has six kinds of spirits with str
 
 Milestone 5, "Spirit machines", has a big furnace and a pounder for everybody. Spirits take a seat in your base: they sort your chests, run farms and copy your diamonds. What the mirror copies is cursed, until you beat your own reflection.
 
+Milestone 6, "Don't turn around", adds one more very rare scare. It works best if you don't know more about it.
+
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.10.1.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.11.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world and look for an abandoned farmhouse. After your first night, the old notebook lies in your things. Its first page shows the way.
 5. To try things without searching, allow commands and run `/tsukumogami give lantern`. The six old things are also in the creative inventory under "Tools & Utilities". For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
@@ -294,6 +296,7 @@ All of them need operator rights, or a world with commands allowed.
 | `/tsukumogami dream` | Shows you the dream of its upgrading machine now. |
 | `/tsukumogami knowledge <lucky_jewel_steel\|jewel_steel>` | Teaches you what you usually find out by luck, or not at all yet. |
 | `/tsukumogami trigger <prank\|cryptic\|conversation\|chatter\|stare>` | Makes it happen now. A conversation and a stare need two spirits. |
+| `/tsukumogami trigger follower` | Starts the other terrifying event now. If it can't happen where you are, it says what is missing. |
 | `/tsukumogami trigger <round\|head\|procession\|rhythm\|nose\|reading>` | A prank of a spirit on a yorishiro. It has to sit within 24 blocks, with a rope around it. |
 
 Nothing happens while you are in danger or have a container open, and that includes `trigger`.
@@ -310,7 +313,12 @@ The settings are in `config/tsukumogami-synced.toml`, inside your Minecraft or s
 - `preferred_mods` says whose dust comes out of the pounder when more than one mod has it.
 - `places` has the size of a rope, the number of cranes, the pranks and the price of copies. Under `work`, every action on an ema has its own switch, and under `duel`, you can skip the cutscene, make the reflection weaker, or do without the fight. Then a curse goes away after one day.
 
-`terror` is for the truly terrifying events. The first one is the stare: all your spirits fall silent, turn uncanny at once and look at you. It strikes by pure chance, about once in 30 hours of carrying at least two spirits. You can change the hours or turn it off. The same switch is for the creatures that you sometimes see at the edge of your view while you carry a cursed copy.
+`terror` is for the truly terrifying events. They strike by pure chance, about once in 30 hours of play. You can change the hours with `average_hours`, or turn all of them off with `enabled`. There are two so far:
+
+- The stare: all your spirits fall silent, turn uncanny at once and look at you. It needs at least two spirits.
+- The follower. This one is better if you don't read about it first. It needs only one spirit, and waits up to an hour for the right place. It never hurts you, takes nothing, and changes no block. `follower` turns it off, then only the stare is left.
+
+The switch `enabled` is also for the creatures that you sometimes see at the edge of your view while you carry a cursed copy.
 
 ## Replace the stand-ins
 
@@ -331,12 +339,13 @@ Every picture and every line in this list was generated and only fills the gap u
 | Pages, covers and eye of the living book, tea cup, flying light | `assets/tsukumogami/textures/gui` |
 | Pictures of the machines, the yorishiro and the ema | `assets/tsukumogami/textures/block` |
 | Paper cranes, people and fox, rope, and everything about the reflection | `assets/tsukumogami/textures/entity` |
+| Lights that have gone out | `burnt_out_torch.png` and `burnt_out_lantern.png` in `assets/tsukumogami/textures/block` |
 | Small pictures on the ema | `assets/tsukumogami/textures/gui/sprites/plaque` |
 | Mirror writing | `assets/tsukumogami/textures/font/mirrored.png` |
 | Names a spirit gives itself as a prank | `tsukumogami.prank_name.1` to `.10` in `assets/tsukumogami/lang/en_us.json`. This file can't hold a `stand_in` entry |
 | Spirit names | `tsukumogami/spirit_names.json`, a list for each kind of spirit |
 
-The scripts in `tools/textures` drew the pictures of milestones 3 to 5. Paint over the pictures, and don't run the scripts again.
+The scripts in `tools/textures` drew the pictures of milestones 3 to 6. Paint over the pictures, and don't run the scripts again.
 
 A spirit line looks like this:
 
@@ -547,7 +556,7 @@ Open this folder in IntelliJ IDEA and wait until Gradle finishes. The first time
 
 ### Check it with other mods
 
-This builds a test scene in the real game, takes the same 51 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
+This builds a test scene in the real game, takes the same 54 pictures with any set of mods, and lists the errors. It needs Linux, `xvfb`, `xdotool`, Python with Pillow, and Mesa's software Vulkan driver. No graphics card is needed.
 
 1. Set `COMPAT_HOME` to an empty folder, and install the NeoForge client into its `client` folder: `java -jar neoforge-26.4.1.5-beta-installer.jar --installClient $COMPAT_HOME/client`. The installer wants a `launcher_profiles.json` there with `{"profiles":{}}`.
 2. Run `python3 tools/compat/fetch.py`, then `curl --parallel --create-dirs -K /tmp/fetch.cfg`. This downloads the rest of the game.
@@ -556,6 +565,6 @@ This builds a test scene in the real game, takes the same 51 pictures with any s
 5. Take the reference pictures with `python3 tools/compat/run.py reference pictures.scene`, then the others, for example with `python3 tools/compat/run.py sodium pictures.scene --mods sodium.jar`.
 6. `python3 tools/compat/compare.py reference sodium` shows how much each picture differs. Dropped items and particles always differ a little.
 
-Add `--chat` to show the chat in the pictures, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `gui 3` changes the size of the interface, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. To join with two clients, start `run.py` twice and give the second one another name with `--player Guest`. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
+Add `--chat` to show the chat in the pictures, `--subtitles` to read what could be heard, and `--gui 3` for a bigger interface. You can also write your own scenes. The commands are explained in `src/compat/java/io/github/halty323/tsukumogami/compat/Scene.java`. For example, `film dream 60` takes a picture of each of the next 60 ticks, `press n` presses a key, `hold v` keeps it down until `release v`, `gui 3` changes the size of the interface, `turn 180 14` turns the player around in 14 ticks, `later 20 release w` does something in the middle of a film, `mouse 480 300` moves the mouse, `click` and `click right` click, and `join localhost:25565` goes to a server. To join with two clients, start `run.py` twice and give the second one another name with `--player Guest`. With `follow` at the end, the game goes on with the lines that you add to the file while it runs. `--world <folder>` opens a copy of an existing world.
 
 `scene.py speed` compares the frame times of our gear with Minecraft's iron gear. `scene.py world` builds a world to walk through on a computer with a graphics card.
