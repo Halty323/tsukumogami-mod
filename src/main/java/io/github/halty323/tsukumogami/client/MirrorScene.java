@@ -14,10 +14,7 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.player.ClientInput;
-import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -38,13 +35,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -68,22 +60,17 @@ final class MirrorScene {
     private static final float SEEN_IN_THE_DARK = 5;
     /** Whoever fights has to see something. */
     private static final float DARK_IN_FIGHT = 0.5F;
+    /** For players who don't want it to get dark at all. */
+    private static final float LEAST_DARK = 0.45F;
 
-    /** Somebody who stands still. */
-    private static final class Nothing extends ClientInput {}
-
+    private static final Stage.Fading DARK = new Stage.Fading();
+    private static final Stage.Fading PALE = new Stage.Fading();
     private static final List<CursedReflection> REFLECTIONS = new ArrayList<>();
     private static @Nullable CursedReflection shown;
     private static @Nullable CursedReflection heard;
     private static List<BlockPos> lights = List.of();
     private static int heardUntil;
     private static int skips;
-    /** Between 0 and 1, so that nothing is switched on or off at once. */
-    private static float dark;
-    private static float darkBefore;
-    private static float pale;
-    private static float paleBefore;
-    private static boolean isOurs;
 
     private MirrorScene() {}
 
@@ -121,19 +108,17 @@ final class MirrorScene {
             REFLECTIONS.clear();
             shown = null;
             heard = null;
-            dark = darkBefore = pale = paleBefore = 0;
+            DARK.set(0);
+            PALE.set(0);
             return;
         }
         if (minecraft.isPaused()) return;
         REFLECTIONS.removeIf(each -> each.isRemoved() || each.level() != player.level());
         shown = REFLECTIONS.stream().filter(each -> !each.isFake() && each.picture().isAround(player)).findFirst().orElse(null);
-        if (!isInScene(player) && player.input instanceof Nothing) player.input = new KeyboardInput(minecraft.options);
-        darkBefore = dark;
-        paleBefore = pale;
         var phase = shown == null ? null : shown.picture().phase();
         float wantedDark = phase == Phase.DARK ? 1 : phase == Phase.SCENE ? darknessOfScene(time(0)) : 0;
-        dark = Mth.approach(dark, wantedDark * strength(), 0.08F);
-        pale = Mth.approach(pale, phase == Phase.FIGHT || phase == Phase.SHATTERS || phase == Phase.LEAVES ? 1 : 0, 0.025F);
+        DARK.go(Mth.approach(DARK.now(), wantedDark * Stage.strength(LEAST_DARK), 0.08F));
+        PALE.go(Mth.approach(PALE.now(), phase == Phase.FIGHT || phase == Phase.SHATTERS || phase == Phase.LEAVES ? 1 : 0, 0.025F));
         if (phase == Phase.SCENE) hear(shown, player);
         else heard = null;
         skip(minecraft, player);
@@ -141,11 +126,6 @@ final class MirrorScene {
 
     private static float time(float partialTicks) {
         return shown == null ? 0 : shown.level().getGameTime() - shown.picture().since() + partialTicks;
-    }
-
-    /** Respects what the player has chosen in Minecraft's own settings. */
-    private static float strength() {
-        return 0.45F + 0.55F * Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
     }
 
     private static float darknessOfScene(float time) {
@@ -159,23 +139,6 @@ final class MirrorScene {
     }
 
     // The view
-
-    @SubscribeEvent
-    static void onMove(MovementInputUpdateEvent event) {
-        if (event.getEntity() instanceof LocalPlayer player && isInScene(player) && !(player.input instanceof Nothing)) player.input = new Nothing();
-    }
-
-    @SubscribeEvent
-    static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
-        if (!isInScene(Minecraft.getInstance().player)) return;
-        event.setCanceled(true);
-        event.setSwingHand(false);
-    }
-
-    @SubscribeEvent
-    static void onHand(RenderHandEvent event) {
-        if (isInScene(Minecraft.getInstance().player)) event.setCanceled(true);
-    }
 
     /** What the view is on: first the glass, then whatever comes out of it. */
     private static Vec3 focus(CursedReflection reflection, float time) {
@@ -235,8 +198,8 @@ final class MirrorScene {
     @SubscribeEvent(priority = EventPriority.LOW)
     static void onFog(ViewportEvent.RenderFog event) {
         float partial = (float) event.getPartialTick();
-        float black = Mth.lerp(partial, darkBefore, dark);
-        float white = Mth.lerp(partial, paleBefore, pale);
+        float black = DARK.at(partial);
+        float white = PALE.at(partial);
         if (shown == null || black <= 0 && white <= 0) return;
         var data = event.getFogData();
         // In the scene it never disappears in the fog itself. In the fight nobody should know from the fog where it is.
@@ -253,8 +216,8 @@ final class MirrorScene {
     @SubscribeEvent(priority = EventPriority.LOW)
     static void onFogColor(ViewportEvent.ComputeFogColor event) {
         float partial = (float) event.getPartialTick();
-        float black = Mth.lerp(partial, darkBefore, dark);
-        float white = 0.85F * Mth.lerp(partial, paleBefore, pale);
+        float black = DARK.at(partial);
+        float white = 0.85F * PALE.at(partial);
         float light = 0.15F + 0.5F * Math.max(event.getBlue(), Math.max(event.getGreen(), event.getRed()));
         event.setRed(Mth.lerp(black, Mth.lerp(white, event.getRed(), 0.88F * light), 0.01F));
         event.setGreen(Mth.lerp(black, Mth.lerp(white, event.getGreen(), 0.97F * light), 0.015F));
@@ -266,25 +229,39 @@ final class MirrorScene {
     @SubscribeEvent
     static void register(RegisterHudLayersEvent event) {
         event.registerAboveAll(LAYER, MirrorScene::draw);
-    }
+        Stage.add(new Stage.Scene() {
+            @Override
+            public boolean isWatchedBy(LocalPlayer player) {
+                return isInScene(player);
+            }
 
-    @SubscribeEvent
-    static void onHud(RenderHudLayerEvent.Pre event) {
-        if (!event.getName().equals(LAYER) && isInScene(Minecraft.getInstance().player)) event.setCanceled(true);
+            @Override
+            public boolean keeps(Identifier layer) {
+                return layer.equals(LAYER);
+            }
+
+            /** For a moment. */
+            @Override
+            public boolean isSilent() {
+                if (shown == null || shown.picture().phase() != Phase.SCENE) return false;
+                float time = time(0);
+                return time > DuelPicture.LIGHTS_OUT_AT && time < DuelPicture.CLIMBS_OUT_AT + 20;
+            }
+        });
     }
 
     private static void draw(GuiGraphicsExtractor graphics) {
         float partial = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
-        float black = Mth.lerp(partial, darkBefore, dark);
+        float black = DARK.at(partial);
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         var minecraft = Minecraft.getInstance();
         if (shown == null) return;
         boolean isScene = isInScene(minecraft.player);
         // The light that comes back is a cold one.
-        float cold = Mth.lerp(partial, paleBefore, pale);
+        float cold = PALE.at(partial);
         if (cold > 0) graphics.fill(0, 0, width, height, ARGB.color(0.1F * cold, 0xB8D4F0));
-        if (black > 0) drawDark(graphics, width, height, black * (isScene ? 1 : DARK_IN_FIGHT));
+        if (black > 0) Stage.drawDark(graphics, black * (isScene ? 1 : DARK_IN_FIGHT));
         if (!isScene) return;
         float time = time(partial);
         // Just before something touches the glass there's nothing at all.
@@ -309,11 +286,6 @@ final class MirrorScene {
         }
     }
 
-    /** Darker towards the edges. In the middle something can still be seen. */
-    private static void drawDark(GuiGraphicsExtractor graphics, int width, int height, float strength) {
-        graphics.blit(GuiPipeline.TEXTURED, Tsukumogami.id("textures/gui/darkness.png"), 0, 0, 0, 0, width, height, width, height, ARGB.color(strength, 0xFFFFFF));
-    }
-
     private static void skip(Minecraft minecraft, LocalPlayer player) {
         boolean isSkipping = isInScene(player) && shown.picture().isKnown() && minecraft.options.keyUse.isDown();
         skips = isSkipping ? skips + 1 : 0;
@@ -321,14 +293,6 @@ final class MirrorScene {
     }
 
     // The sound
-
-    /** For a moment nothing else in the world makes a sound. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    static void onSound(PlaySoundEvent event) {
-        if (isOurs || shown == null || shown.picture().phase() != Phase.SCENE) return;
-        float time = time(0);
-        if (time > DuelPicture.LIGHTS_OUT_AT && time < DuelPicture.CLIMBS_OUT_AT + 20) event.setSound(null);
-    }
 
     /** Plays all that belongs to the moments since the last tick. */
     private static void hear(CursedReflection reflection, LocalPlayer player) {
@@ -421,11 +385,6 @@ final class MirrorScene {
     }
 
     private static void play(SoundEvent sound, Vec3 at, float volume, float pitch) {
-        isOurs = true;
-        try {
-            Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(sound, SoundSource.HOSTILE, volume, pitch, RandomSource.create(), at.x, at.y, at.z));
-        } finally {
-            isOurs = false;
-        }
+        Stage.play(new SimpleSoundInstance(sound, SoundSource.HOSTILE, volume, pitch, RandomSource.create(), at.x, at.y, at.z));
     }
 }

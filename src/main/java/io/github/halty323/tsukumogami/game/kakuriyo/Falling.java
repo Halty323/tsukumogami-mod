@@ -1,15 +1,19 @@
 package io.github.halty323.tsukumogami.game.kakuriyo;
 
 import io.github.halty323.tsukumogami.Tsukumogami;
+import io.github.halty323.tsukumogami.core.fall.FallTimeline;
 import io.github.halty323.tsukumogami.game.ModAttachments;
 import io.github.halty323.tsukumogami.game.ServerConfig;
+import io.github.halty323.tsukumogami.game.Speech;
 import io.github.halty323.tsukumogami.game.net.FallNews;
 import io.github.halty323.tsukumogami.game.net.FallStarts;
 import io.github.halty323.tsukumogami.game.net.ModPayloads;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,9 +68,6 @@ public final class Falling {
 
     /** Where the feet are. */
     static final int HEIGHT = 300;
-    private static final int SECOND = 20;
-    private static final int LATER_SECONDS = 10;
-    private static final int HOME_SECONDS = 3;
     /** A little longer than the player's game needs, so nobody sees how the place changes. */
     private static final int TICKS_UNTIL_DARK = 12;
     /** After that, the player goes on even if their game hasn't said that it's ready. */
@@ -82,7 +83,7 @@ public final class Falling {
     private final Kind kind;
     private final Supplier<TeleportTransition> way;
     private final Runnable atTheEnd;
-    private final int length;
+    private final Optional<FallTimeline> timeline;
     private Phase phase = Phase.GETTING_DARK;
     private int ticks;
     /** How far the player's game is, unless it doesn't know this mod. */
@@ -99,13 +100,10 @@ public final class Falling {
         this.way = way;
         this.atTheEnd = atTheEnd;
         place = player.position();
-        length = SECOND * switch (kind) {
-            case FIRST -> ServerConfig.firstFallSeconds();
-            case LATER -> LATER_SECONDS;
-            case HOME -> HOME_SECONDS;
-            case BLACK -> 0;
-        };
-        var news = new FallStarts(kind, ServerConfig.firstFallSeconds(), player.getRandom().nextLong(), List.copyOf(player.getData(ModAttachments.HEARD)));
+        boolean isDown = kind == Kind.FIRST || kind == Kind.LATER;
+        var news = new FallStarts(kind, ServerConfig.firstFallSeconds(), player.getRandom().nextLong(), List.copyOf(player.getData(ModAttachments.HEARD)),
+                isDown ? FallThings.all(player.level().getServer()) : Map.of());
+        timeline = news.timeline();
         isReady = isSeen = !player.connection.hasChannel(news);
         ModPayloads.send(player, news);
     }
@@ -150,7 +148,8 @@ public final class Falling {
             if (falling.phase == Phase.LOADING && news.what() == FallNews.What.READY) falling.isReady = true;
             if (falling.phase == Phase.MOVING && news.what() == FallNews.What.SEEN) {
                 falling.isSeen = true;
-                if (falling.kind == Kind.LATER) falling.ticks = Math.max(falling.ticks, falling.length);
+                // Those who know it can skip it.
+                if (falling.kind == Kind.LATER) falling.ticks = Math.max(falling.ticks, falling.length());
             }
         });
     }
@@ -187,11 +186,22 @@ public final class Falling {
             }
             case MOVING -> {
                 hold();
-                if (ticks < length || !isSeen && ticks < length + LONGEST_WAIT) return;
+                timeline.ifPresent(fall -> fall.at(ticks).forEach(this::happens));
+                if (ticks < length() || !isSeen && ticks < length() + LONGEST_WAIT) return;
                 stop(player);
                 atTheEnd.run();
             }
         }
+    }
+
+    private int length() {
+        return timeline.map(FallTimeline::length).orElse(0);
+    }
+
+    /** Everything else only happens in the player's own game. */
+    private void happens(FallTimeline.Cue cue) {
+        if (!(cue instanceof FallTimeline.Cue.Speaks speaks)) return;
+        DryWell.friendliest(player).ifPresent(spirit -> Speech.sayAnyway(player, spirit, speaks.line(), RandomGenerator.getDefault()));
     }
 
     private void next(Phase phase) {

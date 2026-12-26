@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,paper=white": {
+      "model": "tsukumogami:block/white_paper_lantern_standing"
+    },
+    "hanging=true,paper=white": {
+      "model": "tsukumogami:block/white_paper_lantern_hanging"
+    },
+    "hanging=false,paper=red": {
+      "model": "tsukumogami:block/red_paper_lantern_standing"
+    },
+    "hanging=true,paper=red": {
+      "model": "tsukumogami:block/red_paper_lantern_hanging"
+    }
+  }
+}

@@ -13,16 +13,19 @@ import io.github.halty323.tsukumogami.game.kakuriyo.DryWell;
 import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.kakuriyo.Visits;
+import io.github.halty323.tsukumogami.game.net.FallNews;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -37,8 +40,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
@@ -65,6 +70,10 @@ final class KakuriyoGameTest {
         tests.put("kakuriyo_joining_while_falling_lands", atDusk(KakuriyoGameTest::joiningWhileFallingLands));
         tests.put("kakuriyo_riding_stays_behind", atDusk(KakuriyoGameTest::ridingStaysBehind));
         tests.put("kakuriyo_disabled_is_only_a_hole", atDusk(KakuriyoGameTest::disabledIsOnlyAHole));
+        tests.put("kakuriyo_first_fall_is_long_later_ones_short", atDusk(KakuriyoGameTest::firstFallIsLongLaterOnesShort));
+        tests.put("kakuriyo_nothing_can_be_used_while_falling", atDusk(KakuriyoGameTest::nothingCanBeUsedWhileFalling));
+        tests.put("kakuriyo_skip_only_for_those_who_know", atDusk(KakuriyoGameTest::skipOnlyForThoseWhoKnow));
+        tests.put("kakuriyo_two_players_do_not_meet_in_the_dark", atDusk(KakuriyoGameTest::twoPlayersDoNotMeetInTheDark));
     }
 
     /** A player at a well far above the ground, with a pickaxe that trusts them. */
@@ -321,6 +330,84 @@ final class KakuriyoGameTest {
             trip.helper.assertTrue(Kakuriyo.goHome(trip.player), "Nobody gets out anymore");
         } finally {
             ServerConfig.kakuriyoSwitch().set(true);
+        }
+    }
+
+    private static void firstFallIsLongLaterOnesShort(Trip trip) {
+        int first = ServerConfig.firstFallSeconds() * SECOND;
+        trip.goDown();
+        trip.tick(first);
+        trip.helper.assertTrue(Falling.isRunning(trip.player), "The first way down is too short");
+        trip.tick(SECOND);
+        trip.helper.assertValueEqual(trip.visits().state(), Visits.State.THERE, "where they are after the first way down");
+        Kakuriyo.goHome(trip.player);
+        trip.tick(LONG_ENOUGH);
+        trip.helper.assertTrue(trip.goDown(), "Those who have been there can't go again");
+        trip.tick(10 * SECOND);
+        trip.helper.assertTrue(Falling.isRunning(trip.player), "The later way down is too short");
+        trip.tick(SECOND);
+        trip.helper.assertFalse(Falling.isRunning(trip.player), "The later way down is too long");
+    }
+
+    private static void nothingCanBeUsedWhileFalling(Trip trip) {
+        var player = trip.player;
+        trip.goDown();
+        trip.tick(3 * SECOND);
+        var place = player.position();
+        var pearls = new ItemStack(Items.ENDER_PEARL, 4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pearls);
+        player.gameMode.useItem(player, player.level(), pearls, InteractionHand.MAIN_HAND);
+        player.drop(true);
+        trip.helper.assertValueEqual(player.getInventory().countItem(Items.ENDER_PEARL), 4, "pearls");
+        var wood = player.blockPosition().below();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_PLANKS));
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(wood), Direction.EAST, wood, false));
+        trip.helper.assertTrue(player.level().getBlockState(wood.east()).isAir(), "The player builds in the dark");
+        var jump = new EntityTeleportEvent.ItemConsumption(player, new ItemStack(Items.CHORUS_FRUIT), place.x + 4, place.y, place.z);
+        trip.helper.assertTrue(NeoForge.EVENT_BUS.post(jump).isCanceled(), "A fruit from before ends the fall");
+        player.hurtServer(player.level(), player.damageSources().generic(), 5);
+        player.push(3, 1, 3);
+        trip.tick(SECOND);
+        trip.helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health");
+        trip.helper.assertTrue(player.position().distanceTo(place) < 1.1, "The player is somewhere else: " + player.position());
+        trip.helper.assertTrue(Falling.isRunning(player), "Something has stopped the fall");
+    }
+
+    private static void skipOnlyForThoseWhoKnow(Trip trip) {
+        var seen = new FallNews(FallNews.What.SEEN);
+        trip.goDown();
+        trip.tick(3 * SECOND);
+        Falling.hear(trip.player, seen);
+        trip.tick(SECOND);
+        trip.helper.assertTrue(Falling.isRunning(trip.player), "The first way down can be skipped");
+        Falling.hear(trip.player, seen);
+        trip.tick(ServerConfig.firstFallSeconds() * SECOND);
+        Kakuriyo.goHome(trip.player);
+        trip.tick(LONG_ENOUGH);
+        trip.goDown();
+        trip.tick(3 * SECOND);
+        Falling.hear(trip.player, seen);
+        trip.tick(2);
+        trip.helper.assertValueEqual(trip.visits().state(), Visits.State.THERE, "where they are after skipping it");
+    }
+
+    @SuppressWarnings("removal")
+    private static void twoPlayersDoNotMeetInTheDark(Trip trip) {
+        var other = trip.helper.makeMockServerPlayerInLevel();
+        try {
+            trip.goDown();
+            Kakuriyo.enter(other, Optional.empty());
+            trip.tick(3 * SECOND);
+            for (int i = 0; i < 3 * SECOND; i++) other.doTick();
+            trip.helper.assertTrue(Falling.isRunning(trip.player) && Falling.isRunning(other), "Not both of them fall");
+            double apart = trip.player.position().distanceTo(other.position());
+            trip.helper.assertTrue(apart > 30, "They are " + apart + " blocks apart");
+            trip.tick(ServerConfig.firstFallSeconds() * SECOND);
+            trip.helper.assertValueEqual(trip.visits().state(), Visits.State.THERE, "where the first one is");
+            trip.helper.assertTrue(Falling.isRunning(other), "One of them ends the other one's fall");
+        } finally {
+            trip.level.getServer().getPlayerList().remove(other);
         }
     }
 }

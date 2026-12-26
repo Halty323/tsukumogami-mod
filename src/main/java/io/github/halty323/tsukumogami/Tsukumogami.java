@@ -10,6 +10,7 @@ import io.github.halty323.tsukumogami.game.book.Steps;
 import io.github.halty323.tsukumogami.game.gear.GearItems;
 import io.github.halty323.tsukumogami.game.growth.GrowthItems;
 import io.github.halty323.tsukumogami.game.machine.MachineItems;
+import io.github.halty323.tsukumogami.game.kakuriyo.CityBlocks;
 import io.github.halty323.tsukumogami.game.ruin.RuinBlocks;
 import io.github.halty323.tsukumogami.game.shrine.Shrines;
 import io.github.halty323.tsukumogami.game.terror.BurntOut;
@@ -32,6 +33,7 @@ public final class Tsukumogami {
         GrowthItems.register(modBus);
         UpgradeItems.register(modBus);
         RuinBlocks.register(modBus);
+        CityBlocks.register(modBus);
         BurntOut.register(modBus);
         MachineItems.register(modBus);
         ModComponents.COMPONENTS.register(modBus);

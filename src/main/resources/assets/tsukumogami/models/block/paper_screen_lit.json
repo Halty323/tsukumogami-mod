@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "paper": "tsukumogami:block/paper_screen_lit",
+    "particle": "tsukumogami:block/paper_screen_lit"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "light_emission": 12,
+      "faces": {
+        "north": {
+          "texture": "#paper",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#paper",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#paper",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#paper",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#paper",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#paper",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

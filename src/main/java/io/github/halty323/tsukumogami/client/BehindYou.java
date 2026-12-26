@@ -17,7 +17,6 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -122,6 +121,7 @@ final class BehindYou {
         }
     }
 
+    private static final Stage.Fading BLACK = new Stage.Fading();
     private static @Nullable Vec3 near;
     private static @Nullable Figure shown;
     private static @Nullable OwnBack back;
@@ -129,9 +129,6 @@ final class BehindYou {
     /** Black before its time, because the player would have seen its face. */
     private static boolean isTooSoon;
     private static int ticks;
-    /** Between 0 and 1. */
-    private static float black;
-    private static float blackBefore;
 
     private BehindYou() {}
 
@@ -280,7 +277,7 @@ final class BehindYou {
             beat();
             isTooSoon = true;
         }
-        black = blackBefore = strength();
+        BLACK.set(Stage.strength(LEAST_DARK));
         disappear();
     }
 
@@ -291,18 +288,18 @@ final class BehindYou {
         var player = minecraft.player;
         if (player == null || shown != null && shown.level() != player.level()) {
             forget();
-            black = blackBefore = 0;
+            BLACK.set(0);
             return;
         }
-        blackBefore = black;
         if (isSeen) {
             ticks++;
             if (shown != null) turnItsHead(player);
             if (ticks == OwnBack.SEEN_TICKS && !isTooSoon) beat();
         }
         boolean isBlack = isSeen && (isTooSoon || ticks >= OwnBack.SEEN_TICKS);
-        black = isBlack ? Math.min(strength(), black + FADES_IN) : Math.max(0, black - FADES_OUT);
-        if (isBlack && blackBefore >= strength()) disappear();
+        float strength = Stage.strength(LEAST_DARK);
+        BLACK.go(isBlack ? Math.min(strength, BLACK.now() + FADES_IN) : Math.max(0, BLACK.now() - FADES_OUT));
+        if (isBlack && BLACK.before() >= strength) disappear();
         if (ticks >= OwnBack.SEEN_TICKS + OwnBack.BLACK_TICKS) isSeen = false;
     }
 
@@ -320,11 +317,6 @@ final class BehindYou {
 
     // The black moment
 
-    /** Respects what the player has chosen in Minecraft's own settings. */
-    private static float strength() {
-        return LEAST_DARK + (1 - LEAST_DARK) * Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
-    }
-
     /** Nobody is locked out of the chat. */
     @SubscribeEvent
     static void register(RegisterHudLayersEvent event) {
@@ -338,7 +330,6 @@ final class BehindYou {
     }
 
     private static void draw(GuiGraphicsExtractor graphics) {
-        float now = Mth.lerp(graphics.deltaTracker().getGameTimeDeltaPartialTick(false), blackBefore, black);
-        if (now > 0) graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(now, 0));
+        Stage.fill(graphics, BLACK.at(graphics.deltaTracker().getGameTimeDeltaPartialTick(false)), 0);
     }
 }

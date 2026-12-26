@@ -7,5 +7,41 @@
         "type": "event"
       }
     ]
+  },
+  "whispers": {
+    "subtitle": "tsukumogami.subtitles.whispers",
+    "sounds": [
+      {
+        "name": "minecraft:ambient.soul_sand_valley.additions",
+        "type": "event"
+      }
+    ]
+  },
+  "breath": {
+    "subtitle": "tsukumogami.subtitles.whispers",
+    "sounds": [
+      {
+        "name": "minecraft:particle.soul_escape",
+        "type": "event"
+      }
+    ]
+  },
+  "something_large": {
+    "subtitle": "tsukumogami.subtitles.something_large",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "something_larger": {
+    "subtitle": "tsukumogami.subtitles.something_large",
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient_land",
+        "type": "event"
+      }
+    ]
   }
 }
