@@ -12,9 +12,11 @@ import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
 import io.github.halty323.tsukumogami.game.kakuriyo.TakenAway;
 import io.github.halty323.tsukumogami.game.kakuriyo.Visits;
 import io.github.halty323.tsukumogami.test.KakuriyoGameTest.Trip;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.Util;
 import net.minecraft.world.clock.ClockTimeMarkers;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +36,8 @@ final class TakenAwayGameTest {
     private static final int DARK = SECOND;
     private static final int IN_THE_ROOM = 8 * SECOND;
     private static final double BESIDE_BED = 3;
+    /** Milliseconds */
+    private static final long LONGEST_LOADING = 10_000;
 
     private TakenAwayGameTest() {}
 
@@ -90,7 +94,15 @@ final class TakenAwayGameTest {
     }
 
     private static int hooded(Trip trip) {
-        return trip.player.level().getEntitiesOfClass(HoodedOne.class, new AABB(trip.player.blockPosition()).inflate(12)).size();
+        return peopleInTheRoom(trip).size();
+    }
+
+    /** Nobody can be found in a place that isn't loaded completely, and the tests don't give the server time for that. */
+    private static List<HoodedOne> peopleInTheRoom(Trip trip) {
+        var room = trip.player.level();
+        long latest = Util.getMillis() + LONGEST_LOADING;
+        room.getServer().managedBlock(() -> room.isPositionEntityTicking(trip.player.blockPosition()) || Util.getMillis() > latest);
+        return room.getEntitiesOfClass(HoodedOne.class, new AABB(trip.player.blockPosition()).inflate(12));
     }
 
     private static void onlyOnce(Trip trip) {
@@ -125,8 +137,7 @@ final class TakenAwayGameTest {
         trip.tick(2 * SECOND);
         assertInTheRoom(trip);
         // Two steps closer
-        var room = trip.player.level();
-        var somebody = room.getEntitiesOfClass(HoodedOne.class, new AABB(trip.player.blockPosition()).inflate(12)).getFirst();
+        var somebody = peopleInTheRoom(trip).getFirst();
         trip.player.setPos(somebody.position().add(trip.player.position().subtract(somebody.position()).normalize().scale(1.8)));
         trip.tick(1);
         trip.helper.assertFalse(TakenAway.isRunning(trip.player), "It goes on, though the player is too close");

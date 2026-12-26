@@ -2,6 +2,7 @@ package io.github.halty323.tsukumogami.client.fall;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.halty323.tsukumogami.client.Stage;
 import io.github.halty323.tsukumogami.core.fall.FallScene;
 import io.github.halty323.tsukumogami.core.fall.FallScene.Stone;
 import io.github.halty323.tsukumogami.core.fall.FallTimeline;
@@ -45,6 +46,8 @@ final class FallWalls {
     /** Everything is inside it, so nothing of the real world can be seen. */
     private static final float DARK_BOX = 60;
     private static final float DARKEST = 0.012F;
+    /** For players who don't want it to get dark at all. */
+    private static final float BRIGHTER = 1.2F;
 
     private final FallTimeline fall;
     private final FallScene scene;
@@ -65,7 +68,7 @@ final class FallWalls {
 
     void draw(SubmitNodeCollector collector, PoseStack pose, float tick, Passers passers) {
         lamps = passers.lamps(tick);
-        glow = fall.glow(tick);
+        glow = fall.glow(tick) * (1 + BRIGHTER * (1 - Stage.strength(0)));
         daylight = fall.daylight(tick);
         collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (at, buffer) -> darkness(at, buffer));
         if (daylight > 0) collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (at, buffer) -> sky(at, buffer, tick));
