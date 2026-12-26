@@ -8,7 +8,6 @@ import io.github.halty323.tsukumogami.core.SpiritKind;
 import io.github.halty323.tsukumogami.game.book.LivingBook;
 import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
-import io.github.halty323.tsukumogami.game.kakuriyo.TakenAway;
 import io.github.halty323.tsukumogami.game.machine.copy.CopyVoice;
 import io.github.halty323.tsukumogami.game.terror.FollowerScene;
 import java.util.function.UnaryOperator;
@@ -37,7 +36,7 @@ public final class Speech {
     }
 
     private static void say(ServerPlayer player, Component speaker, String text, boolean isEcho) {
-        if (FollowerScene.isRunning(player) || Falling.isRunning(player) || TakenAway.isRunning(player)) {
+        if (FollowerScene.isRunning(player) || Falling.isHelpless(player)) {
             // Nobody dares to. It isn't forgotten, though.
             player.getData(ModAttachments.SPEECH).add(new Pending(speaker, text, player.level().getGameTime(), isEcho));
             return;

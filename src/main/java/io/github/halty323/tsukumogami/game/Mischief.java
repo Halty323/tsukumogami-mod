@@ -15,7 +15,6 @@ import io.github.halty323.tsukumogami.game.book.Thoughts;
 import io.github.halty323.tsukumogami.game.kakuriyo.CityTalk;
 import io.github.halty323.tsukumogami.game.kakuriyo.Falling;
 import io.github.halty323.tsukumogami.game.kakuriyo.Kakuriyo;
-import io.github.halty323.tsukumogami.game.kakuriyo.TakenAway;
 import io.github.halty323.tsukumogami.game.machine.BookMachineBlockEntity;
 import io.github.halty323.tsukumogami.game.machine.MachinePranks;
 import io.github.halty323.tsukumogami.game.machine.Place;
@@ -55,7 +54,7 @@ public final class Mischief {
         }
         CopyVoice.tick(player, RNG);
         if (player.tickCount % 20 == 0) Memories.trackTrips(player);
-        if (Falling.isRunning(player) || TakenAway.isRunning(player)) return;
+        if (Falling.isHelpless(player)) return;
         if (Kakuriyo.isIn(player)) {
             Speech.sayWhatIsDue(player);
             CityTalk.tick(player);

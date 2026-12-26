@@ -33,7 +33,7 @@ public final class Duets {
      * @return whether two spirits do something now
      */
     public static boolean start(ServerPlayer player, boolean atOnce) {
-        if (!player.isAlive() || player.isSpectator() || Falling.isRunning(player)) return false;
+        if (!player.isAlive() || player.isSpectator() || Falling.isHelpless(player)) return false;
         if (!ServerConfig.isEnabled(ServerConfig.Power.DUETS)) return Calls.tell(player, "switched_off");
         var found = Partners.of(player);
         if (found.isEmpty()) return Calls.tell(player, "no_friends");

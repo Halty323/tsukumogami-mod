@@ -144,6 +144,11 @@ public final class Falling {
         return of(entity).isPresent();
     }
 
+    /** Whether they are on their way, or in the room where some wake up. Nothing can happen to them, and they can't do anything but walk and look. */
+    public static boolean isHelpless(Entity entity) {
+        return isRunning(entity) || TakenAway.isRunning(entity);
+    }
+
     /** What the player's game has to say. On their first way down, nobody can get out sooner. */
     public static void hear(ServerPlayer player, FallNews news) {
         of(player).ifPresent(falling -> {
@@ -230,10 +235,6 @@ public final class Falling {
 
     private static <E extends ICancellableEvent> void prevent(E event, Entity entity) {
         if (isHelpless(entity)) event.setCanceled(true);
-    }
-
-    private static boolean isHelpless(Entity entity) {
-        return isRunning(entity) || TakenAway.isRunning(entity);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
