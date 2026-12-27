@@ -19,7 +19,7 @@ Version 0.12.0 hides something new. The game never tells you what it is or how t
 ## Play it
 
 1. Run the [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.5-beta/neoforge-26.4.1.5-beta-installer.jar) and choose "Install client".
-2. Put `tsukumogami-0.12.0.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
+2. Put `tsukumogami-0.12.1.jar` in the `mods` folder inside your Minecraft folder. On Windows, that folder is `%appdata%\.minecraft\mods`. Create it if it doesn't exist.
 3. Start the NeoForge profile in the Minecraft launcher.
 4. Create a world and look for an abandoned farmhouse. After your first night, the old notebook lies in your things. Its first page shows the way.
 5. To try things without searching, allow commands and run `/tsukumogami give lantern`. The six old things are also in the creative inventory under "Tools & Utilities". For a talking suit, run `/tsukumogami give helmet gold wool string lantern`, and the same for `chestplate`, `leggings` and `boots`. Put it on and run `/tsukumogami trigger conversation`.
@@ -378,7 +378,7 @@ Every picture and every line in this list was generated and only fills the gap u
 | Pages, covers and eye of the living book, tea cup, flying light | `assets/tsukumogami/textures/gui` |
 | Pictures of the machines, the yorishiro and the ema | `assets/tsukumogami/textures/block` |
 | Paper cranes, people and fox, rope, and everything about the reflection | `assets/tsukumogami/textures/entity` |
-| Somebody in a hood, somebody very large, and their hand | `hooded.png`, `giant.png` and `giant_hand.png` in `assets/tsukumogami/textures/entity`. Whoever draws the hooded one must not give them a face |
+| Somebody in a hood, somebody very large, and their hand | `hooded.png`, `giant.png` and `giant_hand.png` in `assets/tsukumogami/textures/entity`. The hooded one has no face, only two holes in the cloth, and it must stay like that. Its layout is in `client/HoodedModel` |
 | Paper lanterns, paper walls, dishes and paper fish | `assets/tsukumogami/textures/block` |
 | Whispers of nobody | `tsukumogami.kakuriyo.whisper.1` and so on in `assets/tsukumogami/lang/en_us.json` |
 | Lights that have gone out | `burnt_out_torch.png` and `burnt_out_lantern.png` in `assets/tsukumogami/textures/block` |

@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
-/** Somebody who sits on the floor. Only their sleeves move a little when they breathe. */
+/** Somebody who sits on the floor. */
 public final class HoodedRenderer extends EntityRenderer<HoodedOne, HoodedModel.State> {
     private static final float MODEL_HEIGHT = 1.501F;
     private static final float SHADOW = 0.5F;
@@ -33,7 +33,8 @@ public final class HoodedRenderer extends EntityRenderer<HoodedOne, HoodedModel.
     public void extractRenderState(HoodedOne somebody, HoodedModel.State state, float partialTicks) {
         super.extractRenderState(somebody, state, partialTicks);
         state.bodyRot = somebody.getYRot(partialTicks);
-        state.sits = 1;
+        state.headRot = somebody.headTurn();
+        state.sits = true;
     }
 
     @Override

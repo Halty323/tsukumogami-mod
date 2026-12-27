@@ -67,122 +67,115 @@ def paper_screen(name, paper, wood, light):
 
 # Somebody in a hood
 
-HOOD = (15, 15, 20)
-ROBE = (30, 32, 50)
-#: Nobody throws away good silk.
-PATCHES = [(34, 30, 52), (46, 28, 40), (27, 40, 52), (40, 38, 46), (25, 28, 44)]
-SASH = (96, 74, 48)
+HOOD = (13, 13, 17)
+ROBE = (27, 27, 34)
+DUST = (52, 48, 46)
+SKIN = (112, 112, 116)
 
 
 def hooded():
-    """Dark robes made of patches, and a black hood with nothing in it. Its layout is in client/HoodedModel."""
-    rng = random.Random(11)
-    image = Image.new("RGBA", (64, 64), CLEAR)
+    """Black cloth that hangs, and hands that haven't seen the sun for a long time. Its layout is in client/HoodedModel."""
+    rng = random.Random(4)
+    image = Image.new("RGBA", (128, 128), CLEAR)
 
-    def cloth(x0, y0, x1, y1, base, wild=5):
+    def cloth(x0, y0, x1, y1, base, folds, wild):
         for y in range(y0, y1):
             for x in range(x0, x1):
-                fold = 5 * math.sin(x * 1.7 + 0.5 * math.sin(y * 0.5))
-                image.putpixel((x, y), (*shade(base, fold * 0.6 + rng.uniform(-wild, wild) * 0.5), 255))
+                fold = math.sin(x * 1.15 + 0.9 * math.sin(y * 0.13 + x * 0.05))
+                image.putpixel((x, y), (*shade(base, folds * (fold if fold > 0 else 0.6 * fold) + rng.uniform(-wild, wild)), 255))
 
-    def patches(x0, y0, x1, y1):
-        cloth(x0, y0, x1, y1, ROBE)
-        for _ in range(max(2, (x1 - x0) * (y1 - y0) // 34)):
-            color = rng.choice(PATCHES)
-            w, h = rng.randint(2, 4), rng.randint(2, 5)
-            x, y = rng.randint(x0, max(x0, x1 - w)), rng.randint(y0, max(y0, y1 - h))
-            cloth(x, y, min(x + w, x1), min(y + h, y1), color, 3)
-            for i in range(x, min(x + w, x1), 2):
-                image.putpixel((i, y), (*shade(color, 16), 255))
-
-    # Nothing
-    for y in range(16):
-        for x in range(32):
-            image.putpixel((x, y), (2, 2, 3, 255))
-    # The hood
-    cloth(32, 0, 64, 16, HOOD, 3)
-    for y in range(9, 16):
-        for x in range(41, 47):
-            if y == 9 and x in (41, 46):
-                continue
-            image.putpixel((x, y), CLEAR)
-    for y in range(9, 16):
-        for x in (40, 47):
-            image.putpixel((x, y), (*shade(HOOD, 22), 255))
-    for x in range(41, 47):
-        image.putpixel((x, 8), (*shade(HOOD, 22), 255))
-    # Body and arms
-    patches(16, 16, 40, 32)
-    patches(40, 16, 56, 32)
-    for x in range(16, 40):
-        for y in (27, 28):
-            image.putpixel((x, y), (*shade(SASH, rng.uniform(-10, 6) - 14 * (y == 28)), 255))
-    # What hangs from the hood over the shoulders ends in a point
-    cloth(0, 32, 32, 43, HOOD, 3)
-    for x in range(0, 32):
-        face = [(0, 6), (6, 16), (16, 22), (22, 32)]
-        start, end = next(pair for pair in face if pair[0] <= x < pair[1])
-        middle = (start + end - 1) / 2
-        length = 5 - abs(x - middle) * (0.5 if end - start == 10 else 0.2) - (0 if end - start == 10 else 2)
-        for y in range(38, 43):
-            if y - 38 >= length:
-                image.putpixel((x, y), CLEAR)
-    # Wide sleeves
-    patches(32, 32, 54, 46)
-    for x in range(32, 54):
-        image.putpixel((x, 45), (*shade(HOOD, 6), 255))
-    # From the hips to the ground
-    patches(0, 46, 30, 64)
-    for x in range(0, 30):
-        image.putpixel((x, 63), (*shade(HOOD, 4), 255))
+    cloth(0, 0, 72, 56, ROBE, 7, 2)
+    # It has been dragged through the dust
+    for x in range(72):
+        for y in range(44, 56):
+            if rng.random() < (y - 43) / 12:
+                image.putpixel((x, y), (*shade(DUST, rng.uniform(-10, 6)), 255))
+    cloth(74, 0, 128, 56, HOOD, 4, 1.5)
+    # Two holes, and one of them is a little lower
+    for x, y in ((90, 20), (93, 21)):
+        image.putpixel((x, y - 1), (*shade(HOOD, 21), 255))
+        for down in range(2):
+            image.putpixel((x, y + down), (0, 0, 0, 255))
+    for y in range(56, 80):
+        for x in range(64, 82):
+            image.putpixel((x, y), (*shade(SKIN, rng.uniform(-7, 7) - 1.6 * (y - 60)), 255))
+    # The hood ends in rags, in front of the face and behind it. Each is there twice, because it has two sides.
+    for left, shortest in ((0, 9), (20, 11)):
+        for x in range(7):
+            length = shortest + (20 - shortest) * abs(0.6 * math.sin(x * 2.1 + left) + 0.4 * math.sin(x * 0.7 + left))
+            for y in range(20):
+                if y > length or y > shortest and rng.random() < 0.12:
+                    continue
+                color = (*shade(HOOD, 5 * math.sin(x * 1.4) + rng.uniform(-2, 2)), 255)
+                image.putpixel((left + x, 104 + y), color)
+                image.putpixel((left + 13 - x, 104 + y), color)
     save(image, "entity/hooded.png")
 
 
 # Somebody large
 
-def outline(size, shapes, folds, name, rim, flesh=()):
-    """Only its edge is a little lighter than what is around it."""
-    mask = Image.new("L", size, 0)
-    draw = ImageDraw.Draw(mask)
-    for shape in shapes:
-        draw.polygon(shape, fill=255)
-    skin = Image.new("L", size, 0)
-    for shape in flesh:
-        ImageDraw.Draw(mask).polygon(shape, fill=255)
-        ImageDraw.Draw(skin).polygon(shape, fill=255)
-    inside = mask.filter(ImageFilter.GaussianBlur(7))
+def outline(size, layers, folds, name, rim, bare=()):
+    """Only its edges are a little lighter than what is around them. Later layers are in front of the others, and some are bare skin."""
     rng = random.Random(name)
     image = Image.new("RGBA", size, CLEAR)
-    for y in range(size[1]):
-        for x in range(size[0]):
-            if mask.getpixel((x, y)) == 0:
-                continue
-            edge = 1 - max(0, min(1, (inside.getpixel((x, y)) / 255 - 0.45) / 0.5))
-            fold = max(0, folds(x, y))
-            light = 0.2 + 0.55 * edge ** 1.6 * rim(x, y) + 0.16 * fold + (0.16 if skin.getpixel((x, y)) else 0)
-            level = 70 * light + rng.uniform(-2, 2)
-            image.putpixel((x, y), (*(max(0, min(255, round(level * part))) for part in (0.82, 0.88, 1.1)), 255))
+    for number, shapes in enumerate(layers):
+        mask = Image.new("L", size, 0)
+        for shape in shapes:
+            ImageDraw.Draw(mask).polygon(shape, fill=255)
+        inside = mask.filter(ImageFilter.GaussianBlur(5))
+        is_bare = number in bare
+        for y in range(size[1]):
+            for x in range(size[0]):
+                if mask.getpixel((x, y)) == 0:
+                    continue
+                edge = 1 - max(0, min(1, (inside.getpixel((x, y)) / 255 - 0.45) / 0.5))
+                light = 0.2 + 0.55 * edge ** 1.6 * rim(x, y) + (0.16 if is_bare else 0.16 * max(0, folds(x, y)))
+                level = 70 * light + rng.uniform(-2, 2)
+                image.putpixel((x, y), (*(max(0, min(255, round(level * part))) for part in (0.82, 0.88, 1.1)), 255))
     save(image, f"entity/{name}.png")
 
 
+def rags(left, right, top, bottom, seed):
+    """The lower edge of something that hangs, from right to left. It's torn into strips."""
+    rng = random.Random(seed)
+    edge, x = [], right
+    while x > left:
+        width = rng.uniform(4, 11)
+        low = rng.uniform(top, bottom)
+        edge += [(x, low), (max(left, x - width), low + rng.uniform(-4, 4)), (max(left, x - width - 0.5), top - rng.uniform(0, 8))]
+        x -= width + 2.5
+    return edge
+
+
 def giant():
-    """It leans over a little, as if it had noticed something small next to it."""
-    hood = [(92, 6), (108, 2), (122, 8), (132, 24), (136, 46), (130, 66), (112, 78), (92, 74), (78, 58), (76, 34), (82, 16)]
-    shoulders = [(78, 52), (56, 62), (32, 78), (18, 104), (12, 140), (6, 190), (2, 239), (150, 239), (156, 190), (158, 140), (152, 100), (142, 74), (130, 58)]
-    outline((160, 240), [hood, shoulders], lambda x, y: math.sin(x * 0.22 + 0.9 * math.sin(y * 0.02)) ** 3 * (y / 240), "giant",
-            lambda x, y: 0.55 + 0.45 * (1 - x / 160))
+    """The same as the small ones. It holds its head a little to the side, as if it had noticed something next to it."""
+    sleeves = [[(64, 62), (55, 78), (49, 120), (40, 168), *reversed(rags(36, 58, 184, 200, 5)), (61, 166), (64, 120)],
+               [(96, 62), (105, 78), (111, 120), (120, 172), *rags(102, 124, 188, 204, 6), (99, 166), (96, 120)]]
+    robe = [(74, 48), (64, 60), (61, 76), (62, 120), (57, 160), (48, 200), (34, 222), *reversed(rags(34, 128, 224, 239, 3)), (126, 222), (112, 200),
+            (103, 160), (98, 120), (99, 76), (96, 60), (86, 48)]
+    hood = [(59, 9), (67, 2), (78, 1), (89, 8), (96, 22), (99, 40), (98, 58), (103, 78), (105, 96), *rags(53, 105, 112, 160, 8), (53, 96), (56, 78), (58, 60), (53, 42), (53, 22)]
+    outline((160, 240), [sleeves, [robe], [hood]], lambda x, y: math.sin(x * 0.42 + 0.9 * math.sin(y * 0.02)) ** 3 * min(1, y / 150), "giant",
+            lambda x, y: 0.45 + 0.55 * (1 - x / 160))
 
 
 def giant_hand():
-    """Fingers that are too long. The sleeve above them ends in the dark."""
-    sleeve = [(26, 0), (84, 0), (94, 60), (98, 104), (70, 112), (44, 110), (8, 100), (14, 50)]
-    palm = [(44, 100), (72, 102), (74, 126), (66, 138), (48, 138), (40, 122)]
-    fingers = [[(42, 118), (34, 134), (30, 156), (33, 158), (40, 142), (48, 130)],
-               [(46, 134), (42, 160), (41, 184), (45, 187), (49, 164), (54, 136)],
-               [(53, 136), (52, 166), (54, 191), (58, 191), (59, 166), (61, 136)],
-               [(60, 136), (63, 162), (67, 183), (71, 181), (70, 158), (68, 134)],
-               [(67, 130), (74, 148), (80, 166), (83, 163), (79, 144), (74, 124)]]
-    outline((104, 192), [sleeve], lambda x, y: math.sin(x * 0.35 + y * 0.03) ** 3 if y < 108 else 0, "giant_hand", lambda x, y: 1, [palm, *fingers])
+    """Fingers with too many joints. The sleeve above them ends in the dark."""
+    sleeve = [(36, 0), (70, 0), (78, 40), (84, 78), (72, 86), (62, 80), (50, 87), (40, 80), (24, 84), (28, 40)]
+    palm = [(44, 76), (64, 76), (67, 92), (62, 102), (47, 102), (42, 92)]
+
+    def finger(x, y, *joints):
+        """Each joint: how far to the side, how far down. It gets thinner, and thicker at every joint."""
+        left, right, width = [], [], 2.8
+        for side, down in ((0, 0), *joints):
+            x, y = x + side, y + down
+            left += [(x - width, y - 2), (x - width - 0.7, y), (x - width, y + 2)]
+            right += [(x + width, y - 2), (x + width + 0.7, y), (x + width, y + 2)]
+            width -= 0.5
+        return [*left, (x, y + 7), *reversed(right)]
+
+    fingers = [finger(45, 92, (-9, 14), (-5, 22), (1, 24)), finger(49, 101, (-4, 26), (-2, 28), (3, 24)), finger(54.5, 102, (0, 29), (1, 30), (-1, 25)),
+               finger(60, 101, (4, 26), (3, 28), (-2, 24)), finger(64, 94, (9, 20), (6, 24), (-1, 20))]
+    outline((104, 192), [[palm, *fingers], [sleeve]], lambda x, y: math.sin(x * 0.45 + y * 0.03) ** 3, "giant_hand", lambda x, y: 1, bare=[0])
 
 
 # Food. One picture for all of it, in cells of 16 pixels.
